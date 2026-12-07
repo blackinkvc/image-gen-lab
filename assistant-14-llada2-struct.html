@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>14 LLaDA2 16B｜结构化短答 · 助手 · image-gen-lab</title>
+<meta name="description" content="14 LLaDA2 16B 结构化短答：506 字，只输出裸 JSON、≤100 字，0 调用。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><a href="local-pc.html#assistants">助手</a><span class="sep">/</span><span>14 LLaDA2 16B｜结构化短答</span></p>
+  <p class="kicker">Assistant detail / Cherry 助手</p>
+  <h1>14 LLaDA2 16B｜结构化短答 <span class="badge warn">未跑过</span></h1>
+  <p class="lede">给 16B 分块扩散模型定的窄职责：只出机器可校验的短结果。</p>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>配置与状态</h2></div>
+      <p>取自 Cherry <code>assistant</code> 表与用量记录。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>载体</dt><dd>Cherry Studio 助手（不是 Agent）</dd></div>
+      <div><dt>模型</dt><dd><code>llada2-local::llada2-mini</code></dd></div>
+      <div><dt>指令</dt><dd>506 字</dd></div>
+      <div><dt>绑定 MCP</dt><dd>无</dd></div>
+      <div><dt>模型调用</dt><dd>0 次</dd></div>
+      <div><dt>最后使用</dt><dd>—</dd></div>
+      <div><dt>创建</dt><dd>11-05</dd></div>
+      <div><dt>状态</dt><dd><span class="warn">未验证</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="section-head">
+      <div><span class="section-num">02 / Scope</span><h2>能做什么</h2></div>
+      <p>它的硬规则几乎全在「不要多说」。</p>
+    </div>
+    <ul class="rule-list">
+        <li>只做：文本 → JSON 抽取（字段固定、只出裸 JSON）、批量分类打标（JSON 数组）、中英互译（只出译文）、简单函数 / SQL、一句话改写。</li>
+        <li>硬性输出：只出结果本身，不解释、不复述问题、不加前后缀、不写「注意：」。</li>
+        <li>JSON 必须是可直接解析的裸 JSON，禁止 ``` 代码块包裹。</li>
+        <li>回答 ≤100 字，不写连贯中文长段落。</li>
+        <li>绝对不要做：长篇中文创作、研报、开放式论述 —— 指令里注明「实测会出错」。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="section-head">
+      <div><span class="section-num">03 / Evidence</span><h2>实测与证据</h2></div>
+      <p>没有调用记录。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项</th><th>值</th></tr></thead>
+        <tbody>
+          <tr><td>模型调用</td><td>0</td></tr>
+          <tr><td>会话（topic）</td><td>0</td></tr>
+          <tr><td>模型</td><td>llada2-mini（16B MoE 分块扩散）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">0 调用 —— 「实测会出错」这四个字来自别的实测，不是这个助手的记录。</p>
+  </section>
+
+  <section class="section" id="cases">
+    <div class="section-head">
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <p>窄职责 + 强格式约束，是扩散模型唯一稳妥的用法。</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">案例</span><span class="meta">—</span></div>
+        <h3>「只输出裸 JSON」是扩散模型的正确姿势</h3>
+        <p>分块扩散会并行出 token，代码块围栏这种结构性 token 最容易错位。</p>
+        <p>禁掉围栏、禁掉解释，等于把输出空间压到最小。</p>
+        <p>同类约束也适用于所有小模型做结构化抽取。</p>
+        <div class="tags"><span class="tag">裸 JSON</span><span class="tag">最小输出空间</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">坑</span><span class="meta">—</span></div>
+        <h3>「实测会出错」缺乏出处</h3>
+        <p>指令里写「长篇中文创作会出多头头」「而，」这类坏样本，但没有对应的测试记录。</p>
+        <p>这类经验应从本地测试反推，否则下一版无从验证。</p>
+        <div class="tags"><span class="tag">证据缺失</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <p>没有数据就留空。</p>
+    </div>
+    <div class="grid">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>做一轮 JSON 抽取实测</h3>
+        <p>拿 10 条非结构化文本，统计裸 JSON 的可解析率。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    14 LLaDA2 16B｜结构化短答 · 助手详情 · image-gen-lab · 出处：Cherry <code>assistant</code> 表与 <code>ai_usage_record</code><br>
+    <a href="local-pc.html#assistants">← 回助手列表</a> · <a href="local-pc.html#agent">Agent</a> · <a href="index.html">设备总览</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

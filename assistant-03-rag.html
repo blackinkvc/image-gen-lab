@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>03 资料整理｜RAG 问答 · 助手 · image-gen-lab</title>
+<meta name="description" content="03 资料整理 RAG 问答：218 字，先列片段再给结论、带来源标注，4 次调用。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><a href="local-pc.html#assistants">助手</a><span class="sep">/</span><span>03 资料整理｜RAG 问答</span></p>
+  <p class="kicker">Assistant detail / Cherry 助手</p>
+  <h1>03 资料整理｜RAG 问答 <span class="badge warn">用过 4 次</span></h1>
+  <p class="lede">给知识库问答定的规矩：先说用了哪几段资料，再说结论。</p>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>配置与状态</h2></div>
+      <p>取自 Cherry <code>assistant</code> 表与用量记录。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>载体</dt><dd>Cherry Studio 助手（不是 Agent）</dd></div>
+      <div><dt>模型</dt><dd><code>huihui-qwen3.5-35b-a3b-abliterated</code></dd></div>
+      <div><dt>指令</dt><dd>218 字</dd></div>
+      <div><dt>绑定 MCP</dt><dd>无</dd></div>
+      <div><dt>模型调用</dt><dd>4 次</dd></div>
+      <div><dt>最后使用</dt><dd>11-06</dd></div>
+      <div><dt>创建</dt><dd>11-05</dd></div>
+      <div><dt>状态</dt><dd><span class="warn">少量使用</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="section-head">
+      <div><span class="section-num">02 / Scope</span><h2>能做什么</h2></div>
+      <p>四条规则全部围绕「可追溯」。</p>
+    </div>
+    <ul class="rule-list">
+        <li>先列出本轮实际用到的资料片段（标题 / 文件名 + 关键句），再给结论。</li>
+        <li>每个结论后标 <code>[来源: 文件名]</code>；检索片段没有的，写「资料中未覆盖」，不用常识补。</li>
+        <li>多份资料按「共识 / 分歧 / 单点」分组，分歧并列保留各自出处。</li>
+        <li>回答 ≤600 字，结尾给 2–3 个建议补充检索的关键词。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="section-head">
+      <div><span class="section-num">03 / Evidence</span><h2>实测与证据</h2></div>
+      <p>4 次调用，1 个会话，11-06。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项</th><th>值</th></tr></thead>
+        <tbody>
+          <tr><td>模型调用</td><td>4</td></tr>
+          <tr><td>会话（topic）</td><td>1</td></tr>
+          <tr><td>最后使用</td><td>11-06</td></tr>
+          <tr><td>绑定知识库</td><td>无（靠手动粘贴片段）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">它没有绑 knowledge_base —— RAG 的「R」靠用户自己贴片段，不是自动检索。</p>
+  </section>
+
+  <section class="section" id="cases">
+    <div class="section-head">
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <p>名字里有 RAG，口袋里没有检索器。</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">坑</span><span class="meta">—</span></div>
+        <h3>叫 RAG 但没绑知识库</h3>
+        <p>assistant_knowledge_base 里没有它的记录，它拿不到任何检索结果。</p>
+        <p>指令里「先列出本轮实际用到的资料片段」默认这些片段是用户粘进来的。</p>
+        <p>真正的检索走的是 KnowledgeHub MCP（16 工具），那是 Agent 侧的能力。</p>
+        <div class="tags"><span class="tag">无知识库</span><span class="tag">手动贴</span><span class="tag">名不符实</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">案例</span><span class="meta">—</span></div>
+        <h3>「共识 / 分歧 / 单点」分组</h3>
+        <p>多来源问答最容易糊成一段；这个分组强制把冲突摆到台面上。</p>
+        <p>配合「分歧并列保留出处」，可以避免小模型擅自调和矛盾数据。</p>
+        <p>这三类分法与 ai-track 资料卡的「口径与边界」是同一思路。</p>
+        <div class="tags"><span class="tag">分组</span><span class="tag">保留冲突</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <p>没有数据就留空。</p>
+    </div>
+    <div class="grid">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>绑一个知识库</h3>
+        <p>绑上 knowledge_base 才能名副其实；否则改名叫「粘贴问答」。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    03 资料整理｜RAG 问答 · 助手详情 · image-gen-lab · 出处：Cherry <code>assistant</code> 表与 <code>ai_usage_record</code><br>
+    <a href="local-pc.html#assistants">← 回助手列表</a> · <a href="local-pc.html#agent">Agent</a> · <a href="index.html">设备总览</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

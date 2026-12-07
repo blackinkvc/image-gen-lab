@@ -1,0 +1,6 @@
+# genlab-inbox MCP 的派生索引（可从 md 重建，不进版本库）
+content/_deploy_inbox/.index.sqlite
+content/_deploy_inbox/.index.sqlite-*
+
+# Demonotes 的本地元数据
+**/.demonotes/

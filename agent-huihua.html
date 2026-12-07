@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>绘画鲜蘑菇 · Agent · image-gen-lab</title>
+<meta name="description" content="绘画鲜蘑菇：gemma-4-26b 生图 Agent，绑本机 ComfyUI MCP，8 次会话 55 次调用，4 张出图成功 4 次失败。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><a href="local-pc.html#agent">Agent</a><span class="sep">/</span><span>绘画鲜蘑菇</span></p>
+  <p class="kicker">Agent detail / claude-code</p>
+  <h1>绘画鲜蘑菇 <span class="badge ok">在用</span></h1>
+  <p class="lede">本机唯一一条真正跑通的生图 Agent 链路：中文需求 → 英文 Danbooru 标签 → ComfyUI 出图 → 回 PNG 绝对路径与 seed。</p>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>配置与状态</h2></div>
+      <p>取自 Cherry 数据库与本机会话记录，一条一行。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>类型</dt><dd>claude-code</dd></div>
+      <div><dt>主模型</dt><dd><code>gemma-4-26b-a4b-it-heretic</code>（plan 同模型）</dd></div>
+      <div><dt>小模型</dt><dd><code>huihui-neohorse-1-4b-abliterated</code></dd></div>
+      <div><dt>指令</dt><dd>795 字（工作方式 4 条 + 硬约束 5 条）</dd></div>
+      <div><dt>绑定 MCP</dt><dd>本机 ComfyUI 生图（3 工具）、知识库中枢、玄枢号 · ComfyUI 队列</dd></div>
+      <div><dt>会话 / 调用</dt><dd>8 次会话 / 55 次模型调用</dd></div>
+      <div><dt>活跃区间</dt><dd>11-04 19:10 → 11-09 00:06</dd></div>
+      <div><dt>产出</dt><dd>4 张 PNG，832×1216，落在 <code>cherry-comfyui-gen</code></dd></div>
+      <div><dt>状态</dt><dd><span class="ok">出图链路成立</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="section-head">
+      <div><span class="section-num">02 / Scope</span><h2>能做什么</h2></div>
+      <p>指令写得很实：先把中文需求翻成英文标签，再调工具，最后回路径和 seed。</p>
+    </div>
+    <ul class="rule-list">
+        <li>把需求整理成 Danbooru 风格 POSITIVE：质量词开头，再主体（人数 / 发色 / 瞳色 / 服装 / 姿态 / 镜头 / 场景 / 光照）。</li>
+        <li>调 <code>generate_image</code>：prompt 必填，竖版 832×1216、横版 1216×832、方图 1024×1024，步数默认 20、cfg 默认 6.0。</li>
+        <li>回执给 PNG 绝对路径 + seed + 尺寸，便于复现；「再来一张」保留人物标签只改差异部分。</li>
+        <li>硬约束：一次一张不并发；8188 掉线先看 <code>comfy_status</code> 再提示启动脚本，不反复重试；不编造出图结果。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="section-head">
+      <div><span class="section-num">03 / Evidence</span><h2>实测与证据</h2></div>
+      <p>8 次会话逐条看：4 次出图成功，4 次失败，失败都不在 prompt 侧。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>时间</th><th>会话</th><th>结果</th><th>证据</th></tr></thead>
+        <tbody>
+          <tr><td>11-04 21:10</td><td>你看下这个项目是干什么的</td><td>—（跑偏）</td><td>没有画图，先去分析一个「角色档案库」项目结构</td></tr>
+          <tr><td>11-08 20:51 / 20:53 / 20:55</td><td>画一张：银发蓝瞳少女</td><td>3 连失败</td><td><code>500</code> 网关错误 ×1、<code>400 Failed to load model "gemma-4-26b-a4b-it-heretic"</code> ×1、空回复 ×1</td></tr>
+          <tr><td>11-08 21:09</td><td>银发蓝瞳少女画像生成</td><td><span class="ok">成功</span></td><td>seed <code>994478346</code> · 832×1216 · <code>gen_9ef977b.png</code></td></tr>
+          <tr><td>11-08 21:24</td><td>画一张：银发蓝瞳少女</td><td><span class="ok">成功</span></td><td>seed <code>996036514</code> · prompt 含 master/best quality/1girl/silver hair/blue eyes/white background</td></tr>
+          <tr><td>11-08 21:35</td><td>银发蓝瞳少女白底半身图</td><td><span class="ok">成功</span></td><td>seed <code>1005121012</code> · 追加 cinematic lighting / looking at viewer</td></tr>
+          <tr><td>11-09 00:06</td><td>画一张：银发蓝瞳少女</td><td>空回复</td><td>会话建立但没产出</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">成功 4 次全部走 MCP 的 generate_image，直接落 PNG 绝对路径；失败 4 次全是引擎/网关侧，没有一次是提示词写坏。</p>
+  </section>
+
+  <section class="section" id="cases">
+    <div class="section-head">
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <p>这条链路是本机生图最值钱的部分，坑也具体。</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">案例</span><span class="meta">11-08</span></div>
+        <h3>一条能复现的生图流水线</h3>
+        <p>输入中文一句话 → 它输出英文标签串 → 调 generate_image → 回 seed 与路径。</p>
+        <p>三次成功的 prompt 结构一致，只是逐步加了 lighting 与 looking at viewer —— 说明「保留人物标签只改差异」这条规则真的被执行了。</p>
+        <p>产物统一落在 <code>%USERPROFILE%\AppData\Local\Temp\cherry-comfyui-gen\</code>，与 ComfyUI 自己的 output 目录分开。</p>
+        <div class="tags"><span class="tag">ComfyUI</span><span class="tag">MCP</span><span class="tag">可复现</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">坑</span><span class="meta">11-08 20:51–20:55</span></div>
+        <h3>模型没加载时提示词再好也没用</h3>
+        <p>三次连续失败分别是网关 500、模型加载 400、空回复；同一时刻 LM Studio 里 gemma-4-26b 并没驻留。</p>
+        <p>这也是本机「串行」原则的由来：生图前先把 LM Studio 模型卸掉，跑完再装回来。</p>
+        <p>失败时它的表现是对的 —— 没有编造「图已生成」。</p>
+        <div class="tags"><span class="tag">显存</span><span class="tag">串行</span><span class="tag">引擎侧</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">坑</span><span class="meta">11-04</span></div>
+        <h3>生图 Agent 也会跑去读项目</h3>
+        <p>第一次会话「你看下这个项目是干什么的」，它按 coding agent 的方式解析目录、列角色档案、猜用途。</p>
+        <p>795 字指令里没有「只做生图」的限定，所以 claude-code 的通用能力把话题带走了。</p>
+        <p>要它守边界，得在指令里加一条「非生图请求先问要不要转交」。</p>
+        <div class="tags"><span class="tag">边界</span><span class="tag">角色漂移</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <p>没有数据就留空。</p>
+    </div>
+    <div class="grid">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>生图结果没归档</h3>
+        <p>4 张 PNG 都在 Temp 目录，重启即失效；应改到 <code>D:\</code> 下的固定素材目录。</p>
+      </div>
+      <div class="empty">
+        <span class="empty-mark">TODO 02</span>
+        <h3>失败重试策略未定</h3>
+        <p>目前失败即停；可加一次自动重试（先 comfy_status 再重发），仍失败才报错。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    绘画鲜蘑菇 · Agent 详情 · image-gen-lab · 出处：Cherry <code>agent</code> / <code>assistant</code> / <code>agent_session_message</code> / <code>ai_usage_record</code><br>
+    <a href="local-pc.html#agent">← 回本机 Agent 节</a> · <a href="local-pc.html#functions">功能总览</a> · <a href="index.html">设备总览</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

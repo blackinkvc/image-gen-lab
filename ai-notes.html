@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 工具笔记 · image-gen-lab</title>
+<meta name="description" content="按日期与项目记录 AI 工具使用笔记：遇到什么、怎么解决。由 Demonotes 写入 md 后自动生成。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html" aria-current="page">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><span>AI 工具笔记</span></p>
+  <p class="kicker">AI tool notes / 持续记录</p>
+  <h1>AI 工具笔记 <span class="badge accent">自动生成 · ai-notes.html</span></h1>
+  <p class="lede">像写日记一样记 AI 工具：哪天、在哪个项目上、遇到了什么、怎么解决的。每写一条就落一个 md，页面自动重排。</p>
+
+  <div class="toolbar" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 4px">
+    <a class="btn primary" href="write-note.html">＋ 写一条笔记</a>
+    <a class="btn" href="write-note.html#list">看已写下的 · <span id="local-count-inline">0</span> 条</a>
+  </div>
+
+  <div class="marker">
+    <b>这一页怎么来的</b>　由 Demonotes 的「AI 笔记」工具写入 <code>content/_ai_notes/*.md</code> 后自动生成。
+    事实源是那些 md，HTML 是派生产物——直接手改本页会在下次生成时被覆盖。
+    另外站内有个 <a href="write-note.html">写笔记</a> 页：在浏览器里先把草稿写下来、导出 md，再放回 <code>content/_ai_notes/</code>。
+  </div>
+
+  <section class="section" id="overview">
+    <div class="section-head">
+      <div><span class="section-num">01 / Overview</span><h2>总览</h2></div>
+      <p>先看规模，再按日期往下翻。</p>
+    </div>
+  <div class="stats">
+    <div class="stat"><dt>笔记条数</dt><dd id="n-total">0</dd></div>
+    <div class="stat"><dt>涉及项目</dt><dd id="n-projects">0</dd></div>
+    <div class="stat"><dt>覆盖天数</dt><dd id="n-days">0</dd></div>
+    <div class="stat"><dt>最近一条</dt><dd id="n-latest">—</dd></div>
+  </div>
+
+  </section>
+
+  <div class="empty" id="md-empty">
+    <span class="empty-mark">EMPTY</span>
+    <h3>md 里还没有笔记</h3>
+    <p>在 Demonotes 左侧「AI 笔记」里填日期、项目、内容，保存后这一页会自动生成。<span id="md-empty-hint"></span></p>
+  </div>
+
+  <section class="section" id="local">
+    <div class="section-head">
+      <div><span class="section-num">02 / Drafts</span><h2>浏览器里的草稿 <span class="badge neutral" id="draft-badge">0</span></h2></div>
+      <p>在「写一条」页保存的，还没落成 md 的。</p>
+    </div>
+
+    <div class="note-list" id="local-list"></div>
+
+    <div class="empty" id="local-empty">
+      <span class="empty-mark">NO DRAFTS</span>
+      <h3>浏览器里还没有草稿</h3>
+      <p><a href="write-note.html">去写一条</a>，保存后会先留在这里，再导出 md 落到 <code>content/_ai_notes/</code>。</p>
+    </div>
+  </section>
+
+  <footer>
+    AI 工具笔记子页 · 由 Demonotes「AI 笔记」工具写入 <code>content/_ai_notes/*.md</code> 后自动生成<br>
+    本页是派生产物，请改 md 或在 Demonotes 里改，不要直接手改这个 HTML。 ·
+    <a href="index.html">← 回设备总览</a>
+  </footer>
+
+</main>
+
+<script>
+/* 把「写笔记」页存在 localStorage 的草稿补显示到这一页。
+   这一页本身是 Demonotes 从 md 生成的：md 有几条就是几条，
+   下面的草稿是还没落盘的，单独放在 02 节，不混进 01 的总览口径。
+   生成器重跑后这段脚本会丢，但草稿仍在浏览器里，重新贴回来即可。 */
+(function () {
+  var KEY = 'genlab.aiNotes.v1';
+  var list = [];
+  try { list = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { list = []; }
+  if (!Array.isArray(list)) list = [];
+
+  var mdCount = 0; /* 01 节统计是 md 口径，脚本不动它 */
+  var mdStats = document.querySelector('#n-total');
+  if (mdStats) mdCount = parseInt(mdStats.textContent, 10) || 0;
+
+  var inline = document.getElementById('local-count-inline');
+  if (inline) inline.textContent = list.length;
+  var badge = document.getElementById('draft-badge');
+  if (badge) badge.textContent = list.length + ' 条';
+
+  var box = document.getElementById('local-list');
+  var empty = document.getElementById('local-empty');
+  if (!box) return;
+  if (!list.length) { if (empty) empty.style.display = ''; return; }
+  if (empty) empty.style.display = 'none';
+
+  /* md 还是 0 条时，别让页面看着自相矛盾：指一下下面就有草稿 */
+  var hint = document.getElementById('md-empty-hint');
+  if (hint && !mdCount) hint.innerHTML = '下面 <a href="#local">02 节</a>有 ' + list.length + ' 条浏览器草稿，导出后放进目录，下次生成就会进这里。';
+
+  list.sort(function (a, b) { return (b.date + b.ts) > (a.date + a.ts) ? 1 : -1; });
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; });
+  }
+  function fmt(d) { var p = String(d).split('-'); return p.length === 3 ? p[0] + '.' + p[1] + '.' + p[2] : d; }
+
+  list.forEach(function (n) {
+    var el = document.createElement('article');
+    el.className = 'note-card';
+    var tags = (n.tags || []).map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('');
+    el.innerHTML =
+      '<div class="note-head"><time>' + esc(fmt(n.date)) + '</time>' +
+      '<span class="note-proj">' + esc(n.project || '未标项目') + '</span>' +
+      '<h3>' + esc(n.title || '无标题') + '</h3></div>' +
+      (n.what ? '<p class="note-body">' + esc(n.what) + '</p>' : '') +
+      (n.fix ? '<p class="note-fix">' + esc(n.fix) + '</p>' : '') +
+      (tags ? '<div class="note-foot"><div class="tags">' + tags + '</div></div>' : '');
+    box.appendChild(el);
+  });
+
+  /* 统计口径：01 只算 md（由生成器写死），02 的草稿在标题徽标上标注，两边不混 */
+})();
+</script>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

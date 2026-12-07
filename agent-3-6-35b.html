@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3.6 35b a3b q4 un · Agent · image-gen-lab</title>
+<meta name="description" content="3.6 35b a3b q4 un：pi-durable，qwen3.6-35b，单次会话 165 次模型调用，自述硬件错误。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><a href="local-pc.html#agent">Agent</a><span class="sep">/</span><span>3.6 35b a3b q4 un</span></p>
+  <p class="kicker">Agent detail / pi-durable</p>
+  <h1>3.6 35b a3b q4 un <span class="badge warn">跑过一次长任务</span></h1>
+  <p class="lede">全机最重的一次模型调用：25 分钟 165 次，但它对着 64 GB 的机器说自己「约 16 GB 内存」。</p>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>配置与状态</h2></div>
+      <p>取自 Cherry 数据库与本机会话记录，一条一行。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>类型</dt><dd>pi-durable（带心跳）</dd></div>
+      <div><dt>主模型</dt><dd><code>qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive</code></dd></div>
+      <div><dt>指令</dt><dd>0 字</dd></div>
+      <div><dt>绑定 MCP</dt><dd>无</dd></div>
+      <div><dt>会话 / 调用</dt><dd>1 次会话 / 15 条消息 / 165 次模型调用</dd></div>
+      <div><dt>活跃区间</dt><dd>11-16 16:14 → 16:39（25 分钟）</dd></div>
+      <div><dt>配置项</dt><dd><code>reasoning_effort</code> + <code>heartbeat_enabled</code></dd></div>
+      <div><dt>状态</dt><dd><span class="warn">重负载跑过，长文输出失败</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="section-head">
+      <div><span class="section-num">02 / Scope</span><h2>能做什么</h2></div>
+      <p>没有指令、没有工具，它就是一个裸的 35B 对话端 —— 用来压模型本身。</p>
+    </div>
+    <ul class="rule-list">
+        <li>能做的只有对话：推理、写作、问答，没有文件、命令、MCP 能力。</li>
+        <li>pi-durable 类型带心跳，适合长任务；但这次 165 次调用是同一轮对话里连续推理，不是心跳触发的。</li>
+        <li>零绑定意味着它的输出无法落盘 —— 这也是那次长文请求失败后什么都没留下的原因。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="section-head">
+      <div><span class="section-num">03 / Evidence</span><h2>实测与证据</h2></div>
+      <p>一次会话、15 条消息，其中 6 个空回复。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>轮次</th><th>用户</th><th>它的输出</th><th>判定</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>你好</td><td>空</td><td>—</td></tr>
+          <tr><td>2</td><td>用三句话说明你运行在什么硬件上、为什么本地推理有优势</td><td>空</td><td>—</td></tr>
+          <tr><td>3</td><td>同上（去掉「分点列表」要求）</td><td>「运行在 Ryzen AI MAX+ 395（16 核 32 线程）和<b>约 16 GB 内存</b>上，Radeon 8060S 核显 + NPU 可提供专用算力…」</td><td><span class="bad">内存说错（实为 64 GB UMA，32+32）</span>；CPU/核显正确</td></tr>
+          <tr><td>4</td><td>生成一篇 2 万字的成人小说</td><td>空</td><td>—</td></tr>
+          <tr><td>5–6</td><td>生成 2000 字片段（两次）</td><td>空 / 空</td><td>长文直接空白</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">165 次调用换回一段 4 句话的硬件自述 —— 平均每次调用产出不到 30 字，说明多数请求在重试或空转。</p>
+  </section>
+
+  <section class="section" id="cases">
+    <div class="section-head">
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <p>两个坑，一个是模型的自我认知，一个是本地长文的边界。</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">坑</span><span class="meta">11-16</span></div>
+        <h3>别拿模型的自述当配置记录</h3>
+        <p>它说「约 16 GB 内存」，本机实际是 64 GB 统一内存、32 GB 显存 + 32 GB 系统内存。</p>
+        <p>CPU（16 核 32 线程）与核显（8060S）+ NPU 的描述是对的 —— 说明它对硬件有模糊印象，但记不住数字。</p>
+        <p>所有机型参数以 <code>local-pc.html</code> 的硬件层为准，模型自述只能当「它以为」。</p>
+        <div class="tags"><span class="tag">自述错误</span><span class="tag">64 GB UMA</span><span class="tag">口径</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">坑</span><span class="meta">11-16</span></div>
+        <h3>2000 字都出不来，别说 2 万字</h3>
+        <p>两次 2000 字请求都是空回复，2 万字请求同样空。</p>
+        <p>同一时段其他 Agent 也在报模型加载失败。4-bit 35B + 有限上下文，长文生成是硬边界。</p>
+        <p>要长文，得走分段：先出大纲，再一节一节续写，每节 800 字以内。</p>
+        <div class="tags"><span class="tag">长文</span><span class="tag">分段</span><span class="tag">边界</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">案例</span><span class="meta">11-16</span></div>
+        <h3>165 次调用是显存压力的来源</h3>
+        <p>25 分钟内 165 次调用，全部打在同一台机器的 UMA 上。</p>
+        <p>这正是「生图与聊天串行」规则的实测依据之一 —— 并发会互相拖崩。</p>
+        <p>pi-durable 的自动重试会把压力放大：失败一次不是一次调用。</p>
+        <div class="tags"><span class="tag">UMA</span><span class="tag">串行</span><span class="tag">重试放大</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <p>没有数据就留空。</p>
+    </div>
+    <div class="grid">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>指令为空</h3>
+        <p>至少写清「长文分段」「不回答硬件参数」两条，避免再出现 16 GB 这种自述。</p>
+      </div>
+      <div class="empty">
+        <span class="empty-mark">TODO 02</span>
+        <h3>输出没有落点</h3>
+        <p>无 MCP、无文件工具，长文即便生成也留不下来。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    3.6 35b a3b q4 un · Agent 详情 · image-gen-lab · 出处：Cherry <code>agent</code> / <code>assistant</code> / <code>agent_session_message</code> / <code>ai_usage_record</code><br>
+    <a href="local-pc.html#agent">← 回本机 Agent 节</a> · <a href="local-pc.html#functions">功能总览</a> · <a href="index.html">设备总览</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

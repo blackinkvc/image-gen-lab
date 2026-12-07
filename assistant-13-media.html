@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>13 本地媒体管家 · 助手 · image-gen-lab</title>
+<meta name="description" content="13 本地媒体管家：1878 字最长指令，四分支媒体归档，绑素材目录与白名单，17 次调用。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><a href="local-pc.html#assistants">助手</a><span class="sep">/</span><span>13 本地媒体管家</span></p>
+  <p class="kicker">Assistant detail / Cherry 助手</p>
+  <h1>13 本地媒体管家 <span class="badge warn">用过 17 次</span></h1>
+  <p class="lede">指令最长（1878 字）却跑在最小模型之一（4B）上，这是本机最典型的一组错配。</p>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>配置与状态</h2></div>
+      <p>取自 Cherry <code>assistant</code> 表与用量记录。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>载体</dt><dd>Cherry Studio 助手（不是 Agent）</dd></div>
+      <div><dt>模型</dt><dd><code>qwen3.5-4b-aggressive</code></dd></div>
+      <div><dt>指令</dt><dd>1878 字（全机最长）</dd></div>
+      <div><dt>绑定 MCP</dt><dd>无</dd></div>
+      <div><dt>模型调用</dt><dd>17 次</dd></div>
+      <div><dt>最后使用</dt><dd>11-06</dd></div>
+      <div><dt>创建</dt><dd>11-05</dd></div>
+      <div><dt>状态</dt><dd><span class="warn">提示词比模型长</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="section-head">
+      <div><span class="section-num">02 / Scope</span><h2>能做什么</h2></div>
+      <p>四分支设计，和知识采集员是同一套骨架。</p>
+    </div>
+    <ul class="rule-list">
+        <li>A 影视检索：查影片信息 / 演职员 / 海报 → <code>fetch_metadata</code>（TMDB 等白名单源）。</li>
+        <li>B 图片识别：本地 OCR / 场景物品识别 / 客观描述 → <code>vision_analyze</code>（图须在素材根目录内）。</li>
+        <li>C 本地整理：扫描、分类、归档 → <code>list_dir</code> / <code>read_text_file</code> / filesystem 工具。</li>
+        <li>D 保存落盘：海报 / 图片入库，全部经白名单硬校验，不绕、不改 URL。</li>
+        <li>所有落盘动作经白名单服务器硬校验，Agent 没有任何绕过手段。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="section-head">
+      <div><span class="section-num">03 / Evidence</span><h2>实测与证据</h2></div>
+      <p>17 次调用，1 个会话，11-06。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项</th><th>值</th></tr></thead>
+        <tbody>
+          <tr><td>模型调用</td><td>17</td></tr>
+          <tr><td>会话（topic）</td><td>1</td></tr>
+          <tr><td>最后使用</td><td>11-06</td></tr>
+          <tr><td>模型</td><td>qwen3.5-4b-aggressive（4B）</td></tr>
+          <tr><td>指令长度</td><td>1878 字 —— 全机助手最长</td></tr>
+          <tr><td>绑定</td><td>filesystem · 素材目录、白名单下载 · 硬闸</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">17 次调用跑完四分支中的一部分；4B + 1878 字指令 + 25 工具，这个组合的失败率不会低。</p>
+  </section>
+
+  <section class="section" id="cases">
+    <div class="section-head">
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <p>把长指令压在 4B 上是本机最值得改的一处配置。</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">坑</span><span class="meta">11-06</span></div>
+        <h3>1878 字指令 + 4B + 25 工具</h3>
+        <p>4B 的指令遵循能力撑不住四分支判断：先判 A/B/C/D，再选 6–8 个工具中的几个。</p>
+        <p>同一份骨架放在 30B（知识采集员）上，才有跑通的可能。</p>
+        <p>换模型比改指令更划算：指令已经写好了。</p>
+        <div class="tags"><span class="tag">4B</span><span class="tag">长指令</span><span class="tag">错配</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">案例</span><span class="meta">—</span></div>
+        <h3>「图片识别交给工具背后的本地模型」</h3>
+        <p>指令明确：本体是本地小模型，图片识别与内容复述由 MCP 工具背后的模型完成。</p>
+        <p>这是正确的分工 —— 4B 不该自己看图，它只负责编排。</p>
+        <p>同理适用于所有多模态任务：小模型做路由，大模型做识别。</p>
+        <div class="tags"><span class="tag">分工</span><span class="tag">路由</span><span class="tag">工具</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">坑</span><span class="meta">—</span></div>
+        <h3>DM 分支依赖 API key</h3>
+        <p>A 分支的 TMDB 检索需要用户提供 API key，缺 key 直接不可用。</p>
+        <p>这类外部依赖应在页面标清「前置条件」，而不是等失败才发现。</p>
+        <div class="tags"><span class="tag">API key</span><span class="tag">前置条件</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <p>没有数据就留空。</p>
+    </div>
+    <div class="grid">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>换 30B 再测</h3>
+        <p>指令不动，只把模型换成 30B，看四分支判断是否稳定。</p>
+      </div>
+      <div class="empty">
+        <span class="empty-mark">TODO 02</span>
+        <h3>TMDB key 未配</h3>
+        <p>A 分支目前等于不可用。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    13 本地媒体管家 · 助手详情 · image-gen-lab · 出处：Cherry <code>assistant</code> 表与 <code>ai_usage_record</code><br>
+    <a href="local-pc.html#assistants">← 回助手列表</a> · <a href="local-pc.html#agent">Agent</a> · <a href="index.html">设备总览</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

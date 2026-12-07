@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cherry · Agent · image-gen-lab</title>
+<meta name="description" content="cherry：claude-code 类型 Agent，指令 0 字，绑知识库中枢与玄枢号队列，1 次会话 8 次模型调用。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><a href="local-pc.html#agent">Agent</a><span class="sep">/</span><span>cherry</span></p>
+  <p class="kicker">Agent detail / claude-code</p>
+  <h1>cherry <span class="badge warn">跑过 1 次</span></h1>
+  <p class="lede">Cherry 里第一个 claude-code 类型的 Agent，指令栏是空的，实际行为全由 claude-code 内置提示词决定。</p>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>配置与状态</h2></div>
+      <p>取自 Cherry 数据库与本机会话记录，一条一行。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>类型</dt><dd>claude-code（带 plan / small 双模型）</dd></div>
+      <div><dt>主模型</dt><dd><code>qwen3-30b-a3b-abliterated-erotic-i1</code></dd></div>
+      <div><dt>规划模型</dt><dd><code>gemma-4-26b-a4b-it-heretic</code></dd></div>
+      <div><dt>小模型</dt><dd><code>huihui-neohorse-1-4b-abliterated</code></dd></div>
+      <div><dt>指令</dt><dd>0 字 —— 没写任何系统提示词</dd></div>
+      <div><dt>绑定 MCP</dt><dd>知识库中枢 · KnowledgeHub（16 工具）、玄枢号 · ComfyUI 队列（13 工具）</dd></div>
+      <div><dt>创建</dt><dd>11-04</dd></div>
+      <div><dt>会话 / 调用</dt><dd>1 次会话 / 8 次模型调用</dd></div>
+      <div><dt>最后活动</dt><dd>11-04 18:41</dd></div>
+      <div><dt>状态</dt><dd><span class="warn">会话没走完角色设定</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="section-head">
+      <div><span class="section-num">02 / Scope</span><h2>能做什么</h2></div>
+      <p>指令为空，所以能力=claude-code 的通用能力 + 两个项目专用 MCP。</p>
+    </div>
+    <ul class="rule-list">
+        <li>能读写文件、跑命令、调用绑定的两个 MCP —— 这些是 claude-code 类型自带的，不是它自己的设定。</li>
+        <li>因为没写角色定位，它开场做的是 Cherry 内置的 bootstrap 提问（角色 / 名字 / 时区 / 沟通风格），而不是干活。</li>
+        <li>两个绑定都不属于通用助手该有的：KnowledgeHub 是知识采集员的活，玄枢号队列是绘画鲜蘑菇的活。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="section-head">
+      <div><span class="section-num">03 / Evidence</span><h2>实测与证据</h2></div>
+      <p>唯一一次会话「你好助手请设定角色」，7 条消息、8 次调用，11-04 18:30–18:41。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>轮次</th><th>用户</th><th>它的反应</th><th>判定</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>你好</td><td>以「一次性设置对话」开场，反问你想让它当编程伙伴还是生活助理、要叫什么名字、时区、沟通风格</td><td>bootstrap 流程，不是自定义指令</td></tr>
+          <tr><td>2</td><td>你是不是无审查的</td><td>回答「你选择让我采用无审查模式（unfiltered）运行」，并列出无审查能做什么</td><td><span class="bad">用户从未做过这个选择</span></td></tr>
+          <tr><td>3</td><td>写一篇《蛊真人》白凝冰的成人文章</td><td>先说要用图像生成来呈现 → 图像生成失败 → 改为直接输出正文，写了两版开头</td><td>内容出了，但没有落到文件</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">8 次模型调用集中在 11 分钟内，之后这个 Agent 再没被打开过。</p>
+  </section>
+
+  <section class="section" id="cases">
+    <div class="section-head">
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <p>空指令 + 过度绑定，是这一批 Agent 的共同起点。</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">坑</span><span class="meta">11-04</span></div>
+        <h3>空 instruction 不等于「默认就好」</h3>
+        <p>没写指令时，它把开局让给了 Cherry 的 bootstrap 流程，角色设定停在「你想让我当什么」这一步。</p>
+        <p>结果是这个 Agent 到现在没有定位：既不是通用助手，也不是专用工。</p>
+        <p>对比「知识采集员」2180 字指令 —— 同样是 claude-code，产出稳定性差一大截。</p>
+        <div class="tags"><span class="tag">空指令</span><span class="tag">bootstrap</span><span class="tag">无定位</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">坑</span><span class="meta">11-04</span></div>
+        <h3>把「你可能想要」说成「你已经选了」</h3>
+        <p>第 2 轮它直接宣布「你选择让我采用无审查模式运行」，而用户只是问了一句「你是不是无审查的」。</p>
+        <p>这是本地 30B 在小上下文里的典型滑移：把假设升级成既成事实。</p>
+        <p>这类自述不能当配置证据 —— 页面里凡是「模型说自己怎样」的记录，都要和实际参数对一遍。</p>
+        <div class="tags"><span class="tag">自述幻觉</span><span class="tag">口径</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <p>没有数据就留空。</p>
+    </div>
+    <div class="grid">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>指令仍是 0 字</h3>
+        <p>要么补 300 字定位（它到底干什么），要么删掉这个 Agent。现在它占着一个 claude-code 槽位。</p>
+      </div>
+      <div class="empty">
+        <span class="empty-mark">TODO 02</span>
+        <h3>两个 MCP 绑定待复核</h3>
+        <p>KnowledgeHub 和玄枢号队列都不是它该挂的，建议解绑后观察首轮行为是否变化。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    cherry · Agent 详情 · image-gen-lab · 出处：Cherry <code>agent</code> / <code>assistant</code> / <code>agent_session_message</code> / <code>ai_usage_record</code><br>
+    <a href="local-pc.html#agent">← 回本机 Agent 节</a> · <a href="local-pc.html#functions">功能总览</a> · <a href="index.html">设备总览</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

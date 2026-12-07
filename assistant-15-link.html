@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>15 链接助手｜aitrack投料 · 助手 · image-gen-lab</title>
+<meta name="description" content="15 链接助手：857 字，URL → 中文资料卡 → aitrack 投料区，12-05 新建，0 调用。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><a href="local-pc.html#assistants">助手</a><span class="sep">/</span><span>15 链接助手｜aitrack投料</span></p>
+  <p class="kicker">Assistant detail / Cherry 助手</p>
+  <h1>15 链接助手｜aitrack投料 <span class="badge warn">新建未跑</span></h1>
+  <p class="lede">给一个 URL，产出一张可入库的中文资料卡 —— ai-track 投料区的入口之一。</p>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>配置与状态</h2></div>
+      <p>取自 Cherry <code>assistant</code> 表与用量记录。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>载体</dt><dd>Cherry Studio 助手（不是 Agent）</dd></div>
+      <div><dt>模型</dt><dd><code>qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive</code></dd></div>
+      <div><dt>指令</dt><dd>857 字</dd></div>
+      <div><dt>绑定 MCP</dt><dd>无</dd></div>
+      <div><dt>模型调用</dt><dd>0 次</dd></div>
+      <div><dt>最后使用</dt><dd>—</dd></div>
+      <div><dt>创建</dt><dd>11-05</dd></div>
+      <div><dt>状态</dt><dd><span class="warn">12-05 新建，待试跑</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="section-head">
+      <div><span class="section-num">02 / Scope</span><h2>能做什么</h2></div>
+      <p>三步流程，核心是「不许凭记忆编造页面内容」。</p>
+    </div>
+    <ul class="rule-list">
+        <li>先 <code>aitrack_boards</code> 拿合法板块与 tag 词表，后面定板块打标从这里选。</li>
+        <li><code>fetch_webpage</code> 抓正文；抓不到或是聚合/跳转页，就用 <code>web_search</code> 搜「标题 + site:官方域名」找回一手源。</li>
+        <li>加工成固定结构的资料卡：来源句 → 一句话结论 → 关键要点 3–6 条（带数字/名称/时间）→ 口径与边界。</li>
+        <li>写入走 <code>aitrack_write</code>，绑白名单硬闸控制外部抓取。</li>
+        <li>不许凭记忆编造页面内容 —— 联网与写入必须走工具。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="section-head">
+      <div><span class="section-num">03 / Evidence</span><h2>实测与证据</h2></div>
+      <p>12-05 新建，尚无调用。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项</th><th>值</th></tr></thead>
+        <tbody>
+          <tr><td>模型调用</td><td>0</td></tr>
+          <tr><td>会话（topic）</td><td>0</td></tr>
+          <tr><td>创建</td><td>12-05</td></tr>
+          <tr><td>绑定</td><td>aitrack 投料 · 写入 + 白名单下载 · 硬闸</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">与 16 总结加工同批创建，是 ai-track 投料管道的两个入口：一个吃链接，一个吃粘贴文本。</p>
+  </section>
+
+  <section class="section" id="cases">
+    <div class="section-head">
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <p>与知识采集员 A 分支同构，但落到不同仓库。</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">案例</span><span class="meta">—</span></div>
+        <h3>两条投料管道对照</h3>
+        <p>知识采集员 A 分支 → <code>kb_ingest_url</code> → 统一知识库。</p>
+        <p>链接助手 → <code>aitrack_write</code> → ai-track 投料区（md 事实源）。</p>
+        <p>同一套「抓正文 → 交叉核验 → 固定结构 → 落盘」骨架，落点不同。</p>
+        <div class="tags"><span class="tag">同构</span><span class="tag">落点</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">坑</span><span class="meta">—</span></div>
+        <h3>0 调用：新助手常见状态</h3>
+        <p>12-05 新建的三个助手（15 部署记录、15 链接、16 总结）全部 0 调用。</p>
+        <p>新建即进列表，没有「试跑通过再启用」这一步。</p>
+        <p>结果是列表越来越长，可用的还是那几个。</p>
+        <div class="tags"><span class="tag">新建</span><span class="tag">未试跑</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <p>没有数据就留空。</p>
+    </div>
+    <div class="grid">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>拿一个真实链接试跑</h3>
+        <p>验证 <code>aitrack_boards</code> → <code>fetch_webpage</code> → <code>aitrack_write</code> 三步是否串得起来。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    15 链接助手｜aitrack投料 · 助手详情 · image-gen-lab · 出处：Cherry <code>assistant</code> 表与 <code>ai_usage_record</code><br>
+    <a href="local-pc.html#assistants">← 回助手列表</a> · <a href="local-pc.html#agent">Agent</a> · <a href="index.html">设备总览</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

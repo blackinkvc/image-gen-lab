@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>14 联网调研｜资料管家 · 助手 · image-gen-lab</title>
+<meta name="description" content="14 联网调研资料管家：882 字，判题-双语检索-抓正文-交叉核验，27 次调用，最后使用 12-06。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><a href="local-pc.html#assistants">助手</a><span class="sep">/</span><span>14 联网调研｜资料管家</span></p>
+  <p class="kicker">Assistant detail / Cherry 助手</p>
+  <h1>14 联网调研｜资料管家 <span class="badge ok">在用</span></h1>
+  <p class="lede">22 个助手里面最后一个还在动的：27 次调用，最后一次就在今天 —— 也是唯一绑了 KnowledgeHub 的助手。</p>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>配置与状态</h2></div>
+      <p>取自 Cherry <code>assistant</code> 表与用量记录。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>载体</dt><dd>Cherry Studio 助手（不是 Agent）</dd></div>
+      <div><dt>模型</dt><dd><code>qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive</code></dd></div>
+      <div><dt>指令</dt><dd>882 字</dd></div>
+      <div><dt>绑定 MCP</dt><dd>无</dd></div>
+      <div><dt>模型调用</dt><dd>27 次</dd></div>
+      <div><dt>最后使用</dt><dd>12-06</dd></div>
+      <div><dt>创建</dt><dd>11-05</dd></div>
+      <div><dt>状态</dt><dd><span class="ok">活跃，最新一次今天</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="section-head">
+      <div><span class="section-num">02 / Scope</span><h2>能做什么</h2></div>
+      <p>它的工作流把「联网」拆成了可检查的四步。</p>
+    </div>
+    <ul class="rule-list">
+        <li>先判题：最新进展 / 事实核查 / 资料汇总 / 对比评测，属于最新进展就必须联网。</li>
+        <li>检索：中文一轮 + 英文带年份一轮（如 <code>OpenAI news 2026 site:openai.com</code>），优先官方博客、文档、权威媒体、论文。</li>
+        <li>抓正文：<code>fetch_webpage</code> 逐篇读，至少交叉核验 2–3 个来源，聚合站要回溯原始出处。</li>
+        <li>整理：结构化总结，标明每个结论的来源与查证时间。</li>
+        <li>绑定：知识库中枢 · KnowledgeHub 与白名单下载 · 硬闸 —— 是本机唯一挂 KH 的助手。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="section-head">
+      <div><span class="section-num">03 / Evidence</span><h2>实测与证据</h2></div>
+      <p>27 次调用，1 个会话，活跃到 12-06。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项</th><th>值</th></tr></thead>
+        <tbody>
+          <tr><td>模型调用</td><td>27</td></tr>
+          <tr><td>会话（topic）</td><td>1</td></tr>
+          <tr><td>最后使用</td><td>12-06</td></tr>
+          <tr><td>绑定</td><td>KnowledgeHub（16 工具）+ 白名单（11 工具）</td></tr>
+          <tr><td>排名</td><td>助手第 3（11 小说下载 64、10 小说修改 41）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">它是 15/16 两个投料助手的前置环节：先调研，再把结论写进投料区。</p>
+  </section>
+
+  <section class="section" id="cases">
+    <div class="section-head">
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <p>「英文带年份再搜一轮」这条，是它比普通联网问答强的地方。</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">案例</span><span class="meta">—</span></div>
+        <h3>双语双轮检索</h3>
+        <p>中文泛词搜不到官方源，加英文关键词 + 当前年份 + <code>site:</code> 限定才命中。</p>
+        <p>这条规则能显著降低「看了三篇二手转述」的概率。</p>
+        <p>与知识采集员的「至少两个独立来源交叉核对」是同一原则。</p>
+        <div class="tags"><span class="tag">site:</span><span class="tag">年份</span><span class="tag">一手源</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">案例</span><span class="meta">—</span></div>
+        <h3>唯一挂 KnowledgeHub 的助手</h3>
+        <p>27 个工具（16 + 11）压在助手身上，比 Agent 侧的 Cherry 小助手更克制。</p>
+        <p>实测没出现工具错选，说明 35B + 27 工具是在可承受范围内的。</p>
+        <p>这是判断「工具数量上限」的一个参考点。</p>
+        <div class="tags"><span class="tag">27 工具</span><span class="tag">错选率</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">坑</span><span class="meta">—</span></div>
+        <h3>会话只有 1 个，无法看复用</h3>
+        <p>27 次调用全在一个 topic 里，说明是一次长任务而不是多次短用。</p>
+        <p>要评估它做日常调研的稳定性，需要更多独立会话。</p>
+        <div class="tags"><span class="tag">样本单一</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <p>没有数据就留空。</p>
+    </div>
+    <div class="grid">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>补多个独立会话</h3>
+        <p>现在只有一次长任务，无法判断复用稳定性。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    14 联网调研｜资料管家 · 助手详情 · image-gen-lab · 出处：Cherry <code>assistant</code> 表与 <code>ai_usage_record</code><br>
+    <a href="local-pc.html#assistants">← 回助手列表</a> · <a href="local-pc.html#agent">Agent</a> · <a href="index.html">设备总览</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

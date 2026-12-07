@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>16 总结加工｜aitrack投料 · 助手 · image-gen-lab</title>
+<meta name="description" content="16 总结加工：718 字，粘贴文本 → 结构化资料卡 → aitrack 投料区，12-05 新建，0 调用。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><a href="local-pc.html#assistants">助手</a><span class="sep">/</span><span>16 总结加工｜aitrack投料</span></p>
+  <p class="kicker">Assistant detail / Cherry 助手</p>
+  <h1>16 总结加工｜aitrack投料 <span class="badge warn">新建未跑</span></h1>
+  <p class="lede">与链接助手配对的另一半：吃粘贴的文字、文件转出的文字、会议记录，产出同样结构的资料卡。</p>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>配置与状态</h2></div>
+      <p>取自 Cherry <code>assistant</code> 表与用量记录。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>载体</dt><dd>Cherry Studio 助手（不是 Agent）</dd></div>
+      <div><dt>模型</dt><dd><code>qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive</code></dd></div>
+      <div><dt>指令</dt><dd>718 字</dd></div>
+      <div><dt>绑定 MCP</dt><dd>无</dd></div>
+      <div><dt>模型调用</dt><dd>0 次</dd></div>
+      <div><dt>最后使用</dt><dd>—</dd></div>
+      <div><dt>创建</dt><dd>11-05</dd></div>
+      <div><dt>状态</dt><dd><span class="warn">12-05 新建，待试跑</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="section-head">
+      <div><span class="section-num">02 / Scope</span><h2>能做什么</h2></div>
+      <p>它的关键是「不改动原始事实、不新增没给的信息」。</p>
+    </div>
+    <ul class="rule-list">
+        <li>先 <code>aitrack_boards</code> 拿板块与 tag 词表。</li>
+        <li>判断输入形态：直接贴的文字 / 文件转出的文字 / 会议或聊天记录 / 一段观点，按模板加工。</li>
+        <li>资料卡结构固定：一句话结论 → 结构化要点 → 口径与边界 → 可跟进。</li>
+        <li>保留原文数字、专名、时间、口径；乱序的整理成有序，重复的去重但保留「重复出现」这个事实。</li>
+        <li>信息不全写「材料未给出」，绝不脑补。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="section-head">
+      <div><span class="section-num">03 / Evidence</span><h2>实测与证据</h2></div>
+      <p>12-05 新建，尚无调用。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项</th><th>值</th></tr></thead>
+        <tbody>
+          <tr><td>模型调用</td><td>0</td></tr>
+          <tr><td>会话（topic）</td><td>0</td></tr>
+          <tr><td>创建</td><td>12-05</td></tr>
+          <tr><td>绑定</td><td>aitrack 投料 · 写入</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">只绑了写入，没绑白名单 —— 因为它的输入是粘贴文本，不需要外部抓取。这个区分是对的。</p>
+  </section>
+
+  <section class="section" id="cases">
+    <div class="section-head">
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <p>两个投料助手的绑定差异，说明配置是有思考的。</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">案例</span><span class="meta">—</span></div>
+        <h3>按输入形态决定绑什么工具</h3>
+        <p>15 链接助手要吃 URL，所以绑白名单硬闸；16 总结加工只吃粘贴文本，不需要。</p>
+        <p>工具越少，小模型选错的机会越少。</p>
+        <p>这是本机少数「按需绑定」的例子，其余多是能挂就挂。</p>
+        <div class="tags"><span class="tag">按需绑定</span><span class="tag">最小工具</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">坑</span><span class="meta">—</span></div>
+        <h3>「重复出现」这个要求容易被忽略</h3>
+        <p>指令要求去重但保留「重复出现」这个事实 —— 多数模型会直接删掉重复项。</p>
+        <p>这条信息在调研里很值钱（重复出现 = 多来源提及）。</p>
+        <p>需要在实跑中检查它是否真的保留了。</p>
+        <div class="tags"><span class="tag">去重</span><span class="tag">重复即信号</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <p>没有数据就留空。</p>
+    </div>
+    <div class="grid">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>试跑一次会议记录</h3>
+        <p>用一段真实会议记录，检查「口径与边界」是否真的区分了事实与推测。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    16 总结加工｜aitrack投料 · 助手详情 · image-gen-lab · 出处：Cherry <code>assistant</code> 表与 <code>ai_usage_record</code><br>
+    <a href="local-pc.html#assistants">← 回助手列表</a> · <a href="local-pc.html#agent">Agent</a> · <a href="index.html">设备总览</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>产品反馈 · Agent · image-gen-lab</title>
+<meta name="description" content="产品反馈：claude-code 类型空壳 Agent，1 条空消息、0 次模型调用，挂 KnowledgeHub 与玄枢号队列。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><a href="local-pc.html#agent">Agent</a><span class="sep">/</span><span>产品反馈</span></p>
+  <p class="kicker">Agent detail / claude-code</p>
+  <h1>产品反馈 <span class="badge bad">空壳</span></h1>
+  <p class="lede">建了、绑了、没打开过。唯一一条会话连标题都是空的。</p>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>配置与状态</h2></div>
+      <p>取自 Cherry 数据库与本机会话记录，一条一行。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>类型</dt><dd>claude-code</dd></div>
+      <div><dt>主模型</dt><dd><code>qwen3-30b-a3b-abliterated-erotic-i1</code></dd></div>
+      <div><dt>规划模型</dt><dd><code>gemma-4-26b-a4b-it-heretic</code></dd></div>
+      <div><dt>小模型</dt><dd><code>huihui-neohorse-1-4b-abliterated</code></dd></div>
+      <div><dt>指令</dt><dd>0 字</dd></div>
+      <div><dt>绑定 MCP</dt><dd>知识库中枢 · KnowledgeHub、玄枢号 · ComfyUI 队列</dd></div>
+      <div><dt>会话</dt><dd>1 次，标题为空</dd></div>
+      <div><dt>模型调用</dt><dd>0 次</dd></div>
+      <div><dt>状态</dt><dd><span class="bad">从未产生调用</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="section-head">
+      <div><span class="section-num">02 / Scope</span><h2>能做什么</h2></div>
+      <p>名义上是「收集产品反馈」，实际没有任何指令告诉它收什么、写到哪。</p>
+    </div>
+    <ul class="rule-list">
+        <li>没有指令、没有知识库、没有写文件的目标路径 —— 即便打开，它也只能在对话框里聊天。</li>
+        <li>它和「Cherry 小助手」的配置逐项相同（同三模型、同两个 MCP），区别只是名字。</li>
+        <li>真正在做反馈整理的是 WorkBuddy 侧与本仓的投料区，不是这个 Agent。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="section-head">
+      <div><span class="section-num">03 / Evidence</span><h2>实测与证据</h2></div>
+      <p>只有一条 root 消息，没有任何用户输入或模型输出。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项</th><th>值</th></tr></thead>
+        <tbody>
+          <tr><td>会话数</td><td>1</td></tr>
+          <tr><td>消息数</td><td>1（root，内容为空）</td></tr>
+          <tr><td>模型调用</td><td>0</td></tr>
+          <tr><td>首次/最后活动</td><td>11-06 16:36（创建即结束）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">数据库里 agent_session 有记录、agent_session_message 只有一条空 root —— 打开过窗口但没发过一句话。</p>
+  </section>
+
+  <section class="section" id="cases">
+    <div class="section-head">
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <p>这一类「同名占位」是 Agent 列表里最容易被忽略的噪音。</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">坑</span><span class="meta">11-06</span></div>
+        <h3>三个同名同配的 Agent 抢同一批工具</h3>
+        <p>cherry、Cherry 小助手、产品反馈三者的模型三元组完全一致，MCP 绑定也一致（后两者）。</p>
+        <p>它们合计贡献了 50 次模型调用，其中 42 次来自唯一真正用过的那个。</p>
+        <p>工具列表被重复注册三次，选中哪个 Agent 变成纯看名字。</p>
+        <div class="tags"><span class="tag">重复配置</span><span class="tag">工具重复注册</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <p>没有数据就留空。</p>
+    </div>
+    <div class="grid">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>删除或明确职责</h3>
+        <p>留着只会让 Agent 列表更难选。若要保留，补一段「反馈条目写到哪个文件」的指令。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    产品反馈 · Agent 详情 · image-gen-lab · 出处：Cherry <code>agent</code> / <code>assistant</code> / <code>agent_session_message</code> / <code>ai_usage_record</code><br>
+    <a href="local-pc.html#agent">← 回本机 Agent 节</a> · <a href="local-pc.html#functions">功能总览</a> · <a href="index.html">设备总览</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

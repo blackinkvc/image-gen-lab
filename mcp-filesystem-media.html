@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>通用文件读写 · 本机 · image-gen-lab</title>
+<meta name="description" content="filesystem-media MCP：14 个工具，本机媒体与文件访问。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><span>通用文件读写</span></p>
+  <p class="kicker">MCP detail / filesystem-media</p>
+  <h1>通用文件读写 <span class="badge ok">在用</span></h1>
+  <p class="lede">本机媒体与文件访问的基础 MCP，14 个工具。项目文件、图片、视频的读取都走它。</p>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>配置与状态</h2></div>
+      <p>一条一行，缺的地方留空，不写推断值。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>载体</dt><dd>filesystem-media MCP</dd></div>
+      <div><dt>工具数</dt><dd>14</dd></div>
+      <div><dt>用途</dt><dd>读写项目文件、访问本机图片与视频</dd></div>
+      <div><dt>状态</dt><dd><span class="ok">握手通过</span></dd></div>
+      <div><dt>授权范围</dt><dd>未逐条记录</dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="section-head">
+      <div><span class="section-num">02 / Scope</span><h2>能做什么</h2></div>
+      <p>只有工具数被实测确认。</p>
+    </div>
+    <p>这套 MCP 报 14 个工具，覆盖文件读取、写入、目录浏览与媒体访问。具体工具名本页未逐条记录 ——
+    宁可不写，也不编一份看起来完整的清单。</p>
+    <p class="source">已知用途：项目源码读写、图片 / 视频素材访问、给其他 MCP 当文件层。</p>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="section-head">
+      <div><span class="section-num">03 / Evidence</span><h2>实测与证据</h2></div>
+      <p>只写跑过、看到的东西。</p>
+    </div>
+    <p class="source">工具链体检：stdio 握手成功，报 14 个工具。未做权限边界测试。</p>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <p>没有数据就留空。</p>
+    </div>
+    <div class="grid">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>可访问目录范围未记</h3>
+        <p>没跑过越界读取测试，不知道白名单边界在哪。</p>
+      </div>
+      <div class="empty">
+        <span class="empty-mark">TODO 02</span>
+        <h3>写权限未单独验证</h3>
+        <p>没测过写系统目录 / 只读文件时的报错形态。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    通用文件读写 · 本机 · image-gen-lab · 三级详情页 · 出处：<code>content/_deploy_inbox/</code> 的本机部署记录与本对话实测<br>
+    <a href="local-pc.html">← 回本机</a> · <a href="local-pc.html#functions">功能总览</a> · <a href="index.html">设备总览</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

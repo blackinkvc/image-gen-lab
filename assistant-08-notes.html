@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>08 速记｜摘要检索 · 助手 · image-gen-lab</title>
+<meta name="description" content="08 速记摘要：170 字，三段固定输出、300 字以内，0 调用，模型为 4B。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><a href="local-pc.html#assistants">助手</a><span class="sep">/</span><span>08 速记｜摘要检索</span></p>
+  <p class="kicker">Assistant detail / Cherry 助手</p>
+  <h1>08 速记｜摘要检索 <span class="badge warn">未跑过</span></h1>
+  <p class="lede">22 个助手里模型最小的一个：4B，配上「只做提炼」的 170 字指令。</p>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>配置与状态</h2></div>
+      <p>取自 Cherry <code>assistant</code> 表与用量记录。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>载体</dt><dd>Cherry Studio 助手（不是 Agent）</dd></div>
+      <div><dt>模型</dt><dd><code>huihui-neohorse-1-4b-abliterated</code></dd></div>
+      <div><dt>指令</dt><dd>170 字</dd></div>
+      <div><dt>绑定 MCP</dt><dd>无</dd></div>
+      <div><dt>模型调用</dt><dd>0 次</dd></div>
+      <div><dt>最后使用</dt><dd>—</dd></div>
+      <div><dt>创建</dt><dd>11-05</dd></div>
+      <div><dt>状态</dt><dd><span class="warn">模型太小，未验证</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="section-head">
+      <div><span class="section-num">02 / Scope</span><h2>能做什么</h2></div>
+      <p>输出格式被压成三段，长度上限 300 字。</p>
+    </div>
+    <ul class="rule-list">
+        <li>固定三段：核心要点（≤5 条）、可检索关键词（5–8 个，含中英文）、一句话结论。</li>
+        <li>总长 ≤300 字；保留原文数字、机构名、时间，不做推断补全。</li>
+        <li>输入是长文时，另给一份 100 字以内的压缩版。</li>
+        <li>不确定处标「原文未说明」，不润色改写原意。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="section-head">
+      <div><span class="section-num">03 / Evidence</span><h2>实测与证据</h2></div>
+      <p>没有调用记录。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项</th><th>值</th></tr></thead>
+        <tbody>
+          <tr><td>模型调用</td><td>0</td></tr>
+          <tr><td>会话（topic）</td><td>0</td></tr>
+          <tr><td>模型规格</td><td>4B（本机最小）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">4B 做「提炼 + 关键词」是合理的分工，但一次没验证过。</p>
+  </section>
+
+  <section class="section" id="cases">
+    <div class="section-head">
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <p>小模型 + 窄任务是本机省显存的正解，前提是真的窄。</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">案例</span><span class="meta">—</span></div>
+        <h3>4B 做摘要的正确定位</h3>
+        <p>摘要不需要长上下文推理，4B 够用，且几乎不占 UMA。</p>
+        <p>170 字指令 + 300 字上限，是这 22 个助手里最省显存的组合。</p>
+        <p>同类可参考：huihui-4b 在小任务上的 P50 首 token 明显快于 35B。</p>
+        <div class="tags"><span class="tag">4B</span><span class="tag">省显存</span><span class="tag">窄任务</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">坑</span><span class="meta">—</span></div>
+        <h3>0 调用等于没验证</h3>
+        <p>4B 的指令遵循能力弱，「三段 + 300 字 + 5–8 个关键词」有大概率跑不全。</p>
+        <p>建议先拿一篇 3000 字文章试，看它会不会漏掉「一句话结论」。</p>
+        <div class="tags"><span class="tag">指令遵循</span><span class="tag">未验证</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <p>没有数据就留空。</p>
+    </div>
+    <div class="grid">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>做一次最小测试</h3>
+        <p>3000 字文章 → 看三段是否齐全、关键词是否 5–8 个。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    08 速记｜摘要检索 · 助手详情 · image-gen-lab · 出处：Cherry <code>assistant</code> 表与 <code>ai_usage_record</code><br>
+    <a href="local-pc.html#assistants">← 回助手列表</a> · <a href="local-pc.html#agent">Agent</a> · <a href="index.html">设备总览</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

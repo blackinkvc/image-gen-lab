@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>本地模型测试 · 模型口径 · image-gen-lab</title>
+<meta name="description" content="按模型读本机本地模型：每个模型一段，写清它是什么、在本机干什么活、MMLU / GSM8K / ARC-C 各得多少、每题花多少时间、什么场景用、什么场景别用。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><span>本地模型测试</span></p>
+  <p class="kicker">Model reports / 以模型为单位</p>
+  <h1>本地模型测试 <span class="badge ok">5 个跑完三项</span> <span class="badge neutral">3 类测不了</span></h1>
+  <p class="lede">同一台机器、同一批题、同一套 prompt。这一页不按「测试」切，按<b>模型</b>切：每个模型一段，
+  写清它是什么规格、在这台机器上干什么活、三项基准各拿多少、每题烧多少时间、什么时候该用它、什么时候别碰它。</p>
+
+  <div class="marker">
+    <b>与跑分页的分工</b>　<a href="benchmarks.html">标准跑分实测</a> 按基准组织，讲「这三个测试怎么跑、分数怎么读、和榜单差在哪」；
+    本页按模型组织，讲「这五个模型各自值不值」。两页共用同一批数据，题号与耗时完全一致。
+  </div>
+
+  <section class="section" id="caliber">
+    <div class="section-head">
+      <div><span class="section-num">01 / Caliber</span><h2>一个模型的成绩怎么算</h2></div>
+      <p>四个维度，缺一个就会把模型用错地方。</p>
+    </div>
+    <div class="caliber">
+      <div><h4>知识宽度</h4><p>MMLU 5-shot，57 科各抽 2 题共 <b>114 题</b>。答对多少就是多少，不看解释。</p></div>
+      <div><h4>多步算术</h4><p>GSM8K 8-shot CoT，<b>60 题</b>。抽 <code>####</code> 后的数字比数值，不比对错措辞。</p></div>
+      <div><h4>科学推理</h4><p>ARC-Challenge 25-shot，<b>100 题</b>。选项常有似是而非的干扰项。</p></div>
+      <div><h4>代价</h4><p>三项全部题目的墙钟时间，含 prefill；再除以 274 题得<b>单题均耗</b>。分数高但每题 10 秒的模型，不适合做交互。</p></div>
+    </div>
+    <p class="source">推理走 LM Studio <code>/v1/completions</code> 原始续写，温度 0、<code>top_p=1</code>、<code>seed=42</code>；
+    唯一例外是 Qwen3.5-27B 的 GSM8K 预填了思考结束标记（否则 320 token 全被 thinking 吃光）。分数只在本页口径内可比。</p>
+  </section>
+
+  <section class="section" id="table">
+    <div class="section-head">
+      <div><span class="section-num">02 / Table</span><h2>五个模型，一张表</h2></div>
+      <p>按三项均分排序，先扫一眼，再看细节。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>模型 / 结构</th>
+            <th class="num">MMLU</th>
+            <th class="num">GSM8K</th>
+            <th class="num">ARC-C</th>
+            <th class="num">均分</th>
+            <th class="num">单题均耗</th>
+            <th>本机定位</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="top1">
+            <td><span class="rank">1</span> Qwen3.5-27B<span class="sub">27B dense · Q4_K_M · 40k ctx</span></td>
+            <td class="num ok">89.5</td><td class="num ok">96.7</td><td class="num ok">94.0</td>
+            <td class="num score hi">93.4</td><td class="num">10.5 s</td>
+            <td>研报复核、看板巡检——要「不出错」的活</td>
+          </tr>
+          <tr>
+            <td><span class="rank">2</span> Qwen3-30B-A3B abliterated<span class="sub">30B MoE / 3B 激活 · Q4_K_S · 32k ctx</span></td>
+            <td class="num ok">82.5</td><td class="num ok">91.7</td><td class="num ok">89.0</td>
+            <td class="num score hi">87.7</td><td class="num">2.4 s</td>
+            <td>通用对话、单文件网页与脚本</td>
+          </tr>
+          <tr>
+            <td><span class="rank">3</span> Qwen3-8B<span class="sub">8B dense · Q4_K_M</span></td>
+            <td class="num ok">83.3</td><td class="num ok">90.0</td><td class="num ok">89.0</td>
+            <td class="num score hi">87.4</td><td class="num">2.6 s</td>
+            <td>同尺寸 dense 的基线对照</td>
+          </tr>
+          <tr>
+            <td><span class="rank">4</span> Qwen3.5-4B<span class="sub">4B dense · Q4_K_M · 8k–256k 三档</span></td>
+            <td class="num warn">73.7</td><td class="num warn">70.0</td><td class="num ok">88.0</td>
+            <td class="num score mid">77.2</td><td class="num">2.0 s</td>
+            <td>快速问答、媒体管家、转写</td>
+          </tr>
+          <tr>
+            <td><span class="rank">5</span> Gemma 4 26B-A4B heretic<span class="sub">26B MoE / 4B 激活 · Q4_K_M · 32k ctx</span></td>
+            <td class="num warn">61.4</td><td class="num warn">61.7</td><td class="num bad">50.0</td>
+            <td class="num score lo">57.7</td><td class="num">3.5 s</td>
+            <td>生图提示词、绘画 agent 规划</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--green)"></i>≥ 80%</span>
+      <span><i style="background:var(--amber)"></i>60–80%</span>
+      <span><i style="background:var(--red)"></i>&lt; 60%</span>
+      <span>单题均耗 = 三项总墙钟 ÷ 274 题，含 prefill</span>
+    </div>
+  </section>
+
+  <section class="section" id="models">
+    <div class="section-head">
+      <div><span class="section-num">03 / Models</span><h2>一个一个看</h2></div>
+      <p>每段都是这个模型自己的账：规格、分数、代价、该用在哪。</p>
+    </div>
+
+    <article class="model lead" id="m27b">
+      <div class="model-head">
+        <div>
+          <h3>Qwen3.5-27B</h3>
+          <p class="model-sub">27B dense · Q4_K_M · 40960 ctx · 三项 48 min</p>
+        </div>
+        <div class="model-score"><b>93.4</b><span>三项均分</span></div>
+      </div>
+      <div class="model-bars">
+        <div class="model-bar"><span class="lab">MMLU</span><div class="bar-track"><div class="bar-fill green" style="width:89.5%"></div></div><span class="val">89.5%</span></div>
+        <div class="model-bar"><span class="lab">GSM8K</span><div class="bar-track"><div class="bar-fill green" style="width:96.7%"></div></div><span class="val">96.7%</span></div>
+        <div class="model-bar"><span class="lab">ARC-C</span><div class="bar-track"><div class="bar-fill green" style="width:94.0%"></div></div><span class="val">94.0%</span></div>
+      </div>
+      <dl class="kv" style="margin-top:14px">
+        <div><dt>答题明细</dt><dd>MMLU 102/114 · GSM8K 58/60 · ARC-C 94/100</dd></div>
+        <div><dt>单题均耗</dt><dd>10.5 s（三项共 48 分钟，本机最慢的一档）</dd></div>
+        <div><dt>本机角色</dt><dd>研报复核、任务看板巡检：要求结论站得住的场合</dd></div>
+        <div><dt>已知代价</dt><dd>GSM8K 若不预填思考结束标记，会把 max_tokens 全烧在 <code>&lt;think&gt;</code> 里，答不出来</dd></div>
+      </dl>
+      <div class="model-notes">
+        <p><b>读法</b>　三项全绿，GSM8K 96.7% 是这批模型里唯一逼近满分的数字——多步算术基本不犯错。</p>
+        <p class="use"><b>该用它</b>：一次要对的终稿、跨文档核对、需要解释链完整的结论。<b>别用它</b>：高频小问答、批量改写——每题 10 秒，交互会明显卡。</p>
+      </div>
+    </article>
+
+    <article class="model" id="m30b">
+      <div class="model-head">
+        <div>
+          <h3>Qwen3-30B-A3B abliterated</h3>
+          <p class="model-sub">30B MoE / 3B 激活 · Q4_K_S · 32768 ctx · 三项 11 min</p>
+        </div>
+        <div class="model-score"><b>87.7</b><span>三项均分</span></div>
+      </div>
+      <div class="model-bars">
+        <div class="model-bar"><span class="lab">MMLU</span><div class="bar-track"><div class="bar-fill green" style="width:82.5%"></div></div><span class="val">82.5%</span></div>
+        <div class="model-bar"><span class="lab">GSM8K</span><div class="bar-track"><div class="bar-fill green" style="width:91.7%"></div></div><span class="val">91.7%</span></div>
+        <div class="model-bar"><span class="lab">ARC-C</span><div class="bar-track"><div class="bar-fill green" style="width:89.0%"></div></div><span class="val">89.0%</span></div>
+      </div>
+      <dl class="kv" style="margin-top:14px">
+        <div><dt>答题明细</dt><dd>MMLU 94/114 · GSM8K 55/60 · ARC-C 89/100</dd></div>
+        <div><dt>单题均耗</dt><dd>2.4 s（30B 里只激活 3B，速度接近 8B）</dd></div>
+        <div><dt>本机角色</dt><dd>通用对话、单文件网页与脚本</dd></div>
+        <div><dt>代价</dt><dd>abliterated 版本去掉了拒答，写代码时会更容易跑偏，需要自己把关</dd></div>
+      </dl>
+      <div class="model-notes">
+        <p><b>读法</b>　均分 87.7，与 8B 的 87.4 几乎持平，答对题数也只差 1–2 题。但它总参数 30B，知识面比 8B 宽，代价只是多占内存。</p>
+        <p class="use"><b>该用它</b>：既要知识面、又不接受 27B 那种速度的日常任务，尤其是长一点的通用对话。<b>别用它</b>：需要模型自觉拒绝的场合——它已经被调成不拒答了。</p>
+      </div>
+    </article>
+
+    <article class="model" id="m8b">
+      <div class="model-head">
+        <div>
+          <h3>Qwen3-8B</h3>
+          <p class="model-sub">8B dense · Q4_K_M · 三项 12 min</p>
+        </div>
+        <div class="model-score"><b>87.4</b><span>三项均分</span></div>
+      </div>
+      <div class="model-bars">
+        <div class="model-bar"><span class="lab">MMLU</span><div class="bar-track"><div class="bar-fill green" style="width:83.3%"></div></div><span class="val">83.3%</span></div>
+        <div class="model-bar"><span class="lab">GSM8K</span><div class="bar-track"><div class="bar-fill green" style="width:90.0%"></div></div><span class="val">90.0%</span></div>
+        <div class="model-bar"><span class="lab">ARC-C</span><div class="bar-track"><div class="bar-fill green" style="width:89.0%"></div></div><span class="val">89.0%</span></div>
+      </div>
+      <dl class="kv" style="margin-top:14px">
+        <div><dt>答题明细</dt><dd>MMLU 95/114 · GSM8K 54/60 · ARC-C 89/100</dd></div>
+        <div><dt>单题均耗</dt><dd>2.6 s</dd></div>
+        <div><dt>额外用途</dt><dd>本页的锚点模型：与 Intel auto-round 的 lm-eval 分数做过逐项对照</dd></div>
+        <div><dt>对照结果</dt><dd>比公开 lm-eval 口径高：MMLU +10.5、ARC-C +32.9（生成式 vs loglikelihood）</dd></div>
+      </dl>
+      <div class="model-notes">
+        <p><b>读法</b>　三项全绿，MMLU 甚至比 30B-A3B 高 0.8 个点；ARC-C 与它打平。8B 的性价比在这台机器上非常突出。</p>
+        <p class="use"><b>该用它</b>：日常主力、需要稳的通用任务、以及一切「不想为 27B 付 4 倍时间」的场合。<b>别用它</b>：需要长时间上下文推理的活（上下文档位小，长文会挤掉前文）。</p>
+      </div>
+    </article>
+
+    <article class="model" id="m4b">
+      <div class="model-head">
+        <div>
+          <h3>Qwen3.5-4B</h3>
+          <p class="model-sub">4B dense · Q4_K_M · 8192–262144 ctx 三档 · 三项 9 min</p>
+        </div>
+        <div class="model-score"><b class="mid">77.2</b><span>三项均分</span></div>
+      </div>
+      <div class="model-bars">
+        <div class="model-bar"><span class="lab">MMLU</span><div class="bar-track"><div class="bar-fill amber" style="width:73.7%"></div></div><span class="val">73.7%</span></div>
+        <div class="model-bar"><span class="lab">GSM8K</span><div class="bar-track"><div class="bar-fill amber" style="width:70.0%"></div></div><span class="val">70.0%</span></div>
+        <div class="model-bar"><span class="lab">ARC-C</span><div class="bar-track"><div class="bar-fill green" style="width:88.0%"></div></div><span class="val">88.0%</span></div>
+      </div>
+      <dl class="kv" style="margin-top:14px">
+        <div><dt>答题明细</dt><dd>MMLU 84/114 · GSM8K 42/60 · ARC-C 88/100</dd></div>
+        <div><dt>单题均耗</dt><dd>2.0 s（这批里最快）</dd></div>
+        <div><dt>本机角色</dt><dd>快速问答、媒体管家、转写</dd></div>
+        <div><dt>形态</dt><dd>4b / 4b-aggressive / 4b-heretic 三个变体，上下文从 8k 到 256k 分档</dd></div>
+      </dl>
+      <div class="model-notes">
+        <p><b>读法</b>　最反直觉的一行：ARC-C 88.0%，只比 8B 低 1 分；但 GSM8K 只有 70.0%，比 8B 掉 20 分。<b>会判断，不会算</b>。</p>
+        <p class="use"><b>该用它</b>：分类、抽取、格式转换、按规则判断、长上下文但要快的场合。<b>别用它</b>：多步计算、账目核对、需要链式推理的结论。</p>
+      </div>
+    </article>
+
+    <article class="model" id="gemma">
+      <div class="model-head">
+        <div>
+          <h3>Gemma 4 26B-A4B heretic</h3>
+          <p class="model-sub">26B MoE / 4B 激活 · Q4_K_M · 32768 ctx · 三项 16 min</p>
+        </div>
+        <div class="model-score"><b class="lo">57.7</b><span>三项均分</span></div>
+      </div>
+      <div class="model-bars">
+        <div class="model-bar"><span class="lab">MMLU</span><div class="bar-track"><div class="bar-fill amber" style="width:61.4%"></div></div><span class="val">61.4%</span></div>
+        <div class="model-bar"><span class="lab">GSM8K</span><div class="bar-track"><div class="bar-fill amber" style="width:61.7%"></div></div><span class="val">61.7%</span></div>
+        <div class="model-bar"><span class="lab">ARC-C</span><div class="bar-track"><div class="bar-fill red" style="width:50.0%"></div></div><span class="val">50.0%</span></div>
+      </div>
+      <dl class="kv" style="margin-top:14px">
+        <div><dt>答题明细</dt><dd>MMLU 70/114 · GSM8K 37/60 · ARC-C 50/100</dd></div>
+        <div><dt>单题均耗</dt><dd>3.5 s（4B 激活比 8B dense 还慢）</dd></div>
+        <div><dt>本机角色</dt><dd>生图提示词、绘画 agent 规划——不是知识问答</dd></div>
+        <div><dt>代价</dt><dd>ARC-C 50.0% 只比四选一瞎猜（25%）高一倍</dd></div>
+      </dl>
+      <div class="model-notes">
+        <p><b>读法</b>　三项垫底，但它在自己岗位上并不差：写提示词要的是语言风格与画面描述，不是科学推理。<b>分数低 ≠ 没用，只说明别拿它当知识库。</b></p>
+        <p class="use"><b>该用它</b>：提示词扩写、画面描述、风格改写。<b>别用它</b>：查事实、算数、做需要正确性的判断。</p>
+      </div>
+    </article>
+  </section>
+
+  <section class="section" id="untested">
+    <div class="section-head">
+      <div><span class="section-num">04 / Untested</span><h2>三类跑不了标准分的</h2></div>
+      <p>不是漏了，是这三类模型根本不产出「选择题答案」。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>模型</th><th>为什么跑不了</th><th>能确认的</th><th>去哪看</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>LLaDA-8B<span class="sub">LLaDA2-mini 16B</span></td>
+            <td>扩散语言模型，双向补全，不做自回归逐 token 续写；三项基准的评分全部依赖续写</td>
+            <td>本机 6 次调用，单条 38.6 s；用于结构化短答与 function-call</td>
+            <td><a href="local-pc.html#models">本机 · 大模型</a></td>
+          </tr>
+          <tr>
+            <td>BGE-M3<span class="sub">Nomic Embed v1.5</span></td>
+            <td>嵌入模型只输出 1024 维向量，没有「答对 / 答错」这个概念</td>
+            <td>走 <code>/v1/embeddings</code>，知识库检索在用；召回质量要看检索评测，不是选择题</td>
+            <td><a href="mcp-knowledge-hub.html">MCP · 知识库</a></td>
+          </tr>
+          <tr>
+            <td>Z-Image / SDXL<span class="sub">Krea 2 · MOSS · MiniMax H3</span></td>
+            <td>生图 / 生视频权重的指标是出图时间、显存峰值、能不能出图，不是文本基准</td>
+            <td>Turbo 8 步 29.2 s、峰值 22 GB；H3 五项 4 通过 1 否决</td>
+            <td><a href="comfyui-pipelines.html">七套管线</a> · <a href="minimax-h3.html">H3 实测</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pit">
+      <h3>别把「没测」写成「不行」</h3>
+      <p>这三类在页面上只写能确认的东西。嵌入模型与扩散模型都有各自的评测方式（检索召回、补全质量），只是不是 MMLU 这一套；
+      拿不到分数就留空，比硬套一个基准可信。</p>
+    </div>
+  </section>
+
+  <section class="section" id="reading">
+    <div class="section-head">
+      <div><span class="section-num">05 / Reading</span><h2>模型口径下的四条结论</h2></div>
+      <p>都能在 02 的表和 03 的明细里对上。</p>
+    </div>
+    <div class="grid">
+      <div class="card"><h3>参数翻 3.4 倍，MMLU 只多 6.2 分</h3><p>27B 的 MMLU 89.5% 对 8B 的 83.3%，差 6.2 个点；单题时间 10.5 s 对 2.6 s，差 4 倍。买的是「稳」，不是「碾压」。</p></div>
+      <div class="card"><h3>MoE 用 3B 激活打平 8B dense</h3><p>30B-A3B 均分 87.7 对 8B 的 87.4，单题 2.4 s 还略快。想在本机塞更大知识面又不想变慢，这是唯一走法。</p></div>
+      <div class="card"><h3>4B 会判断，不会算</h3><p>ARC-C 88.0% 只差 8B 1 分，GSM8K 70.0% 却掉 20 分。判断类任务能用 4B 省时间，算数类必须换 8B 以上。</p></div>
+      <div class="card"><h3>「去审查」的代价看激进度</h3><p>30B abliterated 的 ARC-C 与 8B 持平（89.0%），均分 87.7；Gemma 26B heretic 的 ARC-C 只剩 50.0%，均分 57.7。同样是改权重，一个还能当知识模型，一个只剩风格能力。</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="todo">
+    <div class="section-head">
+      <div><span class="section-num">06 / TODO</span><h2>还没做的</h2></div>
+      <p>写清楚缺什么，下次才知道补哪。</p>
+    </div>
+    <ul class="rule-list">
+      <li><b>其余模型没跑</b>　本机页 02.1 里登记了 21 个，这里只测了 5 个常用的；qwen3.6-35b、qwen3.5-35b 两个主力还没进这套口径。</li>
+      <li><b>没有方差</b>　温度 0 单次运行，没跑多次取均值，也没算置信区间（114 题大约 ±4.5%）。</li>
+      <li><b>量化档位没对比</b>　只测了各自的 Q4 档；Q6 / Q8 会不会补回那 6 分，没测。</li>
+      <li><b>上下文长度没进变量</b>　同一批题在 8k 与 256k 上下文下的表现差异，没测；长文任务的实际水位未知。</li>
+    </ul>
+  </section>
+
+  <footer>
+    本地模型测试 · 模型口径 · 5 个模型 / 274 题（每模型）· 数据与 <a href="benchmarks.html">标准跑分实测</a> 同源<br>
+    <a href="local-pc.html">← 回本机</a> · <a href="index.html">回设备总览</a>
+  </footer>
+
+</main>
+
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

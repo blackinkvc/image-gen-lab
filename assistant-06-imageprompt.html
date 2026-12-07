@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>06 生图｜提示词 · 助手 · image-gen-lab</title>
+<meta name="description" content="06 生图提示词：295 字，六段结构 + 中英对照 + 负面词，0 调用。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><a href="local-pc.html#assistants">助手</a><span class="sep">/</span><span>06 生图｜提示词</span></p>
+  <p class="kicker">Assistant detail / Cherry 助手</p>
+  <h1>06 生图｜提示词 <span class="badge warn">未跑过</span></h1>
+  <p class="lede">只出提示词、不生成图片的那一个 —— 与本机已有的生图 Agent 正好互补。</p>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>配置与状态</h2></div>
+      <p>取自 Cherry <code>assistant</code> 表与用量记录。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>载体</dt><dd>Cherry Studio 助手（不是 Agent）</dd></div>
+      <div><dt>模型</dt><dd><code>gemma-4-26b-a4b-it-heretic</code></dd></div>
+      <div><dt>指令</dt><dd>295 字</dd></div>
+      <div><dt>绑定 MCP</dt><dd>无</dd></div>
+      <div><dt>模型调用</dt><dd>0 次</dd></div>
+      <div><dt>最后使用</dt><dd>—</dd></div>
+      <div><dt>创建</dt><dd>11-05</dd></div>
+      <div><dt>状态</dt><dd><span class="warn">未验证</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="section-head">
+      <div><span class="section-num">02 / Scope</span><h2>能做什么</h2></div>
+      <p>它把提示词拆成六段，而不是堆形容词。</p>
+    </div>
+    <ul class="rule-list">
+        <li>按「主体 / 构图与视角 / 光线与色调 / 材质与细节 / 风格参照 / 画幅」六段组织，每段一行。</li>
+        <li>同时给英文版（FLUX / SDXL 用）与中文对照，另附 5–8 条负面提示词。</li>
+        <li>给参数建议：模型、尺寸、步数、CFG、种子策略。</li>
+        <li>先给 2 个不同方向的方案让用户选，选定再细化，不要一次给 10 个。</li>
+        <li>提示词 ≤80 词，明确不用「masterpiece, best quality」这类无效堆词。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="section-head">
+      <div><span class="section-num">03 / Evidence</span><h2>实测与证据</h2></div>
+      <p>没有调用记录。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项</th><th>值</th></tr></thead>
+        <tbody>
+          <tr><td>模型调用</td><td>0</td></tr>
+          <tr><td>会话（topic）</td><td>0</td></tr>
+          <tr><td>最后使用</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">0 调用，但它的「不用 masterpiece 堆词」这条与「绘画鲜蘑菇」的实际做法正好相反 —— 后者每次都带 mastery 前缀。</p>
+  </section>
+
+  <section class="section" id="cases">
+    <div class="section-head">
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <p>两条互补的路，目前只有一条在跑。</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">坑</span><span class="meta">—</span></div>
+        <h3>与本机生图 Agent 的提示词口径冲突</h3>
+        <p>06 说不要用 masterpiece / best quality 这类堆词；绘画鲜蘑菇的 795 字指令要求质量词开头。</p>
+        <p>两者都没错：SDXL 系吃堆词，Z-Image / FLUX 系不吃。</p>
+        <p>但本机现在只有一套口径在跑，另一套从没验证过。</p>
+        <div class="tags"><span class="tag">口径冲突</span><span class="tag">模型差异</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">案例</span><span class="meta">—</span></div>
+        <h3>六段结构可以搬进生图 Agent</h3>
+        <p>现在的生图 Agent 只要求「质量词 + 主体 + 场景」，缺构图、光线、画幅三段。</p>
+        <p>六段结构能让「再来一张」的差异可控 —— 改哪一段一目了然。</p>
+        <p>建议把这六段合并进绘画鲜蘑菇的指令。</p>
+        <div class="tags"><span class="tag">六段</span><span class="tag">可复现</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <p>没有数据就留空。</p>
+    </div>
+    <div class="grid">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>与生图 Agent 做 A/B</h3>
+        <p>同一需求分别用两套提示词生成，比较出图质量。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    06 生图｜提示词 · 助手详情 · image-gen-lab · 出处：Cherry <code>assistant</code> 表与 <code>ai_usage_record</code><br>
+    <a href="local-pc.html#assistants">← 回助手列表</a> · <a href="local-pc.html#agent">Agent</a> · <a href="index.html">设备总览</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

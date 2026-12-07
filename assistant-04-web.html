@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>04 网页开发｜单文件 · 助手 · image-gen-lab</title>
+<meta name="description" content="04 网页开发：259 字，要求单文件 HTML、CSS/JS 全内联、完整代码不省略，0 调用。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><a href="local-pc.html#assistants">助手</a><span class="sep">/</span><span>04 网页开发｜单文件</span></p>
+  <p class="kicker">Assistant detail / Cherry 助手</p>
+  <h1>04 网页开发｜单文件 <span class="badge warn">未跑过</span></h1>
+  <p class="lede">本仓这套静态站的规矩就是从这里来的：单文件、内联、双击能开。</p>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>配置与状态</h2></div>
+      <p>取自 Cherry <code>assistant</code> 表与用量记录。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>载体</dt><dd>Cherry Studio 助手（不是 Agent）</dd></div>
+      <div><dt>模型</dt><dd><code>qwen3-30b-a3b-abliterated-erotic-i1</code></dd></div>
+      <div><dt>指令</dt><dd>259 字</dd></div>
+      <div><dt>绑定 MCP</dt><dd>无</dd></div>
+      <div><dt>模型调用</dt><dd>0 次</dd></div>
+      <div><dt>最后使用</dt><dd>—</dd></div>
+      <div><dt>创建</dt><dd>11-05</dd></div>
+      <div><dt>状态</dt><dd><span class="warn">未验证</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="section-head">
+      <div><span class="section-num">02 / Scope</span><h2>能做什么</h2></div>
+      <p>五条约束，条条针对「AI 写网页只给片段」。</p>
+    </div>
+    <ul class="rule-list">
+        <li>输出完整 .html，CSS 与 JS 全部内联，不依赖 CDN / 构建工具 / 后端。</li>
+        <li>代码完整给出，不写「此处省略」、不用伪代码占位；界面文案中文。</li>
+        <li>结构：一句话实现思路 → 完整代码块 → 3 条本地验证步骤。</li>
+        <li>默认响应式、支持键盘操作、能用 localStorage 就别上后端。</li>
+        <li>用户要改时只给改动部分并说明替换位置，不重发整份。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="section-head">
+      <div><span class="section-num">03 / Evidence</span><h2>实测与证据</h2></div>
+      <p>没有调用记录。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项</th><th>值</th></tr></thead>
+        <tbody>
+          <tr><td>模型调用</td><td>0</td></tr>
+          <tr><td>会话（topic）</td><td>0</td></tr>
+          <tr><td>最后使用</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">0 调用，但这套规则确实被用了 —— 由本会话的 WorkBuddy 侧直接执行，没走这个助手。</p>
+  </section>
+
+  <section class="section" id="cases">
+    <div class="section-head">
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <p>规则好用，但执行位置不在它身上。</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">坑</span><span class="meta">—</span></div>
+        <h3>规则被借用，助手本身空转</h3>
+        <p>image-gen-lab 16 个页面全部是单文件 + 内联 CSS（共用一份 assets/site.css），完全符合这份指令。</p>
+        <p>但这些页面是本会话直接写的，没有一次经过「04 网页开发」。</p>
+        <p>助手与实操脱节，是这 22 个助手的通病：规则写对了，入口没人用。</p>
+        <div class="tags"><span class="tag">规则复用</span><span class="tag">入口缺失</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">案例</span><span class="meta">—</span></div>
+        <h3>「3 条本地验证步骤」这条最实用</h3>
+        <p>要求 AI 给出验证方法，比要求它「保证正确」有用。</p>
+        <p>本页所有改动都按这条走：断链检查、1280/390 溢出检查、展开行实测。</p>
+        <div class="tags"><span class="tag">验证</span><span class="tag">可复现</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <p>没有数据就留空。</p>
+    </div>
+    <div class="grid">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>给它一个真入口</h3>
+        <p>下次写单文件页时先走它，验证规则是否真能约束输出。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    04 网页开发｜单文件 · 助手详情 · image-gen-lab · 出处：Cherry <code>assistant</code> 表与 <code>ai_usage_record</code><br>
+    <a href="local-pc.html#assistants">← 回助手列表</a> · <a href="local-pc.html#agent">Agent</a> · <a href="index.html">设备总览</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>任务看板巡检 · Agent · image-gen-lab</title>
+<meta name="description" content="任务看板巡检：pi 类型，qwen3.5-27b，绑 TaskBoard MCP，4 次会话 21 次调用，建立 134 任务基线并完成写操作测试。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><a href="local-pc.html#agent">Agent</a><span class="sep">/</span><span>任务看板巡检</span></p>
+  <p class="kicker">Agent detail / pi</p>
+  <h1>任务看板巡检 <span class="badge ok">在用</span></h1>
+  <p class="lede">9 个 Agent 里最像「定时值班」的一个：714 字指令把巡检写成七步固定流程，4 次会话跑出了基线、对比和一次写操作。</p>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>配置与状态</h2></div>
+      <p>取自 Cherry 数据库与本机会话记录，一条一行。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>类型</dt><dd>pi（单模型，无 plan / small）</dd></div>
+      <div><dt>主模型</dt><dd><code>qwen3.5-27b</code></dd></div>
+      <div><dt>指令</dt><dd>714 字（七步巡检 + 固定输出格式）</dd></div>
+      <div><dt>绑定 MCP</dt><dd>任务看板 · TaskBoard（实测副本，12 工具）</dd></div>
+      <div><dt>会话 / 调用</dt><dd>4 次会话 / 21 次模型调用</dd></div>
+      <div><dt>活跃区间</dt><dd>11-15 12:07 → 12:40</dd></div>
+      <div><dt>信任位</dt><dd><code>is_trusted = null</code>（仍可调用）</dd></div>
+      <div><dt>状态</dt><dd><span class="ok">巡检与写操作均通过</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="section-head">
+      <div><span class="section-num">02 / Scope</span><h2>能做什么</h2></div>
+      <p>指令把「必须真的调工具」写在第一条，这是它能跑出真数据的原因。</p>
+    </div>
+    <ul class="rule-list">
+        <li>每轮固定顺序：<code>recompute</code> → <code>list_tasks(running/blocked)</code> → <code>list_stalled</code> → <code>list_tasks(stalled=true)</code> 互校。</li>
+        <li>与上一次快照对比，只报新增 / 状态变化 / 新增停滞 / 消失停滞。</li>
+        <li>写操作（<code>register_task</code> / <code>update_task</code>）只在用户明确要求时执行，且先 <code>get_task</code> 核对 id。</li>
+        <li>输出不超过 15 行：汇总 / 新增 / 状态变化 / 停滞 / 异常。</li>
+        <li>任一工具失败原样输出错误，不编造数据 —— 第 1 轮就是靠这条如实报了「工具不可用」。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="section-head">
+      <div><span class="section-num">03 / Evidence</span><h2>实测与证据</h2></div>
+      <p>4 次会话在 33 分钟内连续跑完，过程完整留下来。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>时间</th><th>事件</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>12:28</td><td>第 1 轮：只说「我将按提示词顺序执行」，随后报工具不可用</td><td><span class="warn">工具列表为空</span> → 如实报「无法连接 taskboard MCP」</td></tr>
+          <tr><td>12:30</td><td>第 2 轮：工具已可用，建立基线</td><td><span class="ok">134 总数 / 12 进行中 / 6 阻塞 / 9 停滞 / 88 完成</span></td></tr>
+          <tr><td>12:35</td><td>第 3 轮：与基线对比</td><td>无新增、无状态变化、停滞 9 项仍在（crew-avatar 等）</td></tr>
+          <tr><td>12:40</td><td>写操作联通测试</td><td><span class="ok">登记成功，任务 id <code>mcp-20261115-124006</code></span>；project 枚举无 mcp-test → 落 misc 并留痕</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">21 次调用对应 4 次完整巡检 + 1 次写操作，平均每次巡检约 4–5 次工具往返，节奏正常。</p>
+  </section>
+
+  <section class="section" id="cases">
+    <div class="section-head">
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <p>它是这一批 Agent 里唯一「按设计跑完」的样本。</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">案例</span><span class="meta">11-15 12:30</span></div>
+        <h3>基线比指标更值钱</h3>
+        <p>第一轮就把 134 / 12 / 6 / 9 / 88 存成基线，后面每轮只报增量。</p>
+        <p>停滞项直接给 id + 最后更新时间（例：<code>crew-avatar</code> blocked，最后更新 11-13 18:30）。</p>
+        <p>这种「只报变化」的输出，比每次重列 134 条更接近真实巡检。</p>
+        <div class="tags"><span class="tag">基线</span><span class="tag">增量</span><span class="tag">停滞项</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">坑</span><span class="meta">11-15 12:28</span></div>
+        <h3>首次调用工具列表是空的</h3>
+        <p>同一分钟内的第二次尝试就正常了 —— 属于 MCP 注册/握手的竞态，不是配置错误。</p>
+        <p>Agent 的处理是对的：先说要执行，工具不可用就如实报，不猜数据。</p>
+        <p>定时任务里应把首次失败当作可重试，而不是判死。</p>
+        <div class="tags"><span class="tag">竞态</span><span class="tag">重试</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">坑</span><span class="meta">11-15 12:40</span></div>
+        <h3>project 枚举与用户意图不一致</h3>
+        <p>用户要 <code>project: mcp-test</code>，工具只接受 <code>xuanshu / board / misc</code>。</p>
+        <p>它选了 <code>misc</code>，并在备注里写明原需求 —— 这是正确的降级方式。</p>
+        <p>但根子在工具：枚举写死三个值，新增项目就得改 MCP。</p>
+        <div class="tags"><span class="tag">枚举</span><span class="tag">降级</span><span class="tag">留痕</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <p>没有数据就留空。</p>
+    </div>
+    <div class="grid">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>is_trusted 仍是 null</h3>
+        <p>能调用但信任位为空，升级 Cherry 版本后可能被拦；建议显式标记信任。</p>
+      </div>
+      <div class="empty">
+        <span class="empty-mark">TODO 02</span>
+        <h3>定时未挂</h3>
+        <p>目前靠手动发「巡检一次」，job_schedule 里没有它的周期任务。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    任务看板巡检 · Agent 详情 · image-gen-lab · 出处：Cherry <code>agent</code> / <code>assistant</code> / <code>agent_session_message</code> / <code>ai_usage_record</code><br>
+    <a href="local-pc.html#agent">← 回本机 Agent 节</a> · <a href="local-pc.html#functions">功能总览</a> · <a href="index.html">设备总览</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>15 本机部署记录 · 助手 · image-gen-lab</title>
+<meta name="description" content="15 本机部署记录：373 字，绑 genlab MCP，把口述部署情况写成 md，0 次调用。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><a href="local-pc.html#assistants">助手</a><span class="sep">/</span><span>15 本机部署记录</span></p>
+  <p class="kicker">Assistant detail / Cherry 助手</p>
+  <h1>15 本机部署记录 <span class="badge warn">零调用，链路已通</span></h1>
+  <p class="lede">这个站点所有内容的「生产线」，但它自己的调用数是 0 —— 因为实际写入由本会话直接调 MCP 完成。</p>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>配置与状态</h2></div>
+      <p>取自 Cherry <code>assistant</code> 表与用量记录。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>载体</dt><dd>Cherry Studio 助手（不是 Agent）</dd></div>
+      <div><dt>模型</dt><dd><code>huihui-qwen3.5-35b-a3b-abliterated</code></dd></div>
+      <div><dt>指令</dt><dd>373 字</dd></div>
+      <div><dt>绑定 MCP</dt><dd>无</dd></div>
+      <div><dt>模型调用</dt><dd>0 次</dd></div>
+      <div><dt>最后使用</dt><dd>—</dd></div>
+      <div><dt>创建</dt><dd>11-05</dd></div>
+      <div><dt>状态</dt><dd><span class="warn">助手 0 次，MCP 链路已实证</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="section-head">
+      <div><span class="section-num">02 / Scope</span><h2>能做什么</h2></div>
+      <p>四步工作流，重点是「记实际使用过程」而不是「记装没装」。</p>
+    </div>
+    <ul class="rule-list">
+        <li>先 <code>genlab_boards</code> 看合法类别与已有标签，不确定就 <code>genlab_status</code> 确认链路。</li>
+        <li>内容重点：怎么配置的、跑起来怎么样、哪里不好用、根因是什么、建议怎么改 —— 不要只罗列「用没用过」。</li>
+        <li><code>genlab_write</code> 写入：title 一句话，markdown 中文分小节，关键数据用表格，tags 复用已有标签。</li>
+        <li>写完告诉用户 slug，去 Demonotes「部署记录」视图审阅、修改、标 reviewed。</li>
+        <li>口径：事实来自口述与实测，不确定写「待确认」，不编造。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="section-head">
+      <div><span class="section-num">03 / Evidence</span><h2>实测与证据</h2></div>
+      <p>助手本身 0 次调用；但它绑定的 genlab MCP 已被实证。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项</th><th>值</th></tr></thead>
+        <tbody>
+          <tr><td>助手调用</td><td>0</td></tr>
+          <tr><td>绑定 MCP</td><td>genlab · 本机部署记录（7 工具）</td></tr>
+          <tr><td>MCP 实测</td><td><span class="ok">握手通过，7 工具齐全</span></td></tr>
+          <tr><td>产出</td><td><code>content/_deploy_inbox/*.md</code> → Demonotes 视图</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">链路是通的，走的是本会话 → MCP 直连，不经过这个助手。助手只是留了一个「人类可点」的入口。</p>
+  </section>
+
+  <section class="section" id="cases">
+    <div class="section-head">
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <p>规则与管道都对，缺的只是一次真人点击。</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">案例</span><span class="meta">12-05</span></div>
+        <h3>「记实际使用过程」这条决定了全站质量</h3>
+        <p>不提这条，写出来的就是「已安装 ComfyUI」这种零信息量记录。</p>
+        <p>提了之后才有「7 套管线、失败 2 套、峰值 22 GB」这种可用数据。</p>
+        <p>本页所有 Agent 详情的写法，都是按这条来的。</p>
+        <div class="tags"><span class="tag">口径</span><span class="tag">根因</span><span class="tag">可复用</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">坑</span><span class="meta">—</span></div>
+        <h3>0 调用的原因是入口不顺手</h3>
+        <p>要打开 Cherry → 选助手 → 说话；而 MCP 直连只要一句话。</p>
+        <p>结果：管道被用，助手被跳过。</p>
+        <p>如果希望它真被用，得把「口述 → 落盘」这一步做成固定表单。</p>
+        <div class="tags"><span class="tag">入口</span><span class="tag">表单</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <p>没有数据就留空。</p>
+    </div>
+    <div class="grid">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>来一次真人口述</h3>
+        <p>用它将一段口述部署过程写成 md，验证四步工作流是否按序执行。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    15 本机部署记录 · 助手详情 · image-gen-lab · 出处：Cherry <code>assistant</code> 表与 <code>ai_usage_record</code><br>
+    <a href="local-pc.html#assistants">← 回助手列表</a> · <a href="local-pc.html#agent">Agent</a> · <a href="index.html">设备总览</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

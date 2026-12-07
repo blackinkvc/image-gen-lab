@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>知识库检索 · 本机 · image-gen-lab</title>
+<meta name="description" content="knowledge-hub MCP：16 个工具，知识检索与问答。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><span>知识库检索</span></p>
+  <p class="kicker">MCP detail / knowledge-hub</p>
+  <h1>知识库检索 <span class="badge ok">在用</span></h1>
+  <p class="lede">知识检索与问答的 MCP，16 个工具，是这批里工具最多的一个。「14 联网调研｜资料管家」就是靠它加白名单下载做资料。</p>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>配置与状态</h2></div>
+      <p>一条一行，缺的地方留空，不写推断值。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>载体</dt><dd>knowledge-hub MCP</dd></div>
+      <div><dt>工具数</dt><dd>16</dd></div>
+      <div><dt>用途</dt><dd>知识检索与问答</dd></div>
+      <div><dt>绑定助手</dt><dd>Cherry「14 联网调研｜资料管家」（+ whitelist-download）</dd></div>
+      <div><dt>状态</dt><dd><span class="ok">握手通过</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="section-head">
+      <div><span class="section-num">02 / Scope</span><h2>能做什么</h2></div>
+      <p></p>
+    </div>
+    <p>16 个工具，覆盖检索、读取、问答一类能力。工具名本页未逐条记录。</p>
+    <p class="source">已知它和 whitelist-download 一起组成了「联网调研」助手的资料层。</p>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="section-head">
+      <div><span class="section-num">03 / Evidence</span><h2>实测与证据</h2></div>
+      <p>只写跑过、看到的东西。</p>
+    </div>
+    <p>体检：stdio 握手成功，报 16 个工具 —— 本机 MCP 里工具数最多的一个。</p>
+    <div class="pit">
+      <h3>联网检索的老毛病：中文泛词</h3>
+      <p>走 Bing HTML 解析，中文泛词（如「最新进展」）效果差。解法不是换工具，
+      而是在助手提示词里写死：遇到「最新 / 进展」必须追加年份和英文关键词重试，失败就如实说明。</p>
+    </div>
+  </section>
+
+  <section class="section" id="cases">
+    <div class="section-head">
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <p>助手侧的配置细节，和检索质量直接相关。</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">助手</span><span class="meta">2026-12-05</span></div>
+        <h3>Cherry 助手模型绑定与上下文</h3>
+        <p>16 个助手 / 9 个 Agent；两套本地 35B：<code>qwen3.5-35b-a3b-abliterated</code>（40960，去审查）与 <code>qwen3.6-35b-a3b-uncensored</code>（262144）。</p>
+        <p>8 个唯一模型全部 HTTP 200，无串模型；冷加载 6–82 秒。</p>
+        <p>改 Cherry 数据库前<b>必须完全退出客户端</b>，否则内存状态会覆盖写入；改前留 <code>.bak-*</code> 备份。</p>
+        <div class="tags"><span class="tag">模型绑定</span><span class="tag">262144</span><span class="tag">改库先退出</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <p>没有数据就留空。</p>
+    </div>
+    <div class="grid">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>检索质量无量化</h3>
+        <p>没有一组固定 query 的命中率对照，只有主观感受。</p>
+      </div>
+      <div class="empty">
+        <span class="empty-mark">TODO 02</span>
+        <h3>工具清单未记</h3>
+        <p>16 个工具的具体名字没记录。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    知识库检索 · 本机 · image-gen-lab · 三级详情页 · 出处：<code>content/_deploy_inbox/</code> 的本机部署记录与本对话实测<br>
+    <a href="local-pc.html">← 回本机</a> · <a href="local-pc.html#functions">功能总览</a> · <a href="index.html">设备总览</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

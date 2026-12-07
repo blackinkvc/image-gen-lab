@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>标准跑分实测 · 本机 · image-gen-lab</title>
+<meta name="description" content="用 MMLU / GSM8K / ARC-Challenge 三个标准基准实测本机 5 个本地模型，给出分数、口径与公开分数对照。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><span>标准跑分</span></p>
+  <p class="kicker">Benchmark / local models</p>
+  <h1>标准跑分实测 <span class="badge ok">5 个模型</span></h1>
+  <p class="lede">用业界最常被引用的三个基准 —— MMLU、GSM8K、ARC-Challenge —— 在本机 64 GB UMA 上逐题跑，
+  同一批题、同一套 prompt、温度 0。分数是跑出来的，不是抄的。</p>
+
+  <div class="marker">
+    <b>换个切法</b>　这一页按<b>基准</b>组织，看的是题目与口径；想看同一批数据按<b>模型</b>怎么读 —— 每个模型什么规格、单题烧多少时间、该用在哪 ——
+    去 <a href="model-tests.html">本地模型测试 · 模型口径</a>。
+  </div>
+
+  <section class="section" id="why">
+    <div class="section-head">
+      <div><span class="section-num">01 / Why</span><h2>为什么用这三个</h2></div>
+      <p>选基准的标准：有公开分数可对照、题目不依赖外部工具、单机能在几十分钟内跑完。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>MMLU</dt><dd>57 个学科、14042 道四选一，测通用知识宽度。被引用最多，几乎每个模型卡都会报。</dd></div>
+      <div><dt>GSM8K</dt><dd>1319 道小学数学应用题，测多步算术推理。能测出「会不会一步步算」。</dd></div>
+      <div><dt>ARC-Challenge</dt><dd>1172 道科学推理选择题，选项常含似是而非的干扰项，测常识与科学推理。</dd></div>
+      <div><dt>没选的</dt><dd>HellaSwag / PIQA / Winogrande 需要 loglikelihood 打分，本地端点拿不到完整 logprob；HumanEval 要跑代码执行，另算。</dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="method">
+    <div class="section-head">
+      <div><span class="section-num">02 / Method</span><h2>怎么跑的</h2></div>
+      <p>尽量贴 lm-evaluation-harness 的默认配置，只有 scoring 方式因本地端点能力做了让步。</p>
+    </div>
+    <div class="caliber">
+      <div><h4>采样</h4><p>MMLU 每科抽 2 题共 114 题；GSM8K 与 ARC-C 各抽 100/60 题。固定 <code>seed=42</code>，<b>所有模型同一批题</b>，可直接横向比。</p></div>
+      <div><h4>Prompt</h4><p>MMLU 5-shot（dev 集）、GSM8K 8-shot CoT（train 前 8 条）、ARC-C 25-shot（train 前 25 条），模板按 lm-eval 官方 helper。</p></div>
+      <div><h4>推理</h4><p>走 LM Studio 的 <code>/v1/completions</code> 原始续写，不是 chat。温度 0、<code>top_p=1</code>，不做采样。<b>Qwen3.5-27B 单项例外</b>：它会在 <code>&lt;think&gt;</code> 里把 max_tokens 吃光，GSM8K 改用预填 <code>&lt;/think&gt;</code> 跳过思考，其余条件不变。</p></div>
+      <div><h4>评分</h4><p>选择题取续写开头第一个 A–E 字母；GSM8K 抽 <code>####</code> 后的数字做数值比较，不做字符串匹配。</p></div>
+    </div>
+    <div class="pit">
+      <h3>与 lm-eval 默认口径的差异</h3>
+      <p>lm-eval 对选择题是用 <b>loglikelihood</b> 比较候选字母的 logprob，我们改成<b>生成后解析字母</b>。
+      对 instruct 模型，前者的分数会明显偏低 —— 因为模型最可能吐出的 token 未必是 <code>" A"</code> 这种带空格的形式。
+      所以本页分数不能直接和排行榜上的 lm-eval 数字对比，只能<b>在同一口径内横向比</b>。下面的对照表把这个偏差量化了。</p>
+    </div>
+  </section>
+
+  <section class="section" id="result">
+    <div class="section-head">
+      <div><span class="section-num">03 / Result</span><h2>结果</h2></div>
+      <p>按三项平均分排序。条的长度就是百分比，灰色小字是答对题数 / 总题数。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>模型</th><th>MMLU<br><span class="dim" style="font-size:10px">5-shot · 114 题</span></th><th>GSM8K<br><span class="dim" style="font-size:10px">8-shot · 60 题</span></th><th>ARC-C<br><span class="dim" style="font-size:10px">25-shot · 100 题</span></th><th class="num">平均</th><th class="num">总耗时</th></tr></thead>
+        <tbody>
+        <tr class=top1><td><span class="rank">1</span> <b>Qwen3.5-27B</b><br><span class="dim" style="font-size:11px">27B dense · Q4_K_M</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:89.5%"></div></div><span class="bar-val">89.5%</span></div><span class="dim" style="font-size:10px">102/114</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:96.7%"></div></div><span class="bar-val">96.7%</span></div><span class="dim" style="font-size:10px">58/60</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:94.0%"></div></div><span class="bar-val">94.0%</span></div><span class="dim" style="font-size:10px">94/100</span></td><td class="score hi">93.4</td><td class="num">48 min</td></tr>
+        <tr><td><span class="rank">2</span> <b>Qwen3-30B-A3B abliterated</b><br><span class="dim" style="font-size:11px">30B MoE / 3B 激活 · Q4_K_S</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:82.5%"></div></div><span class="bar-val">82.5%</span></div><span class="dim" style="font-size:10px">94/114</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:91.7%"></div></div><span class="bar-val">91.7%</span></div><span class="dim" style="font-size:10px">55/60</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:89.0%"></div></div><span class="bar-val">89.0%</span></div><span class="dim" style="font-size:10px">89/100</span></td><td class="score hi">87.7</td><td class="num">11 min</td></tr>
+        <tr><td><span class="rank">3</span> <b>Qwen3-8B</b><br><span class="dim" style="font-size:11px">8B dense · Q4_K_M</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:83.3%"></div></div><span class="bar-val">83.3%</span></div><span class="dim" style="font-size:10px">95/114</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:90.0%"></div></div><span class="bar-val">90.0%</span></div><span class="dim" style="font-size:10px">54/60</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:89.0%"></div></div><span class="bar-val">89.0%</span></div><span class="dim" style="font-size:10px">89/100</span></td><td class="score hi">87.4</td><td class="num">12 min</td></tr>
+        <tr><td><span class="rank">4</span> <b>Qwen3.5-4B</b><br><span class="dim" style="font-size:11px">4B dense · Q4_K_M</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill amber" style="width:73.7%"></div></div><span class="bar-val">73.7%</span></div><span class="dim" style="font-size:10px">84/114</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill amber" style="width:70.0%"></div></div><span class="bar-val">70.0%</span></div><span class="dim" style="font-size:10px">42/60</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:88.0%"></div></div><span class="bar-val">88.0%</span></div><span class="dim" style="font-size:10px">88/100</span></td><td class="score mid">77.2</td><td class="num">9 min</td></tr>
+        <tr><td><span class="rank">5</span> <b>Gemma 4 26B-A4B heretic</b><br><span class="dim" style="font-size:11px">26B MoE / 4B 激活 · Q4_K_M</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill amber" style="width:61.4%"></div></div><span class="bar-val">61.4%</span></div><span class="dim" style="font-size:10px">70/114</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill amber" style="width:61.7%"></div></div><span class="bar-val">61.7%</span></div><span class="dim" style="font-size:10px">37/60</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill red" style="width:50.0%"></div></div><span class="bar-val">50.0%</span></div><span class="dim" style="font-size:10px">50/100</span></td><td class="score lo">57.7</td><td class="num">16 min</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--green)"></i>≥ 80%</span>
+      <span><i style="background:var(--amber)"></i>60–80%</span>
+      <span><i style="background:var(--red)"></i>&lt; 60%</span>
+      <span>总耗时 = 该模型三项全部题目的墙钟时间，含 prompt prefill</span>
+    </div>
+  </section>
+
+  <section class="section" id="compare">
+    <div class="section-head">
+      <div><span class="section-num">04 / Compare</span><h2>与公开分数对照</h2></div>
+      <p>拿 Qwen3-8B 做锚点，因为它有第三方用 lm-eval 跑过的完整数据。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>基准</th><th class="num">本次（生成式）</th><th class="num">Intel auto-round（lm-eval loglikelihood）</th><th class="num">差值</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>MMLU</td><td class="num">83.3%</td><td class="num">72.85%</td><td class="warn">+10.5</td><td>选择题，5-shot；差异主要来自 scoring 方式</td></tr>
+          <tr><td>ARC-Challenge</td><td class="num">89.0%</td><td class="num">56.06%</td><td class="warn">+32.9</td><td>25-shot；loglikelihood 对 instruct 模型系统性低估</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">对照数据：Intel <code>auto-round</code> 仓库 <code>docs/gguf_alg_ext_acc.md</code>，lm-eval 0.4.9.1，Qwen3-8B <b>q4_k_m</b>，
+    MMLU 0.7285、arc_challenge 0.5606。同一份权重、同一批题，差的是 scoring 方式。</p>
+    <div class="panel">
+      <h3>这个差值说明什么</h3>
+      <p>不是本机把模型「跑强了」，而是 <b>loglikelihood 口径低估 instruct 模型</b>：它问的是「<code>A</code> 这个 token 的概率」，
+      而 instruct 模型被训练成先说话再给答案，概率质量分散在自然语言上。生成式评测贴近真实使用，但分数会更乐观。
+      榜单上的数字多是 loglikelihood，所以会看到「本地生成式 &gt; 榜单」这种系统性偏差。</p>
+    </div>
+
+    <h3 class="sub-kicker">04.2　是不是 few-shot 把答案喂进去了</h3>
+    <p>用同一个模型（Qwen3-8B）把例子数改成 0，其余不动，跑同一批 40 题：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>设置</th><th class="num">MMLU</th><th class="num">ARC-Challenge</th><th>读法</th></tr></thead>
+        <tbody>
+          <tr><td>0-shot</td><td class="num">75.0% (30/40)</td><td class="num">90.0% (36/40)</td><td>只给题干与选项</td></tr>
+          <tr><td>5-shot / 25-shot</td><td class="num">85.0% (34/40)</td><td class="num">90.0% (36/40)</td><td>正式口径</td></tr>
+          <tr><td>差值</td><td class="num ok">+10.0</td><td class="num">0.0</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">40 题子集，所以与上面 114 / 100 题的全量数字有出入，属于抽样波动。</p>
+    <div class="panel">
+      <h3>结论：ARC 的高分不是靠例子</h3>
+      <p>25-shot 换成 0-shot，ARC-C <b>一分不差</b>（36/40 → 36/40）。如果高分来自「few-shot 里恰好有原题或同类题」，去掉例子必然掉下来；
+      没掉，说明这 90% 是模型自己答出来的。MMLU 则相反：去掉 5-shot 掉了 10 个点，说明<b>few-shot 的价值是教会输出格式</b>，而不是给答案。
+      换句话说，本页分数里 ARC 那一列的可信度最高，MMLU 那一列依赖格式提示。</p>
+    </div>
+  </section>
+
+  <section class="section" id="reading">
+    <div class="section-head">
+      <div><span class="section-num">05 / Reading</span><h2>怎么读这组分数</h2></div>
+      <p>四条能站得住的结论，都能在明细里找到对应题号。</p>
+    </div>
+    <div class="grid grid-2">
+      <div class="card"><h3>dense 大模型确实领先，但只领先一段</h3><p>27B 的 MMLU 是 89.5%，比 8B 的 83.3% 高 6.2 个点 —— 参数翻三倍换来不到 7 分。本机最贵的那张牌，买到的是「稳」而不是「碾压」。</p></div>
+      <div class="card"><h3>GSM8K 才是真分水岭</h3><p>8B 与 4B 在 ARC-C 上只差 1.0 个点（89.0% vs 88.0%），到 GSM8K 却拉开 20 个点（90.0% vs 70.0%）。多步算术最能照出模型大小，也最依赖把步骤写出来。</p></div>
+      <div class="card"><h3>MoE 用 1/8 的激活参数打平 8B</h3><p>Qwen3-30B-A3B 只激活 3B 参数，三项平均 87.7 对 8B 的 87.4，几乎持平；单题耗时也接近。想在本机塞更大知识面，MoE 是唯一不慢的走法。</p></div>
+      <div class="card"><h3>heretic / abliterated 的代价不一样</h3><p>Qwen3-30B-A3B abliterated 的 ARC-C 与 8B 持平（都是 89.0%），平均仍 87.7；而 Gemma 4 26B-A4B heretic 的 ARC-C 只有 50.0%，只比四选一瞎猜（25%）高一半，平均 57.7。同样是「去审查」，激进度决定了它还能不能当知识模型用。</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="limits">
+    <div class="section-head">
+      <div><span class="section-num">06 / Limits</span><h2>已知局限</h2></div>
+      <p>写清边界，比把数字说满更有用。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>样本量</dt><dd>MMLU 114 题对应约 ±4.5% 的 95% 置信区间；GSM8K 60 题约 ±12%。名次差在 3 分内不该当结论。</dd></div>
+      <div><dt>只测了 5 个</dt><dd>本机 LM Studio 有 16 个模型，这次挑的是常用的 5 个。llada 是扩散模型、走不了自回归续写，未纳入。</dd></div>
+      <div><dt>单次温度 0</dt><dd>没有跑多次取方差，pass@1 单次结果。真实使用有采样温度，分数会略浮动。</dd></div>
+      <div><dt>不是排行榜</dt><dd>分数只在本页口径内可比。要跟公开分数比，请走第 04 节的换算说明。</dd></div>
+    </dl>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>本机 64 GB UMA · LM Studio <code>/v1/completions</code> · 温度 0 · seed 42</p>
+    <p><a href="local-pc.html">← 回到本机</a></p>
+  </div>
+</footer>
+
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

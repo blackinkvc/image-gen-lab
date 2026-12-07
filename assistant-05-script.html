@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>05 小软件｜脚本工具 · 助手 · image-gen-lab</title>
+<meta name="description" content="05 小软件脚本工具：260 字，Python3 标准库优先、参数与退出码齐全、不覆盖原文件，0 调用。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><a href="local-pc.html#assistants">助手</a><span class="sep">/</span><span>05 小软件｜脚本工具</span></p>
+  <p class="kicker">Assistant detail / Cherry 助手</p>
+  <h1>05 小软件｜脚本工具 <span class="badge warn">未跑过</span></h1>
+  <p class="lede">给「一次性脚本」定的五条纪律，重点是别覆盖原文件。</p>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>配置与状态</h2></div>
+      <p>取自 Cherry <code>assistant</code> 表与用量记录。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>载体</dt><dd>Cherry Studio 助手（不是 Agent）</dd></div>
+      <div><dt>模型</dt><dd><code>qwen3-30b-a3b-abliterated-erotic-i1</code></dd></div>
+      <div><dt>指令</dt><dd>260 字</dd></div>
+      <div><dt>绑定 MCP</dt><dd>无</dd></div>
+      <div><dt>模型调用</dt><dd>0 次</dd></div>
+      <div><dt>最后使用</dt><dd>—</dd></div>
+      <div><dt>创建</dt><dd>11-05</dd></div>
+      <div><dt>状态</dt><dd><span class="warn">未验证</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="section-head">
+      <div><span class="section-num">02 / Scope</span><h2>能做什么</h2></div>
+      <p>这些约束正好是本机文件操作事故的对症药。</p>
+    </div>
+    <ul class="rule-list">
+        <li>Python 3 标准库优先，必须第三方依赖就在开头单独列安装命令。</li>
+        <li>完整可运行：参数解析、路径处理、异常捕获、进度输出、退出码，中文注释与中文帮助。</li>
+        <li>文件读写默认只读、不覆盖原文件，输出写到新文件；批量前先打印将处理的清单。</li>
+        <li>结构：功能说明 → 完整代码 → 运行示例（含 Windows 路径写法）→ 已知限制。</li>
+        <li>不编造 API，不确定处标「需本机验证」。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="section-head">
+      <div><span class="section-num">03 / Evidence</span><h2>实测与证据</h2></div>
+      <p>没有调用记录。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项</th><th>值</th></tr></thead>
+        <tbody>
+          <tr><td>模型调用</td><td>0</td></tr>
+          <tr><td>会话（topic）</td><td>0</td></tr>
+          <tr><td>最后使用</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">本机实际跑的脚本（gen_mcp_pages.py、dn_verify.py 等）都是本会话临时写的，没经过它。</p>
+  </section>
+
+  <section class="section" id="cases">
+    <div class="section-head">
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <p>「不覆盖原文件」这条，值得提到全局规则层。</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">案例</span><span class="meta">—</span></div>
+        <h3>五条纪律里最该保留的是第 3 条</h3>
+        <p>默认只读、输出写新文件、批量前打印清单 —— 这三句能挡住绝大多数误删。</p>
+        <p>与本仓 personal_files_safety 的思路一致：先扫描、再确认、最后才动。</p>
+        <p>脚本类助手的价值不在代码质量，而在这三条行为约束。</p>
+        <div class="tags"><span class="tag">只读</span><span class="tag">清单</span><span class="tag">确认</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">坑</span><span class="meta">—</span></div>
+        <h3>0 调用说明脚本活没走它</h3>
+        <p>本机的批处理脚本基本由 IDE 侧 Agent 现写现跑，助手只是备着。</p>
+        <p>结果是这套约束没有一次被执行过，属于「纸面规范」。</p>
+        <div class="tags"><span class="tag">未执行</span><span class="tag">纸面规范</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <p>没有数据就留空。</p>
+    </div>
+    <div class="grid">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>拿一个真脚本试跑</h3>
+        <p>例如把 gen_mcp_pages.py 这类一次性脚本交给它重写，看输出是否带退出码与清单。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    05 小软件｜脚本工具 · 助手详情 · image-gen-lab · 出处：Cherry <code>assistant</code> 表与 <code>ai_usage_record</code><br>
+    <a href="local-pc.html#assistants">← 回助手列表</a> · <a href="local-pc.html#agent">Agent</a> · <a href="index.html">设备总览</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

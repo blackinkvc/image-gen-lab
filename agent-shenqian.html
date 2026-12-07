@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>06 · 深潜 · Agent · image-gen-lab</title>
+<meta name="description" content="06 深潜：本地 9B 多模态 Agent，981 字指令，绑素材目录与 KnowledgeHub，建好未跑。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><a href="local-pc.html#agent">Agent</a><span class="sep">/</span><span>06 · 深潜</span></p>
+  <p class="kicker">Agent detail / claude-code</p>
+  <h1>06 · 深潜 <span class="badge warn">未跑</span></h1>
+  <p class="lede">定位最清楚的本地 Agent —— 9B、多模态、零外发，981 字指令写完了，一次会话都没开过。</p>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>配置与状态</h2></div>
+      <p>取自 Cherry 数据库与本机会话记录，一条一行。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>类型</dt><dd>claude-code</dd></div>
+      <div><dt>主模型</dt><dd><code>deepseek-v4-pro-qwen3.5-9b-uncensored-heretic</code></dd></div>
+      <div><dt>指令</dt><dd>981 字（你是谁 / 工作方式 / 能力边界 / 输出风格 / 硬规则）</dd></div>
+      <div><dt>绑定 MCP</dt><dd><code>filesystem</code> · 素材目录（14 工具）、知识库中枢 · KnowledgeHub</dd></div>
+      <div><dt>会话 / 调用</dt><dd>0 次会话 / 0 次调用</dd></div>
+      <div><dt>创建</dt><dd>11-06</dd></div>
+      <div><dt>定位</dt><dd>本机「零外发」那一档：数据不出机器</dd></div>
+      <div><dt>状态</dt><dd><span class="warn">建了没跑</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="section-head">
+      <div><span class="section-num">02 / Scope</span><h2>能做什么</h2></div>
+      <p>指令把「先给结论再给依据」放在第一条，是九个 Agent 里最像工作手册的一份。</p>
+    </div>
+    <ul class="rule-list">
+        <li>看图：直接接收截图，读文字、UI 布局、报错信息；看不清就说看不清，不编。</li>
+        <li>工具：通过 MCP 访问本机文件与数据库，用前先确认路径和副作用。</li>
+        <li>不确定就标「推测」，能算就别估，大任务先给 3–5 步计划等确认。</li>
+        <li>硬规则：不覆盖已有文件、删除/批处理/改配置前复述一遍再等确认、个人目录只读扫描。</li>
+        <li>边界写明「没有联网」，知识截止视为训练数据，不假装能查最新行情。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="section-head">
+      <div><span class="section-num">03 / Evidence</span><h2>实测与证据</h2></div>
+      <p>没有任何会话记录。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项</th><th>值</th></tr></thead>
+        <tbody>
+          <tr><td>会话数</td><td>0</td></tr>
+          <tr><td>模型调用</td><td>0</td></tr>
+          <tr><td>指令字数</td><td>981</td></tr>
+          <tr><td>绑定工具数</td><td>14 + 16</td></tr>
+          <tr><td>最后活动</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">agent_session 里没有它的行；创建时间 11-06，之后一直空着。</p>
+  </section>
+
+  <section class="section" id="cases">
+    <div class="section-head">
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <p>一个「写好了但没验证」的典型，风险在于 9B 扛不扛得住 981 字指令。</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">坑</span><span class="meta">—</span></div>
+        <h3>9B + 981 字指令 + 30 个工具</h3>
+        <p>9B 模型同时吃长指令和长工具列表，工具选择错误率会明显上升。</p>
+        <p>14 个 filesystem 工具里有一半是写操作，与指令里「不覆盖、只读扫描」的要求互相拉扯。</p>
+        <p>首跑建议：只保留 read/list 类工具，验证基本问答与看图，再逐步放开。</p>
+        <div class="tags"><span class="tag">9B</span><span class="tag">工具裁剪</span><span class="tag">首跑</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">案例</span><span class="meta">—</span></div>
+        <h3>多模态这件事本机只有它能做</h3>
+        <p>其余 8 个 Agent 都是纯文本模型；截图理解、报错图识别只能走它。</p>
+        <p>这也是「06」这个编号的意义：本机 Agent 序列里的视觉位。</p>
+        <p>跑通一次「读一张报错截图 → 指出根因」就能证明它的价值。</p>
+        <div class="tags"><span class="tag">多模态</span><span class="tag">截图</span><span class="tag">唯一</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <p>没有数据就留空。</p>
+    </div>
+    <div class="grid">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>首跑未做</h3>
+        <p>建议先拿一张报错截图做最小验证：能不能读、能不能指出根因。</p>
+      </div>
+      <div class="empty">
+        <span class="empty-mark">TODO 02</span>
+        <h3>工具裁剪</h3>
+        <p>首跑只留读类工具，避免 9B 在 30 个工具里乱选。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    06 · Agent 详情 · image-gen-lab · 出处：Cherry <code>agent</code> / <code>assistant</code> / <code>agent_session_message</code> / <code>ai_usage_record</code><br>
+    <a href="local-pc.html#agent">← 回本机 Agent 节</a> · <a href="local-pc.html#functions">功能总览</a> · <a href="index.html">设备总览</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

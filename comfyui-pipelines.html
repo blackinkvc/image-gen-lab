@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ComfyUI 生图管线 · 七套方案的参数与实测 · 本机 · image-gen-lab</title>
+<meta name="description" content="本机 ComfyUI 七套生图管线：SDXL、Z-Image Turbo/Base、双采、latent 放大链、Krea 2、MOSS-Image 的参数、耗时、显存与判定。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html" aria-current="page">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><span>ComfyUI 生图管线</span></p>
+  <p class="kicker">Detail / ComfyUI pipelines</p>
+  <h1>ComfyUI 生图管线 <span class="badge ok">7 套 · 在用</span></h1>
+  <p class="lede">本机所有出图都在这七套里，跑在 ComfyUI 0.43 / 0.45 上，串行、不开并发。记录结构是「参数 + 实测 + 判定」，没有数据的地方留 —。</p>
+
+  <nav class="toc" aria-label="本页目录">
+    <b>目录</b>
+    <a href="#overview">01 总览</a>
+    <a href="#sdxl">02 SDXL</a>
+    <a href="#zimage-turbo">03 Z-Image Turbo</a>
+    <a href="#zimage-base">04 Z-Image Base</a>
+    <a href="#double">05 双采</a>
+    <a href="#latent">06 latent 放大链</a>
+    <a href="#krea2">07 Krea 2</a>
+    <a href="#moss">08 MOSS</a>
+    <a href="#rules">09 口径与坑</a>
+  </nav>
+
+  <section class="section" id="overview">
+    <div class="section-head">
+      <div><span class="section-num">01 / Overview</span><h2>七套总览</h2></div>
+      <p>当前主力置顶，其余按采用时间排；一条否决、两条还没产出。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>管线</th><th>结构</th><th class="num">中位耗时</th><th class="num">峰值显存</th><th>状态</th><th>一句话</th></tr></thead>
+        <tbody>
+          <tr><td>Z-Image Turbo</td><td>16 通道 · Qwen3-4B TE · 8 步</td><td class="num">29.2 s</td><td class="num">22.0 GB</td><td class="ok">主力</td><td>人物立绘一律 i2i；纯 t2i 脸不收敛</td></tr>
+          <tr><td>SDXL · Juggernaut v9</td><td>4 通道 · 双 CLIP · 24 步</td><td class="num">32.15 s</td><td class="num">21.65–23.2 GB</td><td class="neutral">历史基线</td><td>更锐但更蜡，只留作对照</td></tr>
+          <tr><td>latent 放大链</td><td>SDXL + 4x-UltraSharp + lanczos</td><td class="num">160–381 s</td><td class="num">21.5–21.8 GB</td><td class="ok">单张交付</td><td>唯一真正抬高细节密度，6 分钟一张</td></tr>
+          <tr><td>双采 Base→Turbo</td><td>16 通道直通 · d0.25</td><td class="num">41.67 s *</td><td class="num">23.42 GB</td><td class="bad">已否决</td><td>B 组分配 4.66 GB 时 OOM</td></tr>
+          <tr><td>Z-Image Base</td><td>同架构非蒸馏 · 30 步</td><td class="num null">—</td><td class="num null">—</td><td class="neutral">备选</td><td>只在双采里跑过第一段，无单独对照</td></tr>
+          <tr><td>Krea 2</td><td>fp8_scaled · RAW 52 / Turbo 8</td><td class="num null">—</td><td class="num null">—</td><td class="warn">未实测</td><td>权重就位，0 条产出</td></tr>
+          <tr><td>MOSS-Image</td><td>5B 单流 DiT · Qwen3.5-9B TE</td><td class="num null">—</td><td class="num null">—</td><td class="warn">测试中</td><td>50 步双前向，数据待补</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">* 双采 A 组含首次加载。全部耗时含采样到落盘；显存为 <code>vram_total − 最低 vram_free</code> 计算值。</p>
+  </section>
+
+  <section class="section" id="sdxl">
+    <div class="section-head">
+      <div><span class="section-num">02 / SDXL</span><h2>SDXL · Juggernaut-XL v9 <span class="badge neutral">历史基线</span></h2></div>
+      <p>129 次 t2i + 7 次 i2i，是整份台账里样本最多的一套。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>扩散模型</dt><dd>Juggernaut-XL_v9 / RunDiffusionPhoto_v2</dd></div>
+      <div><dt>文本编码</dt><dd>内置双 CLIP · VAE 内置</dd></div>
+      <div><dt>潜空间</dt><dd>4 通道</dd></div>
+      <div><dt>采样</dt><dd>dpmpp_2m / karras</dd></div>
+      <div><dt>步数 / cfg</dt><dd>24 / 5.0</dd></div>
+      <div><dt>i2i denoise</dt><dd>0.45 复刻 / 0.62 换姿势</dd></div>
+      <div><dt>IPAdapter</dt><dd>plus_sdxl_vit-h · 0.85</dd></div>
+      <div><dt>ControlNet</dt><dd>openpose_sdxl</dd></div>
+      <div><dt>默认画幅</dt><dd>832 × 1216</dd></div>
+      <div><dt>耗时</dt><dd>22.1–68.7 s · 中位 <b>32.15 s</b>（i2i 中位 44.67 s）</dd></div>
+      <div><dt>判定</dt><dd>120 pass / 15 manual</dd></div>
+      <div><dt>峰值显存</dt><dd>21.65–23.2 GB</dd></div>
+    </dl>
+    <p>结论：细节更硬、皮肤质感偏塑料，被 Z-Image 取代，只保留作同 prompt / 同 seed 的对照基线。</p>
+  </section>
+
+  <section class="section" id="zimage-turbo">
+    <div class="section-head">
+      <div><span class="section-num">03 / Z-Image Turbo</span><h2>Z-Image Turbo <span class="badge ok">当前主力</span></h2></div>
+      <p>8 步、cfg 1.0，常驻后单张 20–30 s；中位 29.24 s、P90 31.35 s。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>扩散模型</dt><dd>z_image_turbo_bf16 · 11.46 GiB</dd></div>
+      <div><dt>文本编码</dt><dd>qwen_3_4b · lumina2 · 7.49 GiB</dd></div>
+      <div><dt>VAE</dt><dd>ae.safetensors · 320 MB</dd></div>
+      <div><dt>潜空间</dt><dd>16 通道</dd></div>
+      <div><dt>采样</dt><dd>res_multistep / simple</dd></div>
+      <div><dt>步数 / cfg</dt><dd>8 / 1.0</dd></div>
+      <div><dt>shift</dt><dd>AuraFlow 3.0</dd></div>
+      <div><dt>i2i denoise</dt><dd>0.45 – 0.55</dd></div>
+      <div><dt>默认画幅</dt><dd>832 × 1216（另有 704×1280：21.14 s / 24.16 GB）</dd></div>
+      <div><dt>耗时</dt><dd>18.12–376.40 s · 中位 <b>29.24 s</b> / P90 31.35 s</dd></div>
+      <div><dt>峰值显存</dt><dd>22.0 GB 中位 / 26.1 GB 最高</dd></div>
+    </dl>
+    <p><b>用法边界</b>：人物立绘一律 i2i，denoise 0.45–0.55；t2i 只用于换服饰、提清晰度、换背景。
+      纯 t2i 三 seed 脸不收敛，<b>不能补新角色</b> —— 这是模型边界，不是参数问题。</p>
+  </section>
+
+  <section class="section" id="zimage-base">
+    <div class="section-head">
+      <div><span class="section-num">04 / Z-Image Base</span><h2>Z-Image Base <span class="badge neutral">备选</span></h2></div>
+      <p>同架构非蒸馏版，低频更准、代价是慢</p>
+    </div>
+    <dl class="kv">
+      <div><dt>扩散模型</dt><dd>z_image_bf16 · 约 11–12 GiB（估算）</dd></div>
+      <div><dt>文本编码</dt><dd>qwen_3_4b · lumina2 · 7.49 GiB</dd></div>
+      <div><dt>VAE</dt><dd>ae.safetensors · 320 MB</dd></div>
+      <div><dt>潜空间</dt><dd>16 通道</dd></div>
+      <div><dt>采样</dt><dd>res_multistep / simple · shift 3.0</dd></div>
+      <div><dt>步数 / cfg</dt><dd>30 / 4.0</dd></div>
+      <div><dt>独立产出</dt><dd class="null">0 张</dd></div>
+      <div><dt>独立耗时</dt><dd class="null">—（未单独留档）</dd></div>
+    </dl>
+    <p>只在「双采」实验里作为第一段跑过，没有单独出对照图，所以没有可比的耗时 / 显存。</p>
+  </section>
+
+  <section class="section" id="double">
+    <div class="section-head">
+      <div><span class="section-num">05 / Double pass</span><h2>双采 · Base → Turbo <span class="badge bad">已否决</span></h2></div>
+      <p>同架构续采、潜空间直连、不 VAE 往返 —— 想法对，内存不够。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>链路</dt><dd>Base 30 步 → Turbo 8 步</dd></div>
+      <div><dt>潜空间</dt><dd>16 通道，直通（省一次 VAE 往返）</dd></div>
+      <div><dt>精修档</dt><dd>d 0.25 / 0.35</dd></div>
+      <div><dt>A 组单采</dt><dd>41.67 s（含首载）· 峰值 23.42 GB</dd></div>
+      <div><dt>B 组结果</dt><dd class="bad">OOM · 退出码 0xC0000005</dd></div>
+      <div><dt>失败阶段</dt><dd>分配阶段 · 请求 4.66 GB 失败</dd></div>
+      <div><dt>产出</dt><dd>0 张 · 0.35 档未运行</dd></div>
+      <div><dt>估算增量</dt><dd>单张 +120–190 s（估算，未实测）</dd></div>
+    </dl>
+    <p>包括串行装载的降内存改造也一并放弃：同架构续采在这台机器上省不下 VAE 那次往返，却要多装一份权重。</p>
+  </section>
+
+  <section class="section" id="latent">
+    <div class="section-head">
+      <div><span class="section-num">06 / Upscale</span><h2>latent 放大链 <span class="badge ok">单张交付</span></h2></div>
+      <p>唯一真正抬高细节密度的路径，代价是单张 6 分钟级。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>底座</dt><dd>Juggernaut-XL v9</dd></div>
+      <div><dt>原图段</dt><dd>1024×1536 · 34 步 · 62.8–91.1 s</dd></div>
+      <div><dt>第一跳</dt><dd>nearest-exact → 1536×2304</dd></div>
+      <div><dt>refine</dt><dd>26 步 · cfg 5.2 · d0.45</dd></div>
+      <div><dt>锐化</dt><dd>4x-UltraSharp → 6144×9216</dd></div>
+      <div><dt>收口</dt><dd>lanczos → 4096×6144</dd></div>
+      <div><dt>后期</dt><dd>上下 8% 渐变压黑</dd></div>
+      <div><dt>端到端</dt><dd>160.2–380.9 s · 峰值 21.5–21.8 GB</dd></div>
+    </dl>
+    <p><b>代价</b>：会把瑕疵一起放大，飘动布料出拖影；只适合静物和站姿。交付级 4096×6144 用它，日常出图不用。</p>
+  </section>
+
+  <section class="section" id="krea2">
+    <div class="section-head">
+      <div><span class="section-num">07 / Krea 2</span><h2>Krea 2 <span class="badge warn">未实测</span></h2></div>
+      <p>两个权重都下好了，本批 A/B 没有产出可用记录。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>主模型</dt><dd>krea2_turbo_fp8_scaled · 12.24 GB</dd></div>
+      <div><dt>文本编码</dt><dd>qwen3vl_4b_fp8_scaled · 4.88 GB · type=krea2</dd></div>
+      <div><dt>VAE</dt><dd>qwen_image_vae</dd></div>
+      <div><dt>RAW 配方</dt><dd>52 步</dd></div>
+      <div><dt>Turbo 配方</dt><dd>8 步 · cfg 1.0</dd></div>
+      <div><dt>采样</dt><dd>euler / simple · 负向 ConditioningZeroOut</dd></div>
+      <div><dt>产出</dt><dd class="null">0 条</dd></div>
+    </dl>
+    <p>参数留档，等实测回来补数字。没有产出的管线不写「大概多少秒」。</p>
+  </section>
+
+  <section class="section" id="moss">
+    <div class="section-head">
+      <div><span class="section-num">08 / MOSS</span><h2>MOSS-Image <span class="badge warn">测试中</span></h2></div>
+      <p>5B 单流 DiT，节点链还没定型</p>
+    </div>
+    <dl class="kv">
+      <div><dt>主模型</dt><dd>moss_image_base_int8_convrot · 5.41 GB</dd></div>
+      <div><dt>文本编码</dt><dd>qwen3.5_9b_w4a8_gptq · 7.34 GB</dd></div>
+      <div><dt>VAE</dt><dd>flux2-vae_small · 0.25 GB</dd></div>
+      <div><dt>DiT</dt><dd>5B · 单流</dd></div>
+      <div><dt>步数</dt><dd>50 · 双前向</dd></div>
+      <div><dt>节点链</dt><dd class="warn">未定型</dd></div>
+      <div><dt>产出</dt><dd class="null">0 条</dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="rules">
+    <div class="section-head">
+      <div><span class="section-num">09 / Rules</span><h2>口径与踩过的坑</h2></div>
+      <p>同一张表里的数字能不能比，取决于口径写没写清。</p>
+    </div>
+
+    <div class="grid grid-3">
+      <div class="panel">
+        <h3>数据三态</h3>
+        <p>真值直接记；本该有值但没采到写 <code>null</code>；结构上不存在写 <code>n/a</code>。表里的「—」都是未采集，不是 0。</p>
+      </div>
+      <div class="panel">
+        <h3>显存口径</h3>
+        <p>取 ComfyUI 上报的 <code>vram_free</code> 最低值，峰值由 <code>vram_total</code> 相减，是计算值。</p>
+      </div>
+      <div class="panel">
+        <h3>判定口径</h3>
+        <p>2026-11-09 起不看脸像不像；只核服装版型、配色材质、配饰、发型轮廓、体型、义体位置。</p>
+      </div>
+    </div>
+
+    <div class="pit">
+      <h3>UMA 上并发 = 互拖</h3>
+      <p>35B 常驻 19 GB + ComfyUI 峰值 22 GB 同时跑，系统内存被吃到只剩几百 MB，实测两次把 ComfyUI 拖崩。跑大图前先卸模型、停服务。</p>
+    </div>
+    <div class="pit">
+      <h3>首次加载不算稳态</h3>
+      <p>任何「含首载」的耗时都单独标出来，不混进中位数；否则同一套管线会被首载那一条拉高 3–10 倍。</p>
+    </div>
+    <div class="pit">
+      <h3>t2i 补不了新角色</h3>
+      <p>Z-Image Turbo 纯 t2i 三个 seed 脸都不收敛。换脸 / 补角色必须走 i2i + denoise 0.45–0.55，别在提示词里加「same person」。</p>
+    </div>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">10 / Open</span><h2>待补</h2></div>
+      <p>没有数据就留空。</p>
+    </div>
+    <div class="grid">
+      <div class="empty"><span class="empty-mark">TODO 01</span><h3>Z-Image Base 无单采数据</h3><p>需要单独跑一组 30 步 / cfg 4.0 的对照。</p></div>
+      <div class="empty"><span class="empty-mark">TODO 02</span><h3>Krea 2 零产出</h3><p>RAW 52 步与 Turbo 8 步都还没出过可用图。</p></div>
+      <div class="empty"><span class="empty-mark">TODO 03</span><h3>MOSS 节点链未定型</h3><p>50 步双前向的显存峰值与耗时都还没有数。</p></div>
+    </div>
+  </section>
+
+  <footer>
+    ComfyUI 生图管线 · 本机 · image-gen-lab · 数据来自 AI.TRACK 实例 01（142 行 × 26 列台账）<br>
+    <a href="local-pc.html">← 回本机</a> · <a href="local-pc.html#perf">性能表</a> · <a href="minimax-h3.html">MiniMax H3 实测 →</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

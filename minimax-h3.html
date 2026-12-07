@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MiniMax H3 实测 · 生图 / 生视频 / GGUF / 内存 · 本机 · image-gen-lab</title>
+<meta name="description" content="MiniMax H3 在本机的评估与实测：42.5GB 显存门槛、16GB 系统内存瓶颈、32+32 定稿；1024² 生图 40 s、两条 832×480 视频（531 s / 1668 s）、GGUF 路线否决。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html" aria-current="page">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><span>MiniMax H3 实测</span></p>
+  <p class="kicker">Detail / MiniMax H3</p>
+  <h1>MiniMax H3 实测 <span class="badge ok">5 项 · 4 通过</span></h1>
+  <p class="lede">H3 是这台机器上第一个能同时生图和生视频的模型：生图 40 s/张，5.17 s 视频要 1668 s。三条结论先摆出来——短样片能跑、批产不行、GGUF 这条路是死的。</p>
+
+  <div class="stats">
+    <dl class="stat"><dt>生图 1024²</dt><dd>40<small>s / 张</small></dd></dl>
+    <dl class="stat"><dt>视频 5.17 s</dt><dd>1668<small>s</small></dd></dl>
+    <dl class="stat"><dt>视频峰值显存</dt><dd>37.8<small>GB · 84%</small></dd></dl>
+    <dl class="stat"><dt>GPU 权重合计</dt><dd>43.2<small>GB</small></dd></dl>
+  </div>
+
+  <div class="marker">
+    <b>一句话</b>　生图可直接接批量队列；视频只能做 ≤5 s 的短样片验证；
+    16 GB 系统内存方案被证伪，<b>32 + 32</b> 定稿；社区 GGUF 三个权重因缺 KV 元数据全部不可用。
+  </div>
+
+  <section class="section" id="origin">
+    <div class="section-head">
+      <div><span class="section-num">01 / Origin</span><h2>先算账：为什么是这套配置</h2></div>
+      <p>2026-11-21 → 11-22 的可行性评估，先于任何下载。账算完才决定改内存分法。</p>
+    </div>
+
+    <div class="marker">
+      <b>评估口径</b>　这一节分三层：11-21 的账面推算 → 11-22 的配置定稿 → 11-23 的实测校验。
+      凡标「推算」的是按权重体积和量化档位算出来的，标「实测」的是真跑过的；两者不一致的地方单独注明，不用推算冒充实测。
+    </div>
+
+    <h3 class="sub-kicker">1.1 模型账本：钱花在哪</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>组件</th><th>规格</th><th class="num">int8 体积</th><th>作用 / 备注</th></tr></thead>
+        <tbody>
+          <tr><td>文本 / 图像编码器</td><td>Qwen3-VL-32B</td><td class="num">25.3 GB</td><td>生图与生视频共用，全场最大单项</td></tr>
+          <tr><td>视频 DiT</td><td>33B 稠密</td><td class="num">15.2 GB</td><td>主生成网络，w6a8</td></tr>
+          <tr><td>视频 VAE</td><td>int8</td><td class="num">2.7 GB</td><td>—</td></tr>
+          <tr><td>音频 VAE</td><td>fp32</td><td class="num">0.6 GB</td><td>带音频输出的原因</td></tr>
+          <tr><td><b>合计</b></td><td>—</td><td class="num"><b>43.2 GB</b></td><td>实测官方组合；账面最小量化推算 42.5 GB</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">42.5 GB 是 11-21 按「社区最小量化 + 剪枝」推算的入场券，实测官方 int8 组合 43.2 GB —— 差 0.7 GB，结论不变，但说明「最小量化」并不是随手可得的东西。</p>
+    <p>关键认识：开销大头是那个 32B 编码器，不是 DiT。「换个更小的视频模型」未必省，得看编码器能不能复用。H3 的生图与生视频共用同一个编码器，这是它相对其他方案唯一的结构性优势 —— 也是后面「先下生图权重验证编码器」这个顺序的依据。</p>
+
+    <h3 class="sub-kicker">1.2 四条硬限制</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>限制</th><th>数值</th><th>本机当时</th><th>判断</th></tr></thead>
+        <tbody>
+          <tr><td>显存入场券</td><td>≥ 42.5 GB（推算）</td><td>44.9 GB 可用</td><td class="ok">刚好过线，零余量</td></tr>
+          <tr><td>系统内存底线</td><td>≥ 32 GB（官方消费级）</td><td>16 GB</td><td class="bad">差一半，加载阶段就死</td></tr>
+          <tr><td>量化格式</td><td>int8_convrot / NVFP4-AWQ</td><td>RDNA 3.5 · gfx1151</td><td class="bad">无 FP4/FP8 单元，官方路径不通</td></tr>
+          <tr><td>产能参照</td><td>Wan 2.2 14B 720p / 81 帧 ≈ 27 分钟</td><td>同机同卡</td><td class="bad">H3 只会更慢，不能当生产力</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>四条里只有第一条是「加钱能解决」的，后三条分别是内存容量、硬件代际和物理产能 —— 买显存买不到。所以评估重点从「显存够不够」转向「这套硬件配不配跑 H3」。</p>
+
+    <h3 class="sub-kicker">1.3 内存怎么切：为什么是 32 + 32</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>区块</th><th>48 + 16（初版）</th><th>32 + 32（定稿）</th></tr></thead>
+        <tbody>
+          <tr><td>显存侧</td><td>H3 权重 43.2 GB 塞进 44.9 GB，余 1.7 GB</td><td>ComfyUI + Z-Image 约 23–24 GB，余约 8 GB</td></tr>
+          <tr><td>内存侧</td><td>35B-A3B 权重 19.7 GB 挤 16 GB，运行需 25–28 GB</td><td>35B 常驻 CPU 25–28 GB，余 4–7 GB</td></tr>
+          <tr><td>结果</td><td class="bad">两条线互拖，两次把 ComfyUI 拖崩</td><td class="ok">35B 与 Z-Image 可并行常驻</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">中间档 40 + 24 一并比过，没有改变结论：显存少 8 GB 换内存多 8 GB，两头都还在临界线上。</p>
+    <div class="pit">
+      <h3>为什么「加显存」救不了</h3>
+      <p>Windows 下 GPU 可用内存 = 专用显存 + 最多一半系统内存的共享内存，UMA 上本来就是同一个物理池。
+      16 GB 系统内存在加载阶段就被吃光，显存分得再多也是从同一个池子里舀水。而且显存分配过多不会提升速度 —— 带宽固定，分配只影响「能不能放下」，不影响「跑得多快」。</p>
+    </div>
+
+    <h3 class="sub-kicker">1.4 量化三条路，各自死在哪</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>路线</th><th>做法</th><th>卡点</th><th>结局</th></tr></thead>
+        <tbody>
+          <tr><td>官方 int8 / NVFP4</td><td><code>pruned_int8_convrot</code>、<code>NVFP4-AWQ</code></td><td>面向 CUDA / Blackwell；gfx1151 无 FP4/FP8 单元</td><td class="bad">格式不兼容，只能放弃官方推荐档</td></tr>
+          <tr><td>社区 GGUF</td><td>第三方量化仓 + ComfyUI-GGUF 逐层反量化</td><td>DiT 隐宽 2688 不能被 256 整除 → 标称 K-quant 实际落成 Q4_0</td><td class="bad">权重还缺 KV 元数据，加载即拒收</td></tr>
+          <tr><td>加速件</td><td>FastH3 / Turbo LoRA，50 步 → 8 步</td><td>无平台限制，但只减步数不减权重</td><td class="ok">唯一有效且必要的一环</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>三条路的组合结论：<b>AMD 上唯一理论可行的组合是「GGUF + Turbo LoRA」</b>。GGUF 省主机内存、Turbo LoRA 补速度；官方 int8 权重虽然能跑，但 43.2 GB 把显存吃满，等于放弃了并行的可能。</p>
+    <div class="pit">
+      <h3>K-quant 的名字会骗人</h3>
+      <p>DiT 隐宽 2688 不是 256 的整数倍，llama.cpp 的 K-quant 分块对不齐，标称 <code>Q4_K_M</code> 的文件实际按 <code>Q4_0</code> 存。
+      挑文件只能看体积，不能看名字。文本编码器 Qwen3-VL-32B 没这个问题，K-quant 有效，可以正常压到 Q2_K。</p>
+    </div>
+
+    <h3 class="sub-kicker">1.5 账面预算与它为什么没落地</h3>
+    <p>按「32 GB 里要同时放 ComfyUI」倒推，GGUF 方案的两条预算是这样：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>用途</th><th>量化组合</th><th class="num">合计显存</th><th>账面边界</th></tr></thead>
+        <tbody>
+          <tr><td>生图</td><td>DiT Q4_K_M + 编码器常规档</td><td class="num">≈ 28.8 GB</td><td>1024² 稳定；2048² 放不下</td></tr>
+          <tr><td>生视频</td><td>DiT + 编码器压到 <b>Q2_K</b></td><td class="num">≈ 26.7 GB</td><td>480p 稳定；768p 激活值翻倍直接 OOM</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">两条预算的余量都只有 5 GB 左右给激活值 —— 这是 768p 必然失败的根本原因，不是调参能救的。</p>
+    <p><b>没落地的原因</b>：这两条预算全部押在「GGUF 能加载 H3」上。11-23 实测三个社区权重全部 <code>kv_count = 0</code>、架构识别 Unknown，路线判死，预算作废。
+      最终实际跑的是官方 int8 组合 43.2 GB —— 所以生图只是「能跑一张 40 秒」，视频只是「能出 5 秒样片」，都没到批量生产。</p>
+
+    <div class="grid">
+      <div class="panel"><h3>风险 01 · GGUF 反量化兼容性</h3><p>整条路线的前提，必须在下载 42 GB 权重前先验证。后来用 Z-Image 验证通过，但 H3 侧仍死于元数据。</p></div>
+      <div class="panel"><h3>风险 02 · AMD 音频分支无验证</h3><p>H3 带音频输出，音频 VAE 在 ROCm 上没有先例，属于未知项。</p></div>
+      <div class="panel"><h3>风险 03 · 必须用蒸馏版</h3><p>50 步的原版在 27 分钟/条的基数上不可接受，Turbo LoRA 是必需项而非优化项。</p></div>
+      <div class="panel"><h3>风险 04 · 编码器画质损失</h3><p>生视频要把 32B 编码器压到 Q2_K，损失主要来自这里，不是视频 DiT。</p></div>
+    </div>
+
+    <h3 class="sub-kicker">1.6 文本侧为什么同时定了 35B-A3B</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>维度</th><th>Qwen3.5-27B（稠密）</th><th>Qwen3.5-35B-A3B（MoE）</th></tr></thead>
+        <tbody>
+          <tr><td>每 token 计算</td><td>全部 27B 参数</td><td>仅激活约 3B</td></tr>
+          <tr><td>CPU 速度</td><td>基准</td><td class="ok">快 2–3 倍</td></tr>
+          <tr><td>长文 / 连贯叙事</td><td class="ok">更稳</td><td>略弱</td></tr>
+          <tr><td>内存占用</td><td>约 15.6 GB</td><td>约 19.7 GB（运行 25–28 GB）</td></tr>
+          <tr><td>无审查版本</td><td class="bad">只有官方对齐版</td><td class="ok">有 abliterated / aggressive</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>选 MoE 是拿「长文稳定性」换「CPU 速度 + 可去审查」，因为文本侧要跑在内存里、还要和 ComfyUI 抢池子，慢的模型会把整条链路的等待时间放大。
+      同批还把三条本地链路的模型引用统一了：<code>cherry_batch.py</code>（提示词 / 文案）、<code>comfyui_mcp_server.py</code>（prompt 精修）、<code>novel_work.py</code>（小说生成）都指向同一个无审查 35B，避免「换个脚本换一套审查行为」。</p>
+    <p class="source">当时统一到 3.5 abliterated，后续本机主力已升级到 Qwen3.6 —— 代际差异见 <a href="local-pc.html#models">本机 02 大模型</a> 与 <a href="ai-notes.html">AI 笔记</a>。</p>
+
+    <h3 class="sub-kicker">1.7 备选：为什么不直接换个小模型</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>候选</th><th>体量</th><th>优势</th><th>代价</th></tr></thead>
+        <tbody>
+          <tr><td>Wan 2.2 14B</td><td>14B</td><td>同机 720p / 81 帧约 27 分钟，产能可预期</td><td>无音频；720p 已接近极限，且要另装一套编码器</td></tr>
+          <tr><td>Wan 2.2 TI2V 5B</td><td>5B</td><td>轻量，可日常跑，显存压力小</td><td>画质与时长上限低，只适合素材级</td></tr>
+          <tr><td>LTX-Video 蒸馏版</td><td>小</td><td>速度快，适合试镜头</td><td>稳定性与细节一般，长片容易漂</td></tr>
+          <tr><td>MiniMax H3</td><td>33B + 32B 编码器</td><td class="ok">生图生视频同编码器、带音频、单模型两用</td><td class="bad">43.2 GB 权重，产能 28 分钟/5 秒</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>结论不是「H3 更好」，而是「H3 是唯一能同时出图和出视频、还带音频的一体方案」。如果要的是产能，14B 或 5B 更现实；如果要的是「一张图到一段带声音的镜头」这条链路，H3 才值得那 43.2 GB。</p>
+
+    <h3 class="sub-kicker">1.8 验证顺序：先证伪，再下载</h3>
+    <ol>
+      <li><b>先不碰 H3 权重</b>：用一个小模型验证 ComfyUI-GGUF 的 <code>UnetLoaderGGUF</code> / <code>CLIPLoaderGGUF</code> 在 gfx1151 上能否注册、反量化、出图。不通就整条路线作废，省下 42 GB 下载。</li>
+      <li><b>再定下载渠道</b>：实测 ModelScope 远快于 hf-mirror，大文件一律走 ModelScope。</li>
+      <li><b>分批下权重</b>：先下生图相关，验证 32B 编码器通用性，避免为生视频重复下 12 GB 编码器。</li>
+      <li><b>最后压边界</b>：480p → 10 秒 → 768p，逐档确认显存与耗时，而不是一上来就冲长片。</li>
+    </ol>
+    <p class="source">实际结果：第 1 步通过（Q4_K_M 从 bf16 的 11.46 GB 降到 3.59 GB，慢约 23%），第 2–3 步落地，第 4 步止于 480p；H3 的 GGUF 在加载阶段就因缺 KV 元数据被判死，详见 06 / Rejected。</p>
+
+    <div class="marker">
+      <b>评估结论</b>　42.5 GB 显存门槛、32 GB 系统内存底线、CUDA 专用量化、27 分钟/条的产能参照 —— 四条里三条是硬约束。
+      唯一能动的只有内存切法，于是定为 <b>32 + 32</b>；量化路线只剩 GGUF，而它最终在 H3 上失败。
+      所以这台机器对 H3 的定位是「能验证镜头，不能出片」，不是「再调调就能用」。
+    </div>
+  </section>
+
+  <section class="section" id="env">
+    <div class="section-head">
+      <div><span class="section-num">02 / Environment</span><h2>环境</h2></div>
+      <p>H3 节点只在 ComfyUI 0.45.0 有，0.43.0 那套是旧实例。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>ComfyUI</dt><dd>0.43.0 / <b>0.45.0</b>（H3 节点仅 0.45.0）</dd></div>
+      <div><dt>ROCm / torch</dt><dd>10.0.0 / 2.13.0+rocm · HIP 7.15</dd></div>
+      <div><dt>GPU</dt><dd>Radeon 8060S · gfx1151 · UMA</dd></div>
+      <div><dt>显存可用</dt><dd>44.9 GB（ComfyUI <code>vram_total</code> 口径）</dd></div>
+      <div><dt>系统内存</dt><dd>32 GB 分配（原 48+16，后改 32+32）</dd></div>
+      <div><dt>实测日期</dt><dd>2026-11-22 → 11-23</dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="image">
+    <div class="section-head">
+      <div><span class="section-num">03 / Image</span><h2>生图实测 <span class="badge ok">通过</span></h2></div>
+      <p>H3-Image · 1024×1024 · 40 秒一张，节奏接近看板现有出图任务</p>
+    </div>
+    <dl class="kv">
+      <div><dt>分辨率</dt><dd>1024 × 1024</dd></div>
+      <div><dt>步数 / cfg</dt><dd>6 / 1.0</dd></div>
+      <div><dt>采样</dt><dd>euler / simple</dd></div>
+      <div><dt>文本编码</dt><dd>Qwen3-VL 32B int8</dd></div>
+      <div><dt>耗时</dt><dd><b>40 s / 张</b></dd></div>
+      <div><dt>输出</dt><dd>PNG 1024²</dd></div>
+    </dl>
+    <p>和视频共用同一个 32B int8 编码器，换工作流就能复用，不用再装一份文本编码 —— 这是它比另外几套方案省内存的地方。</p>
+  </section>
+
+  <section class="section" id="video">
+    <div class="section-head">
+      <div><span class="section-num">04 / Video</span><h2>生视频实测 <span class="badge ok">2 条均通过</span></h2></div>
+      <p>832 × 480 · 24 fps · 20 步 · 含音频；两条都带声音，不是静音样片。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>样片</th><th class="num">帧数</th><th class="num">时长</th><th class="num">耗时</th><th class="num">单步成本</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>短</td><td class="num">56</td><td class="num">2.33 s</td><td class="num">531 s</td><td class="num">≈ 27 s/步</td><td class="ok">通过</td></tr>
+          <tr><td>长</td><td class="num">124</td><td class="num">5.17 s</td><td class="num">1668 s</td><td class="num">≈ 80 s/步</td><td class="ok">通过</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">帧数放大 2.21×，耗时放大 3.14× —— 注意力随帧数超线性增长。峰值显存 37.8 GB（84%），运行时空闲 6.8–7.9 GB。</p>
+
+    <h3 class="sub-kicker">看片总结</h3>
+    <p>雨夜霓虹街道里的白蓝紫巨型机甲，镜头持续推进；中段到末帧构图连贯、结构稳定，没有明显崩坏或闪跳。
+      抽帧 0 / 41 / 82 / 123 四帧对照过，机甲部件没有跳变。</p>
+
+    <div class="marker">
+      <b>成本换算</b>　5.17 s 一条 ≈ 28 分钟。同样的时间够 Z-Image Turbo 出 50 多张单图。
+      所以视频这条线只适合「验证一个镜头能不能成立」，不适合出片。
+    </div>
+  </section>
+
+  <section class="section" id="weights">
+    <div class="section-head">
+      <div><span class="section-num">05 / Weights</span><h2>权重占用</h2></div>
+      <p>全驻显存 43.2 GB，卡在 44.9 GB 可用线以内，没有余量再挂别的东西。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>组件</th><th>精度</th><th class="num">占用</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>文本 / 图像编码器</td><td>int8_convrot</td><td class="num">25.3 GB</td><td>Qwen3-VL 32B，生图与生视频共用</td></tr>
+          <tr><td>视频 DiT</td><td>w6a8</td><td class="num">15.2 GB</td><td>官方 safetensors，非 GGUF</td></tr>
+          <tr><td>视频 VAE</td><td>int8</td><td class="num">2.7 GB</td><td>—</td></tr>
+          <tr><td>音频 VAE</td><td>fp32</td><td class="num">0.6 GB</td><td>带音频的原因</td></tr>
+          <tr><td><b>合计</b></td><td>—</td><td class="num"><b>43.2 GB</b></td><td>可用 44.9 GB，余 1.7 GB</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="gguf">
+    <div class="section-head">
+      <div><span class="section-num">06 / Rejected</span><h2>GGUF 反量化 <span class="badge bad">否决</span></h2></div>
+      <p>3 个权重、2 条加载路径，全部拒收</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>检查项</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>KV 元数据</td><td class="bad"><code>kv_count = 0</code>（社区权重没带）</td></tr>
+          <tr><td>架构识别</td><td class="bad"><code>detect_arch</code> → Unknown arch</td></tr>
+          <tr><td>加载路径</td><td class="bad">llama.cpp 直接报 incompatible</td></tr>
+          <tr><td>处理</td><td>3 个文件已清理，释放 19.8 GB</td></tr>
+          <tr><td>替代</td><td class="ok">只用官方 <code>int8_convrot</code> / <code>w6a8</code> safetensors</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>不是量化的问题，是权重文件缺了 llama.cpp 认架构要的元数据 —— 换哪个 llama.cpp 版本都读不出来，所以这条路直接封掉，别再试。</p>
+  </section>
+
+  <section class="section" id="memory">
+    <div class="section-head">
+      <div><span class="section-num">07 / Memory</span><h2>内存分配 · 48+16 → 32+32 <span class="badge ok">定稿</span></h2></div>
+      <p>物理 64 GB 统一内存按用途切，切错了两个都跑不动。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>方案</th><th class="num">显存</th><th class="num">系统内存</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>初版 48 + 16</td><td class="num">48 GB</td><td class="num">16 GB</td><td class="bad">35B 跑起来后系统内存所剩无几，与 ComfyUI 互拖崩</td></tr>
+          <tr><td>定稿 32 + 32</td><td class="num">32 GB</td><td class="num">32 GB</td><td class="ok">35B-A3B 常驻 CPU，ComfyUI + Z-Image 在显存侧稳定</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">系统内存跑完视频后剩 7–8 GB（76% 已用）。</p>
+
+    <div class="pit">
+      <h3>坑 01 · LM Studio 自动重载 19 GB 的 35B</h3>
+      <p>系统内存被吃到只剩几百 MB，两次把 ComfyUI 拖崩。跑视频前必须先卸载模型并停服务，不是「关掉窗口」。</p>
+    </div>
+    <div class="pit">
+      <h3>坑 02 · 编码器 + 20 GB int8 DiT 超预算</h3>
+      <p>触发 <code>cuMemMap</code> 719 与 VRAM Allocation failed，GPU 上下文损坏，后续任务全部失败 —— 只能重启进程。</p>
+    </div>
+    <div class="pit">
+      <h3>坑 03 · 传统模式加载 20 GB DiT 原生崩溃</h3>
+      <p>在 <code>.to(dtype)</code> 处崩，退出码 <code>0xC0000005</code>。和双采那次是同一个退出码，都是显存分配失败后的表现形式。</p>
+    </div>
+  </section>
+
+  <section class="section" id="timeline">
+    <div class="section-head">
+      <div><span class="section-num">08 / Timeline</span><h2>实测时间线</h2></div>
+      <p>2026-11-22 → 11-23，两天跑完五项</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th class="num">时间</th><th>动作</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td class="num">11-22</td><td>H3 权重就位（int8 编码器 / w6a8 DiT / int8 VAE）</td><td class="ok">完成</td></tr>
+          <tr><td class="num">11-23</td><td>内存调整定稿 48+16 → 32+32</td><td class="ok">完成</td></tr>
+          <tr><td class="num">11-23</td><td>清理 3 个 GGUF</td><td class="ok">即时释放 19.8 GB</td></tr>
+          <tr><td class="num">11-23</td><td>H3 生图 1024² · 6 步</td><td class="ok">40 s · 通过</td></tr>
+          <tr><td class="num">11-23 14:08</td><td>2.33 s 视频（56 帧）</td><td class="ok">531 s · 通过</td></tr>
+          <tr><td class="num">11-23 15:30</td><td>GGUF 路线判定</td><td class="bad">3 文件无元数据 · 否决</td></tr>
+          <tr><td class="num">11-23 16:09</td><td>5.17 s 视频（124 帧）</td><td class="ok">1668 s · 通过</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="advice">
+    <div class="section-head">
+      <div><span class="section-num">09 / Advice</span><h2>怎么用</h2></div>
+      <p>按这两天跑出来的边界写，不 extrapolate</p>
+    </div>
+    <div class="grid">
+      <div class="panel"><h3>短样片 ≤ 5 s / 832×480</h3><p>再长成本就不可控了：5.17 s 已经 28 分钟，10 s 不是线性翻倍。</p></div>
+      <div class="panel"><h3>跑前卸 35B</h3><p>卸载 LM Studio 模型并停服务，确认系统内存回到 20 GB 以上再开视频。</p></div>
+      <div class="panel"><h3>长片降帧或分段</h3><p>成本随帧数超线性，分段拼接比一次跑长片更稳，也不会一次撞爆显存。</p></div>
+      <div class="panel"><h3>批量走异步队列</h3><p>生图 40 s 可以接玄枢号队列；视频不要放进批量，一条就占满 28 分钟。</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">10 / Open</span><h2>待补</h2></div>
+      <p>没测的就是没测。</p>
+    </div>
+    <div class="grid">
+      <div class="empty"><span class="empty-mark">TODO 01</span><h3>生图峰值显存未单列</h3><p>三项视频都有数，生图那条只记了耗时 40 s。</p></div>
+      <div class="empty"><span class="empty-mark">TODO 02</span><h3>无 ≥8 s 长片</h3><p>只到 5.17 s，更长的稳定性与成本都未知。</p></div>
+      <div class="empty"><span class="empty-mark">TODO 03</span><h3>M 系列文本模型无评测</h3><p>M4 / M3.1 Flash / M3 只确认可用，没跑基准。</p></div>
+    </div>
+  </section>
+
+  <footer>
+    MiniMax H3 实测 · 本机 · image-gen-lab · 数据来自 AI.TRACK 实例 01 的 H3 看板（2026-11-22 → 11-23）<br>
+    <a href="local-pc.html">← 回本机</a> · <a href="comfyui-pipelines.html">ComfyUI 七套管线 →</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

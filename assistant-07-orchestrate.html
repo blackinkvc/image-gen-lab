@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>07 Agent｜任务编排 · 助手 · image-gen-lab</title>
+<meta name="description" content="07 任务编排：291 字，拆解-执行-校验-收敛四步循环，3 次调用。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><a href="local-pc.html#assistants">助手</a><span class="sep">/</span><span>07 Agent｜任务编排</span></p>
+  <p class="kicker">Assistant detail / Cherry 助手</p>
+  <h1>07 Agent｜任务编排 <span class="badge warn">用过 3 次</span></h1>
+  <p class="lede">把「拆任务」写成循环的那一个：拆 → 做 → 校 → 收，一次只推进一步。</p>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>配置与状态</h2></div>
+      <p>取自 Cherry <code>assistant</code> 表与用量记录。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>载体</dt><dd>Cherry Studio 助手（不是 Agent）</dd></div>
+      <div><dt>模型</dt><dd><code>huihui-qwen3.5-35b-a3b-abliterated</code></dd></div>
+      <div><dt>指令</dt><dd>291 字</dd></div>
+      <div><dt>绑定 MCP</dt><dd>无</dd></div>
+      <div><dt>模型调用</dt><dd>3 次</dd></div>
+      <div><dt>最后使用</dt><dd>11-06</dd></div>
+      <div><dt>创建</dt><dd>11-05</dd></div>
+      <div><dt>状态</dt><dd><span class="warn">少量使用</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="section-head">
+      <div><span class="section-num">02 / Scope</span><h2>能做什么</h2></div>
+      <p>六条规则，本质是一个执行框架。</p>
+    </div>
+    <ul class="rule-list">
+        <li>拆解：目标拆成 3–7 个可验证步骤，每步写输入、动作、预期产出、完成判据。</li>
+        <li>执行：一次只推进一步；调工具前说明用途与参数，调完说明结果是否符合预期。</li>
+        <li>校验：每步对照判据自查，失败给原因与替代方案，不静默跳过、不编造返回值。</li>
+        <li>收敛：输出「结果 + 产出文件/路径 + 未解决项 + 建议下一步」。</li>
+        <li>删除、覆盖、联网提交、花钱这类操作先停下问；信息不足先提问。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="section-head">
+      <div><span class="section-num">03 / Evidence</span><h2>实测与证据</h2></div>
+      <p>3 次调用，1 个会话，11-06。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项</th><th>值</th></tr></thead>
+        <tbody>
+          <tr><td>模型调用</td><td>3</td></tr>
+          <tr><td>会话（topic）</td><td>1</td></tr>
+          <tr><td>最后使用</td><td>11-06</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">3 次调用大约只够「拆解 + 第一步」，远没跑到收敛环节。</p>
+  </section>
+
+  <section class="section" id="cases">
+    <div class="section-head">
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <p>框架本身是好的，问题是它跑的模型不擅长长链路。</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">坑</span><span class="meta">—</span></div>
+        <h3>35B 无审查模型跑多步编排容易断</h3>
+        <p>huihui-35b 在 3 次调用里还没走完一轮循环 —— 多步编排要求上下文一直拉住。</p>
+        <p>对比 Agent 侧的「任务看板巡检」：同样多步，但每步只调工具不推理，跑得很稳。</p>
+        <p>编排类任务更适合 claude-code 类型，而不是裸对话助手。</p>
+        <div class="tags"><span class="tag">长链路</span><span class="tag">上下文</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">案例</span><span class="meta">—</span></div>
+        <h3>「不静默跳过、不编造返回值」</h3>
+        <p>这条与知识采集员第 8 条、深潜的「诚实」条同源。</p>
+        <p>本地小模型最常见的失败不是答错，而是失败后编一个成功的结果。</p>
+        <p>把这条写进每个 Agent 的硬规则，比调参数有效。</p>
+        <div class="tags"><span class="tag">诚实</span><span class="tag">硬规则</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <p>没有数据就留空。</p>
+    </div>
+    <div class="grid">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>换模型或降步数</h3>
+        <p>3–7 步改成 3 步以内，或换 claude-code 类型再试。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    07 Agent｜任务编排 · 助手详情 · image-gen-lab · 出处：Cherry <code>assistant</code> 表与 <code>ai_usage_record</code><br>
+    <a href="local-pc.html#assistants">← 回助手列表</a> · <a href="local-pc.html#agent">Agent</a> · <a href="index.html">设备总览</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>本机生图调用 · 本机 · image-gen-lab</title>
+<meta name="description" content="ComfyUI MCP：3 个工具，调本机 8188 生图；端口可达性与调用链待实测。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><span>本机生图调用</span></p>
+  <p class="kicker">MCP detail / ComfyUI</p>
+  <h1>本机生图调用 <span class="badge warn">MCP 链未验证</span></h1>
+  <p class="lede">调本机 ComfyUI 的 MCP，3 个工具。握手通过，但 8188 可达性与「推工作流」这一步没跑过 —— 这是 MCP 侧的空白，不是生图侧的空白。</p>
+
+  <div class="marker">
+    <b>先分清两条路</b>　七套管线（142 行台账）和 MiniMax H3 都是在 <b>ComfyUI 界面</b>里直接跑的，已实测；
+    这个 MCP 是「让 agent 去调 ComfyUI」的那条路，一次都还没跑通。生图记录见
+    <a href="comfyui-pipelines.html">ComfyUI 七套管线</a> 与 <a href="minimax-h3.html">MiniMax H3 实测</a>。
+  </div>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>配置与状态</h2></div>
+      <p>一条一行，缺的地方留空，不写推断值。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>载体</dt><dd>ComfyUI MCP</dd></div>
+      <div><dt>工具数</dt><dd>3</dd></div>
+      <div><dt>本地服务</dt><dd>ComfyUI <code>127.0.0.1:8188</code></dd></div>
+      <div><dt>安装位置</dt><dd><code>%USERPROFILE%\AI\ComfyUI</code></dd></div>
+      <div><dt>显存口径</dt><dd>Windows 可见 15.65 GB；ComfyUI 报 <code>vram_total</code> 57.84 GB</dd></div>
+      <div><dt>状态</dt><dd><span class="warn">未验证 —— 端口与调用链均未确认</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="section-head">
+      <div><span class="section-num">02 / Scope</span><h2>能做什么</h2></div>
+      <p>3 个工具的具体契约没验证过，上面是按用途推测，不当作事实。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>工具</th><th>做什么</th></tr></thead>
+        <tbody>
+          <tr><td>提交任务</td><td>把一条工作流推给 8188 执行（推测，未实测）</td></tr>
+          <tr><td>查询状态</td><td>查队列 / 进度（推测，未实测）</td></tr>
+          <tr><td>取结果</td><td>取生成图（推测，未实测）</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="section-head">
+      <div><span class="section-num">03 / Evidence</span><h2>实测与证据</h2></div>
+      <p>只写跑过、看到的东西。</p>
+    </div>
+  <p><b>能确认的只有工具数</b>：stdio 握手成功、报 3 个工具。8188 是否可达、MCP 能不能真的把工作流推上去，
+    都还没跑过一次。</p>
+  <p class="source">生图本身的账倒是清楚的 —— 那 7 套管线是直接在 ComfyUI 界面里跑的，不经过 MCP：Z-Image Turbo 29.2 s 中位 / 22 GB 峰值；latent 放大链 4096×6144 / 160–381 s；H3 视频 5.17 s / 1668 s。</p>
+  </section>
+
+  <section class="section" id="cases">
+    <div class="section-head">
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <p>这些是直接在 ComfyUI 里跑出来的结论，与 MCP 调用链无关。完整记录：<a href="comfyui-pipelines.html">七套管线</a> · <a href="minimax-h3.html">H3 实测</a>。</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><span class="badge accent">实例 01</span><span class="meta">AI.TRACK</span></div>
+        <h3>本机生图实验档案</h3>
+        <p>7 套管线、142 行台账、128 份带 prompt 边车、1 项否决。</p>
+        <p>记录怎么配、跑多快、吃多少显存；估算值单独标注。</p>
+        <div class="tags"><span class="tag">7 套管线</span><span class="tag">142 行</span></div>
+      </article>
+
+      <article class="card">
+        <div class="card-top"><span class="badge ok">当前主力</span><span class="meta">AI.TRACK</span></div>
+        <h3>Z-Image Turbo</h3>
+        <p>8 步 / cfg 1.0，常驻后单张 20–30 s，中位 29.2 s，峰值显存 22.0 GB。</p>
+        <p>人物一律 i2i，denoise 0.45–0.55；纯 t2i 三 seed 脸不收敛，不能补新角色。</p>
+        <div class="tags"><span class="tag">29.2 s 中位</span><span class="tag">i2i</span></div>
+      </article>
+
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">单张交付</span><span class="meta">AI.TRACK</span></div>
+        <h3>latent 放大链</h3>
+        <p>nearest-exact → refine → 4x-UltraSharp → lanczos，终图 4096×6144，耗时 355–381 s。</p>
+        <p>唯一真正抬高细节密度的路径；会放大瑕疵，飘动布料出拖影。</p>
+        <div class="tags"><span class="tag">4096×6144</span><span class="tag">21.7 GB 峰值</span></div>
+      </article>
+
+      <article class="card">
+        <div class="card-top"><span class="badge bad">已否决</span><span class="meta">AI.TRACK</span></div>
+        <h3>双采 · Base → Turbo</h3>
+        <p>同架构续采、潜空间直连。B 组 d0.25 在分配 4.66 GB 时 OOM，进程以 <code>0xC0000005</code> 退出。</p>
+        <p>0.35 档没轮到跑；包括串行装载的降内存改造也一并放弃。</p>
+        <div class="tags"><span class="tag">OOM</span><span class="tag">0xC0000005</span></div>
+      </article>
+
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">硬件取舍</span><span class="meta">AI.TRACK</span></div>
+        <h3>H3 内存分配：48+16 → 32+32</h3>
+        <p>物理 64 GB 统一内存按用途切。16 GB 系统内存被证伪：35B 与 ComfyUI 抢同一块会互拖崩。</p>
+        <p>32 + 32 稳定；跑视频前先卸载 LM Studio 服务。</p>
+        <div class="tags"><span class="tag">UMA</span><span class="tag">32+32</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <p>没有数据就留空。</p>
+    </div>
+    <div class="grid">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>8188 可达性未确认</h3>
+        <p>没 curl 过 <code>/system_stats</code>，不知道服务在不在。</p>
+      </div>
+      <div class="empty">
+        <span class="empty-mark">TODO 02</span>
+        <h3>MCP 调用链未跑通</h3>
+        <p>一次工作流都没通过 MCP 推上去过。</p>
+      </div>
+      <div class="empty">
+        <span class="empty-mark">TODO 03</span>
+        <h3>与 LM Studio 抢显存</h3>
+        <p>35B 常驻时跑生图会互拖，卸载顺序没写成流程。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    本机生图调用 · 本机 · image-gen-lab · 三级详情页 · 出处：<code>content/_deploy_inbox/</code> 的本机部署记录与本对话实测<br>
+    <a href="local-pc.html">← 回本机</a> · <a href="local-pc.html#functions">功能总览</a> · <a href="index.html">设备总览</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>13 LLaDA 扩散｜双向补全 · 助手 · image-gen-lab</title>
+<meta name="description" content="13 LLaDA 扩散：344 字，本地 diffuse-cpp 引擎的 8B 扩散模型助手，8 次调用。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><a href="local-pc.html#assistants">助手</a><span class="sep">/</span><span>13 LLaDA 扩散｜双向补全</span></p>
+  <p class="kicker">Assistant detail / Cherry 助手</p>
+  <h1>13 LLaDA 扩散｜双向补全 <span class="badge ok">用过 8 次</span></h1>
+  <p class="lede">本机唯一跑非自回归模型的助手：LLaDA 8B，掩码扩散，双向上下文。</p>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>配置与状态</h2></div>
+      <p>取自 Cherry <code>assistant</code> 表与用量记录。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>载体</dt><dd>Cherry Studio 助手（不是 Agent）</dd></div>
+      <div><dt>模型</dt><dd><code>llada-local::llada-8b-instruct</code></dd></div>
+      <div><dt>指令</dt><dd>344 字</dd></div>
+      <div><dt>绑定 MCP</dt><dd>无</dd></div>
+      <div><dt>模型调用</dt><dd>8 次</dd></div>
+      <div><dt>最后使用</dt><dd>11-06</dd></div>
+      <div><dt>创建</dt><dd>11-05</dd></div>
+      <div><dt>状态</dt><dd><span class="ok">跑过，能力很窄</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="section-head">
+      <div><span class="section-num">02 / Scope</span><h2>能做什么</h2></div>
+      <p>它的价值在「同时看前后文」，而不是「写得长」。</p>
+    </div>
+    <ul class="rule-list">
+        <li>能做的：双向中间补全（给前文 + 后文补中间）、整体改写与一致性修订、模板/表单受限生成、短答与抽取式问答。</li>
+        <li>不擅长（指令里明说交给 35B）：长篇开放式创作、复杂聚合推理、多文档综述、工具编排。</li>
+        <li>生成长度由服务端按定长画布控制，过长请求会被截断，属正常现象。</li>
+        <li>要 FIM 就明确写出「前文」「后文」，它用中间补全方式作答。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="section-head">
+      <div><span class="section-num">03 / Evidence</span><h2>实测与证据</h2></div>
+      <p>8 次调用，1 个会话，11-06。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项</th><th>值</th></tr></thead>
+        <tbody>
+          <tr><td>模型调用</td><td>8</td></tr>
+          <tr><td>会话（topic）</td><td>1</td></tr>
+          <tr><td>最后使用</td><td>11-06</td></tr>
+          <tr><td>引擎</td><td>diffuse-cpp（本地）</td></tr>
+          <tr><td>模型</td><td>llada-8b-instruct</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">8 次调用是本机对扩散模型的唯一一轮实测，之后没再扩容。</p>
+  </section>
+
+  <section class="section" id="cases">
+    <div class="section-head">
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <p>扩散语言模型在本机的定位，目前只有这一份记录。</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">案例</span><span class="meta">—</span></div>
+        <h3>双向补全是自回归模型做不到的</h3>
+        <p>给前文和后文，补中间 —— 这是代码补全、文档填空最自然的形态。</p>
+        <p>自回归模型只能从左往右接，补中间就得整段重写。</p>
+        <p>8 次调用虽少，但证明了本地引擎能跑通这条路径。</p>
+        <div class="tags"><span class="tag">FIM</span><span class="tag">双向</span><span class="tag">扩散</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">坑</span><span class="meta">—</span></div>
+        <h3>定长画布会静默截断</h3>
+        <p>指令里写了「过长请求会被截断，属正常现象」—— 意味着输出长度不可控。</p>
+        <p>做结构化抽取时，截断会直接产出坏 JSON。</p>
+        <p>用它的场景必须限死输出长度（短答 / 填槽），不要让它写段落。</p>
+        <div class="tags"><span class="tag">截断</span><span class="tag">定长</span><span class="tag">坏 JSON</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <p>没有数据就留空。</p>
+    </div>
+    <div class="grid">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>只有 8 次调用</h3>
+        <p>补一轮 FIM 实测（补一段代码中间），记录截断比例。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    13 LLaDA 扩散｜双向补全 · 助手详情 · image-gen-lab · 出处：Cherry <code>assistant</code> 表与 <code>ai_usage_record</code><br>
+    <a href="local-pc.html#assistants">← 回助手列表</a> · <a href="local-pc.html#agent">Agent</a> · <a href="index.html">设备总览</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>部署记录写入 · 本机 · image-gen-lab</title>
+<meta name="description" content="genlab-inbox MCP：7 个工具，stdio，把本机部署记录写进 image-gen-lab 投料区。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><span>部署记录写入</span></p>
+  <p class="kicker">MCP detail / genlab-inbox</p>
+  <h1>部署记录写入 <span class="badge ok">在用</span></h1>
+  <p class="lede">把本机部署情况写进 image-gen-lab 投料区的 stdio MCP。7 个工具，零外部依赖，事实源是 md。</p>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>配置与状态</h2></div>
+      <p>一条一行，缺的地方留空，不写推断值。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>载体</dt><dd>genlab-inbox MCP</dd></div>
+      <div><dt>传输</dt><dd>stdio（Cherry / 本对话调用）</dd></div>
+      <div><dt>工具数</dt><dd>7</dd></div>
+      <div><dt>实现</dt><dd><code>%USERPROFILE%\AI\genlab-inbox\server.py</code></dd></div>
+      <div><dt>落点</dt><dd><code>content/_deploy_inbox/*.md</code></dd></div>
+      <div><dt>派生索引</dt><dd><code>.index.sqlite</code>，MCP 自动维护，<code>.gitignore</code> 排除</dd></div>
+      <div><dt>绑定助手</dt><dd>Cherry「15 本机部署记录」（35B）</dd></div>
+      <div><dt>状态</dt><dd><span class="ok">握手通过，7 工具齐全</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="section-head">
+      <div><span class="section-num">02 / Scope</span><h2>能做什么</h2></div>
+      <p>由 aitrack MCP 的蓝本改造而来，是同构管道。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>工具</th><th>做什么</th></tr></thead>
+        <tbody>
+          <tr><td>genlab_status</td><td>看投料区是否可用、有多少条、索引状态</td></tr>
+          <tr><td>genlab_write</td><td>写一条记录：frontmatter + 正文，落一个 md</td></tr>
+          <tr><td>genlab_list</td><td>按状态 / 标签 / 正文关键词列条目</td></tr>
+          <tr><td>genlab_read</td><td>按 slug 读一条的完整内容</td></tr>
+          <tr><td>genlab_mark</td><td>标状态：inbox → reviewed → published</td></tr>
+          <tr><td>genlab_reindex</td><td>重建派生索引（改了 md 之后用）</td></tr>
+          <tr><td>genlab_boards</td><td>列出现有类别，避免 board 写歪</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="section-head">
+      <div><span class="section-num">03 / Evidence</span><h2>实测与证据</h2></div>
+      <p>只写跑过、看到的东西。</p>
+    </div>
+    <div class="flow">本对话 / Cherry「15 本机部署记录」  <span class="hl">──genlab_write──&gt;</span>  content/_deploy_inbox/*.md
+                                            │
+                                            ▼
+                              Demonotes「部署记录」视图（可视化 / 改 / 标状态）
+                                            │
+                                            ▼
+                                    确认后 git push → 线上 Pages</div>
+    <p class="source">实测：stdio 握手 OK，7 工具齐全，<code>genlab_status</code> 返回正常；
+    首批 3 条记录经 MCP 写入成功，Demonotes 列表可见；<code>/api/genlab/*</code> 与 <code>/api/aitrack/*</code> 互不干扰。</p>
+  </section>
+
+  <section class="section" id="cases">
+    <div class="section-head">
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <p>这条管道是本页所有记录的来源。</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">管道</span><span class="meta">2026-12-05</span></div>
+        <h3>三段式：md 是事实源，页面是派生产物</h3>
+        <p>写入只碰 md；SQLite 索引是派生数据，由 MCP 维护。</p>
+        <p>Demonotes 只读文件、不读索引，避免两个进程对同一份派生数据各写各的。</p>
+        <p>页面汇总永远可以删掉重建 —— 因此才能放心推到 GitHub Pages。</p>
+        <div class="tags"><span class="tag">md</span><span class="tag">索引派生</span><span class="tag">可重建</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <p>没有数据就留空。</p>
+    </div>
+    <div class="grid">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>GitHub 端未推送</h3>
+        <p>连接器 App 无写权限，<code>Resource not accessible by integration</code>；需用户本人 token。</p>
+      </div>
+      <div class="empty">
+        <span class="empty-mark">TODO 02</span>
+        <h3>线上 Pages 还是旧页</h3>
+        <p>当前只显示归档提示页，push 后新首页才生效。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    部署记录写入 · 本机 · image-gen-lab · 三级详情页 · 出处：<code>content/_deploy_inbox/</code> 的本机部署记录与本对话实测<br>
+    <a href="local-pc.html">← 回本机</a> · <a href="local-pc.html#functions">功能总览</a> · <a href="index.html">设备总览</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

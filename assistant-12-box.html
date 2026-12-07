@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>12 开箱模拟器｜开发 · 助手 · image-gen-lab</title>
+<meta name="description" content="12 开箱模拟器开发：641 字，单文件小游戏规格（概率/保底/动画/图鉴），0 调用。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><a href="local-pc.html#assistants">助手</a><span class="sep">/</span><span>12 开箱模拟器｜开发</span></p>
+  <p class="kicker">Assistant detail / Cherry 助手</p>
+  <h1>12 开箱模拟器｜开发 <span class="badge warn">未跑过</span></h1>
+  <p class="lede">为一个具体产品写的助手：开箱模拟器，概率、保底、动画、图鉴全在指令里定好。</p>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>配置与状态</h2></div>
+      <p>取自 Cherry <code>assistant</code> 表与用量记录。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>载体</dt><dd>Cherry Studio 助手（不是 Agent）</dd></div>
+      <div><dt>模型</dt><dd><code>huihui-qwen3.5-35b-a3b-abliterated</code></dd></div>
+      <div><dt>指令</dt><dd>641 字</dd></div>
+      <div><dt>绑定 MCP</dt><dd>无</dd></div>
+      <div><dt>模型调用</dt><dd>0 次</dd></div>
+      <div><dt>最后使用</dt><dd>—</dd></div>
+      <div><dt>创建</dt><dd>11-05</dd></div>
+      <div><dt>状态</dt><dd><span class="warn">未验证</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="section-head">
+      <div><span class="section-num">02 / Scope</span><h2>能做什么</h2></div>
+      <p>它是这 22 个里需求写得最具体的一个。</p>
+    </div>
+    <ul class="rule-list">
+        <li>核心玩法：开箱随机掉落，按稀有度分级，概率在代码顶部集中配置。</li>
+        <li>物品系统：物品池（名称 / emoji / 稀有度 / 主题色）、N 抽保底、重复转货币。</li>
+        <li>表现层：抖动 → 开启 → 光芒/粒子 → 揭晓；传说级全屏闪光；WebAudio 合成音效可选。</li>
+        <li>进度系统：库存 / 图鉴 / 货币 / 统计，localStorage 持久化。</li>
+        <li>技术栈：原生 HTML/CSS/JS 单文件，DOM + CSS 动画优先，复杂粒子才上 Canvas。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="section-head">
+      <div><span class="section-num">03 / Evidence</span><h2>实测与证据</h2></div>
+      <p>没有调用记录。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项</th><th>值</th></tr></thead>
+        <tbody>
+          <tr><td>模型调用</td><td>0</td></tr>
+          <tr><td>会话（topic）</td><td>0</td></tr>
+          <tr><td>最后使用</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">0 调用，但相关需求在 Trae 侧有对应任务（开箱模拟器 / 虚拟充值）。</p>
+  </section>
+
+  <section class="section" id="cases">
+    <div class="section-head">
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <p>需求写得越具体，越容易看出助手和实际开发的分工问题。</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">案例</span><span class="meta">—</span></div>
+        <h3>「概率集中在代码顶部配置」这条最好</h3>
+        <p>把概率表放在文件顶部一个常量里，调平衡不用翻代码。</p>
+        <p>配合保底机制，就是完整的抽卡数学模型。</p>
+        <p>这套结构可以复用到任何掉落类玩法。</p>
+        <div class="tags"><span class="tag">概率配置</span><span class="tag">保底</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">坑</span><span class="meta">—</span></div>
+        <h3>0 调用：开发实际发生在别处</h3>
+        <p>Trae 的任务列表里有「开箱模拟器（虚拟充值）」，说明需求真的做过。</p>
+        <p>但产出不是这个助手给的 —— 又是「规则在 A 处、执行在 B 处」。</p>
+        <div class="tags"><span class="tag">入口错位</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <p>没有数据就留空。</p>
+    </div>
+    <div class="grid">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>确认产物位置</h3>
+        <p>找到当时的开箱模拟器文件，把结果补进本页。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    12 开箱模拟器｜开发 · 助手详情 · image-gen-lab · 出处：Cherry <code>assistant</code> 表与 <code>ai_usage_record</code><br>
+    <a href="local-pc.html#assistants">← 回助手列表</a> · <a href="local-pc.html#agent">Agent</a> · <a href="index.html">设备总览</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

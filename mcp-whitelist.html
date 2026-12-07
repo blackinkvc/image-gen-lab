@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>白名单硬闸 · 本机 · image-gen-lab</title>
+<meta name="description" content="白名单硬闸 MCP：11 个工具，defaultPolicy deny，只放行影视 / GitHub。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><span>白名单硬闸</span></p>
+  <p class="kicker">MCP detail / whitelist</p>
+  <h1>白名单硬闸 <span class="badge ok">在用</span></h1>
+  <p class="lede">只放行影视与 GitHub 域名的下载闸门，11 个工具。它本身工作正常 —— 问题是被绑到不该绑的助手上。</p>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>配置与状态</h2></div>
+      <p>一条一行，缺的地方留空，不写推断值。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>载体</dt><dd>白名单 MCP</dd></div>
+      <div><dt>工具数</dt><dd>11</dd></div>
+      <div><dt>策略</dt><dd><code>defaultPolicy: deny</code>（默认全拒）</dd></div>
+      <div><dt>放行规则</dt><dd>TMDB / OMDb / GitHub，共 7 条</dd></div>
+      <div><dt>设计意图</dt><dd>影视素材下载 + SSRF 防护</dd></div>
+      <div><dt>状态</dt><dd><span class="ok">握手通过，规则按预期生效</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="section-head">
+      <div><span class="section-num">02 / Scope</span><h2>能做什么</h2></div>
+      <p></p>
+    </div>
+    <p>按域名白名单放行下载请求，其余一律 <code>HOST_NOT_IN_WHITELIST</code>。
+    11 个工具覆盖规则查看、下载、校验一类操作。</p>
+    <p class="source">它是「安全闸」，不是「万能下载器」。绑错助手就会变成一堵墙。</p>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="section-head">
+      <div><span class="section-num">03 / Evidence</span><h2>实测与证据</h2></div>
+      <p>只写跑过、看到的东西。</p>
+    </div>
+    <p>体检：stdio 握手成功，11 个工具。规则层面实测有效 —— 小说站被全部拦下（见下）。</p>
+  </section>
+
+  <section class="section" id="cases">
+    <div class="section-head">
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <p>这条坑的价值不在 zlib，而在「绑定前先看工具意图」。</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><span class="badge warn">踩坑</span><span class="meta">2026-12-05</span></div>
+        <h3>绑到小说助手 → 四个域名全被拦</h3>
+        <p><code>weread.qq.com</code> / <code>novel.qq.com</code> / <code>book.novel.qq.com</code> / <code>m.webnovel.com</code> 全部 <code>HOST_NOT_IN_WHITELIST</code>。</p>
+        <p>白名单只有 TMDB / OMDb / GitHub 7 条规则，没有任何小说站 —— 它没坏，是本来就不负责这件事。</p>
+        <p><b>解法</b>：助手解绑硬闸；要下书就绑 zlib（先 <code>zlib login</code>）。</p>
+        <div class="tags"><span class="tag">HOST_NOT_IN_WHITELIST</span><span class="tag">绑定错位</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <p>没有数据就留空。</p>
+    </div>
+    <div class="grid">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>SSRF 防护未做穿透测试</h3>
+        <p>只验证了 deny 生效，没测过重定向绕过。</p>
+      </div>
+      <div class="empty">
+        <span class="empty-mark">TODO 02</span>
+        <h3>规则维护方式未记</h3>
+        <p>新增域名要改哪个文件、是否要重启，没记录。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    白名单硬闸 · 本机 · image-gen-lab · 三级详情页 · 出处：<code>content/_deploy_inbox/</code> 的本机部署记录与本对话实测<br>
+    <a href="local-pc.html">← 回本机</a> · <a href="local-pc.html#functions">功能总览</a> · <a href="index.html">设备总览</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>01 行业研报｜主笔（审查版） · 助手 · image-gen-lab</title>
+<meta name="description" content="01 行业研报主笔：766 字指令，六段固定结构 + 写完自复核，3 次调用。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><a href="local-pc.html#assistants">助手</a><span class="sep">/</span><span>01 行业研报｜主笔（审查版）</span></p>
+  <p class="kicker">Assistant detail / Cherry 助手</p>
+  <h1>01 行业研报｜主笔（审查版） <span class="badge warn">用过 3 次</span></h1>
+  <p class="lede">22 个助手里最像「岗位」的一个：结构、口径、复核门禁全写在指令里。</p>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>配置与状态</h2></div>
+      <p>取自 Cherry <code>assistant</code> 表与用量记录。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>载体</dt><dd>Cherry Studio 助手（不是 Agent）</dd></div>
+      <div><dt>模型</dt><dd><code>qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive</code></dd></div>
+      <div><dt>指令</dt><dd>766 字</dd></div>
+      <div><dt>绑定 MCP</dt><dd>无</dd></div>
+      <div><dt>模型调用</dt><dd>3 次</dd></div>
+      <div><dt>最后使用</dt><dd>11-05</dd></div>
+      <div><dt>创建</dt><dd>11-05</dd></div>
+      <div><dt>状态</dt><dd><span class="warn">少量使用（web_search 主场景）</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="section-head">
+      <div><span class="section-num">02 / Scope</span><h2>能做什么</h2></div>
+      <p>六条规则基本就是一份编辑部 SOP。</p>
+    </div>
+    <ul class="rule-list">
+        <li>只依据给定资料与检索片段作答，资料不足明说缺口，不编数字、机构名、年份、政策名。</li>
+        <li>每个关键判断标来源（文件名 / 页码 / 链接），无法溯源标「推断」并说明依据。</li>
+        <li>结构固定：摘要 → 行业定义与边界 → 市场规模与增速 → 产业链与竞争格局 → 驱动因素与风险 → 结论与观察指标。</li>
+        <li>单章 ≥800 字、至少 1 个表格；数字写口径 / 单位 / 年份 / 来源，冲突时并列不取平均。</li>
+        <li>每章写完立刻以「独立审校视角」复核一遍再交付。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="section-head">
+      <div><span class="section-num">03 / Evidence</span><h2>实测与证据</h2></div>
+      <p>3 次调用集中在 11-05，主题数 1。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项</th><th>值</th></tr></thead>
+        <tbody>
+          <tr><td>模型调用</td><td>3</td></tr>
+          <tr><td>会话（topic）</td><td>1</td></tr>
+          <tr><td>最后使用</td><td>11-05</td></tr>
+          <tr><td>使用场景</td><td>带 web_search 的资料整理</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">3 次调用不足以跑完六段结构 —— 这份指令真正的负载是一次完整章节（≥800 字 + 表格 + 复核）。</p>
+  </section>
+
+  <section class="section" id="cases">
+    <div class="section-head">
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <p>门禁写在提示词里，和真的跑一遍复核，是两件事。</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">坑</span><span class="meta">—</span></div>
+        <h3>「自复核」没有独立执行</h3>
+        <p>指令要求每章写完自复核，但复核是同一个模型在同一条上下文里完成的，等于自己给自己判卷。</p>
+        <p>隔壁「02 行业研报｜复核」专门做这件事，0 次调用 —— 门禁形同虚设。</p>
+        <p>正确用法：主笔出稿 → 02 复核 → 回主笔改，两步分开调用。</p>
+        <div class="tags"><span class="tag">自复核</span><span class="tag">单模型</span><span class="tag">门禁</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">案例</span><span class="meta">—</span></div>
+        <h3>口径写法值得抄</h3>
+        <p>「不同来源冲突时并列呈现，不擅自取平均」—— 这一条能挡住大部分研报最典型的错误。</p>
+        <p>「写明口径、单位、年份、来源」四条并列，缺一条数字就不可核。</p>
+        <p>这两条已经被搬进 ai-track 的资料卡模板。</p>
+        <div class="tags"><span class="tag">口径</span><span class="tag">可核</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <p>没有数据就留空。</p>
+    </div>
+    <div class="grid">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>与 02 串起来</h3>
+        <p>主笔 + 复核分开调，才叫门禁；现在只是自我检查。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    01 行业研报｜主笔（审查版） · 助手详情 · image-gen-lab · 出处：Cherry <code>assistant</code> 表与 <code>ai_usage_record</code><br>
+    <a href="local-pc.html#assistants">← 回助手列表</a> · <a href="local-pc.html#agent">Agent</a> · <a href="index.html">设备总览</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

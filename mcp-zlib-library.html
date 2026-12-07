@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小说搜索下载 · 本机 · image-gen-lab</title>
+<meta name="description" content="zlib-library MCP：15 个工具，Z-Library 搜索下载；CLI 已装但未登录。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><span>小说搜索下载</span></p>
+  <p class="kicker">MCP detail / zlib-library</p>
+  <h1>小说搜索下载 <span class="badge warn">未登录</span></h1>
+  <p class="lede">Z-Library 的搜索下载 MCP，15 个工具。CLI 已装、MCP 已登记，但终端还没 login，实际搜不了书。</p>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>配置与状态</h2></div>
+      <p>一条一行，缺的地方留空，不写推断值。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>载体</dt><dd>zlib-library MCP</dd></div>
+      <div><dt>工具数</dt><dd>15</dd></div>
+      <div><dt>CLI 版本</dt><dd>0.0.16（winget 安装）</dd></div>
+      <div><dt>CLI 路径</dt><dd><code>%USERPROFILE%\AppData\Local\Microsoft\WinGet\Packages\heartleo.zlib_...\zlib.exe</code></dd></div>
+      <div><dt>启动方式</dt><dd><code>zlib mcp</code>（stdio server）</dd></div>
+      <div><dt>登录状态</dt><dd><span class="warn">未登录 —— 终端需先 <code>zlib login</code></span></dd></div>
+      <div><dt>绑定助手</dt><dd>Cherry「11 小说下载｜无审查」（35B abliterated）</dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="section-head">
+      <div><span class="section-num">02 / Scope</span><h2>能做什么</h2></div>
+      <p>能用与不能用：CLI 在，登录态不在。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>工具</th><th>做什么</th></tr></thead>
+        <tbody>
+          <tr><td>搜索</td><td>按书名 / 作者 / ISBN 在 Z-Library 搜</td></tr>
+          <tr><td>详情</td><td>取书籍元数据、可用格式与大小</td></tr>
+          <tr><td>下载</td><td>下载到本机指定目录（需登录态）</td></tr>
+          <tr><td>账户</td><td>配额、登录态查询</td></tr>
+          <tr><td>其余工具</td><td>共 15 个，未逐条记录</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="section-head">
+      <div><span class="section-num">03 / Evidence</span><h2>实测与证据</h2></div>
+      <p>只写跑过、看到的东西。</p>
+    </div>
+    <p>体检结论：stdio 握手成功、15 个工具齐全。<b>但没登录就等于没有下载能力</b> ——
+    工具"装好了"和"能用"是两件事。</p>
+    <p class="source">同一条链上还有两处已踩过的坑，见下面案例。</p>
+  </section>
+
+  <section class="section" id="cases">
+    <div class="section-head">
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <p>这两个坑都不是 zlib 本身的问题，是「配错了搭档」。</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><span class="badge warn">踩坑</span><span class="meta">2026-12-05</span></div>
+        <h3>4b 上下文压缩：跑了 43 分钟没成果</h3>
+        <p><b>实际表现</b>：任务跑约 43 分钟，日志反复出现「已压缩上下文」，最终没下载成。</p>
+        <p><b>量化</b>：<code>qwen3.5-4b</code> 当天约 60 次调用几乎全来自这一个任务，约 39 万 token 耗在反复压缩 + 重新摸索。</p>
+        <p><b>根因</b>：8192 token 窗口。小说下载是长链条任务（试域名 → 读报错 → 换域名），历史消息很快撑满 → 压缩 → 丢信息 → 重新摸索 → 再撑满。</p>
+        <p><b>解法</b>：换 <code>huihui-qwen3.5-35b-a3b-abliterated</code>（40960，5 倍）；不够还有 262144 的备选。小模型对 MCP 工具调用支持也弱，换大模型一并缓解。</p>
+        <div class="tags"><span class="tag">4b→35b</span><span class="tag">8192 窗口</span><span class="tag">39 万 token</span></div>
+      </article>
+
+      <article class="card">
+        <div class="card-top"><span class="badge warn">踩坑</span><span class="meta">2026-12-05</span></div>
+        <h3>白名单硬闸把小说站全挡死</h3>
+        <p><b>实际表现</b>：<code>weread.qq.com</code> / <code>novel.qq.com</code> / <code>book.novel.qq.com</code> / <code>m.webnovel.com</code> 全部 <code>HOST_NOT_IN_WHITELIST</code>。</p>
+        <p><b>根因</b>：<code>whitelist.json</code> 是 <code>defaultPolicy: deny</code>，只放行 TMDB / OMDb / GitHub 共 7 条规则。它本为影视素材下载 + SSRF 防护设计。</p>
+        <p><b>解法</b>：小说助手解绑白名单硬闸；要走 Z-Library 就绑 zlib（前提是先 login）。</p>
+        <div class="tags"><span class="tag">白名单</span><span class="tag">HOST_NOT_IN_WHITELIST</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <p>没有数据就留空。</p>
+    </div>
+    <div class="grid">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>&lt;code&gt;zlib login&lt;/code&gt; 未执行</h3>
+        <p>没登录就没法验证搜索与下载，本页的下载链路全是空白。</p>
+      </div>
+      <div class="empty">
+        <span class="empty-mark">TODO 02</span>
+        <h3>下载目录未约定</h3>
+        <p>没定默认落盘位置，登录后要顺手定下来。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    小说搜索下载 · 本机 · image-gen-lab · 三级详情页 · 出处：<code>content/_deploy_inbox/</code> 的本机部署记录与本对话实测<br>
+    <a href="local-pc.html">← 回本机</a> · <a href="local-pc.html#functions">功能总览</a> · <a href="index.html">设备总览</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

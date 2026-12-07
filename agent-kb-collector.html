@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>知识采集员 · Agent · image-gen-lab</title>
+<meta name="description" content="知识采集员：2180 字最细指令的 RAG Agent，绑 KnowledgeHub 与白名单硬闸，1 次会话 0 次模型调用。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="local-pc.html">本机</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><a href="local-pc.html#agent">Agent</a><span class="sep">/</span><span>知识采集员</span></p>
+  <p class="kicker">Agent detail / claude-code</p>
+  <h1>知识采集员 <span class="badge warn">一次没跑通</span></h1>
+  <p class="lede">全机指令写得最细的一个（2180 字，四分支 + 九条硬约束），但它唯一那次会话连一个字都没回。</p>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>配置与状态</h2></div>
+      <p>取自 Cherry 数据库与本机会话记录，一条一行。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>类型</dt><dd>claude-code</dd></div>
+      <div><dt>主模型</dt><dd><code>qwen3-30b-a3b-abliterated-erotic-i1</code></dd></div>
+      <div><dt>规划模型</dt><dd><code>gemma-4-26b-a4b-it-heretic</code></dd></div>
+      <div><dt>小模型</dt><dd><code>huihui-neohorse-1-4b-abliterated</code></dd></div>
+      <div><dt>指令</dt><dd>2180 字 —— 四分支（链接 / 主题 / 检索 / 队列）+ 九条硬约束</dd></div>
+      <div><dt>绑定 MCP</dt><dd>知识库中枢 · KnowledgeHub（16 工具）、白名单下载 · 硬闸（11 工具）</dd></div>
+      <div><dt>会话 / 调用</dt><dd>1 次会话 / 3 条消息 / 0 次模型调用</dd></div>
+      <div><dt>最后活动</dt><dd>11-08 20:55</dd></div>
+      <div><dt>状态</dt><dd><span class="warn">指令最细，实测最空</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="section-head">
+      <div><span class="section-num">02 / Scope</span><h2>能做什么</h2></div>
+      <p>它的四分支设计是整个仓库里最值得复用的一段方法论。</p>
+    </div>
+    <ul class="rule-list">
+        <li>开工第一步被写死成两条：<code>kb_sop</code> 读 <code>AGENTS.md</code>、<code>kb_status</code> 确认嵌入服务与只读挂载 —— 不可跳过。</li>
+        <li>输出格式固定：结论 3–6 条注明来源、依据逐条带查证时间、库内已有资料、缺口与存疑。</li>
+        <li>回执压缩成一行：<code>库 | 标题 | 路径 | 字数 | 向量化✓</code>。</li>
+    </ul>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项</th><th>内容</th></tr></thead>
+        <tbody>
+          <tr><td>A 链接入库</td><td><code>kb_list_bases</code> 定库 → <code>kb_ingest_url</code> → 回执（库 / 标题 / 路径 / 字数 / 向量化）</td></tr>
+          <tr><td>B 主题搜集</td><td>登记主题 → 查库内已有 → 联网找来源 → 交叉核对 → <code>kb_ingest_text</code> → 关单</td></tr>
+          <tr><td>C 检索问答</td><td><code>kb_search</code> → <code>kb_get</code> 精读 → 带「库 / 标题 / 路径」引用作答</td></tr>
+          <tr><td>D 队列整理</td><td><code>kb_queue_list</code> → 逐条处理 → 回报 done / failed / deferred</td></tr>
+          <tr><td>D 盘只读</td><td>原件不编辑、不重命名、不移动、不删除，只能只读挂载 + <code>kb_index</code> 或复制入库</td></tr>
+          <tr><td>白名单硬闸</td><td>先 <code>check_source</code> 再回报计划、等确认，才允许 <code>download_file</code>；不在册就如实报</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="section-head">
+      <div><span class="section-num">03 / Evidence</span><h2>实测与证据</h2></div>
+      <p>唯一一次会话是「你好，只回一个字：好」。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>用户输入</td><td>「你好，只回一个字：好」</td></tr>
+          <tr><td>它的回复</td><td>空（无任何输出）</td></tr>
+          <tr><td>模型调用记录</td><td>0 条</td></tr>
+          <tr><td>开工两步</td><td><code>kb_sop</code> / <code>kb_status</code> 均未触发</td></tr>
+          <tr><td>时间</td><td>11-08 20:55</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">0 次模型调用说明请求没走到推理：要么模型没加载，要么会话没真正发出。这条记录不能证明它的四分支能不能跑。</p>
+  </section>
+
+  <section class="section" id="cases">
+    <div class="section-head">
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <p>指令质量与实测覆盖度之间的落差，集中在这一个 Agent 上。</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">坑</span><span class="meta">11-08</span></div>
+        <h3>2180 字指令换不来一次有效调用</h3>
+        <p>分支表、硬约束、回执格式、工具速查全写好了，但工具一次没被调用。</p>
+        <p>同时段其他 claude-code Agent（绘画鲜蘑菇）也在报 400 模型加载失败 —— 同一批会话有共同的引擎侧故障。</p>
+        <p>结论：这套指令的验证成本远高于编写成本，必须单独安排一次串联测试。</p>
+        <div class="tags"><span class="tag">指令 2180 字</span><span class="tag">0 调用</span><span class="tag">未验证</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">案例</span><span class="meta">—</span></div>
+        <h3>九条硬约束里最该保留的三条</h3>
+        <p>D 盘原件只读 —— 所有归档类 Agent 都该照抄这条。</p>
+        <p>不覆盖：遇 <code>DEST_EXISTS</code> 停，换标题或加日期后缀。</p>
+        <p>不凭记忆写数据：股票代码、日期、数值至少两个独立来源交叉核对。</p>
+        <div class="tags"><span class="tag">只读</span><span class="tag">不覆盖</span><span class="tag">交叉核对</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <p>没有数据就留空。</p>
+    </div>
+    <div class="grid">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>补一次最小串联测试</h3>
+        <p>拿一个 URL 走 A 分支，看 <code>kb_ingest_url</code> 是否真能落库并回执。</p>
+      </div>
+      <div class="empty">
+        <span class="empty-mark">TODO 02</span>
+        <h3>确认模型常驻策略</h3>
+        <p>2180 字指令 + 27 个工具，建议固定驻留 30B，别和生图抢显存。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    知识采集员 · Agent 详情 · image-gen-lab · 出处：Cherry <code>agent</code> / <code>assistant</code> / <code>agent_session_message</code> / <code>ai_usage_record</code><br>
+    <a href="local-pc.html#agent">← 回本机 Agent 节</a> · <a href="local-pc.html#functions">功能总览</a> · <a href="index.html">设备总览</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>
