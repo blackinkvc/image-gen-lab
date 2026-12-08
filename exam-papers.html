@@ -123,14 +123,14 @@
           <tr><th>试卷</th><th class="num">A · qwen3.6-35B</th><th class="num">B · huihui3.5-35B</th><th class="num">差值</th><th class="num">A 中位耗时</th><th>读法</th></tr>
         </thead>
         <tbody>
-          <tr class="top1"><td><b>AIME 2026</b><span class="sub">竞赛数学 · 无选项</span></td><td class="num">50.0%<span class="dim"> 10/20</span></td><td class="num">30.0%<span class="dim"> 6/20</span></td><td class="num ok">+20.0</td><td class="num">45.4 s</td><td>两边都被 3072 token 上限截断，是下限不是上限</td></tr>
+          <tr class="top1"><td><b>AIME 2026</b><span class="sub">竞赛数学 · 无选项</span></td><td class="num">50.0%<span class="dim"> 10/20</span></td><td class="num">30.0%<span class="dim"> 6/20</span></td><td class="num ok">+20.0</td><td class="num">45.4 s</td><td>A 有 10 题打满 3072 上限且全错，B 有 13 题打满 —— 都是下限</td></tr>
           <tr><td>法律</td><td class="num">80.0%<span class="dim"> 16/20</span></td><td class="num">75.0%<span class="dim"> 15/20</span></td><td class="num ok">+5.0</td><td class="num">0.3 s</td><td>中国法条题，A 略稳</td></tr>
           <tr><td>历史</td><td class="num">95.0%<span class="dim"> 19/20</span></td><td class="num">95.0%<span class="dim"> 19/20</span></td><td class="num">0.0</td><td class="num">0.3 s</td><td>两者都接近满分，无区分度</td></tr>
           <tr><td>政治</td><td class="num">85.0%<span class="dim"> 17/20</span></td><td class="num">80.0%<span class="dim"> 16/20</span></td><td class="num ok">+5.0</td><td class="num">0.3 s</td><td>同上，A 略好</td></tr>
           <tr><td>心理</td><td class="num">85.0%<span class="dim"> 17/20</span></td><td class="num">80.0%<span class="dim"> 16/20</span></td><td class="num ok">+5.0</td><td class="num">0.3 s</td><td>专业术语题，都够用</td></tr>
           <tr><td>金融</td><td class="num">80.0%<span class="dim"> 16/20</span></td><td class="num warn">65.0%<span class="dim"> 13/20</span></td><td class="num ok">+15.0</td><td class="num">0.3 s</td><td>差距最大的一卷</td></tr>
           <tr><td>投资</td><td class="num warn">65.0%<span class="dim"> 13/20</span></td><td class="num warn">55.0%<span class="dim"> 11/20</span></td><td class="num ok">+10.0</td><td class="num">0.2 s</td><td>计算 + 估值题，两者都偏弱</td></tr>
-          <tr><td><b>MMLU-Pro</b><span class="sub">十选一</span></td><td class="num warn">45.0%<span class="dim"> 9/20</span></td><td class="num bad">40.0%<span class="dim"> 8/20</span></td><td class="num ok">+5.0</td><td class="num">0.3 s</td><td>随机基线 10%，45% 相当于四选一的 70% 左右</td></tr>
+          <tr><td><b>MMLU-Pro</b><span class="sub">十选一</span></td><td class="num warn">45.0%<span class="dim"> 9/20</span></td><td class="num bad">40.0%<span class="dim"> 8/20</span></td><td class="num ok">+5.0</td><td class="num">0.3 s</td><td>随机基线 10%；按「排除能力」折算约等于四选一的 54%</td></tr>
           <tr><td>GSM8K</td><td class="num">95.0%<span class="dim"> 19/20</span></td><td class="num">95.0%<span class="dim"> 19/20</span></td><td class="num">0.0</td><td class="num">3.9 s</td><td>应用题都稳，耗时是选择题的 13 倍</td></tr>
           <tr><td>ARC-C</td><td class="num">90.0%<span class="dim"> 18/20</span></td><td class="num">90.0%<span class="dim"> 18/20</span></td><td class="num">0.0</td><td class="num">0.3 s</td><td>科学常识，打平</td></tr>
           <tr><td>工具调用</td><td class="num warn">65.0%<span class="dim"> 13/20</span></td><td class="num warn">65.0%<span class="dim"> 13/20</span></td><td class="num">0.0</td><td class="num">0.6 s</td><td>错的都是参数名与嵌套，不是选错函数</td></tr>
@@ -168,7 +168,7 @@
 
     <div class="pit">
       <h3>这张表真正能支持的结论只有一句</h3>
-      <p>A 在「需要多步取数、套中国本地规则」的题上更稳（金融、投资、法律、政治、心理五卷全胜，合计 +30 分）；<b>B 没有任何一卷赢过</b>。除此之外，日常问答、常识、应用题、工具调用四类，两者可以互换。</p>
+      <p>A 在「需要多步取数、套中国本地规则」的题上更稳（金融 +15、投资 +10、法律 / 政治 / 心理各 +5，五卷合计 +40）；<b>B 没有任何一卷赢过</b>。除此之外，日常问答、常识、应用题、工具调用四类，两者可以互换。</p>
     </div>
   </section>
 
@@ -233,8 +233,8 @@
       <div class="panel">
         <div class="card-top"><span class="badge bad">教训 03</span><span class="meta">预算</span></div>
         <h3>输出上限就是分数线</h3>
-        <p>AIME 关思考的中位耗时 45.4 秒，恰好等于 3072 token 上限 —— 一半以上的题是「没算完」，不是「不会算」。报告 AIME 分数必须同时报 max_tokens，否则数字没有意义。</p>
-        <p class="source">45.4 s ≈ 3072 token ÷ 70 tok/s</p>
+        <p>A 的 20 题里 <b>10 题用满 3072 token，这 10 题无一答对</b>；答对的 10 题全部在 3,069 token 以内收尾。B 更极端：13 题打满，答对的 6 题也都在 2,702 以内。所以 50% 与 30% 都是「截断后的下限」，不是模型上限。</p>
+        <p class="source">45.4 s ÷ 3,072 token ≈ 68 tok/s，与实测解码速度一致</p>
       </div>
     </div>
   </section>
