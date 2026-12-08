@@ -164,24 +164,30 @@
   <section class="section" id="engine">
     <div class="section-head">
       <div><span class="section-num">03 / Engine</span><h2>引擎与运行时</h2></div>
-      <p>文本走 LM Studio，生图走 ComfyUI；两者抢的是同一块统一内存。</p>
+      <p>按层列：只有 <b>L2</b> 是推理引擎，L3 是宿主，L4 是客户端，L5 是编排层。文本走 LM Studio，生图走 ComfyUI；两者抢的是同一块统一内存。</p>
     </div>
 
     <div class="table-wrap">
-      <table>
-        <thead><tr><th>引擎 / 运行时</th><th>版本</th><th>状态</th><th>关键设置</th></tr></thead>
+      <table class="tiers t-wide">
+        <thead><tr><th>层级</th><th>组件</th><th>版本</th><th>状态</th><th>关键设置</th></tr></thead>
         <tbody>
-          <tr><td>ComfyUI</td><td>0.43.0 / 0.45.0</td><td class="ok">在用</td><td><code>%USERPROFILE%\AI\ComfyUI</code>，Python 3.13 venv，<code>--highvram</code>，串行出图；H3 节点仅 0.45.0 有</td></tr>
-          <tr><td>ROCm / torch</td><td>10.0.0 / 2.13.0+rocm</td><td class="ok">在用</td><td>gfx1151 专用 wheel；HIP 7.15</td></tr>
-          <tr><td>LM Studio</td><td>0.4.28+2</td><td class="ok">在用</td><td><code>127.0.0.1:1234/v1</code>，常驻 35B 约 19 GB；启动走 <code>AI\lmstudio-launch\start-lmstudio-32k.cmd</code>（起 App + 强制 32k 上下文）。<b>无界面 <code>lms server</code> 在本机加载不了模型</b>（4B 也 exitCode=5），必须由桌面 App 宿主</td></tr>
-          <tr><td>Ollama</td><td>0.40.18</td><td class="bad">闲置</td><td>装了但 Cherry 里没有启用的 provider，纯占空间</td></tr>
-          <tr><td>Cherry Studio</td><td>2.2.1</td><td class="ok">在用</td><td>主界面：22 条助手记录（14 在册 + 8 已删）+ 9 Agent + 9 MCP</td></tr>
-          <tr><td>Demonotes</td><td>改造版</td><td class="ok">在用</td><td><code>D:\GitHub\demonotes</code>，7700 主界面 / 7701 预览，源码直读</td></tr>
-          <tr><td>Python</td><td>3.11.9 / 3.13.12</td><td class="ok">在用</td><td>3.11 跑本机脚本；3.13 是 WorkBuddy 内置，aitrack / knowledge-hub 两个 MCP 用它</td></tr>
-          <tr><td>Node.js</td><td>26.13.1 / 22.22.2</td><td class="ok">在用</td><td>两套并存；部分 MCP 借 <code>GMKtec Claw</code> 的 node</td></tr>
+          <tr><td><code>L0</code><span class="tier-name"> 硬件·驱动</span></td><td>ROCm / HIP</td><td>10.0.0 / 7.15</td><td class="ok">在用</td><td>gfx1151 专用 wheel；UMA 单池，CPU 与 GPU 共用同一块内存</td></tr>
+          <tr><td><code>L1</code><span class="tier-name"> 计算框架</span></td><td>PyTorch</td><td>2.13.0+rocm</td><td class="ok">在用</td><td>生图侧唯一计算框架，ComfyUI 的采样与张量运算都压在这层</td></tr>
+          <tr><td><code>L2</code><span class="tier-name"> 推理引擎</span></td><td>llama.cpp</td><td>随宿主打包</td><td class="ok">在用</td><td>文本侧真正的引擎：加载权重、跑采样循环、吐 token。LM Studio 与 Ollama 各内置一份，Ollama 那份闲置</td></tr>
+          <tr><td><code>L2</code><span class="tier-name"> 推理引擎</span></td><td>diffusers 采样器</td><td>随 ComfyUI</td><td class="ok">在用</td><td>图像侧真正的引擎：把噪声迭代成图。ComfyUI 只负责调度，自己不计算</td></tr>
+          <tr><td><code>L3</code><span class="tier-name"> 模型宿主</span></td><td>ComfyUI</td><td>0.43.0 / 0.45.0</td><td class="ok">在用</td><td><code>%USERPROFILE%\AI\ComfyUI</code>，Python 3.13 venv，<code>--highvram</code>，串行出图；H3 节点仅 0.45.0 有</td></tr>
+          <tr><td><code>L3</code><span class="tier-name"> 模型宿主</span></td><td>LM Studio</td><td>0.4.28+2</td><td class="ok">在用</td><td><code>127.0.0.1:1234/v1</code>，常驻 35B 约 19 GB；启动走 <code>AI\lmstudio-launch\start-lmstudio-32k.cmd</code>（起 App + 强制 32k 上下文）。<b>无界面 <code>lms server</code> 在本机加载不了模型</b>（4B 也 exitCode=5），必须由桌面 App 宿主</td></tr>
+          <tr><td><code>L3</code><span class="tier-name"> 模型宿主</span></td><td>Ollama</td><td>0.40.18</td><td class="bad">闲置</td><td>装了但 Cherry 里没有启用的 provider，纯占空间</td></tr>
+          <tr><td><code>L4</code><span class="tier-name"> 客户端</span></td><td>Cherry Studio</td><td>2.2.1</td><td class="ok">在用</td><td>主界面：22 条助手记录（14 在册 + 8 已删）+ 9 Agent + 9 MCP；自身不推理，只把请求发出去</td></tr>
+          <tr><td><code>L4</code><span class="tier-name"> 客户端</span></td><td>Demonotes</td><td>改造版</td><td class="ok">在用</td><td><code>D:\GitHub\demonotes</code>，7700 主界面 / 7701 预览，源码直读</td></tr>
+          <tr><td><code>L5</code><span class="tier-name"> Agent 宿主</span></td><td>WorkBuddy</td><td>—</td><td class="ok">在用</td><td>编排层：决定调谁、能不能动手，自身不产 token。内置 Python 3.13 跑 aitrack / knowledge-hub 两个 MCP</td></tr>
+          <tr><td>跨层</td><td>Python</td><td>3.11.9 / 3.13.12</td><td class="ok">在用</td><td>语言运行时，跟 AI 分层是两条轴：3.11 跑本机脚本；3.13 是 WorkBuddy 内置</td></tr>
+          <tr><td>跨层</td><td>Node.js</td><td>26.13.1 / 22.22.2</td><td class="ok">在用</td><td>两套并存；部分 MCP 借 <code>GMKtec Claw</code> 的 node</td></tr>
         </tbody>
       </table>
     </div>
+
+    <p class="source">列怎么读：<code>L2</code> 才是引擎（加载权重、产出 token 或像素），<code>L3</code> 只提供端口与排队，<code>L4</code> 只把请求发出去，<code>L5</code> 只编排「调谁、能不能动手」。Python 与 Node.js 是语言运行时，不在 AI 分层上，单列「跨层」。</p>
 
     <div class="marker">
       <b>为什么串行</b>　UMA 只有一个池子：35B 常驻吃 19 GB，ComfyUI 峰值吃 22 GB，视频峰值 37.8 GB。
