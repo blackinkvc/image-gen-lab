@@ -17,6 +17,8 @@
       <a href="index.html">总览</a>
       <a href="evo-x2.html">EVO-X2</a>
       <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="agent-arch.html">Agent 架构</a>
+      <a href="tuning.html">调优</a>
       <a href="model-test.html" aria-current="page">模型测试</a>
       <a href="ai-notes.html">AI 笔记</a>
       <a href="write-note.html">写笔记</a>
@@ -260,7 +262,7 @@ python tools\kv_repeat2.py MODEL.gguf 35B</pre>
       <table>
         <thead><tr><th>试卷</th><th class="num">A · qwen3.6-35B</th><th class="num">B · huihui3.5-35B</th><th class="num">差</th><th>一句话</th></tr></thead>
         <tbody>
-          <tr><td>AIME 2026</td><td class="num">50.0</td><td class="num">30.0</td><td class="num ok">+20</td><td>两边都被 3072 token 截断，是下限</td></tr>
+          <tr><td>AIME 2026</td><td class="num">50.0</td><td class="num">30.0</td><td class="num ok">+20</td><td>各 10 / 13 题打满 token 上限，是下限</td></tr>
           <tr><td>法律</td><td class="num">80.0</td><td class="num">75.0</td><td class="num ok">+5</td><td>中国法条题</td></tr>
           <tr><td>历史</td><td class="num">95.0</td><td class="num">95.0</td><td class="num">0</td><td>天花板，无区分度</td></tr>
           <tr><td>政治</td><td class="num">85.0</td><td class="num">80.0</td><td class="num ok">+5</td><td>—</td></tr>

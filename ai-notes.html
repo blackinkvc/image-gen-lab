@@ -17,6 +17,8 @@
       <a href="index.html">总览</a>
       <a href="evo-x2.html">EVO-X2</a>
       <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="agent-arch.html">Agent 架构</a>
+      <a href="tuning.html">调优</a>
       <a href="model-test.html">模型测试</a>
       <a href="ai-notes.html" aria-current="page">AI 笔记</a>
       <a href="write-note.html">写笔记</a>
@@ -33,7 +35,8 @@
 
   <div class="toolbar" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 4px">
     <a class="btn primary" href="write-note.html">＋ 写一条笔记</a>
-    <a class="btn" href="write-note.html#list">浏览器草稿 · <span id="local-count-inline">0</span> 条</a>
+    <a class="btn" href="#notes">看全部笔记 · 1 条</a>
+    <a class="btn" href="#local">浏览器草稿 · <span id="local-count-inline">0</span> 条</a>
   </div>
 
   <div class="marker">
@@ -56,63 +59,47 @@
 
   </section>
 
-  <div class="note-list" id="md-list">
-  <article class="note-card">
-    <div class="note-head"><time>2026.12.09</time><span class="note-proj">EVO-X2</span><h3>模型上下文与 KV 显存实测报告：8k→32k 到底多占多少（35B / 4B）</h3></div>
-    <div class="note-body rich">
-  <h2>摘要</h2>
-  <p>问题只有一个：这台 EVO-X2 上，把上下文从 8k 提到 32k，到底多吃多少内存。答案是<b>35B 约 0.5 GB、4B 约 0.78 GB</b>，远小于直觉。全部数字来自进程读数，不是榜单、不是公式外推。</p>
-  <div class="tw"><table><thead><tr><th>结论</th><th>数值</th></tr></thead><tbody><tr><td>35B 每 token KV</td><td>22.4 KB/token（理论 20.48，+8%）</td></tr><tr><td>4B 每 token KV</td><td>33.5 KB/token（理论 32.0，+4.5%）</td></tr><tr><td>8k → 32k · 35B</td><td>+0.49 ～ 0.55 GB</td></tr><tr><td>8k → 32k · 4B</td><td>+0.78 GB（小模型反而更贵）</td></tr><tr><td>32k 总占用 · 35B</td><td>22.34 GB（权重 19.71 + 缓冲 ≈ 2.0 + KV 0.67）</td></tr></tbody></table></div>
-  <h2>一、问题为什么值得测</h2>
-  <p>之前所有关于"长上下文吃显存"的说法都是<b>推算</b>的：拿 4B 在 CPU 后端测出的每 token 开销量，再乘到 35B 身上。这条链有两个隐含假设——"残差可以跨模型借用"、"后端不影响结果"，两个都不成立。结果第一版报 32k = 787 MB，<b>高估 18%</b>。所以重测的关键不是再算一遍，而是<b>只测目标模型本身</b>。</p>
-  <h2>二、谁测的、什么时候、怎么测</h2>
-  <div class="tw"><table><thead><tr><th>项目</th><th>内容</th></tr></thead><tbody><tr><td>时间</td><td>2026-12-09 01:40–02:40 主测；02:40–03:10 建页与复核</td></tr><tr><td>控制方</td><td>WorkBuddy 会话驱动 DeepSeek-V4.1-Flash：锁变量、拼命令、读输出、拟合、推翻自己上一轮的结论</td></tr><tr><td>读数</td><td><code>GetProcessMemoryInfo</code> 的 <code>PrivateUsage</code>，操作系统计数器的原始字节，<b>不经过模型</b></td></tr><tr><td>机器</td><td>EVO-X2 · Ryzen AI Max+ 395 / Radeon 8060S · 31.6 GB 统一内存（UMA）</td></tr><tr><td>后端</td><td>LM Studio 自带 llama.cpp Vulkan 2.86.0 的 <code>llama-server.exe</code>，命令行直启</td></tr></tbody></table></div>
-  <p>五条协议，缺一条数字就不可信：</p>
-  <ol><li><b>单变量</b>：同一 GGUF、同一二进制、<code>-ngl 99</code>、<code>-np 1</code>，只改 <code>-c</code>。</li><li><b>冷加载</b>：每档新建进程，跑完即杀，不复用状态。</li><li><b>先预热</b>：加载后发一次 <code>max_tokens=4</code> 的小请求，否则权重与 KV 还是懒分配，读数偏小。</li><li><b>读进程独占内存</b>：UMA 机器上这就是真实占用。</li><li><b>至少四点</b>：三点定斜率，四点才看得出斜率漂移。</li></ol>
-  <h2>三、结果</h2>
-  <p>35B · Qwen3.6-35B-A3B · Q4_K_M · 19.71 GB 权重：</p>
-  <div class="tw"><table><thead><tr><th>上下文</th><th>进程独占内存</th><th>较 8k 增量</th><th>折算</th></tr></thead><tbody><tr><td>8k</td><td>21,804.1 MB</td><td>—</td><td>基线</td></tr><tr><td>16k</td><td>21,970.4 MB</td><td>+166 MB</td><td>20.8 KB/tok</td></tr><tr><td>32k</td><td>22,342.2 MB</td><td>+538 MB</td><td>23.3 KB/tok</td></tr><tr><td>64k</td><td>23,045.9 MB</td><td>+1,242 MB</td><td>22.0 KB/tok</td></tr></tbody></table></div>
-  <p>4B · NeoHorse-1-4B · Q4_K · GPU 后端：</p>
-  <div class="tw"><table><thead><tr><th>上下文</th><th>进程独占内存</th><th>较 8k 增量</th><th>折算</th></tr></thead><tbody><tr><td>8k</td><td>4,094.8 MB</td><td>—</td><td>基线</td></tr><tr><td>32k</td><td>4,921.4 MB</td><td>+780 MB</td><td>33.5 KB/tok</td></tr><tr><td>64k</td><td>6,011 MB</td><td>+1,871 MB</td><td>—</td></tr></tbody></table></div>
-  <p>一致性的三种验法都过了：① 斜率与 GGUF 结构算出的理论值同向偏差（+8% / +4.5%，属对齐填充）；② 用"权重 + 固定缓冲 + KV"回算 32k 总量，预测与实测差 9 MB；③ A/B/A/B 交错复测，同会话重复误差 0.0 MB / 0.5 MB，效应量 538 MB，信噪比约 1000:1。</p>
-  <h2>四、返工复盘：18% 是这么错的</h2>
-  <div class="tw"><table><thead><tr><th>层</th><th>错在哪</th><th>证据</th></tr></thead><tbody><tr><td>一</td><td>在 CPU 后端（<code>-ngl 0</code>）测 4B，该后端每 token 比 GPU 多 18%</td><td>同 GGUF 同 <code>-c</code>，只换 <code>-ngl</code>，8k→32k 差值从 958 MB 缩到 780 MB</td></tr><tr><td>二</td><td>把这个残差当"llama.cpp 通用校准系数 1.23"，跨架构套到 35B</td><td>35B 实测 +8%、4B +4.5%，残差逐模型不同，不能互借</td></tr></tbody></table></div>
-  <p>一句话：<b>只能测那个具体模型、在那个具体后端上。拿别的模型或别的后端校准，前提就不成立。</b></p>
-  <h2>五、两个测不得的东西</h2>
-  <ul><li><code>GPU Adapter Memory\Shared Usage</code> 计数器全程恒为 2.2 GB，<b>不随 <code>-c</code> 变化</b>——在 Vulkan/UMA 上它不反映真实分配，不能当显存依据。</li><li>拆不出"纯 KV 绝对值"：19.7 GB 权重与约 2 GB 缓冲、KV 混在同一个进程里，只能测总量差。</li></ul>
-  <p>误差预算：同会话 0.0–0.5 MB；跨会话漂移 ±42–47 MB（占总量 0.2%），所以总量报区间；斜率模型 ±8%。</p>
-  <h2>六、对实际使用的三条结论</h2>
-  <ol><li><b>32k 放心开</b>：8k→32k 只多 0.5 GB，别再为了省显存把上下文压到 8k。</li><li><b>真正的显存杀手是 <code>n_parallel</code></b>：日志里 <code>01:26:58 n_slots=4, n_ctx_slot=65536</code> 那次，KV 直接四倍。并行请求数保持 1。</li><li><b>35B 与 Z-Image 不能同时</b>：32k 下 22.34 GB，31.6 GB 里余约 9 GB；Z-Image 峰值约 23 GB。出图前必须卸文本模型。</li></ol>
-  <h2>七、复现</h2>
-  <pre class="code"><code>:: 1) 卸空已加载模型（会打断正在跑的会话）
-  lms unload --all
-
-  :: 2) 后端二进制：LM Studio 自带 Vulkan 2.86.0，拆两行免得越界
-  set B=%USERPROFILE%\.lmstudio\extensions\backends
-  set B=%B%\llama.cpp-win-x86_64-vulkan-avx2-2.86.0\llama-server.exe
-
-  :: 3) 单档启动：只改 -c，其余锁死
-  &quot;%B%&quot; -m MODEL.gguf -c 32768 -ngl 99 -np 1 --port 18403
-
-  :: 4) 预热一次，让权重与 KV 真正落显存
-  curl -s http://127.0.0.1:18403/v1/chat/completions ^
-    -H &quot;Content-Type: application/json&quot; ^
-    -d &quot;{\&quot;messages\&quot;:[{\&quot;role\&quot;:\&quot;user\&quot;,\&quot;content\&quot;:\&quot;hi\&quot;}],\&quot;max_tokens\&quot;:4}&quot;
-
-  :: 5) 跑全档位并打印差值
-  python tools\kv_repeat2.py MODEL.gguf 35B</code></pre>
-  <p>脚本在 <code>tools/kv_repeat2.py</code>（自动跑档位、打印差值与 KB/token）与 <code>tools/gguf_meta.py</code>（读 GGUF 结构参数做验算）。</p>
-  <h2>八、还没测的</h2>
-  <p>其余 11 个本地模型的 KV、KV 量化 q8_0 的精度代价、128k 档（怕 OOM）、<code>n_parallel</code> 的倍数关系（目前只有日志证据）。</p>
-  <p>完整数据与图表见站点 <b>模型测试</b> 页（<code>model-test.html</code>），归档全文见 <code>content/_deploy_inbox/2026-12-09-模型上下文KV实测的方法与时间.md</code>。</p>
+    <section class="section" id="notes">
+    <div class="section-head">
+      <div><span class="section-num">02 / Notes</span><h2>全部笔记 <span class="badge neutral">1 条</span></h2></div>
+      <p>一行一条，正文在三级页面里看。</p>
     </div>
-    <div class="note-foot"><div class="tags"><span class="tag">模型测试</span><span class="tag">KV缓存</span><span class="tag">显存</span><span class="tag">实测方法</span><span class="tag">llama.cpp</span><span class="tag">DeepSeek-V4.1-Flash</span></div></div>
-  </article>
-  </div>
+
+    <div class="filters" data-filter-bar data-filter-target="tbl-notes" role="group" aria-label="按项目与标签筛选笔记">
+      <button type="button" data-filter="all" aria-pressed="true">全部 1</button>
+      <button type="button" data-filter="EVO-X2" aria-pressed="false">EVO-X2 1</button>
+      <button type="button" data-filter="报告" aria-pressed="false">报告 1</button>
+      <button type="button" data-filter="显存" aria-pressed="false">显存 1</button>
+      <button type="button" data-filter="KV缓存" aria-pressed="false">KV缓存 1</button>
+      <span class="count" data-live aria-live="polite">当前显示 1 条</span>
+    </div>
+
+    <div class="search-row">
+      <input class="input" type="search" id="note-q" placeholder="搜标题、项目或标签…" aria-label="搜索笔记">
+      <span class="count" id="q-live" aria-live="polite"></span>
+    </div>
+
+    <div class="table-wrap">
+      <table id="tbl-notes" data-filter-table>
+        <thead><tr><th>日期</th><th>项目</th><th>标题</th><th>标签</th><th class="num">篇幅</th><th>详情</th></tr></thead>
+        <tbody>
+          <tr data-status="EVO-X2 报告 模型测试 KV缓存 显存 实测方法 llama.cpp">
+            <td class="num">2026.12.09</td>
+            <td>EVO-X2</td>
+            <td><a href="note-kv-memory.html">模型上下文与 KV 显存实测报告：8k→32k 到底多占多少<span class="sub">35B 只多 0.5 GB、4B 反而 0.78 GB；含 18% 偏差复盘、误差预算与复现命令</span></a></td>
+            <td><div class="tags"><span class="tag">模型测试</span><span class="tag">KV缓存</span><span class="tag">显存</span><span class="tag">实测方法</span></div></td>
+            <td class="num">8 节<br><small>7 张表</small></td>
+            <td><a href="note-kv-memory.html">→</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">这一列是 <code>content/_ai_notes/*.md</code> 的登记表：一行一条 md，正文在各自的详情页。<b>筛选</b>按项目与标签，<b>搜索</b>匹配标题与标签；行上的 <code>data-status</code> 决定它出现在哪些筛选里，新增笔记时一并填上即可。</p>
+  </section>
 
   <section class="section" id="local">
     <div class="section-head">
-      <div><span class="section-num">02 / Drafts</span><h2>浏览器里的草稿 <span class="badge neutral" id="draft-badge">0</span></h2></div>
+      <div><span class="section-num">03 / Drafts</span><h2>浏览器里的草稿 <span class="badge neutral" id="draft-badge">0</span></h2></div>
       <p>在「写一条」页保存的，还没落成 md 的。</p>
     </div>
 
@@ -132,6 +119,51 @@
   </footer>
 
 </main>
+
+<script>
+/* 笔记列表：筛选（按项目 / 标签）+ 搜索（标题 / 标签）。
+   行的 data-status 是空格分隔的 token，按钮点一下按 token 命中；搜索与筛选叠加生效。
+   计数写进 [data-live]，读屏可感知。 */
+(function () {
+  var bar = document.querySelector('[data-filter-bar]');
+  var table = document.getElementById('tbl-notes');
+  if (!bar || !table) return;
+  var rows = Array.prototype.slice.call(table.querySelectorAll('tbody tr'));
+  var btns = Array.prototype.slice.call(bar.querySelectorAll('button[data-filter]'));
+  var live = bar.querySelector('[data-live]');
+  var q = document.getElementById('note-q');
+  var qlive = document.getElementById('q-live');
+  var key = 'all';
+
+  function tokens(row) {
+    return (row.getAttribute('data-status') || '').split(/\s+/).filter(Boolean);
+  }
+  function textOf(row) { return (row.textContent || '').toLowerCase(); }
+
+  function apply() {
+    var kw = q ? q.value.trim().toLowerCase() : '';
+    var shown = 0;
+    rows.forEach(function (row) {
+      var hitKey = (key === 'all') || tokens(row).indexOf(key) >= 0;
+      var hitKw = !kw || textOf(row).indexOf(kw) >= 0;
+      var hit = hitKey && hitKw;
+      row.hidden = !hit;
+      if (hit) shown++;
+    });
+    btns.forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-filter') === key ? 'true' : 'false');
+    });
+    if (live) live.textContent = '当前显示 ' + shown + ' 条';
+    if (qlive) qlive.textContent = kw ? ('匹配「' + q.value.trim() + '」' + shown + ' 条') : '';
+  }
+
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () { key = b.getAttribute('data-filter'); apply(); });
+  });
+  if (q) q.addEventListener('input', apply);
+  apply();
+})();
+</script>
 
 <script>
 /* 把「写笔记」页存在 localStorage 的草稿补显示到这一页。

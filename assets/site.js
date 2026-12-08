@@ -88,6 +88,26 @@
     MQ.addListener(function () { setupTables(); });
   }
 
+  /* ---------- 1.6 手机端：让当前页的导航项自己滚进视野 ----------
+   *
+   * 导航在 ≤680px 是一行横滑的 chips，当前页若是靠后的一项（写笔记、AI 笔记），
+   * 打开页面时它在屏幕之外，看不到「我在哪」。这里按需把它滚到中间。
+   */
+
+  var navCur = document.querySelector('.site-nav a[aria-current="page"]');
+  var navBox = navCur && navCur.parentNode;
+
+  function centerNav() {
+    if (!navCur || !navBox || !MQ.matches) return;
+    if (navBox.scrollWidth <= navBox.clientWidth + 2) return;
+    var left = navCur.offsetLeft - (navBox.clientWidth - navCur.offsetWidth) / 2;
+    navBox.scrollLeft = Math.max(0, left);
+  }
+
+  centerNav();
+  window.addEventListener('load', centerNav);
+  if (MQ.addEventListener) MQ.addEventListener('change', centerNav);
+
   /* ---------- 2. 右下角刷新按钮 ---------- */
 
   if (document.querySelector('.refresh-fab')) return;

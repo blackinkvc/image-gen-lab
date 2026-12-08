@@ -17,6 +17,8 @@
       <a href="index.html" aria-current="page">总览</a>
       <a href="evo-x2.html">EVO-X2</a>
       <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="agent-arch.html">Agent 架构</a>
+      <a href="tuning.html">调优</a>
       <a href="model-test.html">模型测试</a>
       <a href="ai-notes.html">AI 笔记</a>
       <a href="write-note.html">写笔记</a>
@@ -61,6 +63,35 @@
         <p class="device-name">Mac mini M4 · 16 GB</p>
         <p>Apple M4 统一内存 16 GB。当前只落硬件与软件配置，案例区留空，等实测回来再补。</p>
         <div class="tags"><span class="tag">配置已记</span><span class="tag">案例待补</span></div>
+      </a>
+    </div>
+  </section>
+
+  <section class="section" id="method">
+    <div class="section-head">
+      <div><span class="section-num">01.1 / Method</span><h2>方法与调优</h2></div>
+      <p>跟具体设备无关的部分单独成页：agent 由什么组成、参数改到哪一层才有用。</p>
+    </div>
+
+    <div class="grid">
+      <a class="card" href="agent-arch.html">
+        <div class="card-top">
+          <span class="badge accent">架构</span>
+          <span class="device-role">METHOD 01</span>
+        </div>
+        <p class="device-name">agent 架构与可配置项</p>
+        <p>模型、上下文、工具、循环、权限、记忆——六个组成部分各在哪调、改了什么、调过头什么后果；再分清模式、插件、专家、技能四个入口。</p>
+        <div class="tags"><span class="tag">6 个组成部分</span><span class="tag">4 个入口</span><span class="tag">7 家 harness</span></div>
+      </a>
+
+      <a class="card" href="tuning.html">
+        <div class="card-top">
+          <span class="badge accent">调优</span>
+          <span class="device-role">METHOD 02</span>
+        </div>
+        <p class="device-name">调优边界：能改的是哪一层</p>
+        <p>架构定上限、权重定水平、推理配置只定这一次发挥出多少。能动的六件事按成本排，附采样参数单据与四个便宜手段。</p>
+        <div class="tags"><span class="tag">4 层</span><span class="tag">6 件事</span><span class="tag">采样单据</span></div>
       </a>
     </div>
   </section>
@@ -166,18 +197,6 @@
         <h3>AI 工具笔记</h3>
         <p>md 生成的那部分是 01 节，浏览器里的草稿落在 02 节，两边分开算，不会互相盖住。</p>
         <div class="card-foot"><span class="meta">→ 看已有的笔记</span></div>
-      </a>
-      <a class="card" href="tuning.html">
-        <div class="card-top"><span class="badge accent">调优</span><span class="meta">4 层 · 6 件事</span></div>
-        <h3>调优边界：能改的是哪一层</h3>
-        <p>架构定上限、权重定水平、推理配置只定这一次发挥出多少。能动的六件事按成本排，附采样参数单据与四个便宜手段。</p>
-        <div class="card-foot"><span class="meta">→ 看哪一层能改</span></div>
-      </a>
-      <a class="card" href="agent-arch.html">
-        <div class="card-top"><span class="badge accent">架构</span><span class="meta">6 组件 · 4 入口</span></div>
-        <h3>agent 架构与可配置项</h3>
-        <p>模型、上下文、工具、循环、权限、记忆——六个组成部分各自能调什么、调过头的后果；再分清模式、插件、专家、技能四个入口。</p>
-        <div class="card-foot"><span class="meta">→ 拆开看 agent</span></div>
       </a>
     </div>
   </section>
