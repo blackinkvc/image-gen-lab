@@ -49,6 +49,9 @@ ComfyUI + Demonotes + zlib + 各种助手/Agent。配置散在数据库、脚本
 content/_deploy_inbox/   投料区：每条记录一个 .md（带 frontmatter）
   README.md              投料区字段约定（不参与记录列表）
   .index.sqlite          genlab-inbox MCP 维护的派生索引（.gitignore 排除）
+
+cases/                   案例归档：原样保存的整站快照，可独立浏览
+  2026-11-image-pipelines/   2026-11 生图方案实验档案站（7 套管线详情 + 横评 + 图墙）
 ```
 
 事实源是投料区里的 `.md` 真文件；SQLite 索引随时可从 md 重建。
