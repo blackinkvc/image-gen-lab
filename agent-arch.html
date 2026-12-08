@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>agent 架构与可调旋钮 · image-gen-lab</title>
-<meta name="description" content="一个 agent 由六个零件拼成：模型、上下文、工具、循环、权限、记忆。分清哪些是引擎、哪些只是宿主，再逐个写明每个旋钮能调什么、调过头的后果，附四入口与七家 harness 对照。">
+<title>agent 架构与可配置项 · image-gen-lab</title>
+<meta name="description" content="一个 agent 由六个组成部分拼成：模型、上下文、工具、循环、权限、记忆。分清哪些是引擎、哪些只是宿主，再逐个写明每个可调项能调什么、调过头的后果，附四入口与七家 harness 对照。">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -27,14 +27,14 @@
 
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="evo-x2.html">EVO-X2</a><span class="sep">/</span><span>agent 架构</span></p>
   <p class="kicker">Harness / agent 由什么组成</p>
-  <h1>agent 的架构与旋钮 <span class="badge accent">6 个零件</span> <span class="badge neutral">4 个入口</span></h1>
-  <p class="lede">一个 agent 不等于一个模型。它由六个零件拼出来，外面还套着四个入口决定<b>谁能动它、动到什么程度</b>。
-  这一页把零件与旋钮分开，再给七家 harness 的对应叫法。</p>
+  <h1>agent 的架构与可配置项 <span class="badge accent">6 个组件</span> <span class="badge neutral">4 个入口</span></h1>
+  <p class="lede">一个 agent 不等于一个模型。它由六个组成部分拼出来，外面还套着四个入口决定<b>谁能动它、动到什么程度</b>。
+  这一页把结构与可调项分开，再给七家 harness 的对应叫法。</p>
 
   <nav class="toc" aria-label="本页目录">
     <b>目录</b>
     <a href="#judge">00 什么算引擎</a>
-    <a href="#anatomy">01 六个零件</a>
+    <a href="#anatomy">01 六个组件</a>
     <a href="#entry">02 四个入口</a>
     <a href="#expert">03 专家 vs 技能</a>
     <a href="#cross">04 跨 harness</a>
@@ -44,7 +44,7 @@
 
   <div class="marker">
     <b>与另外两页的分工</b>　<a href="evo-x2.html#schema">EVO-X2 00 节</a> 管词的定义（谁归哪层）；
-    本页管<b>这台机器怎么拼、手上哪些旋钮</b>；<a href="tuning.html">调优边界</a> 管模型侧（温度、量化、要不要训练）。
+    本页管<b>这台机器怎么拼、有哪些可调项</b>；<a href="tuning.html">调优边界</a> 管模型侧（温度、量化、要不要训练）。
     三页不重复：那边说「词是什么」，这里说「拆开怎么调」。
   </div>
 
@@ -87,13 +87,13 @@
 
   <section class="section" id="anatomy">
     <div class="section-head">
-      <div><span class="section-num">01 / Anatomy</span><h2>agent 的六个零件与旋钮</h2></div>
-      <p>WorkBuddy、Trae、Claude Code 都是这一套骨架，差别在零件规格与默认值。</p>
+      <div><span class="section-num">01 / Anatomy</span><h2>agent 的六个组成部分</h2></div>
+      <p>WorkBuddy、Trae、Claude Code 都是这一套骨架，差别在组件规格与默认值。</p>
     </div>
 
     <div class="table-wrap">
       <table>
-        <thead><tr><th>零件</th><th>是什么</th><th>在哪调</th><th>调它改变什么</th><th>调过头的后果</th></tr></thead>
+        <thead><tr><th>组件</th><th>是什么</th><th>在哪调</th><th>调它改变什么</th><th>调过头的后果</th></tr></thead>
         <tbody>
           <tr><td>模型 backend</td><td>token 从哪来：云端接口，还是本机 <code>:1234</code></td><td>provider 设置、模型选择</td><td>能力上限、速度、成本</td><td>换成更大尺寸反而卡在等 token</td></tr>
           <tr><td>上下文</td><td>system 提示词 + 历史 + 检索注入，全部按 token 计费</td><td>提示词文件、ctx 预算、检索策略</td><td>指令遵循、会不会忘事</td><td>塞满窗口，关键信息落到中段被忽略</td></tr>
@@ -106,7 +106,7 @@
     </div>
 
     <div class="marker">
-      <b>旋钮不是同权的</b>　改模型和改工具，改的是<b>能力边界</b>；改提示词、步数、权限，改的是<b>怎么用这份能力</b>。
+      <b>可调项不是同权的</b>　改模型和改工具，改的是<b>能力边界</b>；改提示词、步数、权限，改的是<b>怎么用这份能力</b>。
       前者花钱，后者花时间。多数「效果不好」卡在后者，但人总想先动前者。
     </div>
   </section>
@@ -233,7 +233,7 @@
       <li><b>专家不改智力</b>　它改的是纪律与命中率。同一道题，换专家前后对错可能不变，但「先计划再动手」会让返工变少。</li>
       <li><b>温度 0 不是「更准」</b>　它只是更确定：同一输入更可能给同一答案，错的也照样错。</li>
       <li><b>抄长提示词风险高</b>　别人的 system prompt 是配别人的模型调出来的，格式不匹配时反而掉点，得自己重测。</li>
-      <li><b>权限是最被低估的旋钮</b>　只读模式下再强的 agent 也只能给建议；放开写权限后，风险从「答错」变成「删错」。</li>
+      <li><b>权限是最被低估的配置项</b>　只读模式下再强的 agent 也只能给建议；放开写权限后，风险从「答错」变成「删错」。</li>
     </ul>
   </section>
 
@@ -251,7 +251,7 @@
   </section>
 
   <footer>
-    agent 架构与旋钮 · 6 个零件 / 4 个入口 / 7 家对照<br>
+    agent 架构与可配置项 · 6 个组件 / 4 个入口 / 7 家对照<br>
     术语定义见 <a href="evo-x2.html#schema">EVO-X2 00 节</a> · 模型侧调参见 <a href="tuning.html">调优边界</a><br>
     <a href="evo-x2.html">← 回 EVO-X2</a> · <a href="index.html">回设备总览</a>
   </footer>
