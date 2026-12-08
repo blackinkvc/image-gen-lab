@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>本地模型测试 · 模型口径 · image-gen-lab</title>
-<meta name="description" content="按模型读本机本地模型：每个模型一段，写清它是什么、在本机干什么活、MMLU / GSM8K / ARC-C 各得多少、每题花多少时间、什么场景用、什么场景别用。">
+<meta name="description" content="按模型读 EVO-X2 本地模型：每个模型一段，写清它是什么、在 EVO-X2 干什么活、MMLU / GSM8K / ARC-C 各得多少、每题花多少时间、什么场景用、什么场景别用。">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -15,7 +15,7 @@
     <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
     <nav class="site-nav" aria-label="站点导航">
       <a href="index.html">总览</a>
-      <a href="local-pc.html">本机</a>
+      <a href="evo-x2.html">EVO-X2</a>
       <a href="macmini-m4-16g.html">Mac mini M4</a>
       <a href="ai-notes.html">AI 笔记</a>
       <a href="write-note.html">写笔记</a>
@@ -25,7 +25,7 @@
 
 <main class="wrap page">
 
-  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><span>本地模型测试</span></p>
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="evo-x2.html">EVO-X2</a><span class="sep">/</span><span>本地模型测试</span></p>
   <p class="kicker">Model reports / 以模型为单位</p>
   <h1>本地模型测试 <span class="badge ok">5 个跑完三项</span> <span class="badge neutral">3 类测不了</span></h1>
   <p class="lede">同一台机器、同一批题、同一套 prompt。这一页不按「测试」切，按<b>模型</b>切：每个模型一段，
@@ -66,7 +66,7 @@
             <th class="num">ARC-C</th>
             <th class="num">均分</th>
             <th class="num">单题均耗</th>
-            <th>本机定位</th>
+            <th>EVO-X2 定位</th>
           </tr>
         </thead>
         <tbody>
@@ -132,8 +132,8 @@
       </div>
       <dl class="kv" style="margin-top:14px">
         <div><dt>答题明细</dt><dd>MMLU 102/114 · GSM8K 58/60 · ARC-C 94/100</dd></div>
-        <div><dt>单题均耗</dt><dd>10.5 s（三项共 48 分钟，本机最慢的一档）</dd></div>
-        <div><dt>本机角色</dt><dd>研报复核、任务看板巡检：要求结论站得住的场合</dd></div>
+        <div><dt>单题均耗</dt><dd>10.5 s（三项共 48 分钟，EVO-X2 最慢的一档）</dd></div>
+        <div><dt>EVO-X2 角色</dt><dd>研报复核、任务看板巡检：要求结论站得住的场合</dd></div>
         <div><dt>已知代价</dt><dd>GSM8K 若不预填思考结束标记，会把 max_tokens 全烧在 <code>&lt;think&gt;</code> 里，答不出来</dd></div>
       </dl>
       <div class="model-notes">
@@ -158,7 +158,7 @@
       <dl class="kv" style="margin-top:14px">
         <div><dt>答题明细</dt><dd>MMLU 94/114 · GSM8K 55/60 · ARC-C 89/100</dd></div>
         <div><dt>单题均耗</dt><dd>2.4 s（30B 里只激活 3B，速度接近 8B）</dd></div>
-        <div><dt>本机角色</dt><dd>通用对话、单文件网页与脚本</dd></div>
+        <div><dt>EVO-X2 角色</dt><dd>通用对话、单文件网页与脚本</dd></div>
         <div><dt>代价</dt><dd>abliterated 版本去掉了拒答，写代码时会更容易跑偏，需要自己把关</dd></div>
       </dl>
       <div class="model-notes">
@@ -208,7 +208,7 @@
       <dl class="kv" style="margin-top:14px">
         <div><dt>答题明细</dt><dd>MMLU 84/114 · GSM8K 42/60 · ARC-C 88/100</dd></div>
         <div><dt>单题均耗</dt><dd>2.0 s（这批里最快）</dd></div>
-        <div><dt>本机角色</dt><dd>快速问答、媒体管家、转写</dd></div>
+        <div><dt>EVO-X2 角色</dt><dd>快速问答、媒体管家、转写</dd></div>
         <div><dt>形态</dt><dd>4b / 4b-aggressive / 4b-heretic 三个变体，上下文从 8k 到 256k 分档</dd></div>
       </dl>
       <div class="model-notes">
@@ -233,7 +233,7 @@
       <dl class="kv" style="margin-top:14px">
         <div><dt>答题明细</dt><dd>MMLU 70/114 · GSM8K 37/60 · ARC-C 50/100</dd></div>
         <div><dt>单题均耗</dt><dd>3.5 s（4B 激活比 8B dense 还慢）</dd></div>
-        <div><dt>本机角色</dt><dd>生图提示词、绘画 agent 规划——不是知识问答</dd></div>
+        <div><dt>EVO-X2 角色</dt><dd>生图提示词、绘画 agent 规划——不是知识问答</dd></div>
         <div><dt>代价</dt><dd>ARC-C 50.0% 只比四选一瞎猜（25%）高一倍</dd></div>
       </dl>
       <div class="model-notes">
@@ -255,8 +255,8 @@
           <tr>
             <td>LLaDA-8B<span class="sub">LLaDA2-mini 16B</span></td>
             <td>扩散语言模型，双向补全，不做自回归逐 token 续写；三项基准的评分全部依赖续写</td>
-            <td>本机 6 次调用，单条 38.6 s；用于结构化短答与 function-call</td>
-            <td><a href="local-pc.html#models">本机 · 大模型</a></td>
+            <td>EVO-X2 6 次调用，单条 38.6 s；用于结构化短答与 function-call</td>
+            <td><a href="evo-x2.html#models">EVO-X2 · 大模型</a></td>
           </tr>
           <tr>
             <td>BGE-M3<span class="sub">Nomic Embed v1.5</span></td>
@@ -287,7 +287,7 @@
     </div>
     <div class="grid">
       <div class="card"><h3>参数翻 3.4 倍，MMLU 只多 6.2 分</h3><p>27B 的 MMLU 89.5% 对 8B 的 83.3%，差 6.2 个点；单题时间 10.5 s 对 2.6 s，差 4 倍。买的是「稳」，不是「碾压」。</p></div>
-      <div class="card"><h3>MoE 用 3B 激活打平 8B dense</h3><p>30B-A3B 均分 87.7 对 8B 的 87.4，单题 2.4 s 还略快。想在本机塞更大知识面又不想变慢，这是唯一走法。</p></div>
+      <div class="card"><h3>MoE 用 3B 激活打平 8B dense</h3><p>30B-A3B 均分 87.7 对 8B 的 87.4，单题 2.4 s 还略快。想在 EVO-X2 塞更大知识面又不想变慢，这是唯一走法。</p></div>
       <div class="card"><h3>4B 会判断，不会算</h3><p>ARC-C 88.0% 只差 8B 1 分，GSM8K 70.0% 却掉 20 分。判断类任务能用 4B 省时间，算数类必须换 8B 以上。</p></div>
       <div class="card"><h3>「去审查」的代价看激进度</h3><p>30B abliterated 的 ARC-C 与 8B 持平（89.0%），均分 87.7；Gemma 26B heretic 的 ARC-C 只剩 50.0%，均分 57.7。同样是改权重，一个还能当知识模型，一个只剩风格能力。</p></div>
     </div>
@@ -299,7 +299,7 @@
       <p>写清楚缺什么，下次才知道补哪。</p>
     </div>
     <ul class="rule-list">
-      <li><b>其余模型没跑</b>　本机页 02.1 里登记了 21 个，这里只测了 5 个常用的；qwen3.6-35b、qwen3.5-35b 两个主力还没进这套口径。</li>
+      <li><b>其余模型没跑</b>　EVO-X2 页 02.1 里登记了 21 个，这里只测了 5 个常用的；qwen3.6-35b、qwen3.5-35b 两个主力还没进这套口径。</li>
       <li><b>没有方差</b>　温度 0 单次运行，没跑多次取均值，也没算置信区间（114 题大约 ±4.5%）。</li>
       <li><b>量化档位没对比</b>　只测了各自的 Q4 档；Q6 / Q8 会不会补回那 6 分，没测。</li>
       <li><b>上下文长度没进变量</b>　同一批题在 8k 与 256k 上下文下的表现差异，没测；长文任务的实际水位未知。</li>
@@ -308,7 +308,7 @@
 
   <footer>
     本地模型测试 · 模型口径 · 5 个模型 / 274 题（每模型）· 数据与 <a href="benchmarks.html">标准跑分实测</a> 同源<br>
-    <a href="local-pc.html">← 回本机</a> · <a href="index.html">回设备总览</a>
+    <a href="evo-x2.html">← 回 EVO-X2</a> · <a href="index.html">回设备总览</a>
   </footer>
 
 </main>

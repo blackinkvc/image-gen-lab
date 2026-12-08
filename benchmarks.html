@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>标准跑分实测 · 本机 · image-gen-lab</title>
-<meta name="description" content="用 MMLU / GSM8K / ARC-Challenge 三个标准基准实测本机 5 个本地模型，给出分数、口径与公开分数对照。">
+<title>标准跑分实测 · EVO-X2 · image-gen-lab</title>
+<meta name="description" content="用 MMLU / GSM8K / ARC-Challenge 三个标准基准实测 EVO-X2 5 个本地模型，给出分数、口径与公开分数对照。">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -15,7 +15,7 @@
     <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
     <nav class="site-nav" aria-label="站点导航">
       <a href="index.html">总览</a>
-      <a href="local-pc.html">本机</a>
+      <a href="evo-x2.html">EVO-X2</a>
       <a href="macmini-m4-16g.html">Mac mini M4</a>
       <a href="ai-notes.html">AI 笔记</a>
       <a href="write-note.html">写笔记</a>
@@ -25,10 +25,10 @@
 
 <main class="wrap page">
 
-  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><span>标准跑分</span></p>
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="evo-x2.html">EVO-X2</a><span class="sep">/</span><span>标准跑分</span></p>
   <p class="kicker">Benchmark / local models</p>
   <h1>标准跑分实测 <span class="badge ok">5 个模型</span></h1>
-  <p class="lede">用业界最常被引用的三个基准 —— MMLU、GSM8K、ARC-Challenge —— 在本机 64 GB UMA 上逐题跑，
+  <p class="lede">用业界最常被引用的三个基准 —— MMLU、GSM8K、ARC-Challenge —— 在 EVO-X2 64 GB UMA 上逐题跑，
   同一批题、同一套 prompt、温度 0。分数是跑出来的，不是抄的。</p>
 
   <div class="marker">
@@ -111,7 +111,7 @@
     MMLU 0.7285、arc_challenge 0.5606。同一份权重、同一批题，差的是 scoring 方式。</p>
     <div class="panel">
       <h3>这个差值说明什么</h3>
-      <p>不是本机把模型「跑强了」，而是 <b>loglikelihood 口径低估 instruct 模型</b>：它问的是「<code>A</code> 这个 token 的概率」，
+      <p>不是 EVO-X2 把模型「跑强了」，而是 <b>loglikelihood 口径低估 instruct 模型</b>：它问的是「<code>A</code> 这个 token 的概率」，
       而 instruct 模型被训练成先说话再给答案，概率质量分散在自然语言上。生成式评测贴近真实使用，但分数会更乐观。
       榜单上的数字多是 loglikelihood，所以会看到「本地生成式 &gt; 榜单」这种系统性偏差。</p>
     </div>
@@ -143,9 +143,9 @@
       <p>四条能站得住的结论，都能在明细里找到对应题号。</p>
     </div>
     <div class="grid grid-2">
-      <div class="card"><h3>dense 大模型确实领先，但只领先一段</h3><p>27B 的 MMLU 是 89.5%，比 8B 的 83.3% 高 6.2 个点 —— 参数翻三倍换来不到 7 分。本机最贵的那张牌，买到的是「稳」而不是「碾压」。</p></div>
+      <div class="card"><h3>dense 大模型确实领先，但只领先一段</h3><p>27B 的 MMLU 是 89.5%，比 8B 的 83.3% 高 6.2 个点 —— 参数翻三倍换来不到 7 分。EVO-X2 最贵的那张牌，买到的是「稳」而不是「碾压」。</p></div>
       <div class="card"><h3>GSM8K 才是真分水岭</h3><p>8B 与 4B 在 ARC-C 上只差 1.0 个点（89.0% vs 88.0%），到 GSM8K 却拉开 20 个点（90.0% vs 70.0%）。多步算术最能照出模型大小，也最依赖把步骤写出来。</p></div>
-      <div class="card"><h3>MoE 用 1/8 的激活参数打平 8B</h3><p>Qwen3-30B-A3B 只激活 3B 参数，三项平均 87.7 对 8B 的 87.4，几乎持平；单题耗时也接近。想在本机塞更大知识面，MoE 是唯一不慢的走法。</p></div>
+      <div class="card"><h3>MoE 用 1/8 的激活参数打平 8B</h3><p>Qwen3-30B-A3B 只激活 3B 参数，三项平均 87.7 对 8B 的 87.4，几乎持平；单题耗时也接近。想在 EVO-X2 塞更大知识面，MoE 是唯一不慢的走法。</p></div>
       <div class="card"><h3>heretic / abliterated 的代价不一样</h3><p>Qwen3-30B-A3B abliterated 的 ARC-C 与 8B 持平（都是 89.0%），平均仍 87.7；而 Gemma 4 26B-A4B heretic 的 ARC-C 只有 50.0%，只比四选一瞎猜（25%）高一半，平均 57.7。同样是「去审查」，激进度决定了它还能不能当知识模型用。</p></div>
     </div>
   </section>
@@ -157,7 +157,7 @@
     </div>
     <dl class="kv">
       <div><dt>样本量</dt><dd>MMLU 114 题对应约 ±4.5% 的 95% 置信区间；GSM8K 60 题约 ±12%。名次差在 3 分内不该当结论。</dd></div>
-      <div><dt>只测了 5 个</dt><dd>本机 LM Studio 有 16 个模型，这次挑的是常用的 5 个。llada 是扩散模型、走不了自回归续写，未纳入。</dd></div>
+      <div><dt>只测了 5 个</dt><dd>EVO-X2 LM Studio 有 16 个模型，这次挑的是常用的 5 个。llada 是扩散模型、走不了自回归续写，未纳入。</dd></div>
       <div><dt>单次温度 0</dt><dd>没有跑多次取方差，pass@1 单次结果。真实使用有采样温度，分数会略浮动。</dd></div>
       <div><dt>不是排行榜</dt><dd>分数只在本页口径内可比。要跟公开分数比，请走第 04 节的换算说明。</dd></div>
     </dl>
@@ -167,8 +167,8 @@
 
 <footer class="foot">
   <div class="wrap">
-    <p>本机 64 GB UMA · LM Studio <code>/v1/completions</code> · 温度 0 · seed 42</p>
-    <p><a href="local-pc.html">← 回到本机</a></p>
+    <p>EVO-X2 64 GB UMA · LM Studio <code>/v1/completions</code> · 温度 0 · seed 42</p>
+    <p><a href="evo-x2.html">← 回到 EVO-X2</a></p>
   </div>
 </footer>
 

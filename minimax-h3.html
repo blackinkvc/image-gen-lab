@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MiniMax H3 实测 · 生图 / 生视频 / GGUF / 内存 · 本机 · image-gen-lab</title>
-<meta name="description" content="MiniMax H3 在本机的评估与实测：42.5GB 显存门槛、16GB 系统内存瓶颈、32+32 定稿；1024² 生图 40 s、两条 832×480 视频（531 s / 1668 s）、GGUF 路线否决。">
+<title>MiniMax H3 实测 · 生图 / 生视频 / GGUF / 内存 · EVO-X2 · image-gen-lab</title>
+<meta name="description" content="MiniMax H3 在 EVO-X2 的评估与实测：42.5GB 显存门槛、16GB 系统内存瓶颈、32+32 定稿；1024² 生图 40 s、两条 832×480 视频（531 s / 1668 s）、GGUF 路线否决。">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -15,7 +15,7 @@
     <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
     <nav class="site-nav" aria-label="站点导航">
       <a href="index.html">总览</a>
-      <a href="local-pc.html" aria-current="page">本机</a>
+      <a href="evo-x2.html" aria-current="page">EVO-X2</a>
       <a href="macmini-m4-16g.html">Mac mini M4</a>
       <a href="ai-notes.html">AI 笔记</a>
       <a href="write-note.html">写笔记</a>
@@ -25,7 +25,7 @@
 
 <main class="wrap page">
 
-  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><span>MiniMax H3 实测</span></p>
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="evo-x2.html">EVO-X2</a><span class="sep">/</span><span>MiniMax H3 实测</span></p>
   <p class="kicker">Detail / MiniMax H3</p>
   <h1>MiniMax H3 实测 <span class="badge ok">5 项 · 4 通过</span></h1>
   <p class="lede">H3 是这台机器上第一个能同时生图和生视频的模型：生图 40 s/张，5.17 s 视频要 1668 s。三条结论先摆出来——短样片能跑、批产不行、GGUF 这条路是死的。</p>
@@ -72,7 +72,7 @@
     <h3 class="sub-kicker">1.2 四条硬限制</h3>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>限制</th><th>数值</th><th>本机当时</th><th>判断</th></tr></thead>
+        <thead><tr><th>限制</th><th>数值</th><th>EVO-X2 当时</th><th>判断</th></tr></thead>
         <tbody>
           <tr><td>显存入场券</td><td>≥ 42.5 GB（推算）</td><td>44.9 GB 可用</td><td class="ok">刚好过线，零余量</td></tr>
           <tr><td>系统内存底线</td><td>≥ 32 GB（官方消费级）</td><td>16 GB</td><td class="bad">差一半，加载阶段就死</td></tr>
@@ -156,7 +156,7 @@
     </div>
     <p>选 MoE 是拿「长文稳定性」换「CPU 速度 + 可去审查」，因为文本侧要跑在内存里、还要和 ComfyUI 抢池子，慢的模型会把整条链路的等待时间放大。
       同批还把三条本地链路的模型引用统一了：<code>cherry_batch.py</code>（提示词 / 文案）、<code>comfyui_mcp_server.py</code>（prompt 精修）、<code>novel_work.py</code>（小说生成）都指向同一个无审查 35B，避免「换个脚本换一套审查行为」。</p>
-    <p class="source">当时统一到 3.5 abliterated，后续本机主力已升级到 Qwen3.6 —— 代际差异见 <a href="local-pc.html#models">本机 02 大模型</a> 与 <a href="ai-notes.html">AI 笔记</a>。</p>
+    <p class="source">当时统一到 3.5 abliterated，后续 EVO-X2 主力已升级到 Qwen3.6 —— 代际差异见 <a href="evo-x2.html#models">EVO-X2 02 大模型</a> 与 <a href="ai-notes.html">AI 笔记</a>。</p>
 
     <h3 class="sub-kicker">1.7 备选：为什么不直接换个小模型</h3>
     <div class="table-wrap">
@@ -362,8 +362,8 @@
   </section>
 
   <footer>
-    MiniMax H3 实测 · 本机 · image-gen-lab · 数据来自 AI.TRACK 实例 01 的 H3 看板（2026-11-22 → 11-23）<br>
-    <a href="local-pc.html">← 回本机</a> · <a href="comfyui-pipelines.html">ComfyUI 七套管线 →</a>
+    MiniMax H3 实测 · EVO-X2 · image-gen-lab · 数据来自 AI.TRACK 实例 01 的 H3 看板（2026-11-22 → 11-23）<br>
+    <a href="evo-x2.html">← 回 EVO-X2</a> · <a href="comfyui-pipelines.html">ComfyUI 七套管线 →</a>
   </footer>
 
 </main>
