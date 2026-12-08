@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>上下文与 KV 显存实测报告 · 2026-12-09 · image-gen-lab</title>
-<meta name="description" content="EVO-X2 上把上下文从 8k 提到 32k 到底多吃多少内存：35B 约 0.5 GB、4B 约 0.78 GB。含测量时间、控制方（WorkBuddy + DeepSeek-V4.1-Flash）、五条协议、18% 偏差的返工复盘与复现命令。">
+<meta name="description" content="EVO-X2 上把上下文从 8k 提到 32k 到底多吃多少内存：35B 约 0.5 GB、4B 约 0.78 GB。含精确到分钟的时间线（2026-12-09 01:40–02:37）、harness 与模型（WorkBuddy CLI + DeepSeek-V4.1-Flash，未挂专家）、本机操控方式、token 与墙钟消耗、18% 偏差的返工复盘与复现命令。">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -17,8 +17,7 @@
       <a href="index.html">总览</a>
       <a href="evo-x2.html">EVO-X2</a>
       <a href="macmini-m4-16g.html">Mac mini M4</a>
-      <a href="agent-arch.html">Agent 架构</a>
-      <a href="tuning.html">调优</a>
+      <a href="agent-arch.html">agent 架构</a>
       <a href="model-test.html">模型测试</a>
       <a href="ai-notes.html" aria-current="page">AI 笔记</a>
       <a href="write-note.html">写笔记</a>
@@ -29,15 +28,15 @@
 <main class="wrap page">
 
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="ai-notes.html">AI 笔记</a><span class="sep">/</span><span>上下文与 KV 显存实测报告</span></p>
-  <p class="kicker">Note / 2026-12-09 · EVO-X2 · 实测报告</p>
-  <h1>模型上下文与 KV 显存实测报告 <span class="badge ok">8k→32k 只多 0.5 GB</span> <span class="badge accent">四点实测</span></h1>
+  <p class="kicker">Note / 2026-12-09 01:40–02:37 · EVO-X2 · 实测报告</p>
+  <h1>模型上下文与 KV 显存实测报告 <span class="badge ok">8k→32k 只多 0.5 GB</span> <span class="badge accent">四点实测</span> <a class="badge warn" href="ai-notes.html#open">未完成 6 项</a></h1>
   <p class="lede">问题只有一个：把上下文从 8k 提到 32k，到底多吃多少内存。答案比直觉小得多——<b>35B 约 0.5 GB、4B 约 0.78 GB</b>，而且小模型比大模型更贵。全部数字来自进程读数，没有一条是抄榜单或公式外推。</p>
 
   <nav class="toc" aria-label="本页目录">
     <b>目录</b>
     <a href="#summary">00 摘要</a>
     <a href="#problem">01 为什么要重测</a>
-    <a href="#method">02 谁测的、怎么测</a>
+    <a href="#method">02 谁测的 · 多久 · 花多少</a>
     <a href="#result">03 结果</a>
     <a href="#postmortem">04 返工复盘</a>
     <a href="#limits">05 测不得的两样</a>
@@ -94,19 +93,72 @@
       <p>读数不经过模型，是操作系统的原始字节。</p>
     </div>
 
+    <div class="kv">
+      <div><dt>测量窗口</dt><dd><b>01:40:30 – 02:36:58</b><br><small>墙钟 56 分 28 秒</small></dd></div>
+      <div><dt>Harness</dt><dd>WorkBuddy CLI agent<br><small>ACP 工具循环 · Git Bash + PowerShell</small></dd></div>
+      <div><dt>模型</dt><dd><b>deepseek-v4.1-flash</b><br><small>带 reasoning，测试段 47 次调用</small></dd></div>
+      <div><dt>专家</dt><dd>未挂（裸模型 + 工具）<br><small>没有用专家中心的人格专家</small></dd></div>
+      <div><dt>Token</dt><dd><b>4.83 M</b> 处理量<br><small>新增输入 118 k / 输出 45 k</small></dd></div>
+      <div><dt>机器</dt><dd>EVO-X2 · 31.6 GB UMA<br><small>Ryzen AI Max+ 395 / 8060S</small></dd></div>
+    </div>
+
+    <h3>时间线，精确到分钟</h3>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>项目</th><th>内容</th></tr></thead>
+        <thead><tr><th>时刻</th><th>做了什么</th><th>结果</th></tr></thead>
         <tbody>
-          <tr><td>时间</td><td>2026-12-09 <b>01:40–02:40</b> 主测；<b>02:40–03:10</b> 建页与复核</td></tr>
-          <tr><td>控制方</td><td><b>WorkBuddy 会话</b>驱动 <b>DeepSeek-V4.1-Flash</b>：锁变量、拼命令、读输出、拟合斜率、推翻自己上一轮的结论</td></tr>
-          <tr><td>读数</td><td><code>GetProcessMemoryInfo</code> 的 <code>PrivateUsage</code>，<b>不经过模型</b></td></tr>
-          <tr><td>机器</td><td>EVO-X2 · Ryzen AI Max+ 395 / Radeon 8060S · 31.6 GB 统一内存（UMA，进程独占内存≈设备占用）</td></tr>
-          <tr><td>后端</td><td>LM Studio 自带 llama.cpp <b>Vulkan 2.86.0</b> 的 <code>llama-server.exe</code>，命令行直启</td></tr>
-          <tr><td>隔离</td><td>测前 <code>lms unload --all</code>；每档独立端口 18401–18410、独立冷加载、跑完 <code>taskkill</code></td></tr>
+          <tr><td class="num">01:40:30</td><td>写 <code>tools/gguf_meta.py</code>，从 GGUF 头读结构参数</td><td>40 层 / 全注意力间隔 4 / KV head 2 / K,V 256 → 理论 20.48 KB/tok</td></tr>
+          <tr><td class="num">01:41:31</td><td>第一版把张量类型判错、读不出，改一次重读</td><td>参数对上，验算有了基准</td></tr>
+          <tr><td class="num">01:41:40</td><td>第一次手工起 <code>llama-server.exe</code>（LM Studio 自带 Vulkan 2.86.0）</td><td>能起、能读到 <code>PrivateUsage</code></td></tr>
+          <tr><td class="num">01:42:20</td><td>核对机器：<code>Win32_ComputerSystem</code> 报 31.6 GB、查残留进程</td><td>UMA 上「进程独占内存≈设备占用」，口径成立</td></tr>
+          <tr><td class="num">01:43:34–01:50:51</td><td>32k / 64k 档手工起停 5 次</td><td>发现「不预热读数偏小」，补上预热这一步</td></tr>
+          <tr><td class="num">01:52:57</td><td>写 <code>tools/kv_repeat.py</code>，第一轮自动化</td><td>带 CPU 后端（<code>-ngl 0</code>）对照，也埋下 18% 的错</td></tr>
+          <tr><td class="num">01:52:59–02:32</td><td>无人值守跑档：脚本自己起进程、读内存、杀进程</td><td>拿到 4B 的 CPU / GPU 两套斜率，差值 958 MB vs 780 MB</td></tr>
+          <tr><td class="num">02:33:22</td><td>写 <code>tools/kv_repeat2.py</code>：只跑 GPU、每档冷加载</td><td>作废外推，改成逐模型实测</td></tr>
+          <tr><td class="num">02:33:25–02:36:40</td><td>第二轮 + 16k 补点 + 收尾</td><td>35B 四档、4B 三档，A/B/A/B 重复误差 0–0.5 MB</td></tr>
+          <tr><td class="num">02:36:49</td><td>端口与残留核对、把 LM Studio 交还</td><td>18401–18410 与 1234 全释放</td></tr>
+          <tr><td class="num">02:37 起</td><td>写模型测试页与这份报告（136 次调用，至 03:15）</td><td>就是你现在看的这页</td></tr>
         </tbody>
       </table>
     </div>
+
+    <h3>Harness、模型、专家：三个角色别混</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>角色</th><th>是什么</th><th>在这次测试里干了什么</th></tr></thead>
+        <tbody>
+          <tr><td>Harness</td><td><b>WorkBuddy CLI agent</b>（会话元数据里 <code>agent=cli</code>）：一条消息 → 模型发工具调用 → 本机执行 → stdout 回上下文</td><td>提供 Bash / PowerShell / Read / Write / Edit / ViewImage 六个通道；测试段的 47 次调用、40 分钟无人值守跑档，都是它在调度</td></tr>
+          <tr><td>模型</td><td><b>deepseek-v4.1-flash</b>（本地配置），带 reasoning 环节</td><td>锁变量、拼命令、写脚本、判读输出、拟合斜率，以及推翻自己上一轮的 18%</td></tr>
+          <tr><td>专家</td><td><b>没有挂</b>：本轮没启用专家中心的人格专家或专家团队</td><td>所以这份报告里没有「专家意见」，结论全部来自模型自己的推理链 + 本机读数</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>这里有个容易混的词：报告里的「专家」还有另一层意思——<b>MoE 路由专家</b>。35B-A3B 是 256 个专家里每 token 激活 8 个（约 3B 参数），那是模型内部结构，与 Agent 的「专家包」不是一回事。本页说的「未挂专家」指的是后者。</p>
+
+    <h3>怎么操控本机去测</h3>
+    <ol>
+      <li><b>模型碰不到硬件，只能发工具调用。</b>每一步它只产出一个 <code>function_call</code>（Bash / PowerShell / Write），由 harness 在本机执行，结果变成纯文本回到上下文。它看到的是 stdout，不是温度或显存。</li>
+      <li><b>让脚本干苦力。</b><code>kv_repeat2.py</code> 用 <code>subprocess</code> 起 <code>llama-server.exe</code>，<code>urllib</code> 轮询 <code>/health</code>，发一条 <code>max_tokens=4</code> 预热，<code>ctypes</code> 调 <code>psapi.GetProcessMemoryInfo</code> 读 <code>PrivateUsage</code>，<code>taskkill</code> 收尾，逐档打印 Δ 与 KB/token。</li>
+      <li><b>单变量靠命令行锁死。</b>手工档只改 <code>-c N</code>，<code>-ngl 99 -np 1</code> 写死，每档独享端口 18401–18410，跑完 <code>taskkill</code> + <code>netstat</code> 核对端口已释放。</li>
+      <li><b>写页也靠同一条链核。</b>生成 HTML → Chrome headless 截图 → 读图检查排版；这次「截图无样式、误判表格被挤扁」就是这条链发现并修掉的。</li>
+    </ol>
+
+    <h3>这次测试花了多少</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>阶段</th><th class="num">墙钟</th><th class="num">模型调用</th><th class="num">处理 token</th><th class="num">缓存命中</th><th class="num">新增输入</th><th class="num">输出</th></tr></thead>
+        <tbody>
+          <tr><td>01:40–01:53 结构验算 + 手工试跑</td><td class="num">13 分</td><td class="num">39</td><td class="num">3,788,079</td><td class="num">3,645,696</td><td class="num">107,013</td><td class="num">35,370</td></tr>
+          <tr><td>01:53–02:33 无人值守跑档</td><td class="num">40 分</td><td class="num">1</td><td class="num">123,714</td><td class="num">120,576</td><td class="num">244</td><td class="num">2,894</td></tr>
+          <tr><td>02:33–02:37 修正后端重测</td><td class="num">4 分</td><td class="num">7</td><td class="num">914,659</td><td class="num">897,024</td><td class="num">10,971</td><td class="num">6,664</td></tr>
+          <tr class="top1"><td><b>合计 · 测试本体</b></td><td class="num">56 分</td><td class="num">47</td><td class="num">4,826,452</td><td class="num">4,663,296</td><td class="num">118,228</td><td class="num">44,928</td></tr>
+          <tr><td>02:37–03:15 写页面与报告</td><td class="num">38 分</td><td class="num">136</td><td class="num">19,067,395</td><td class="num">18,811,904</td><td class="num">176,493</td><td class="num">78,998</td></tr>
+          <tr><td>合计 · 测 + 写</td><td class="num">94 分</td><td class="num">183</td><td class="num">23,893,847</td><td class="num">23,475,200</td><td class="num">294,721</td><td class="num">123,926</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">口径：<code>处理 token = prompt + completion</code>。每轮请求都要把整段上下文重新发一遍，所以「处理量」远大于「新增输入」——后者才是真正新读进去的字（其余命中前缀缓存）。<b>本地部署不按 token 计费</b>，这里量的是「做这件事要烧多少上下文」，不是账单；同一天的整个会话（12-08 21:44 → 12-09 03:24、664 次调用）累计 7960 万 token、输出 41 万。</p>
 
     <h3>五条协议，缺一条数字就不可信</h3>
     <ol>
@@ -258,22 +310,24 @@ python tools\kv_repeat2.py MODEL.gguf 35B</pre>
     </div>
 
     <div class="grid grid-3">
-      <div class="empty">
+      <div class="empty" id="todo-01">
         <span class="empty-mark">TODO 01</span>
         <h3>其余 11 个模型</h3>
         <p>只测了 35B 与 4B，剩下 11 个权重的 KV 还是空白。</p>
       </div>
-      <div class="empty">
+      <div class="empty" id="todo-02">
         <span class="empty-mark">TODO 02</span>
         <h3>KV 量化 q8_0</h3>
         <p>理论上减半，但精度代价没评过，不敢推荐。</p>
       </div>
-      <div class="empty">
+      <div class="empty" id="todo-03">
         <span class="empty-mark">TODO 03</span>
         <h3>128k 档与 n_parallel</h3>
         <p>128k 怕在 31.6 GB 上直接 OOM；<code>n_parallel</code> 的倍数关系目前只有日志证据。</p>
       </div>
     </div>
+
+    <p class="source">还有两笔不在上面三张卡里：4B <b>缺 16k 一档</b>（见 <a href="#result">03 节结果表</a>，只有 8k / 32k / 64k 三点），以及「<b>纯 KV 绝对值</b>拆不出来」这个测法上的亏（见 <a href="#limits">05 节</a>）。这六项统一登记在 <a href="ai-notes.html#open">AI 笔记 · 03 节未完成清单</a>，标题旁那个「未完成 6 项」徽标就是它的入口。</p>
   </section>
 
   <footer>

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>agent 架构与可配置项 · image-gen-lab</title>
-<meta name="description" content="一个 agent 由六个组成部分拼成：模型、上下文、工具、循环、权限、记忆。分清哪些是引擎、哪些只是宿主，再逐个写明每个可调项能调什么、调过头的后果，附四入口与七家 harness 对照。">
+<title>agent 架构：怎么工作、哪些部分能调 · image-gen-lab</title>
+<meta name="description" content="agent 不等于模型：一轮任务怎么走、六个组成部分各是什么、每一块在哪儿调、调过头会怎样，附四个入口、专家与技能的分界，以及七家 harness 的对应叫法。">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -17,8 +17,7 @@
       <a href="index.html">总览</a>
       <a href="evo-x2.html">EVO-X2</a>
       <a href="macmini-m4-16g.html">Mac mini M4</a>
-      <a href="agent-arch.html" aria-current="page">Agent 架构</a>
-      <a href="tuning.html">调优</a>
+      <a href="agent-arch.html" aria-current="page">agent 架构</a>
       <a href="model-test.html">模型测试</a>
       <a href="ai-notes.html">AI 笔记</a>
       <a href="write-note.html">写笔记</a>
@@ -28,33 +27,66 @@
 
 <main class="wrap page">
 
-  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="index.html#method">方法与调优</a><span class="sep">/</span><span>agent 架构</span></p>
-  <p class="kicker">Harness / agent 由什么组成</p>
-  <h1>agent 的架构与可配置项 <span class="badge accent">6 个组件</span> <span class="badge neutral">4 个入口</span></h1>
-  <p class="lede">一个 agent 不等于一个模型。它由六个组成部分拼出来，外面还套着四个入口决定<b>谁能动它、动到什么程度</b>。
-  这一页把结构与可调项分开，再给七家 harness 的对应叫法。</p>
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="index.html#method">agent 架构</a><span class="sep">/</span><span>结构与可调项</span></p>
+  <p class="kicker">Harness / agent 怎么工作</p>
+  <h1>agent 架构 <span class="badge accent">6 个组成部分</span> <span class="badge neutral">4 个入口</span></h1>
+  <p class="lede">一个 agent 不等于一个模型。模型只负责出 token，其余五块决定它能干什么、干到什么程度。
+  这一页讲三件事：<b>一轮任务怎么走</b>、<b>六个组成部分各是什么</b>、<b>每一块在哪儿调、调过头会怎样</b>。</p>
 
   <nav class="toc" aria-label="本页目录">
     <b>目录</b>
-    <a href="#judge">00 什么算引擎</a>
-    <a href="#anatomy">01 六个组件</a>
-    <a href="#entry">02 四个入口</a>
-    <a href="#expert">03 专家 vs 技能</a>
-    <a href="#cross">04 跨 harness</a>
-    <a href="#knobs">05 有用与伪动作</a>
-    <a href="#todo">06 待补</a>
+    <a href="#loop">01 怎么工作</a>
+    <a href="#terms">02 名词</a>
+    <a href="#parts">03 六部分与调法</a>
+    <a href="#entry">04 四个入口</a>
+    <a href="#expert">05 专家与技能</a>
+    <a href="#cross">06 各家叫法</a>
+    <a href="#model">07 模型参数</a>
   </nav>
 
   <div class="marker">
-    <b>与另外两页的分工</b>　<a href="evo-x2.html#schema">EVO-X2 00 节</a> 管词的定义（谁归哪层）；
-    本页管<b>这台机器怎么拼、有哪些可调项</b>；<a href="tuning.html">调优边界</a> 管模型侧（温度、量化、要不要训练）。
-    三页不重复：那边说「词是什么」，这里说「拆开怎么调」。
+    <b>这一页的范围</b>　讲 agent 本身的结构与可调项：模型 backend、上下文、工具、循环、权限、记忆，以及决定「谁能动它」的四个入口。<br>
+    <b>词的定义</b>见 <a href="evo-x2.html#schema">EVO-X2 00 节</a>（谁归哪层）；<b>分数从哪来</b>见
+    <a href="benchmarks.html">标准跑分实测</a> 与 <a href="model-tests.html">本地模型测试</a>；模型侧那几项采样与量化参数收在 <a href="#model">07 节</a>。
   </div>
 
-  <section class="section" id="judge">
+  <section class="section" id="loop">
     <div class="section-head">
-      <div><span class="section-num">00 / Judge</span><h2>先把「引擎」这个词判准</h2></div>
-      <p>原先那张表把五个层级混进一列，所以怎么看都不对劲。</p>
+      <div><span class="section-num">01 / Loop</span><h2>一轮任务怎么走</h2></div>
+      <p>普通问答只有一次「输入 → 输出」；agent 中间多了一段反复的「调工具 → 看结果 → 再决定」。</p>
+    </div>
+
+    <div class="flow">用户输入
+   ↓
+组装上下文   system 提示词 + 历史 + 检索片段 + 记忆
+   ↓
+模型决策 ─── 不需要工具 ───→ 输出结论
+   ↓ 需要调工具
+权限检查   模式 / approval / 沙箱 / 目录白名单
+   ↓ 通过        （拒绝 → 把「被拒绝」当观察回填，也回到模型决策）
+执行工具   读文件 / 跑命令 / 查网页 / 调 MCP
+   ↓
+观察回填上下文 ───→ 回到「模型决策」
+   │
+   └── 到步数上限 或 判断完成 ───→ 输出结论</div>
+
+    <div class="kv">
+      <div><dt>分界</dt><dd>有没有「工具调用 + 观察回填」这一环。没有就只是聊天，有才是 agent——它也带来了不确定性：同一句话，这一轮和下一轮走的路径可能不同</dd></div>
+      <div><dt>每一轮都重算</dt><dd>上下文不是攒着不动，是每轮重新拼一遍并按 token 计费；历史越长，单轮越贵、越慢</dd></div>
+      <div><dt>权限是路障</dt><dd>它卡在「执行之前」而不是「回答之后」。只读模式下 agent 能想能做计划，但动不了文件</dd></div>
+    </div>
+
+    <div class="pit">
+      <h3>跑偏通常不是模型不够聪明</h3>
+      <p>三种常见走法：工具返回的内容太长，把关键前提挤出上下文；步数上限设得太低，任务在第八步被截断；工具描述含糊，模型在几个相似工具之间反复试。
+      这三种都能在 <a href="#parts">03 节</a>对应到具体某一块的配置，不需要换模型。</p>
+    </div>
+  </section>
+
+  <section class="section" id="terms">
+    <div class="section-head">
+      <div><span class="section-num">02 / Terms</span><h2>几个常混的名词</h2></div>
+      <p>判据只有一条：有没有真正执行前向计算。按它把常见条目分开，后面讲配置才不会串层。</p>
     </div>
 
     <div class="kv">
@@ -67,7 +99,7 @@
 
     <div class="table-wrap">
       <table>
-        <thead><tr><th>原表条目</th><th>实际身份</th><th>层</th><th>算引擎吗</th><th>判定依据</th></tr></thead>
+        <thead><tr><th>条目</th><th>实际身份</th><th>层</th><th>算引擎吗</th><th>判定依据</th></tr></thead>
         <tbody>
           <tr><td>ROCm / HIP</td><td>驱动与运行时栈</td><td>L0 硬件·驱动</td><td class="bad">不是</td><td>让引擎跑起来的地基，本身不做前向</td></tr>
           <tr><td>torch（PyTorch）</td><td>计算框架</td><td>L1 计算框架</td><td class="bad">不是</td><td>提供算子与自动求导，采样循环要自己写</td></tr>
@@ -83,14 +115,14 @@
     </div>
 
     <div class="marker">
-      <b>结论</b>　EVO-X2 上真正算引擎的只有两个：<code>llama.cpp</code>（LM Studio 与 Ollama 各打包了一份）和
+      <b>结论</b>　EVO-X2 上真正执行前向计算的只有两个：<code>llama.cpp</code>（LM Studio 与 Ollama 各打包了一份）和
       <b>PyTorch + diffusers 的采样循环</b>（ComfyUI 背后实际干活的）。其余都是基础设施、宿主或客户端。
     </div>
   </section>
 
-  <section class="section" id="anatomy">
+  <section class="section" id="parts">
     <div class="section-head">
-      <div><span class="section-num">01 / Anatomy</span><h2>agent 的六个组成部分</h2></div>
+      <div><span class="section-num">03 / Parts</span><h2>六个组成部分，各自怎么调</h2></div>
       <p>WorkBuddy、Trae、Claude Code 都是这一套骨架，差别在组件规格与默认值。</p>
     </div>
 
@@ -108,6 +140,48 @@
       </table>
     </div>
 
+    <h3 class="sub-kicker">03.1　模型 backend</h3>
+    <ul class="rule-list">
+      <li><b>按任务定尺寸</b>　日常问答、抽取、格式转换用 8–27B 就够；需要长链推理再上 35B，别默认全用最大的。</li>
+      <li><b>上下文要够，但别超训练长度</b>　硬超一截，长文题会掉点，表现像模型忽然变笨。本机 35B 的实测见 <a href="model-test.html">模型测试</a>。</li>
+      <li><b>本机与云端分工</b>　敏感数据、离线场景走本机 <code>:1234</code>；一次几十万 token 的长文分析交给云端更省时间。接口形状一致，换 backend 不用改提示词。</li>
+    </ul>
+
+    <h3 class="sub-kicker">03.2　上下文</h3>
+    <ul class="rule-list">
+      <li><b>硬约束放开头</b>　长上下文里模型对首尾注意力强、对中段弱。同样的约束，放第一段比放第 5000 token 处有效。</li>
+      <li><b>长会话要摘要，不要无限堆</b>　历史每轮都重算并计费；超过一定轮次，把前文压成几行要点再继续。</li>
+      <li><b>检索只注入相关片段</b>　整篇文档塞进去，代价是挤掉别的前提。片段化检索、按需二次取数更稳。</li>
+    </ul>
+
+    <h3 class="sub-kicker">03.3　工具</h3>
+    <ul class="rule-list">
+      <li><b>白名单收到 3–5 个</b>　每个工具的描述都占上下文，可选项一多，选错工具与填错参数的概率同步上升。</li>
+      <li><b>描述写清「什么时候用」</b>　工具说明本身就是提示词。写清触发条件与不适用场景，比多装一个工具有效。</li>
+      <li><b>危险工具单独分档</b>　写文件、执行命令、发请求归到需要确认的一档；读类工具默认放开。</li>
+    </ul>
+
+    <h3 class="sub-kicker">03.4　循环</h3>
+    <ul class="rule-list">
+      <li><b>先给步数上限</b>　20–40 步覆盖大多数任务。没有上限的循环，遇到工具报错会反复重试，成本失控。</li>
+      <li><b>复杂任务先出计划</b>　要求先列步骤再动手，返工明显变少；简单任务别加，会白花一轮。</li>
+      <li><b>三次同类失败就停</b>　同一工具连续失败三次，多半是用法错了而不是运气差，停下来换路或交人工。</li>
+    </ul>
+
+    <h3 class="sub-kicker">03.5　权限</h3>
+    <ul class="rule-list">
+      <li><b>默认只读，按目录放开写</b>　把可写范围收到具体目录，比全局放开安全得多，也不影响正常任务。</li>
+      <li><b>破坏性命令单独确认</b>　删除、覆盖、批量改名这一类，走一次确认；其余写操作可以放行。</li>
+      <li><b>不确定的脚本进沙箱</b>　沙箱拦的是意外，不是恶意；它让「跑一下试试」的代价变成可回退。</li>
+    </ul>
+
+    <h3 class="sub-kicker">03.6　记忆</h3>
+    <ul class="rule-list">
+      <li><b>只记稳定事实</b>　约定、路径、口径、偏好值得记；临时状态、一次性结论不要写进去。</li>
+      <li><b>定期清理与去重</b>　过期条目会让模型按旧前提办事，且它不会自己怀疑。</li>
+      <li><b>写入前确认来源</b>　记忆的权威性高于普通上下文；记错一次，后面每轮都在放大这个错误。</li>
+    </ul>
+
     <div class="marker">
       <b>可调项不是同权的</b>　改模型和改工具，改的是<b>能力边界</b>；改提示词、步数、权限，改的是<b>怎么用这份能力</b>。
       前者花钱，后者花时间。多数「效果不好」卡在后者，但人总想先动前者。
@@ -116,7 +190,7 @@
 
   <section class="section" id="entry">
     <div class="section-head">
-      <div><span class="section-num">02 / Entry</span><h2>四个入口：模式 / 插件 / 专家 / 技能</h2></div>
+      <div><span class="section-num">04 / Entry</span><h2>四个入口：模式 / 插件 / 专家 / 技能</h2></div>
       <p>它们不是先后执行的四步，是同一次任务里叠加生效的四层。</p>
     </div>
 
@@ -142,7 +216,7 @@
 
   <section class="section" id="expert">
     <div class="section-head">
-      <div><span class="section-num">03 / Expert</span><h2>专家与技能的分界</h2></div>
+      <div><span class="section-num">05 / Expert</span><h2>专家与技能的分界</h2></div>
       <p>一句话判据：删掉它 agent 会「变性格」，是专家；会「不会用工具」，是技能。</p>
     </div>
 
@@ -161,7 +235,7 @@
       </table>
     </div>
 
-    <h3 class="sub-kicker">03.1　解剖一个实例：高级开发工程师</h3>
+    <h3 class="sub-kicker">05.1　解剖一个实例：高级开发工程师</h3>
     <p>它<b>不是引擎、不是模型、不是独立进程</b>，就是一个 md 文件：</p>
 
     <div class="table-wrap">
@@ -177,16 +251,15 @@
 
     <p class="source">文件位置：<code>%USERPROFILE%\.workbuddy\plugins\marketplaces\experts\plugins\senior-developer\agents\senior-developer.md</code></p>
 
-    <div class="pit">
-      <h3>选中它不会变强，只会变乖</h3>
-      <p>同一套权重，被要求先出计划、写完自检、不堆没验证的代码、遇到模糊需求先问 1–3 个问题。
-      <b>能力上限一点没变</b>，变的是约束、命中率与说话方式。把「换个更厉害的专家」当成提升智力，是这套体系里最常见的误解。</p>
+    <div class="marker">
+      <b>它改的是纪律，不是上限</b>　同一套权重，被要求先出计划、写完自检、不堆没验证的代码、遇到模糊需求先问 1–3 个问题。
+      <b>能力上限一点没变</b>，变的是约束、命中率与说话方式。同一道题，换专家前后对错可能不变，但返工变少。
     </div>
   </section>
 
   <section class="section" id="cross">
     <div class="section-head">
-      <div><span class="section-num">04 / Cross</span><h2>七家 harness 的对应叫法</h2></div>
+      <div><span class="section-num">06 / Cross</span><h2>七家 harness 的对应叫法</h2></div>
       <p>这套区分跨产品成立，但只有「技能」真正标准化了，「专家」没有。</p>
     </div>
 
@@ -207,55 +280,55 @@
     </div>
 
     <div class="marker">
-      <b>一处必须区分</b>　WorkBuddy 的专家 <b>不等于</b> Claude Code 的 <code>subagent</code>。后者开新上下文、过程不进主对话、只带回结论，还能并行；
+      <b>一个不能直接对译的位</b>　WorkBuddy 的专家 <b>不等于</b> Claude Code 的 <code>subagent</code>。后者开新上下文、过程不进主对话、只带回结论，还能并行；
       前者是主对话里一段常驻 persona，占主上下文、看得见全过程。按 Claude 的术语归类，WorkBuddy 的专家更接近 output style 加 system prompt append。
     </div>
 
-    <p class="source">口径：各产品机制按 2026-12 实际查阅的文档与仓库整理；各家迭代快，机制名以官方文档为准。</p>
+    <p class="source">口径：各产品机制按 2026-12 实际查阅的文档与仓库整理；各家迭代快，机制名以官方文档为准。本机未实跑 Claude Code / Codex / DSH，对照来自公开文档。</p>
   </section>
 
-  <section class="section" id="knobs">
+  <section class="section" id="model">
     <div class="section-head">
-      <div><span class="section-num">05 / Knobs</span><h2>调了有用，与看起来有用的</h2></div>
-      <p>同一台机器上反复被讨论的动作，分两栏放。</p>
+      <div><span class="section-num">07 / Model</span><h2>模型这一块：采样与加载参数</h2></div>
+      <p>六个组成部分里，模型 backend 内部还有一层参数。它不改权重，只决定同一份权重这一次发挥出多少。</p>
     </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>参数</th><th>作用</th><th class="num">冷 · 代码/抽取</th><th class="num">通用对话</th><th class="num">暖 · 创意</th><th>过度调节的后果</th></tr></thead>
+        <tbody>
+          <tr><td><code>temperature</code></td><td>采样随机度</td><td class="num">0.1–0.3</td><td class="num">0.6–0.7</td><td class="num">0.9–1.0</td><td>过高跑题、开始编造细节</td></tr>
+          <tr><td><code>top_p</code></td><td>按累计概率截断候选</td><td class="num">0.9</td><td class="num">0.95</td><td class="num">0.95</td><td>过低导致车轱辘话</td></tr>
+          <tr><td><code>min_p</code></td><td>按相对最高概率过滤，比 top_p 稳</td><td class="num">0.02</td><td class="num">0.05</td><td class="num">0</td><td>过高措辞僵化、句式重复</td></tr>
+          <tr><td><code>repeat_penalty</code></td><td>惩罚已出现过的 token</td><td class="num">1.05</td><td class="num">1.08</td><td class="num">1.10</td><td>超过 1.15 开始破坏句子连贯</td></tr>
+          <tr><td><code>ctx</code></td><td>上下文窗口长度</td><td class="num">够用即可</td><td class="num">32k</td><td class="num">32k</td><td>硬超训练长度会掉点</td></tr>
+          <tr><td>KV cache 精度</td><td>缓存的量化档</td><td class="num">q8_0</td><td class="num">q8_0</td><td class="num">q8_0</td><td>降到 q4 开始明显掉点</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="source">口径：以上为通用起点区间，取自 llama.cpp / LM Studio 的常见实践；<b>不是 EVO-X2 实测最优值</b>，本机尚未做温度 A/B。</p>
 
     <div class="caliber">
       <div>
-        <h4>真能改结果</h4>
-        <p>换 backend 模型、把任务定义写死、工具白名单收窄到 3–5 个、给循环设步数上限、按风险分档给权限、关键约束放上下文开头。</p>
+        <h4>四个便宜且有效的手段</h4>
+        <p><b>对话模板对齐</b>：GGUF 自带训练时的 <code>chat_template</code>，加载时若被通用模板顶替，指令遵循会明显下降。<br>
+        <b>imatrix 校准量化</b>：用一小批语料算每个张量的重要性，同 4bit 下比朴素量化 perplexity 更低。<br>
+        <b>关键信息前置</b>：长上下文对首尾敏感，约束放开头。<br>
+        <b>多次采样取多数</b>：同一题跑 N 次取众数，适合批处理，不适合交互。</p>
       </div>
       <div>
-        <h4>只改表面</h4>
-        <p>装更多 MCP、换更「高级」的专家、抄一份巨型 system prompt、把温度调到 0 求更准、同尺寸换量化档。</p>
+        <h4>这一层的边界</h4>
+        <p>温度、top_p 这些把<b>发挥比例</b>从 70% 推到 90% 是可能的；推到 150% 不可能，那需要换上游。<br>
+        <b>量化只能掉点，不能涨点</b>：Q4 换 Q8 会好一点，代价是显存翻倍；Q8 换 Q4 一定变差。唯一例外是 imatrix 校准，同 bit 下比朴素量化好。<br>
+        <b>温度 0 只是更确定</b>：同一输入更可能给同一答案，错的也照样错。</p>
       </div>
     </div>
-
-    <ul class="rule-list">
-      <li><b>工具越多不一定越强</b>　每个工具的描述都占上下文，可选项一多，选错工具与填错参数的概率同步上升。白名单比全集好用。</li>
-      <li><b>专家不改智力</b>　它改的是纪律与命中率。同一道题，换专家前后对错可能不变，但「先计划再动手」会让返工变少。</li>
-      <li><b>温度 0 不是「更准」</b>　它只是更确定：同一输入更可能给同一答案，错的也照样错。</li>
-      <li><b>抄长提示词风险高</b>　别人的 system prompt 是配别人的模型调出来的，格式不匹配时反而掉点，得自己重测。</li>
-      <li><b>权限是最被低估的配置项</b>　只读模式下再强的 agent 也只能给建议；放开写权限后，风险从「答错」变成「删错」。</li>
-    </ul>
-  </section>
-
-  <section class="section" id="todo">
-    <div class="section-head">
-      <div><span class="section-num">06 / To fill</span><h2>待补</h2></div>
-      <p>写清楚缺什么，下次才知道补哪。</p>
-    </div>
-    <ul class="rule-list">
-      <li><b>没有同题对照</b>　同一任务在「换专家 / 不换专家」两组下的完成率没跑，目前只有定性判断。</li>
-      <li><b>工具数量的拐点未知</b>　白名单收到几个是最好，没有实测；本机 9 个 MCP 也没做过增减对照。</li>
-      <li><b>各家机制只查了文档</b>　Claude Code / Codex / DSH 等未在本机实跑，对照表来自公开文档，不是实测。</li>
-      <li><b>上下文成本未量化</b>　专家常驻每轮占多少 token、技能清单占多少，没在真实会话里称过。</li>
-    </ul>
   </section>
 
   <footer>
-    agent 架构与可配置项 · 6 个组件 / 4 个入口 / 7 家对照<br>
-    术语定义见 <a href="evo-x2.html#schema">EVO-X2 00 节</a> · 模型侧调参见 <a href="tuning.html">调优边界</a><br>
+    agent 架构 · 6 个组成部分 / 4 个入口 / 7 家对照 / 模型参数速查<br>
+    术语定义见 <a href="evo-x2.html#schema">EVO-X2 00 节</a> · 分数来源见 <a href="model-tests.html">本地模型测试</a> 与 <a href="benchmarks.html">标准跑分实测</a><br>
     <a href="evo-x2.html">← 回 EVO-X2</a> · <a href="index.html">回设备总览</a>
   </footer>
 

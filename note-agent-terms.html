@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>agent 架构的口径校正记录 · 2026-12-09 · image-gen-lab</title>
+<meta name="description" content="四处混层与四条伪动作的校正记录：引擎、宿主、客户端被判成一列；四个入口其实是叠加的四层；专家只改纪律不改上限；模型侧与 agent 侧分两页导致地图断裂。附七家 harness 对照的限制说明。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="evo-x2.html">EVO-X2</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="agent-arch.html">agent 架构</a>
+      <a href="model-test.html">模型测试</a>
+      <a href="ai-notes.html" aria-current="page">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="ai-notes.html">AI 笔记</a><span class="sep">/</span><span>口径校正记录</span></p>
+  <p class="kicker">Note / 2026-12-09 · EVO-X2 · 口径校正</p>
+  <h1>agent 架构的口径校正记录 <span class="badge accent">四处混层</span> <span class="badge neutral">四条伪动作</span></h1>
+  <p class="lede">不是实测报告，是几处说法互相打架之后的取舍记录：<b>把不同层的东西放进同一列</b>，是这四处问题的共同原因。
+  结论已经落进 <a href="agent-arch.html">agent 架构</a>，这里留过程与理由。</p>
+
+  <nav class="toc" aria-label="本页目录">
+    <b>目录</b>
+    <a href="#summary">00 摘要</a>
+    <a href="#engine">01 引擎那一列</a>
+    <a href="#entry">02 四入口是四层</a>
+    <a href="#expert">03 专家不改智力</a>
+    <a href="#merge">04 一次结构合并</a>
+    <a href="#fake">05 四条伪动作</a>
+    <a href="#limits">06 限制</a>
+  </nav>
+
+  <div class="marker">
+    <b>这条笔记的出处</b>　源文件 <code>content/_ai_notes/2026-12-09-agent-架构口径校正记录.md</code>；
+    结论落在 <a href="agent-arch.html">agent 架构</a>（02 名词 / 04 四入口 / 05 专家 / 07 模型参数）。
+  </div>
+
+  <section class="section" id="summary">
+    <div class="section-head">
+      <div><span class="section-num">00 / Summary</span><h2>摘要</h2></div>
+      <p>四条校正，一张表看完。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th class="num">#</th><th>原来的说法</th><th>校正后</th><th>落在</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>驱动、框架、宿主、客户端混成一列，统称「引擎」</td><td>只有执行前向计算的才算引擎，其余按宿主 / 客户端 / 语言运行时分</td><td>agent 架构 02</td></tr>
+          <tr><td class="num">2</td><td>模式、插件、专家、技能是四种「功能」</td><td>是同一次任务里叠加生效的四层，不是四种并列能力</td><td>agent 架构 04</td></tr>
+          <tr><td class="num">3</td><td>换个更「高级」的专家能提升智力</td><td>专家改的是纪律与命中率，能力上限不变</td><td>agent 架构 05</td></tr>
+          <tr><td class="num">4</td><td>模型侧调优与 agent 架构分两页</td><td>合并成一页：能动的六件事本来就横跨两侧</td><td>站点结构</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="marker">
+      <b>共同原因</b>　一列里既有权重又有界面时，任何检索都会给出似是而非的答案——<b>因为表本身没分层</b>。
+      所以四处校正的动作都一样：先按「能不能被改」分层，再谈改什么。
+    </div>
+  </section>
+
+  <section class="section" id="engine">
+    <div class="section-head">
+      <div><span class="section-num">01 / Engine</span><h2>「引擎」这一列混了五个层级</h2></div>
+      <p>最初的清单把 ROCm、PyTorch、ComfyUI、LM Studio、Ollama、Cherry Studio、Demonotes、Python、Node.js 并列，问哪几个算引擎。</p>
+    </div>
+
+    <p>按那个列法怎么答都不对劲：里面既有驱动、又有计算框架、又有界面、还有语言运行时。判据改成一条：<b>有没有真正执行前向计算、把权重变成 token 或像素</b>。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>条目</th><th>身份</th><th>层</th><th>算引擎</th><th>依据</th></tr></thead>
+        <tbody>
+          <tr><td>ROCm / HIP</td><td>驱动与运行时栈</td><td>L0</td><td class="bad">不是</td><td>让引擎跑起来的地基</td></tr>
+          <tr><td>torch</td><td>计算框架</td><td>L1</td><td class="bad">不是</td><td>采样循环要自己写</td></tr>
+          <tr><td>ComfyUI</td><td>节点式工作流宿主</td><td>L3</td><td class="bad">不是</td><td>真干活的是 diffusers 采样循环</td></tr>
+          <tr><td>LM Studio / Ollama</td><td>模型宿主</td><td>L3</td><td class="bad">不是</td><td>各自打包了一份 llama.cpp / ggml</td></tr>
+          <tr><td>Cherry Studio / Demonotes</td><td>客户端</td><td>L4</td><td class="bad">不是</td><td>发请求、展示结果</td></tr>
+          <tr><td>Python / Node.js</td><td>语言运行时</td><td>跨层</td><td class="bad">不是</td><td>另一个维度</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pit">
+      <h3>宿主自带引擎 ≠ 宿主就是引擎</h3>
+      <p>LM Studio 与 Ollama 都打包了推理代码，用起来像"它自己在算"。但打包是分发行为，不是执行位置——真正跑前向的是包里的那份 <code>llama.cpp</code>。
+      本机真正执行前向的只有两个：那份 <code>llama.cpp</code>（两份打包）与 PyTorch + diffusers 的采样循环。</p>
+    </div>
+  </section>
+
+  <section class="section" id="entry">
+    <div class="section-head">
+      <div><span class="section-num">02 / Entry</span><h2>四个入口不是四种功能，是四层约束</h2></div>
+      <p>原来的理解：模式管权限、插件管安装、专家管身份、技能管步骤，四者各管一摊。</p>
+    </div>
+
+    <p>校正后的理解：它们在<b>同一轮任务里同时生效</b>，不是先后执行的四步。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>入口</th><th>决定</th><th>谁选定</th><th>常驻成本</th></tr></thead>
+        <tbody>
+          <tr><td>模式</td><td>能做到什么程度</td><td>手动切</td><td>无</td></tr>
+          <tr><td>插件</td><td>手上有什么</td><td>装 / 卸</td><td>安装后才算</td></tr>
+          <tr><td>专家</td><td>用什么态度做</td><td>手动选，一次一个</td><td>每轮都占上下文</td></tr>
+          <tr><td>技能</td><td>具体怎么做</td><td>任务匹配后自动加载</td><td>不触发不占</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul class="rule-list">
+      <li><b>专家同时只能有一个</b>　两个专家会互相打架，因为没有仲裁层。</li>
+      <li><b>技能可以多个共存</b>　按任务挑，退出后不占上下文。</li>
+      <li><b>只有技能标准化了</b>　专家在各家 harness 里叫法与机制都不同，见 <a href="agent-arch.html#cross">agent 架构 06</a>。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="expert">
+    <div class="section-head">
+      <div><span class="section-num">03 / Expert</span><h2>专家不改智力</h2></div>
+      <p>原来的期待：选个高级工程师专家，代码就写得更好了。</p>
+    </div>
+
+    <p>实际发生的是：交付流程更完整、自检更多、模糊需求会先问——但<b>同一道题的对错可能一点没变</b>。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>部分</th><th>内容</th><th>是否改变能力上限</th></tr></thead>
+        <tbody>
+          <tr><td>frontmatter</td><td>name + description</td><td>否 · 只影响被推荐时机</td></tr>
+          <tr><td>system prompt</td><td>身份 + 四条原则 + 技术栈 + 铁律工作流 + 自检清单</td><td>否 · 注入上下文，约束行为</td></tr>
+          <tr><td>skill 绑定</td><td>fullstack-dev / frontend-dev / browser-use</td><td>否 · 决定遇到场景时自动加载什么</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pit">
+      <h3>它让 agent 变乖，不让它变强</h3>
+      <p>没有权重、没有推理代码、没有独立进程，只有一个 md 文件。想要变强只有换模型或训练；
+      专家的价值在返工率、流程完整度与沟通成本，这三项确实能测，但都不叫智力。</p>
+    </div>
+  </section>
+
+  <section class="section" id="merge">
+    <div class="section-head">
+      <div><span class="section-num">04 / Merge</span><h2>一次结构合并：两页拆开会让地图断在中间</h2></div>
+      <p>「调优边界」与「agent 架构」原本是两页，各讲一侧。</p>
+    </div>
+
+    <p>问题出在中间那张「能动的六件事」成本表：第 1、2 项属模型侧，第 3、4 项（提示词、检索与工具）其实已经是 agent 侧。
+    同一张地图被切成两半放在两个 URL 里，读者要在两页之间来回确认「我现在在第几层」。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>处理</th><th>做法</th><th>原因</th></tr></thead>
+        <tbody>
+          <tr><td>合并</td><td>一页按「怎么工作 → 名词 → 六部分各自怎么调 → 四入口 → 各家叫法 → 模型参数速查」排</td><td>一条线走完，不再中途换页</td></tr>
+          <tr><td>压缩</td><td>模型侧收成最后一节，不再与 agent 侧并列</td><td>它是六个组成部分里「模型 backend」的内部细节</td></tr>
+          <tr><td>留跳转</td><td><code>tuning.html</code> 保留为跳转页，锚到模型参数那一节</td><td>旧链接与书签不至于 404</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="fake">
+    <div class="section-head">
+      <div><span class="section-num">05 / Fake</span><h2>四条看起来有用、实际只改表面的动作</h2></div>
+      <p>都是本机反复被讨论过的操作。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>动作</th><th>实际效果</th><th>为什么常被当成有效</th></tr></thead>
+        <tbody>
+          <tr><td>温度调到 0 求更准</td><td>只是更确定，错的照样错</td><td>同一输入答案稳定，看着「可靠」</td></tr>
+          <tr><td>同尺寸换更高量化档</td><td>只能少掉点，不能涨点（imatrix 除外）</td><td>用显存换质量，体感确实好一点</td></tr>
+          <tr><td>装更多 MCP / 工具</td><td>描述占上下文，选错工具概率上升</td><td>能力清单变长，像变强了</td></tr>
+          <tr><td>抄一份巨型 system prompt</td><td>那是配别人的模型调出来的，格式不匹配会掉点</td><td>文本看起来专业、详尽</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="marker">
+      <b>真能改结果的</b>　换 backend 模型、修对话模板错配、把任务定义写死、工具白名单收到 3–5 个、给循环设步数上限、按风险分档给权限、关键约束放上下文开头。
+      七条都落在 <a href="agent-arch.html#parts">agent 架构 03 节</a>的六个组成部分里。
+    </div>
+  </section>
+
+  <section class="section" id="limits">
+    <div class="section-head">
+      <div><span class="section-num">06 / Limits</span><h2>这份记录的限制</h2></div>
+      <p>哪些是查来的，哪些是推的，写清楚。</p>
+    </div>
+
+    <ul class="rule-list">
+      <li><b>七家 harness 只查了文档</b>　Claude Code / Codex / DSH / Trae / Kimi / OpenWork / Cherry 的机制名来自公开文档与仓库，本机未逐家实跑，对照表不是实测。</li>
+      <li><b>没有同题对照</b>　「换专家前后对错不变」是定性判断，没跑同一批题的两组对照。</li>
+      <li><b>工具数量拐点未知</b>　白名单收到几个最好没有实测，本机 9 个 MCP 也没做过增减对照。</li>
+    </ul>
+
+    <p class="source">口径：本文是过程记录，不是结论页；结论以 <a href="agent-arch.html">agent 架构</a> 为准，若两者不一致，改这份记录。</p>
+  </section>
+
+  <footer>
+    agent 架构口径校正记录 · 2026-12-09 · 4 处混层 / 4 条伪动作<br>
+    结论页 <a href="agent-arch.html">agent 架构</a> · 笔记列表 <a href="ai-notes.html">AI 笔记</a><br>
+    <a href="ai-notes.html">← 回 AI 笔记</a> · <a href="index.html">回设备总览</a>
+  </footer>
+
+</main>
+
+  <script src="assets/site.js" defer></script>
+</body>
+</html>
