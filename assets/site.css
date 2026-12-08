@@ -1196,6 +1196,34 @@ tr.is-deleted:hover td { opacity: .9; }
   .refresh-fab .rf-text { display: none; }
   .refresh-fab.msg { width: auto; padding: 0 14px 0 12px; }
   .refresh-fab.msg .rf-text { display: inline; max-width: 160px; margin-left: 6px; opacity: 1; }
+
+  /* ---- 8. 术语表 / 关系表：手机上逐行摊开，不再横向找列 ---- */
+  .table-wrap:has(table.gloss), .table-wrap:has(table.rel) { overflow-x: visible; }
+  table.gloss thead, table.rel thead { display: none; }
+  table.gloss, table.gloss tbody, table.gloss tr, table.gloss td,
+  table.rel, table.rel tbody, table.rel tr, table.rel td {
+    display: block;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    border: 0;
+  }
+  table.gloss tr, table.rel tr { padding: 12px; border-bottom: 1px solid var(--line); }
+  table.gloss tr:last-child, table.rel tr:last-child { border-bottom: 0; }
+  table.gloss td, table.rel td { padding: 0; }
+  table.gloss td:nth-child(1) { font-size: 12px; color: var(--dim); }
+  table.gloss td:nth-child(2) { font-size: 15px; font-weight: 600; }
+  table.gloss td:nth-child(3) { font-size: 13px; line-height: 1.55; margin-top: 4px; }
+  table.gloss td:nth-child(4) { font-size: 12px; color: var(--dim); margin-top: 6px; }
+  table.gloss td:nth-child(4)::before { content: "回答　"; }
+  table.gloss td:nth-child(5) { font-size: 12px; color: var(--dim); margin-top: 2px; }
+  table.gloss td:nth-child(5)::before { content: "实例　"; }
+  table.rel td:nth-child(1), table.rel td:nth-child(2) { display: inline; font-size: 14px; }
+  table.rel td:nth-child(1) { font-weight: 600; }
+  table.rel td:nth-child(2)::before { content: " → "; color: var(--dim); }
+  table.rel td:nth-child(3) { font-size: 13px; margin-top: 4px; }
+  table.rel td:nth-child(4) { font-size: 12px; color: var(--dim); margin-top: 2px; }
+  table.rel td:nth-child(4)::before { content: "实例　"; }
 }
 
 /* 窄机型（360 及以下）：标题再收一档，避免两行占满首屏 */
