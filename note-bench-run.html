@@ -220,7 +220,7 @@
           <tr><td>TIER1</td><td>A + B，12 卷 × 20 题，关思考</td><td class="num">480</td><td class="num">32 分 56 秒</td><td class="num">1,923 s</td><td class="num">119,468</td><td class="num">0</td></tr>
           <tr><td>TIER2</td><td>A + B，6 卷 × 8 题，开思考</td><td class="num">96</td><td class="num">48 分 42 秒</td><td class="num">2,855 s</td><td class="num">141,208</td><td class="num">136,265</td></tr>
           <tr class="top1"><td><b>两轮合计</b></td><td>02:05:06 → 03:29:21</td><td class="num">576</td><td class="num">81 分 38 秒</td><td class="num">4,778 s</td><td class="num">260,676</td><td class="num">136,265</td></tr>
-          <tr><td>TIER3</td><td>其余 10 个模型，仍在跑</td><td class="num">进行中</td><td class="num">03:29:21 →</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+          <tr><td>TIER3</td><td>其余 10 个模型，仍在跑<br><small>03:43:58 第一次中断，03:44:50 断点续跑</small></td><td class="num">进行中</td><td class="num">03:29:21 →</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
         </tbody>
       </table>
     </div>
@@ -312,6 +312,7 @@
         <span class="empty-mark">TODO 01</span>
         <h3>TIER3：其余 10 个模型</h3>
         <p>03:29:21 起了 27B 的 AIME，每题近 100 秒；10 个模型 × 12 卷预计两三小时。期间反复装卸模型，别的活别在这台机器上做。</p>
+        <p><b>它断过一次：</b>03:43:58 跑到「卸载 27B、装 30B」这一步时，整条后台 shell 无声退出（退出码 0、无 traceback、日志停在 load 那一行，当时 27B 的 AIME 只做完 5/8）。已改成按模型逐个记账、支持断点续跑的 <code>run_v3.sh</code>，03:44:50 重启——已完成的题按 idx 跳过，不会重复烧 GPU。这也说明长跑必须能续，不能指望一次跑完。</p>
       </div>
       <div class="empty" id="todo-02">
         <span class="empty-mark">TODO 02</span>
