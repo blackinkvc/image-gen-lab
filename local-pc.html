@@ -173,9 +173,9 @@
         <tbody>
           <tr><td>ComfyUI</td><td>0.43.0 / 0.45.0</td><td class="ok">在用</td><td><code>%USERPROFILE%\AI\ComfyUI</code>，Python 3.13 venv，<code>--highvram</code>，串行出图；H3 节点仅 0.45.0 有</td></tr>
           <tr><td>ROCm / torch</td><td>10.0.0 / 2.13.0+rocm</td><td class="ok">在用</td><td>gfx1151 专用 wheel；HIP 7.15</td></tr>
-          <tr><td>LM Studio</td><td>0.4.28+2</td><td class="ok">在用</td><td><code>127.0.0.1:1234/v1</code>，常驻 35B 约 19 GB</td></tr>
+          <tr><td>LM Studio</td><td>0.4.28+2</td><td class="ok">在用</td><td><code>127.0.0.1:1234/v1</code>，常驻 35B 约 19 GB；启动走 <code>AI\lmstudio-launch\start-lmstudio-32k.cmd</code>（起 App + 强制 32k 上下文）。<b>无界面 <code>lms server</code> 在本机加载不了模型</b>（4B 也 exitCode=5），必须由桌面 App 宿主</td></tr>
           <tr><td>Ollama</td><td>0.40.18</td><td class="bad">闲置</td><td>装了但 Cherry 里没有启用的 provider，纯占空间</td></tr>
-          <tr><td>Cherry Studio</td><td>2.2.1</td><td class="ok">在用</td><td>主界面：22 助手 + 9 Agent + 9 MCP</td></tr>
+          <tr><td>Cherry Studio</td><td>2.2.1</td><td class="ok">在用</td><td>主界面：22 条助手记录（14 在册 + 8 已删）+ 9 Agent + 9 MCP</td></tr>
           <tr><td>Demonotes</td><td>改造版</td><td class="ok">在用</td><td><code>D:\GitHub\demonotes</code>，7700 主界面 / 7701 预览，源码直读</td></tr>
           <tr><td>Python</td><td>3.11.9 / 3.13.12</td><td class="ok">在用</td><td>3.11 跑本机脚本；3.13 是 WorkBuddy 内置，aitrack / knowledge-hub 两个 MCP 用它</td></tr>
           <tr><td>Node.js</td><td>26.13.1 / 22.22.2</td><td class="ok">在用</td><td>两套并存；部分 MCP 借 <code>GMKtec Claw</code> 的 node</td></tr>
@@ -192,7 +192,7 @@
   <section class="section" id="agent">
     <div class="section-head">
       <div><span class="section-num">04 / Agent</span><h2>Agent 与助手</h2></div>
-      <p>Cherry 里 9 个 Agent、22 个助手，<b>每一个都有独立详情页</b>（配置 / 能做什么 / 实测 / 坑 / 待补）。</p>
+      <p>Cherry 里 9 个 Agent、22 条助手记录（14 在册 + 8 已删），<b>每一个都有独立详情页</b>（配置 / 能做什么 / 实测 / 坑 / 待补）。</p>
     </div>
 
     <h3 class="sub-kicker">04.1 Agent（9 个，真正跑起来的 4 个）</h3>
@@ -225,24 +225,24 @@
         <thead><tr><th>助手</th><th>运行状态</th><th>模型</th><th class="num">调用</th><th>最后使用</th><th>评估</th><th>详情</th></tr></thead>
         <tbody>
           <tr data-status="run"><td><a href="assistant-cherry.html">Cherry 助手</a></td><td><span class="badge ok">运行</span></td><td>qwen3-30b</td><td class="num">0</td><td>—</td><td class="bad">空壳</td><td><a href="assistant-cherry.html">→</a></td></tr>
-          <tr data-status="run"><td><a href="assistant-01-report.html">01 行业研报｜主笔（审查版）</a></td><td><span class="badge ok">运行</span></td><td>qwen3.6-35b</td><td class="num">3</td><td>11-05</td><td class="warn">少量使用（web_search 主场景）</td><td><a href="assistant-01-report.html">→</a></td></tr>
+          <tr data-status="run"><td><a href="assistant-01-report.html">01 行业研报｜主笔（审查版）</a></td><td><span class="badge ok">运行</span></td><td>qwen3.6-35b</td><td class="num">3</td><td>11-05</td><td class="warn">少量使用；内置搜索缺 provider，实际不生效</td><td><a href="assistant-01-report.html">→</a></td></tr>
           <tr data-status="run"><td><a href="assistant-01a-demo.html">01-A 演示项目主笔</a></td><td><span class="badge ok">运行</span></td><td>qwen3.6-35b</td><td class="num">0</td><td>—</td><td class="bad">01 的复制品</td><td><a href="assistant-01a-demo.html">→</a></td></tr>
           <tr data-status="run"><td><a href="assistant-02-review.html">02 行业研报｜复核</a></td><td><span class="badge ok">运行</span></td><td>qwen3.5-27b</td><td class="num">0</td><td>—</td><td class="warn">门禁从未启用</td><td><a href="assistant-02-review.html">→</a></td></tr>
           <tr data-status="deleted" class="is-deleted"><td><a href="assistant-03-rag.html">03 资料整理｜RAG 问答</a></td><td><span class="badge del" title="2026-12-08 删除">已删除</span></td><td>huihui-35b</td><td class="num">4</td><td>11-06</td><td class="warn">名下 0 个知识库，RAG 空转</td><td><a href="assistant-03-rag.html">→</a></td></tr>
           <tr data-status="deleted" class="is-deleted"><td><a href="assistant-04-web.html">04 网页开发｜单文件</a></td><td><span class="badge del" title="2026-12-08 删除">已删除</span></td><td>qwen3-30b</td><td class="num">0</td><td>—</td><td class="warn">33 天 0 调用，无落盘工具</td><td><a href="assistant-04-web.html">→</a></td></tr>
           <tr data-status="deleted" class="is-deleted"><td><a href="assistant-05-script.html">05 小软件｜脚本工具</a></td><td><span class="badge del" title="2026-12-08 删除">已删除</span></td><td>qwen3-30b</td><td class="num">0</td><td>—</td><td class="warn">33 天 0 调用，选型错配</td><td><a href="assistant-05-script.html">→</a></td></tr>
-          <tr data-status="run"><td><a href="assistant-06-imageprompt.html">06 生图｜Z-Image 出图</a></td><td><span class="badge ok">运行</span></td><td>qwen3.6-35b</td><td class="num">0</td><td>—</td><td class="ok">12-08 改造：绑 ComfyUI 出图，实测 1024²/26.7 s</td><td><a href="assistant-06-imageprompt.html">→</a></td></tr>
-          <tr data-status="run"><td><a href="assistant-07-orchestrate.html">07 Agent｜任务编排</a></td><td><span class="badge ok">运行</span></td><td>huihui-35b</td><td class="num">3</td><td>11-06</td><td class="warn">少量使用（未跑完一轮）</td><td><a href="assistant-07-orchestrate.html">→</a></td></tr>
+          <tr data-status="run"><td><a href="assistant-06-imageprompt.html">06 生图｜Z-Image 出图</a></td><td><span class="badge ok">运行</span></td><td>qwen3.6-35b</td><td class="num">0</td><td>—</td><td class="ok">12-08 改造：绑 ComfyUI 出图，1024²/26.7 s；出图前自动卸文本模型</td><td><a href="assistant-06-imageprompt.html">→</a></td></tr>
+          <tr data-status="run"><td><a href="assistant-07-orchestrate.html">07 Agent｜任务编排</a></td><td><span class="badge ok">运行</span></td><td>huihui-35b</td><td class="num">3</td><td>11-06</td><td class="ok">12-08 修复：补绑 4 个 MCP / 33 工具，联网走白名单</td><td><a href="assistant-07-orchestrate.html">→</a></td></tr>
           <tr data-status="run"><td><a href="assistant-08-notes.html">08 速记｜摘要检索</a></td><td><span class="badge ok">运行</span></td><td>huihui-4b</td><td class="num">0</td><td>—</td><td class="warn">未验证（本机最小模型）</td><td><a href="assistant-08-notes.html">→</a></td></tr>
           <tr data-status="run"><td><a href="assistant-09-report-free.html">09 行业研报｜无审查</a></td><td><span class="badge ok">运行</span></td><td>huihui-35b</td><td class="num">0</td><td>—</td><td class="warn">草稿位，未用</td><td><a href="assistant-09-report-free.html">→</a></td></tr>
           <tr data-status="run"><td><a href="assistant-10-novel-edit.html">10 长篇小说修改｜无审查</a></td><td><span class="badge ok">运行</span></td><td>huihui-35b</td><td class="num">41</td><td>11-06</td><td class="ok">实际在用，已冷却</td><td><a href="assistant-10-novel-edit.html">→</a></td></tr>
           <tr data-status="deleted" class="is-deleted"><td><a href="assistant-11-novel-download.html">11 小说下载｜无审查</a></td><td><span class="badge del" title="2026-12-08 删除">已删除</span></td><td>huihui-35b（原 4b）</td><td class="num">64</td><td>12-05</td><td class="bad">白名单挡死小说站</td><td><a href="assistant-11-novel-download.html">→</a></td></tr>
           <tr data-status="run"><td><a href="assistant-12-box.html">12 开箱模拟器｜开发</a></td><td><span class="badge ok">运行</span></td><td>huihui-35b</td><td class="num">0</td><td>—</td><td class="warn">未验证</td><td><a href="assistant-12-box.html">→</a></td></tr>
           <tr data-status="deleted" class="is-deleted"><td><a href="assistant-13-llada.html">13 LLaDA 扩散｜双向补全</a></td><td><span class="badge del" title="更早清除，库中已无此助手">已删除</span></td><td>llada-8b</td><td class="num">8</td><td>11-06</td><td class="ok">跑过，能力很窄</td><td><a href="assistant-13-llada.html">→</a></td></tr>
-          <tr data-status="run"><td><a href="assistant-13-media.html">13 本地媒体管家</a></td><td><span class="badge ok">运行</span></td><td>qwen3.5-4b</td><td class="num">17</td><td>11-06</td><td class="warn">1878 字指令压在 4B 上</td><td><a href="assistant-13-media.html">→</a></td></tr>
+          <tr data-status="run"><td><a href="assistant-13-media.html">13 本地媒体管家</a></td><td><span class="badge ok">运行</span></td><td>qwen3.5-4b</td><td class="num">17</td><td>11-06</td><td class="ok">12-08 修复：白名单 7→14 条（实测通过）；1878 字压 4B 仍待换模型</td><td><a href="assistant-13-media.html">→</a></td></tr>
           <tr data-status="deleted" class="is-deleted"><td><a href="assistant-14-llada2-struct.html">14 LLaDA2 16B｜结构化短答</a></td><td><span class="badge del" title="更早清除，库中已无此助手">已删除</span></td><td>llada2-mini</td><td class="num">0</td><td>—</td><td class="warn">未验证</td><td><a href="assistant-14-llada2-struct.html">→</a></td></tr>
           <tr data-status="deleted" class="is-deleted"><td><a href="assistant-14-research.html">14 联网调研｜资料管家</a></td><td><span class="badge del" title="2026-12-08 删除">已删除</span></td><td>qwen3.6-35b</td><td class="num">57</td><td>12-06</td><td class="bad">撞满 30 轮工具上限 + fetch 超时</td><td><a href="assistant-14-research.html">→</a></td></tr>
-          <tr data-status="run"><td><a href="assistant-15-genlab.html">15 本机部署记录</a></td><td><span class="badge ok">运行</span></td><td>huihui-35b</td><td class="num">0</td><td>—</td><td class="warn">助手 0 次，MCP 链路已通</td><td><a href="assistant-15-genlab.html">→</a></td></tr>
+          <tr data-status="run"><td><a href="assistant-15-genlab.html">15 本机部署记录</a></td><td><span class="badge ok">运行</span></td><td>huihui-35b</td><td class="num">0</td><td>—</td><td class="ok">12-08 修复：补 <code>mcpMode=auto</code>；仍 0 次调用</td><td><a href="assistant-15-genlab.html">→</a></td></tr>
           <tr data-status="deleted" class="is-deleted"><td><a href="assistant-15-llada2-tool.html">15 LLaDA2 16B｜工具调用</a></td><td><span class="badge del" title="更早清除，库中已无此助手">已删除</span></td><td>llada2-mini</td><td class="num">0</td><td>—</td><td class="warn">未验证</td><td><a href="assistant-15-llada2-tool.html">→</a></td></tr>
           <tr data-status="run"><td><a href="assistant-15-link.html">15 链接助手｜aitrack投料</a></td><td><span class="badge ok">运行</span></td><td>qwen3.6-35b</td><td class="num">0</td><td>—</td><td class="warn">12-05 新建，待试跑</td><td><a href="assistant-15-link.html">→</a></td></tr>
           <tr data-status="run"><td><a href="assistant-16-digest.html">16 总结加工｜aitrack投料</a></td><td><span class="badge ok">运行</span></td><td>qwen3.6-35b</td><td class="num">0</td><td>—</td><td class="warn">12-05 新建，待试跑</td><td><a href="assistant-16-digest.html">→</a></td></tr>
@@ -782,9 +782,9 @@
         <p>终端执行 <code>zlib login</code> 后才能 MCP 搜书。</p>
       </div>
       <div class="empty">
-        <span class="empty-mark">TODO 02</span>
-        <h3>ComfyUI MCP 链未跑通</h3>
-        <p>8188 可达性与推工作流都没验过（生图本身走界面，已跑通）。</p>
+        <span class="empty-mark">DONE 02</span>
+        <h3>ComfyUI MCP 链已跑通（12-08）</h3>
+        <p>06 助手绑上 MCP 后实测出图：1024²/26.7 s、768²/20.6 s、512²×2 共 20.4 s；产物落 <code>D://存图//_AI生成</code> 批次目录。</p>
       </div>
       <div class="empty">
         <span class="empty-mark">TODO 03</span>
@@ -800,6 +800,16 @@
         <span class="empty-mark">TODO 05</span>
         <h3>其余 11 个本地模型未跑分</h3>
         <p>LM Studio 列表里 16 个模型，标准跑分只测了 5 个常用的；llada 是扩散架构，走不了自回归续写，需另一套评测。</p>
+      </div>
+      <div class="empty">
+        <span class="empty-mark">TODO 06</span>
+        <h3>内置联网搜索缺 provider</h3>
+        <p><code>default_search_keywords_provider=exa-mcp</code>、<code>fetch_urls=jina</code>，两个都没装也没 key —— 01/09/12 上 <code>enableWebSearch=true</code> 是空开关。要联网得绑白名单 MCP。</p>
+      </div>
+      <div class="empty">
+        <span class="empty-mark">TODO 07</span>
+        <h3>LM Studio 必须由桌面 App 宿主</h3>
+        <p>无界面 <code>lms server</code> 在本机加载不了任何模型（4B 也 exitCode=5），且 <code>lms</code> 任何子命令会自动拉起那个坏服务占住 1234。启动统一走 <code>start-lmstudio-32k.cmd</code>。</p>
       </div>
     </div>
   </section>

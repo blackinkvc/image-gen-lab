@@ -39,11 +39,11 @@
       <div><dt>载体</dt><dd>Cherry Studio 助手（不是 Agent）</dd></div>
       <div><dt>模型</dt><dd><code>qwen3.5-4b-aggressive</code></dd></div>
       <div><dt>指令</dt><dd>1878 字（全机最长）</dd></div>
-      <div><dt>绑定 MCP</dt><dd>无</dd></div>
+      <div><dt>绑定 MCP</dt><dd>2 个 · 25 个工具（filesystem 素材目录 14 / 白名单下载 11）</dd></div>
       <div><dt>模型调用</dt><dd>17 次</dd></div>
       <div><dt>最后使用</dt><dd>11-06</dd></div>
       <div><dt>创建</dt><dd>11-05</dd></div>
-      <div><dt>状态</dt><dd><span class="warn">提示词比模型长</span></dd></div>
+      <div><dt>状态</dt><dd><span class="ok">12-08 已修：白名单 7 → 14 条，下载路径通了</span></dd></div>
     </dl>
   </section>
 
@@ -114,21 +114,58 @@
     </div>
   </section>
 
+  <section class="section" id="fixed">
+    <div class="section-head">
+      <div><span class="section-num">05 / Fix</span><h2>12-08 修复：白名单 7 条 → 14 条</h2></div>
+      <p>先把「下载必被拒」这个硬伤解决，4B 模型的事再说。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>新增规则</th><th>host</th><th>允许</th><th>落地</th></tr></thead>
+        <tbody>
+          <tr><td>wikimedia-upload</td><td>upload.wikimedia.org</td><td>image/</td><td>media</td></tr>
+          <tr><td>unsplash-image</td><td>images.unsplash.com</td><td>image/</td><td>media</td></tr>
+          <tr><td>pexels-image</td><td>images.pexels.com</td><td>image/</td><td>media</td></tr>
+          <tr><td>openlibrary-cover</td><td>covers.openlibrary.org</td><td>image/</td><td>media</td></tr>
+          <tr><td>youtube-thumb</td><td>i.ytimg.com</td><td>image/</td><td>media</td></tr>
+          <tr><td>gutenberg-text</td><td>www.gutenberg.org</td><td>text/, epub</td><td>ref</td></tr>
+          <tr><td>arxiv-pdf</td><td>arxiv.org</td><td>application/pdf</td><td>ref</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><span class="badge ok">实测</span><span class="meta">12-08 23:44</span></div>
+        <h3>逐条真发包，不是看配置</h3>
+        <p><code>check_source</code> 带 HEAD 探测：unsplash / arxiv / gutenberg 三条 allowed=true；<code>evil-wikimedia.org</code> 与 <code>upload.wikimedia.org.evil.com</code> 都被 <code>HOST_NOT_IN_WHITELIST</code> 拦下。</p>
+        <p>wikimedia 返回 NETWORK_ERROR —— 规则对，本机直连不通。</p>
+        <div class="tags"><span class="tag">check_source</span><span class="tag">实测</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">原则</span><span class="meta">—</span></div>
+        <h3>精确域名，绝不做后缀匹配</h3>
+        <p><code>matchRule()</code> 用 <code>r.host === host</code> 全等，注释写着「防 evil-tmdb.org」。所以放不开通配，只能一条一个站点。</p>
+        <p>archive.org 故意没放：体积 GB 级 + 版权状态参差。</p>
+        <div class="tags"><span class="tag">白名单</span><span class="tag">精确匹配</span></div>
+      </article>
+    </div>
+  </section>
+
   <section class="section" id="open">
     <div class="section-head">
-      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <div><span class="section-num">06 / Open</span><h2>待补与已知事项</h2></div>
       <p>没有数据就留空。</p>
     </div>
     <div class="grid">
       <div class="empty">
         <span class="empty-mark">TODO 01</span>
         <h3>换 30B 再测</h3>
-        <p>指令不动，只把模型换成 30B，看四分支判断是否稳定。</p>
+        <p>白名单通了，剩下的瓶颈是 4B + 1878 字指令：能不能稳定「先回报计划再动手」还得看。</p>
       </div>
       <div class="empty">
         <span class="empty-mark">TODO 02</span>
         <h3>TMDB key 未配</h3>
-        <p>A 分支目前等于不可用。</p>
+        <p>A 分支（影视检索）目前仍等于不可用。</p>
       </div>
     </div>
   </section>

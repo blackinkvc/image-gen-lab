@@ -39,11 +39,11 @@
       <div><dt>载体</dt><dd>Cherry Studio 助手（不是 Agent）</dd></div>
       <div><dt>模型</dt><dd><code>huihui-qwen3.5-35b-a3b-abliterated</code></dd></div>
       <div><dt>指令</dt><dd>373 字</dd></div>
-      <div><dt>绑定 MCP</dt><dd>无</dd></div>
+      <div><dt>绑定 MCP</dt><dd>1 个 · 7 个工具（genlab · 本机部署记录）</dd></div>
       <div><dt>模型调用</dt><dd>0 次</dd></div>
       <div><dt>最后使用</dt><dd>—</dd></div>
       <div><dt>创建</dt><dd>11-05</dd></div>
-      <div><dt>状态</dt><dd><span class="warn">助手 0 次，MCP 链路已实证</span></dd></div>
+      <div><dt>状态</dt><dd><span class="ok">12-08 已修：补上缺失的 <code>mcpMode=auto</code></span></dd></div>
     </dl>
   </section>
 
@@ -105,9 +105,28 @@
     </div>
   </section>
 
+  <section class="section" id="fixed">
+    <div class="section-head">
+      <div><span class="section-num">05 / Fix</span><h2>12-08 修复：<code>mcpMode</code> 从「缺键」到 auto</h2></div>
+      <p>容易被误读成 false，其实是这个键根本不存在。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>字段</th><th>改前</th><th>改后</th></tr></thead>
+        <tbody>
+          <tr><td><code>mcpMode</code></td><td>缺键（undefined）</td><td><code>"auto"</code></td></tr>
+          <tr><td><code>enableWebSearch</code></td><td>缺键</td><td><code>false</code></td></tr>
+          <tr><td><code>enableGenerateImage</code></td><td>缺键</td><td><code>false</code></td></tr>
+          <tr><td><code>streamOutput</code></td><td>缺键</td><td><code>true</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">缺键的配置在版本升级里最容易出岔子：默认值一变，行为就跟着变。这次把四个键补齐，结构才算完整。</p>
+  </section>
+
   <section class="section" id="open">
     <div class="section-head">
-      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <div><span class="section-num">06 / Open</span><h2>待补与已知事项</h2></div>
       <p>没有数据就留空。</p>
     </div>
     <div class="grid">

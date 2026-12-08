@@ -39,11 +39,11 @@
       <div><dt>载体</dt><dd>Cherry Studio 助手（不是 Agent）</dd></div>
       <div><dt>模型</dt><dd><code>huihui-qwen3.5-35b-a3b-abliterated</code></dd></div>
       <div><dt>指令</dt><dd>291 字</dd></div>
-      <div><dt>绑定 MCP</dt><dd>无</dd></div>
+      <div><dt>绑定 MCP</dt><dd>4 个 · 33 个工具（任务看板 12 / ComfyUI 3 / genlab 7 / 白名单 11）</dd></div>
       <div><dt>模型调用</dt><dd>3 次</dd></div>
       <div><dt>最后使用</dt><dd>11-06</dd></div>
       <div><dt>创建</dt><dd>11-05</dd></div>
-      <div><dt>状态</dt><dd><span class="warn">少量使用</span></dd></div>
+      <div><dt>状态</dt><dd><span class="ok">12-08 已修：工具面补齐，联网改走 MCP</span></dd></div>
     </dl>
   </section>
 
@@ -104,16 +104,44 @@
     </div>
   </section>
 
+  <section class="section" id="fixed">
+    <div class="section-head">
+      <div><span class="section-num">05 / Fix</span><h2>12-08 修复：从「空转」到能动手</h2></div>
+      <p>原来 <code>mcpMode=auto</code> 却零绑定，「自动开放」无处可开。</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><span class="badge ok">已修</span><span class="meta">12-08 23:40</span></div>
+        <h3>绑 4 个 MCP，33 个工具</h3>
+        <p>任务看板（12）能真登记任务、ComfyUI（3）是唯一真出图出口、genlab（7）收尾写记录、白名单（11）提供 <code>web_search</code> / <code>fetch_webpage</code>。</p>
+        <p>工具数逐个 stdio 握手实测，不是照配置文件抄的。</p>
+        <div class="tags"><span class="tag">MCP</span><span class="tag">绑定</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="badge neutral">坑</span><span class="meta">—</span></div>
+        <h3>这台机器上「联网搜索」是空开关</h3>
+        <p><code>chat.web_search.default_search_keywords_provider = exa-mcp</code>、<code>fetch_urls = jina</code>，两个 provider 都没装、也没 key。</p>
+        <p>所以没靠 <code>enableWebSearch</code> 解决，改绑白名单 MCP 的本地搜索实现。</p>
+        <div class="tags"><span class="tag">搜索</span><span class="tag">provider</span></div>
+      </article>
+    </div>
+  </section>
+
   <section class="section" id="open">
     <div class="section-head">
-      <div><span class="section-num">05 / Open</span><h2>待补与已知事项</h2></div>
+      <div><span class="section-num">06 / Open</span><h2>待补与已知事项</h2></div>
       <p>没有数据就留空。</p>
     </div>
     <div class="grid">
       <div class="empty">
         <span class="empty-mark">TODO 01</span>
-        <h3>换模型或降步数</h3>
-        <p>3–7 步改成 3 步以内，或换 claude-code 类型再试。</p>
+        <h3>33 个工具偏多，观察会不会挑错</h3>
+        <p>如果发现该查看板却去搜网页，先解绑白名单（-11），只留 22 个。</p>
+      </div>
+      <div class="empty">
+        <span class="empty-mark">TODO 02</span>
+        <h3>修完还没真跑一轮</h3>
+        <p>工具面补齐了，但「拆 3–7 步跑到底」这条还没实测；模型仍是 huihui-35b，长链路能力是下一个变量。</p>
       </div>
     </div>
   </section>
