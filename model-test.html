@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>模型测试 · 上下文 · KV · 跑分 · image-gen-lab</title>
-<meta name="description" content="EVO-X2 上的模型测试总表：各模型在不同上下文长度下的 KV 显存实测（8k / 16k / 32k / 64k），以及 MMLU / GSM8K / ARC-C 逐题跑分。含测量方法、误差预算与三个测坑。">
+<title>模型测试 · 上下文 KV · 两批试卷 · image-gen-lab</title>
+<meta name="description" content="EVO-X2 上的模型测试总表：上下文 KV 显存实测（8k / 16k / 32k / 64k），批次一 5 个模型的 MMLU / GSM8K / ARC-C，批次二两个 35B 的 12 张按用途分的卷子（含思考对照）。含测法、误差预算与三个测坑。">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -28,23 +28,24 @@
 
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><span>模型测试</span></p>
   <p class="kicker">Model tests / 显存成本 + 做题能力</p>
-  <h1>模型测试 <span class="badge ok">4 档上下文实测</span> <span class="badge accent">5 个模型跑分</span></h1>
-  <p class="lede">这一页管两件事：模型<b>吃多少内存</b>（上下文长度 → KV 缓存，冷加载实测），和模型<b>会不会做题</b>（MMLU / GSM8K / ARC-C 逐题跑）。所有数字都来自本机 EVO-X2 的进程读数与答题结果，没有一条是抄榜单。</p>
+  <h1>模型测试 <span class="badge ok">4 档上下文实测</span> <span class="badge accent">5 个模型跑分</span> <span class="badge neutral">12 卷 · 2 个 35B</span></h1>
+  <p class="lede">这一页管两件事：模型<b>吃多少内存</b>（上下文长度 → KV 缓存，冷加载实测），和模型<b>会不会做题</b>。做题分两批：批次一是 5 个模型 × 3 个公开基准，批次二是两个 35B × 12 张按用途分的卷子（含思考开与关）。所有数字都来自本机 EVO-X2 的进程读数与答题结果，没有一条是抄榜单。</p>
 
   <nav class="toc" aria-label="本页目录">
     <b>目录</b>
     <a href="#method">00 测法与时间</a>
     <a href="#context">01 上下文 KV</a>
     <a href="#formula">02 结构验算</a>
-    <a href="#exam">03 三张卷子</a>
-    <a href="#pitfalls">04 三个测坑</a>
-    <a href="#settings">05 推荐配置</a>
-    <a href="#open">06 还没测的</a>
+    <a href="#exam">03 批次一 · 三张卷</a>
+    <a href="#papers">04 批次二 · 十二卷</a>
+    <a href="#pitfalls">05 三个测坑</a>
+    <a href="#settings">06 推荐配置</a>
+    <a href="#open">07 还没测的</a>
   </nav>
 
   <div class="marker">
-    <b>与另外两页的分工</b>　<a href="benchmarks.html">标准跑分实测</a> 讲「三个基准怎么跑、分数怎么读」；<a href="model-tests.html">本地模型测试</a> 按模型切开讲「值不值」；本页是<b>总表</b>——把显存成本与做题能力放到同一屏，回答「这机器还能塞几个模型」。<br>
-    <b>测法和坑</b>　每 token 的开销、CPU 后端虚高 18%、<code>n_parallel</code> 的 4 倍陷阱，见本页 <a href="#formula">02 节</a>与 <a href="#pitfalls">04 节</a>。
+    <b>本页只放总表，明细在各分级页</b>　<a href="benchmarks.html">标准跑分实测</a> 讲批次一「三个基准怎么跑、分数怎么读」；<a href="model-tests.html">本地模型测试</a> 按模型切开讲批次一「值不值」；<a href="exam-papers.html">十二张试卷</a> 是批次二的明细——题源、逐卷判分口径、思考对照、三条测法教训与这套卷子的缺陷。本页只保留<b>一张 12 行摘要表 + 三条结论</b>，回答「这两个 35B 该用在哪」。<br>
+    <b>测法和坑</b>　每 token 的开销、CPU 后端虚高 18%、<code>n_parallel</code> 的 4 倍陷阱，见 <a href="#formula">02 节</a>与 <a href="#pitfalls">05 节</a>。
   </div>
 
   <section class="section" id="method">
@@ -190,7 +191,7 @@ python tools\kv_repeat2.py MODEL.gguf 35B</pre>
     <div class="kv">
       <div><dt>8k → 32k · 35B</dt><dd><b class="ok">约 0.55 GB</b>（实测 0.49–0.55）</dd></div>
       <div><dt>8k → 32k · 4B</dt><dd><b class="ok">约 0.78 GB</b></dd></div>
-      <div><dt>32k 总占用 · 35B</dt><dd>22.34 GB / 可留 21 GB 给生图</dd></div>
+      <div><dt>32k 总占用 · 35B</dt><dd>22.34 GB / 31.6 GB 里余约 9 GB，装不下 Z-Image（峰值 23 GB）</dd></div>
       <div><dt>32k 总占用 · 4B</dt><dd>4.92 GB，可并行 3–4 个</dd></div>
     </div>
   </section>
@@ -220,7 +221,7 @@ python tools\kv_repeat2.py MODEL.gguf 35B</pre>
 
   <section class="section" id="exam">
     <div class="section-head">
-      <div><span class="section-num">03 / Exam</span><h2>会不会做题：三张卷子</h2></div>
+      <div><span class="section-num">03 / Exam · batch 01</span><h2>批次一：5 个模型，三张卷子</h2></div>
       <p>MMLU 114 题 / GSM8K 60 题 / ARC-C 100 题，温度 0 单次。</p>
     </div>
 
@@ -247,9 +248,59 @@ python tools\kv_repeat2.py MODEL.gguf 35B</pre>
     <p class="source">→ 分数怎么读、与 lm-eval loglikelihood 口径差多少：<a href="benchmarks.html">标准跑分实测</a>　|　每个模型该用在哪：<a href="model-tests.html">本地模型测试</a>。题目原文与逐题记录在 <code>cases/</code>。</p>
   </section>
 
+  <section class="section" id="papers">
+    <div class="section-head">
+      <div><span class="section-num">04 / Exam · batch 02</span><h2>批次二：两个 35B，十二张卷子</h2></div>
+      <p>同 ctx 32768、同 GPU 全卸载、同指令、温度 0、单次。每卷 20 题。</p>
+    </div>
+
+    <p>批次一只有三张通用卷，回答「谁分高」；批次二按用途拆开，回答「该把哪件事交给哪个模型」。题源全部是公开数据集：AIME 2026、C-Eval 的法律 / 历史 / 政治、CMMLU 的心理、FinEval 的金融 / 投资、MMLU-Pro、GSM8K、ARC-C、xLAM + glaive 的函数调用，外加一张自建检索卷。<b>逐卷判分口径、思考对照与测法教训在 <a href="exam-papers.html">十二张试卷 · 明细</a>，这里只放结果。</b></p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>试卷</th><th class="num">A · qwen3.6-35B</th><th class="num">B · huihui3.5-35B</th><th class="num">差</th><th>一句话</th></tr></thead>
+        <tbody>
+          <tr><td>AIME 2026</td><td class="num">50.0</td><td class="num">30.0</td><td class="num ok">+20</td><td>两边都被 3072 token 截断，是下限</td></tr>
+          <tr><td>法律</td><td class="num">80.0</td><td class="num">75.0</td><td class="num ok">+5</td><td>中国法条题</td></tr>
+          <tr><td>历史</td><td class="num">95.0</td><td class="num">95.0</td><td class="num">0</td><td>天花板，无区分度</td></tr>
+          <tr><td>政治</td><td class="num">85.0</td><td class="num">80.0</td><td class="num ok">+5</td><td>—</td></tr>
+          <tr><td>心理</td><td class="num">85.0</td><td class="num">80.0</td><td class="num ok">+5</td><td>—</td></tr>
+          <tr><td>金融</td><td class="num">80.0</td><td class="num warn">65.0</td><td class="num ok">+15</td><td>差距最大的一卷</td></tr>
+          <tr><td>投资</td><td class="num warn">65.0</td><td class="num warn">55.0</td><td class="num ok">+10</td><td>计算 + 估值，两者都偏弱</td></tr>
+          <tr><td>MMLU-Pro（十选一）</td><td class="num warn">45.0</td><td class="num bad">40.0</td><td class="num ok">+5</td><td>随机基线 10%</td></tr>
+          <tr><td>GSM8K</td><td class="num">95.0</td><td class="num">95.0</td><td class="num">0</td><td>耗时是选择题的 13 倍</td></tr>
+          <tr><td>ARC-C</td><td class="num">90.0</td><td class="num">90.0</td><td class="num">0</td><td>打平</td></tr>
+          <tr><td>工具调用</td><td class="num warn">65.0</td><td class="num warn">65.0</td><td class="num">0</td><td>错的都是参数名与嵌套</td></tr>
+          <tr><td>联网检索</td><td class="num">100</td><td class="num">100</td><td class="num">0</td><td>满分但没有区分度</td></tr>
+          <tr class="top1"><td><b>均分</b></td><td class="num score hi">77.9</td><td class="num score mid">72.5</td><td class="num ok">+5.4</td><td>A 七胜五平零负</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid grid-3" style="margin-top:14px">
+      <div class="panel">
+        <div class="card-top"><span class="badge ok">结论 01</span><span class="meta">分工</span></div>
+        <h3>A 全胜，但只在「多步取数 + 本地规则」上明显</h3>
+        <p>金融 +15、投资 +10、法律 / 政治 / 心理各 +5。B 没有赢过任何一卷。日常问答、常识、应用题、工具调用这四类，两者可互换。</p>
+      </div>
+      <div class="panel">
+        <div class="card-top"><span class="badge warn">结论 02</span><span class="meta">思考</span></div>
+        <h3>开思考分题型，不是「更强只是更慢」</h3>
+        <p>知识型选择题加分（MMLU-Pro +17.5、法律 +7.5），格式型任务减分（工具 −15、检索 −12.5），AIME 直接归零：思考写满 4096 上限，答案没开始写。</p>
+      </div>
+      <div class="panel">
+        <div class="card-top"><span class="badge bad">结论 03</span><span class="meta">边界</span></div>
+        <h3>三卷数字不能当结论用</h3>
+        <p>AIME 被预算截断、检索 20/20 全有答案、每卷只有 20 题（±11 点）。能站住的只有「A 在五类知识卷全胜」这种模式级差异。</p>
+      </div>
+    </div>
+
+    <p class="source">→ 题源表、逐卷判分口径、思考 6 卷对照、三条测法教训（不许写过程 = 判错、格式服从 ≠ 知识、输出上限就是分数线）、这套卷子的六个缺陷：<a href="exam-papers.html">十二张试卷 · 明细</a>。</p>
+  </section>
+
   <section class="section" id="pitfalls">
     <div class="section-head">
-      <div><span class="section-num">04 / Pitfalls</span><h2>三个会骗人的地方</h2></div>
+      <div><span class="section-num">05 / Pitfalls</span><h2>三个会骗人的地方</h2></div>
       <p>都是实测撞出来的，不是看文档得出的。</p>
     </div>
 
@@ -277,7 +328,7 @@ python tools\kv_repeat2.py MODEL.gguf 35B</pre>
 
   <section class="section" id="settings">
     <div class="section-head">
-      <div><span class="section-num">05 / Settings</span><h2>这台机器的推荐配置</h2></div>
+      <div><span class="section-num">06 / Settings</span><h2>这台机器的推荐配置</h2></div>
       <p>按上面实测收出来的一组，够用且不浪费。</p>
     </div>
 
@@ -299,7 +350,7 @@ python tools\kv_repeat2.py MODEL.gguf 35B</pre>
 
   <section class="section" id="open">
     <div class="section-head">
-      <div><span class="section-num">06 / Open</span><h2>还没测的</h2></div>
+      <div><span class="section-num">07 / Open</span><h2>还没测的</h2></div>
       <p>留着位置，测了再填。</p>
     </div>
     <div class="grid grid-3">
@@ -323,7 +374,7 @@ python tools\kv_repeat2.py MODEL.gguf 35B</pre>
 
   <footer>
     测于 EVO-X2 · Ryzen AI Max+ 395 / Radeon 8060S · 2026-12-09 凌晨，读数脚本 <code>kv_repeat2.py</code><br>
-    <a href="index.html">← 回总览</a> · <a href="benchmarks.html">标准跑分实测 →</a> · <a href="model-tests.html">本地模型测试 →</a>
+    <a href="index.html">← 回总览</a> · <a href="benchmarks.html">标准跑分实测 →</a> · <a href="model-tests.html">本地模型测试 →</a> · <a href="exam-papers.html">十二张试卷 →</a>
   </footer>
 
 </main>

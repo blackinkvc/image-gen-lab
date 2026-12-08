@@ -1262,3 +1262,6 @@ pre.cmd {
   white-space: pre;
   overflow-x: auto;
 }
+
+/* 富文本笔记：卡片正文由 markdown 渲染，需要正常空白折叠（默认是给纯文本用的 pre-wrap） */
+.note-card .note-body.rich { white-space: normal; }

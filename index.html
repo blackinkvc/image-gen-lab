@@ -90,7 +90,7 @@
   <section class="section" id="pipelines">
     <div class="section-head">
       <div><span class="section-num">03 / Pipelines</span><h2>生图与跑分</h2></div>
-      <p>生图全部跑在 EVO-X2 ComfyUI 上，串行、不开并发；跑分是 MMLU / GSM8K / ARC-C 逐题实测。数字都是跑出来的，不是抄的。</p>
+      <p>生图全部跑在 EVO-X2 ComfyUI 上，串行、不开并发；跑分分两批：5 个模型 × 3 个公开基准，加两个 35B × 12 张按用途分的卷子。数字都是跑出来的，不是抄的。</p>
     </div>
 
     <div class="grid">
@@ -116,10 +116,10 @@
       </a>
 
       <a class="card" href="model-test.html">
-        <div class="card-top"><span class="badge accent">4 档实测</span><span class="meta">8k → 64k</span></div>
+        <div class="card-top"><span class="badge accent">4 档实测</span><span class="meta">8k → 64k · 12 卷</span></div>
         <h3>模型测试 · 上下文与跑分总表</h3>
-        <p>同一屏看显存成本与做题能力：35B 从 8k 到 32k 只多 0.55 GB，4B 反而更贵；附三项跑分与三个测坑。</p>
-        <div class="tags"><span class="tag">22.4 KB/tok</span><span class="tag">5 个模型跑分</span><span class="tag">含误差预算</span></div>
+        <p>同一屏看显存成本与做题能力：35B 从 8k 到 32k 只多 0.55 GB，4B 反而更贵；批次二把两个 35B 按 12 张卷子拆开，均分 77.9 对 72.5。</p>
+        <div class="tags"><span class="tag">22.4 KB/tok</span><span class="tag">12 卷 · 2 模型</span><span class="tag">含思考对照</span></div>
       </a>
 
       <a class="card" href="model-tests.html">
