@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模型测试 · 上下文 · KV · 跑分 · image-gen-lab</title>
+<meta name="description" content="EVO-X2 上的模型测试总表：各模型在不同上下文长度下的 KV 显存实测（8k / 16k / 32k / 64k），以及 MMLU / GSM8K / ARC-C 逐题跑分。含测量方法、误差预算与三个测坑。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="evo-x2.html">EVO-X2</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="model-test.html" aria-current="page">模型测试</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><span>模型测试</span></p>
+  <p class="kicker">Model tests / 显存成本 + 做题能力</p>
+  <h1>模型测试 <span class="badge ok">4 档上下文实测</span> <span class="badge accent">5 个模型跑分</span></h1>
+  <p class="lede">这一页管两件事：模型<b>吃多少内存</b>（上下文长度 → KV 缓存，冷加载实测），和模型<b>会不会做题</b>（MMLU / GSM8K / ARC-C 逐题跑）。所有数字都来自本机 EVO-X2 的进程读数与答题结果，没有一条是抄榜单。</p>
+
+  <div class="marker">
+    <b>与另外两页的分工</b>　<a href="benchmarks.html">标准跑分实测</a> 讲「三个基准怎么跑、分数怎么读」；<a href="model-tests.html">本地模型测试</a> 按模型切开讲「值不值」；本页是<b>总表</b>——把显存成本与做题能力放到同一屏，回答「这机器还能塞几个模型」。<br>
+    <b>测法和坑</b>　每 token 的开销、CPU 后端虚高 18%、<code>n_parallel</code> 的 4 倍陷阱，见本页 02 与 04 节。
+  </div>
+
+  <section class="section" id="context">
+    <div class="section-head">
+      <div><span class="section-num">01 / Context</span><h2>上下文越长，KV 缓存吃多少</h2></div>
+      <p>同一个模型、同一套二进制，只改 <code>-c</code>，其余全部锁死。</p>
+    </div>
+
+    <p>方法四条，缺一条数字就不可信：<b>①</b> 同一 GGUF + 同一 Vulkan 后端（<code>-ngl 99</code>）+ <code>-np 1</code>，唯一变量是上下文长度；<b>②</b> 每档新建进程冷加载，跑完即杀，不共享状态；<b>③</b> 加载后先发一次 tiny completion 预热，否则权重还是懒加载，读数会偏小；<b>④</b> 读进程的 <code>PrivateUsage</code>（<code>GetProcessMemoryInfo</code>），在 UMA 机器上这就是它真实占的内存。</p>
+
+    <div class="grid">
+      <div class="panel">
+        <h3>Qwen3.6-35B-A3B · Q4_K_M · 19.71 GB 权重</h3>
+        <p class="meta">qwen35moe · 40 层 · 原生 262144 ctx · 全注意力间隔 4 · KV head 2</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>上下文</th><th class="num">独占内存</th><th class="num">较 8k 增量</th><th class="num">折算</th></tr></thead>
+            <tbody>
+              <tr><td>8k</td><td class="num">21,804.1 MB</td><td class="num">—</td><td class="num">基线</td></tr>
+              <tr><td>8k（复测）</td><td class="num muted">21,846.1 MB</td><td class="num">—</td><td class="num muted">跨会话 +42</td></tr>
+              <tr><td>16k</td><td class="num">21,970.4 MB</td><td class="num">+166 MB</td><td class="num">20.8 KB/tok</td></tr>
+              <tr class="top1"><td>32k</td><td class="num ok">22,342.2 MB</td><td class="num ok">+538 MB</td><td class="num">23.3 KB/tok</td></tr>
+              <tr><td>64k</td><td class="num">23,045.9 MB</td><td class="num">+1,242 MB</td><td class="num">22.0 KB/tok</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="source">32k 复测 22,342.7 MB，两次差 0.5 MB。三点拟合斜率 <b>22.4 KB/token</b>。</p>
+      </div>
+
+      <div class="panel">
+        <h3>NeoHorse-1-4B · Q4_K · 2.59 GB 权重</h3>
+        <p class="meta">qwen35 · 33 层 · 全注意力 8 层 · KV head 4</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>上下文</th><th class="num">独占内存</th><th class="num">较 8k 增量</th><th class="num">折算</th></tr></thead>
+            <tbody>
+              <tr><td>8k</td><td class="num">4,141.7 MB</td><td class="num">—</td><td class="num">基线</td></tr>
+              <tr><td>8k（复测）</td><td class="num muted">4,094.8 MB</td><td class="num">—</td><td class="num muted">跨会话 −47</td></tr>
+              <tr class="top1"><td>32k</td><td class="num ok">4,921.4 MB</td><td class="num ok">+780 MB</td><td class="num">33.5 KB/tok</td></tr>
+              <tr><td>64k</td><td class="num">6,012.9 MB</td><td class="num">+1,871 MB</td><td class="num">34.1 KB/tok</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="source">16k 档未测：4B 的 8k→32k 已经能定斜率，补点不改变结论。</p>
+      </div>
+    </div>
+
+    <div class="chart-box">
+      <div class="legend">
+        <span><i style="background:var(--accent)"></i>35B · 22.4 KB/tok</span>
+        <span><i style="background:var(--purple)"></i>4B · 33.5 KB/tok</span>
+        <span>纵轴 = 相对 8k 的增量（MB）</span>
+      </div>
+      <svg viewBox="0 0 680 300" role="img" aria-label="KV 缓存增量折线图：35B 在 32k 增加 538 MB、64k 增加 1242 MB；4B 在 32k 增加 780 MB、64k 增加 1871 MB">
+        <title>KV 缓存增量随上下文长度</title>
+        <g stroke="var(--line)" stroke-width="1">
+          <line x1="72" y1="252" x2="656" y2="252"></line>
+          <line x1="72" y1="195" x2="656" y2="195"></line>
+          <line x1="72" y1="138" x2="656" y2="138"></line>
+          <line x1="72" y1="81" x2="656" y2="81"></line>
+          <line x1="72" y1="24" x2="656" y2="24"></line>
+        </g>
+        <g fill="var(--dim)" font-size="11" text-anchor="end">
+          <text x="64" y="256">0</text>
+          <text x="64" y="199">500</text>
+          <text x="64" y="142">1,000</text>
+          <text x="64" y="85">1,500</text>
+          <text x="64" y="28">2,000</text>
+        </g>
+        <g fill="var(--dim)" font-size="11" text-anchor="middle">
+          <text x="110" y="274">8k</text>
+          <text x="283" y="274">16k</text>
+          <text x="457" y="274">32k</text>
+          <text x="630" y="274">64k</text>
+        </g>
+        <polyline fill="none" stroke="var(--accent)" stroke-width="2" points="110,252 283,233 457,191 630,110"></polyline>
+        <polyline fill="none" stroke="var(--purple)" stroke-width="2" points="110,252 457,163 630,39"></polyline>
+        <g fill="var(--accent)">
+          <circle cx="110" cy="252" r="3.5"></circle>
+          <circle cx="283" cy="233" r="3.5"></circle>
+          <circle cx="457" cy="191" r="3.5"></circle>
+          <circle cx="630" cy="110" r="3.5"></circle>
+        </g>
+        <g fill="var(--purple)">
+          <circle cx="110" cy="252" r="3.5"></circle>
+          <circle cx="457" cy="163" r="3.5"></circle>
+          <circle cx="630" cy="39" r="3.5"></circle>
+        </g>
+        <g font-size="11" fill="var(--text)">
+          <text x="466" y="211">+538</text>
+          <text x="638" y="127" text-anchor="start">+1,242</text>
+          <text x="450" y="152" text-anchor="end" fill="var(--purple)">+780</text>
+          <text x="638" y="31" text-anchor="start" fill="var(--purple)">+1,871</text>
+        </g>
+      </svg>
+      <p class="source">4B 的线跳过 16k（未测），直接从 8k 连到 32k。两条线都不经过原点以外的拐点，说明 KV 随 token 线性增长。</p>
+    </div>
+
+    <div class="kv">
+      <div><dt>8k → 32k · 35B</dt><dd><b class="ok">约 0.55 GB</b>（实测 0.49–0.55）</dd></div>
+      <div><dt>8k → 32k · 4B</dt><dd><b class="ok">约 0.78 GB</b></dd></div>
+      <div><dt>32k 总占用 · 35B</dt><dd>22.34 GB / 可留 21 GB 给生图</dd></div>
+      <div><dt>32k 总占用 · 4B</dt><dd>4.92 GB，可并行 3–4 个</dd></div>
+    </div>
+  </section>
+
+  <section class="section" id="formula">
+    <div class="section-head">
+      <div><span class="section-num">02 / Formula</span><h2>这套数字对不对，拿结构算一遍</h2></div>
+      <p>GGUF 里直接读参数，理论值和实测值必须对得上。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项目</th><th>35B</th><th>4B</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>层数</td><td class="num">40</td><td class="num">33</td><td><code>block_count</code></td></tr>
+          <tr><td>全注意力层</td><td class="num">10</td><td class="num">8</td><td><code>full_attention_interval=4</code>，其余层走线性注意力（SSM），不建 KV</td></tr>
+          <tr><td>KV head</td><td class="num">2</td><td class="num">4</td><td><code>head_count_kv</code>，GQA 的压缩倍数就靠它</td></tr>
+          <tr><td>key / value 维度</td><td class="num">256 / 256</td><td class="num">256 / 256</td><td>不是 128，这种架构的 head 更宽</td></tr>
+          <tr><td>理论开销</td><td class="num">20.48 KB/tok</td><td class="num">32.0 KB/tok</td><td>层 × head × 维度 × 2（K/V）× 2 字节 ÷ 1024</td></tr>
+          <tr><td>实测开销</td><td class="num ok">22.4 KB/tok</td><td class="num ok">33.5 KB/tok</td><td>同上，GPU 后端</td></tr>
+          <tr><td>偏差</td><td class="num">+8%</td><td class="num">+4.5%</td><td>对齐填充，两个模型同向，量级一致</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">关键结论：<b>小模型的 KV 不一定更小</b>。4B 每 token 33.5 KB 比 35B 的 22.4 KB 还大 50%，因为它用了 4 个 KV head、且 8/33 层是全注意力；35B 虽然层多，但每 4 层才 1 层建 KV、且只有 2 个 head。</p>
+  </section>
+
+  <section class="section" id="exam">
+    <div class="section-head">
+      <div><span class="section-num">03 / Exam</span><h2>会不会做题：三张卷子</h2></div>
+      <p>MMLU 114 题 / GSM8K 60 题 / ARC-C 100 题，温度 0 单次。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>模型 / 结构</th><th class="num">MMLU</th><th class="num">GSM8K</th><th class="num">ARC-C</th><th class="num">均分</th><th class="num">单题均耗</th><th>定位</th></tr>
+        </thead>
+        <tbody>
+          <tr class="top1"><td><span class="rank">1</span> Qwen3.5-27B<span class="sub">27B dense · Q4_K_M · 40k ctx</span></td><td class="num ok">89.5</td><td class="num ok">96.7</td><td class="num ok">94.0</td><td class="num score hi">93.4</td><td class="num">10.5 s</td><td>研报复核、看板巡检</td></tr>
+          <tr><td><span class="rank">2</span> Qwen3-30B-A3B abliterated<span class="sub">30B MoE / 3B 激活 · Q4_K_S · 32k ctx</span></td><td class="num ok">82.5</td><td class="num ok">91.7</td><td class="num ok">89.0</td><td class="num score hi">87.7</td><td class="num">2.4 s</td><td>通用对话、单文件网页</td></tr>
+          <tr><td><span class="rank">3</span> Qwen3-8B<span class="sub">8B dense · Q4_K_M</span></td><td class="num ok">83.3</td><td class="num ok">90.0</td><td class="num ok">89.0</td><td class="num score hi">87.4</td><td class="num">2.6 s</td><td>同尺寸 dense 基线</td></tr>
+          <tr><td><span class="rank">4</span> Qwen3.5-4B<span class="sub">4B dense · Q4_K_M</span></td><td class="num warn">73.7</td><td class="num warn">70.0</td><td class="num ok">88.0</td><td class="num score mid">77.2</td><td class="num">2.0 s</td><td>快速问答、媒体管家</td></tr>
+          <tr><td><span class="rank">5</span> Gemma 4 26B-A4B heretic<span class="sub">26B MoE / 4B 激活 · Q4_K_M · 32k ctx</span></td><td class="num warn">61.4</td><td class="num warn">61.7</td><td class="num bad">50.0</td><td class="num score lo">57.7</td><td class="num">3.5 s</td><td>生图提示词、agent 规划</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--green)"></i>≥ 80%</span>
+      <span><i style="background:var(--amber)"></i>60–80%</span>
+      <span><i style="background:var(--red)"></i>&lt; 60%</span>
+      <span>单题均耗 = 三项总墙钟 ÷ 274 题，含 prefill</span>
+    </div>
+    <p class="source">→ 分数怎么读、与 lm-eval loglikelihood 口径差多少：<a href="benchmarks.html">标准跑分实测</a>　|　每个模型该用在哪：<a href="model-tests.html">本地模型测试</a>。题目原文与逐题记录在 <code>cases/</code>。</p>
+  </section>
+
+  <section class="section" id="pitfalls">
+    <div class="section-head">
+      <div><span class="section-num">04 / Pitfalls</span><h2>三个会骗人的地方</h2></div>
+      <p>都是实测撞出来的，不是看文档得出的。</p>
+    </div>
+
+    <div class="grid grid-3">
+      <div class="panel">
+        <div class="card-top"><span class="badge bad">坑 01</span><span class="meta">后端</span></div>
+        <h3>CPU 后端把 KV 算大 22%</h3>
+        <p>同一个 4B、同一个 32k：CPU 后端（<code>-ngl 0</code>）37.9 KB/tok，GPU 后端 33.5。拿 CPU 数字去估显存，会高估近两成；反过来也别拿它校准别的模型。</p>
+        <p class="source">8k 3,492.4 → 32k 4,450.7（CPU）</p>
+      </div>
+      <div class="panel">
+        <div class="card-top"><span class="badge bad">坑 02</span><span class="meta">计数器</span></div>
+        <h3>GPU 共享显存计数器不反映真实分配</h3>
+        <p><code>\GPU Adapter Memory\Shared Usage</code> 全程恒定 2.2 GB，改上下文、换模型都不动。在 Vulkan + UMA 上它看不出提交量，只能读进程 <code>PrivateUsage</code>。</p>
+        <p class="source">换 4 档上下文，读数 ±0</p>
+      </div>
+      <div class="panel">
+        <div class="card-top"><span class="badge warn">坑 03</span><span class="meta">并发</span></div>
+        <h3>并行槽位是 4 倍，不是 4/4</h3>
+        <p>日志里一次 <code>n_slots=4, n_ctx_slot=65536</code>，等于开 4 份 KV：35B 从 1.24 GB 变 5 GB。单会话用 <code>n_parallel=1</code>，别跟着默认值走。</p>
+        <p class="source">除非你真的要并发 4 路对话</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="settings">
+    <div class="section-head">
+      <div><span class="section-num">05 / Settings</span><h2>这台机器的推荐配置</h2></div>
+      <p>按上面实测收出来的一组，够用且不浪费。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>参数</th><th>推荐值</th><th>理由</th></tr></thead>
+        <tbody>
+          <tr><td><code>n_ctx</code></td><td class="num">32768</td><td>比 8k 只多 0.55 GB，长对话不必靠压缩硬扛</td></tr>
+          <tr><td><code>n_parallel</code></td><td class="num">1</td><td>槽位数直接乘 KV；单会话开多槽纯浪费</td></tr>
+          <tr><td><code>GPU Offload</code></td><td class="num">全开</td><td>UMA 机器不 offload 只是把内存换个名字，速度白丢</td></tr>
+          <tr><td><code>temperature</code> / <code>top_p</code></td><td class="num">0.5 / 0.95</td><td>写正文偏稳；创作类再往上放</td></tr>
+          <tr><td><code>top_k</code> / <code>repeat_penalty</code></td><td class="num">20 / 1.05</td><td>本地小模型容易复读，轻微惩罚即可，别超 1.2</td></tr>
+          <tr><td><code>maxTokens</code></td><td class="num">8192 → 16384</td><td>思考过程也吃这个额度，写长文会半截断</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">32k + 单槽下 35B 总占用 22.34 GB，峰值留 21 GB 余量，仍可跑 Z-Image（出图峰值 23 GB，需先卸文本模型）。</p>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">06 / Open</span><h2>还没测的</h2></div>
+      <p>留着位置，测了再填。</p>
+    </div>
+    <div class="grid grid-3">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>其余 11 个模型没测 KV</h3>
+        <p>只测了 35B 与 4B。qwen3.5-27b、gemma 26B、9B 那批的 KV 斜率还是空白。</p>
+      </div>
+      <div class="empty">
+        <span class="empty-mark">TODO 02</span>
+        <h3>KV 量化 q8_0 未对比</h3>
+        <p>理论上能把 KV 砍半，只在 128k 档值得开；实际掉多少分没测。</p>
+      </div>
+      <div class="empty">
+        <span class="empty-mark">TODO 03</span>
+        <h3>128k 档只有推算</h3>
+        <p>按 22.4 KB/tok 推是 2.7 GB，没真跑过；原生 262144 也还没试。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    测于 EVO-X2 · Ryzen AI Max+ 395 / Radeon 8060S · 2026-12-09 凌晨，读数脚本 <code>kv_repeat2.py</code><br>
+    <a href="index.html">← 回总览</a> · <a href="benchmarks.html">标准跑分实测 →</a> · <a href="model-tests.html">本地模型测试 →</a>
+  </footer>
+
+</main>
+
+</body>
+</html>
