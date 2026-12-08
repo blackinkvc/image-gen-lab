@@ -285,6 +285,10 @@ p { margin: 0 0 10px; }
   color: var(--muted);
   border: 1px solid var(--line-soft);
 }
+/* 标签的语义色：待测/待补=amber，改进=accent，已完成=green */
+.tag.warn { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 38%, var(--line)); background: color-mix(in srgb, var(--amber) 12%, var(--surface)); }
+.tag.plan { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 34%, var(--line)); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.tag.done { color: var(--green); border-color: color-mix(in srgb, var(--green) 34%, var(--line)); background: color-mix(in srgb, var(--green) 10%, var(--surface)); }
 
 /* ---------- data ---------- */
 
@@ -308,8 +312,31 @@ th {
 }
 tbody tr:last-child td { border-bottom: 0; }
 tbody tr:hover td { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+/* 还没做完的笔记：行首一条琥珀竖线，扫表时不会漏 */
+tr.row-open td { background: color-mix(in srgb, var(--amber) 5%, transparent); }
+tr.row-open td:first-child { box-shadow: inset 3px 0 0 var(--amber); }
+tr.row-open:hover td { background: color-mix(in srgb, var(--amber) 10%, transparent); }
+/* 未完成清单里关掉的条目：整行压暗、事由划掉，但不删行 */
+tr.is-done td { color: var(--dim); }
+tr.is-done td:nth-child(4) { text-decoration: line-through; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--dim) 70%, transparent); }
+.badge:hover { text-decoration: none; }
 td:first-child { color: var(--text); font-weight: 550; white-space: nowrap; }
 td small { color: var(--dim); font-size: 11px; }
+
+/* 未完成清单（ai-notes 03）：定宽布局，把剩下的宽度全给「卡在哪 / 下一步」 */
+#tbl-open { min-width: 780px; table-layout: fixed; }
+#tbl-open th:nth-child(1) { width: 44px; }
+#tbl-open th:nth-child(2) { width: 172px; }
+#tbl-open th:nth-child(3) { width: 62px; }
+#tbl-open th:nth-child(4) { width: 26%; }
+#tbl-open th:nth-child(6) { width: 56px; }
+#tbl-open td:nth-child(4) { color: var(--text); font-weight: 550; }
+#tbl-open td:nth-child(6) { text-align: right; }
+#tbl-open td { overflow-wrap: anywhere; }
+
+/* 笔记登记表（ai-notes 02）：项目与状态不折行，把宽度让给标题 */
+#tbl-notes td:nth-child(2) { white-space: nowrap; }
+#tbl-notes th:nth-child(4), #tbl-notes td:nth-child(4) { white-space: nowrap; }
 
 /* 五列分层表（local-pc 03）：层级做弱标记，组件名承重，短列不折行 */
 table.tiers td:first-child { color: var(--dim); font-weight: 400; }

@@ -34,8 +34,8 @@
 
   <div class="toolbar" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 4px">
     <a class="btn primary" href="write-note.html">＋ 写一条笔记</a>
-    <a class="btn" href="#notes">看全部笔记 · 2 条</a>
-    <a class="btn" href="#open">未完成 · <span id="open-count-inline">6</span> 项</a>
+    <a class="btn" href="#notes">看全部笔记 · 3 条</a>
+    <a class="btn" href="#open">未完成 · <span id="open-count-inline">9</span> 项</a>
     <a class="btn" href="#local">浏览器草稿 · <span id="local-count-inline">0</span> 条</a>
   </div>
 
@@ -51,31 +51,33 @@
       <p>先看规模，再按日期往下翻。</p>
     </div>
   <div class="stats">
-    <div class="stat"><dt>笔记条数</dt><dd id="n-total">2</dd></div>
+    <div class="stat"><dt>笔记条数</dt><dd id="n-total">3</dd></div>
     <div class="stat"><dt>涉及项目</dt><dd id="n-projects">1</dd></div>
-    <div class="stat"><dt>未完成项</dt><dd><span id="n-open">6</span><small>待测 / 待补 / 改进</small></dd></div>
+    <div class="stat"><dt>未完成项</dt><dd><span id="n-open">9</span><small>待测 / 待补 / 改进</small></dd></div>
     <div class="stat"><dt>最近一条</dt><dd id="n-latest">2026.12.09</dd></div>
   </div>
 
-  <p class="source">页面上有两处「没做完」的记号：<b>02 节表格</b>里那条琥珀色竖线的行、以及状态列的 <span class="badge warn">未完成 6</span>，表示这条笔记还留着尾巴；尾巴逐条拆在 <a href="#open">03 节未完成清单</a>。<b>关掉一项</b>就去 03 节给那行加 <code>is-done</code>——02 节的竖线、徽标数字和「未完成」筛选会自己跟着变。</p>
+  <p class="source">页面上有两处「没做完」的记号：<b>02 节表格</b>里那条琥珀色竖线的行、以及状态列的 <span class="badge warn">未完成 9</span>，表示这条笔记还留着尾巴；尾巴逐条拆在 <a href="#open">03 节未完成清单</a>。<b>关掉一项</b>就去 03 节给那行加 <code>is-done</code>——02 节的竖线、徽标数字和「未完成」筛选会自己跟着变。</p>
 
   </section>
 
     <section class="section" id="notes">
     <div class="section-head">
-      <div><span class="section-num">02 / Notes</span><h2>全部笔记 <span class="badge neutral">2 条</span></h2></div>
+      <div><span class="section-num">02 / Notes</span><h2>全部笔记 <span class="badge neutral">3 条</span></h2></div>
       <p>一行一条，正文在三级页面里看。</p>
     </div>
 
     <div class="filters" data-filter-bar data-filter-target="tbl-notes" role="group" aria-label="按项目、标签与完成状态筛选笔记">
-      <button type="button" data-filter="all" aria-pressed="true">全部 <span data-n="all">2</span></button>
+      <button type="button" data-filter="all" aria-pressed="true">全部 <span data-n="all">3</span></button>
       <button type="button" data-filter="todo" aria-pressed="false">未完成 <span data-n="todo">1</span></button>
       <button type="button" data-filter="EVO-X2" aria-pressed="false">EVO-X2 <span data-n="EVO-X2">2</span></button>
-      <button type="button" data-filter="报告" aria-pressed="false">报告 <span data-n="报告">2</span></button>
+      <button type="button" data-filter="报告" aria-pressed="false">报告 <span data-n="报告">3</span></button>
+      <button type="button" data-filter="模型测试" aria-pressed="false">模型测试 <span data-n="模型测试">2</span></button>
+      <button type="button" data-filter="harness" aria-pressed="false">harness <span data-n="harness">1</span></button>
       <button type="button" data-filter="显存" aria-pressed="false">显存 <span data-n="显存">1</span></button>
       <button type="button" data-filter="KV缓存" aria-pressed="false">KV缓存 <span data-n="KV缓存">1</span></button>
       <button type="button" data-filter="术语" aria-pressed="false">术语 <span data-n="术语">1</span></button>
-      <span class="count" data-live aria-live="polite">当前显示 2 条</span>
+      <span class="count" data-live aria-live="polite">当前显示 3 条</span>
     </div>
 
     <div class="search-row">
@@ -87,6 +89,15 @@
       <table id="tbl-notes" data-filter-table>
         <thead><tr><th>日期</th><th>项目</th><th>标题</th><th>状态</th><th>标签</th><th class="num">篇幅</th><th>详情</th></tr></thead>
         <tbody>
+          <tr class="row-open" data-status="EVO-X2 报告 模型测试 harness token账 todo">
+            <td class="num">2026.12.09</td>
+            <td>EVO-X2</td>
+            <td><a href="note-bench-run.html">本地模型评测流水账：谁测的、怎么操控本机、烧了多少<span class="sub">576 次本地推理、269 次 agent 调用、4,039 万处理 token；分钟级时间线、harness/模型/专家分工、双账本与六处返工</span></a></td>
+            <td><a class="badge warn" href="#open" aria-label="这条笔记还有 3 项没做完，跳到未完成清单">未完成 3</a></td>
+            <td><div class="tags"><span class="tag">模型测试</span><span class="tag">harness</span><span class="tag">token账</span></div></td>
+            <td class="num">10 节<br><small>7 张表</small></td>
+            <td><a href="note-bench-run.html">→</a></td>
+          </tr>
           <tr data-status="EVO-X2 报告 术语 口径校正">
             <td class="num">2026.12.09</td>
             <td>EVO-X2</td>
@@ -113,7 +124,7 @@
 
   <section class="section" id="open">
     <div class="section-head">
-      <div><span class="section-num">03 / Open</span><h2>未完成清单 <span class="badge warn" id="open-badge">6 项</span></h2></div>
+      <div><span class="section-num">03 / Open</span><h2>未完成清单 <span class="badge warn" id="open-badge">9 项</span></h2></div>
       <p>哪条笔记还欠着什么，集中在这张表里。</p>
     </div>
 
@@ -122,12 +133,12 @@
     </div>
 
     <div class="filters" data-filter-bar data-filter-target="tbl-open" role="group" aria-label="按类型筛选未完成项">
-      <button type="button" data-filter="all" aria-pressed="true">全部 <span data-n="all">6</span></button>
-      <button type="button" data-filter="待测" aria-pressed="false">待测 <span data-n="待测">4</span></button>
+      <button type="button" data-filter="all" aria-pressed="true">全部 <span data-n="all">9</span></button>
+      <button type="button" data-filter="待测" aria-pressed="false">待测 <span data-n="待测">6</span></button>
       <button type="button" data-filter="待补" aria-pressed="false">待补 <span data-n="待补">1</span></button>
-      <button type="button" data-filter="改进" aria-pressed="false">改进 <span data-n="改进">1</span></button>
+      <button type="button" data-filter="改进" aria-pressed="false">改进 <span data-n="改进">2</span></button>
       <button type="button" data-filter="已完成" aria-pressed="false">已完成 <span data-n="已完成">0</span></button>
-      <span class="count" data-live aria-live="polite">当前显示 6 项</span>
+      <span class="count" data-live aria-live="polite">当前显示 9 项</span>
     </div>
 
     <div class="table-wrap">
@@ -181,6 +192,30 @@
             <td>「纯 KV」的绝对值还是拆不出来，只能报总量差</td>
             <td>想试 <code>--no-kv-offload</code>，或把 KV 单独放一个进程里量一次，把推算值换成实测值</td>
             <td class="num"><a href="note-kv-memory.html#limits">05 节</a></td>
+          </tr>
+          <tr data-status="待测">
+            <td class="num">07</td>
+            <td><a href="note-bench-run.html">本地模型评测流水账</a><span class="sub">2026.12.09</span></td>
+            <td><span class="tag warn">待测</span></td>
+            <td>TIER3：其余 10 个模型 × 12 卷</td>
+            <td>03:29:21 起在后台跑，27B 每题近 100 秒；跑完才有跨模型对比，期间别在这台机器上做别的</td>
+            <td class="num"><a href="note-bench-run.html#open">08 节</a></td>
+          </tr>
+          <tr data-status="待测">
+            <td class="num">08</td>
+            <td><a href="note-bench-run.html">本地模型评测流水账</a><span class="sub">2026.12.09</span></td>
+            <td><span class="tag warn">待测</span></td>
+            <td>Q6_K 量化对照</td>
+            <td>两模型本机只有 Q4_K_M 一档；Q6 要另下约 20 GB，且 Q4 对多步推理最敏感，值得一比</td>
+            <td class="num"><a href="note-bench-run.html#open">08 节</a></td>
+          </tr>
+          <tr data-status="改进">
+            <td class="num">09</td>
+            <td><a href="note-bench-run.html">本地模型评测流水账</a><span class="sub">2026.12.09</span></td>
+            <td><span class="tag plan">改进</span></td>
+            <td>检索卷 20/20 没有区分度</td>
+            <td>补「不该查」的常识题 + 「该说没查到」的无答案题，这一卷才测得到判断力</td>
+            <td class="num"><a href="note-bench-run.html#open">08 节</a></td>
           </tr>
         </tbody>
       </table>
