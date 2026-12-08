@@ -960,3 +960,46 @@ html body :is(input, textarea, select, [contenteditable]) {
   .model-bar { grid-template-columns: 68px minmax(0, 1fr) 48px; gap: 8px; }
   .model-score b { font-size: var(--step-4); }
 }
+
+/* ---- 助手表：运行状态标签 + 可筛选（2026-12-08） ---- */
+.badge.del {
+  color: var(--dim);
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--dim) 10%, var(--surface));
+}
+.badge.del::before { content: "✕ "; }
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+.filters button {
+  font: inherit;
+  font-size: var(--step-1);
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 13px;
+  cursor: pointer;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.filters button:hover { color: var(--text); border-color: color-mix(in srgb, var(--text) 28%, var(--line)); }
+.filters button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+.filters .count {
+  margin-left: auto;
+  color: var(--dim);
+  font-family: var(--font-mono);
+  font-size: var(--step-1);
+}
+
+tr.is-deleted td { opacity: .62; }
+tr.is-deleted td:first-child a { text-decoration: line-through; text-decoration-thickness: 1px; }
+tr.is-deleted:hover td { opacity: .9; }

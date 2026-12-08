@@ -41,8 +41,10 @@
     <b>目录</b>
     <a href="#hardware">01 硬件</a>
     <a href="#models">02 大模型</a>
+    <a href="#models-local">02.1 模型表</a>
     <a href="#engine">03 引擎</a>
     <a href="#agent">04 Agent</a>
+    <a href="#assistants">04.2 助手表</a>
     <a href="#mcp">05 MCP</a>
     <a href="#skill">06 Skill</a>
     <a href="#prompt">07 基础提示词</a>
@@ -86,25 +88,39 @@
       <p>分三块：本地文本、IDE 内置云端、生图 / 生视频权重。别把三类混在一张表里看。</p>
     </div>
 
-    <h3 class="sub-kicker">02.1　本地文本模型（LM Studio · 21 个已登记）</h3>
+    <h3 class="sub-kicker" id="models-local">02.1　本地文本模型（21 个已登记 · 本表 19 个本地模型：在用 16 · 已删除 3）</h3>
+    <div class="filters" data-filter-bar data-filter-target="tbl-models" role="group" aria-label="按权重状态筛选模型">
+      <button type="button" data-filter="all" aria-pressed="true">全部 15</button>
+      <button type="button" data-filter="run" aria-pressed="false">在用 12</button>
+      <button type="button" data-filter="deleted" aria-pressed="false">已删除 3</button>
+      <span class="count" data-live aria-live="polite">当前显示 15 条</span>
+    </div>
     <div class="table-wrap">
-      <table>
-        <thead><tr><th>模型</th><th>规模 / 上下文</th><th>角色</th><th class="num">实测调用</th><th class="num">首 token / 完成（中位）</th></tr></thead>
+      <table id="tbl-models" data-filter-table>
+        <thead><tr><th>模型</th><th>规模 · 上下文</th><th>量化 · 体积</th><th>角色</th><th class="num">实测调用</th><th class="num">首 token（中位）</th><th>运行状态</th><th>详情</th></tr></thead>
         <tbody>
-          <tr><td>qwen3.6-35b-a3b-uncensored-hauhaucs<span class="sub">262144 ctx · A3B MoE</span></td><td>35B · 256k</td><td>主力：研报、联网调研、投料</td><td class="num">157 次<br><small>315 万 tok</small></td><td class="num">472 ms / 3.15 s</td></tr>
-          <tr><td>huihui-qwen3.5-35b-a3b-abliterated<span class="sub">40960 ctx</span></td><td>35B · 40k</td><td>小说、资料整理、任务编排</td><td class="num">51 次<br><small>78 万 tok</small></td><td class="num">1.83 s / 13.6 s</td></tr>
-          <tr><td>qwen3.5-27b<span class="sub">40960 ctx</span></td><td>27B · 40k</td><td>研报复核、任务看板巡检</td><td class="num">19 次</td><td class="num">3.06 s / 15.5 s</td></tr>
-          <tr><td>qwen3-30b-a3b-abliterated-erotic-i1<span class="sub">32768 ctx</span></td><td>30B · 32k</td><td>通用对话、单文件网页 / 脚本</td><td class="num">20 次</td><td class="num">957 ms / 12.5 s</td></tr>
-          <tr><td>gemma-4-26b-a4b-it-heretic<span class="sub">32768 ctx</span></td><td>26B · 32k</td><td>生图提示词、绘画 agent 规划</td><td class="num">~34 次</td><td class="num">1.85 s / 11.6 s</td></tr>
-          <tr><td>qwen3.5-4b / 4b-aggressive / 4b-heretic<span class="sub">8192 – 262144 ctx 三档</span></td><td>4B</td><td>快速问答、媒体管家、转写</td><td class="num">~80 次</td><td class="num">786 ms – 8.2 s / 2.7 – 9.9 s</td></tr>
-          <tr><td>huihui-neohorse-1-4b-abliterated<span class="sub">32768 ctx</span></td><td>4B</td><td>速记、摘要、小模型路由</td><td class="num">少量</td><td class="num">—</td></tr>
-          <tr><td>deepseek-v4-pro-qwen3.5-9b<span class="sub">8192 ctx · 混合线性注意力 · 多模态</span></td><td>9B</td><td>看图、推理、工具调用（agent「06 · 深潜」）</td><td class="num">0 会话</td><td class="num">—</td></tr>
-          <tr><td>LLaDA-8B / LLaDA2-mini 16B<span class="sub">4096 / 32768 ctx · 扩散语言模型</span></td><td>8B / 16B</td><td>双向补全、结构化短答、function-call</td><td class="num">6 次</td><td class="num">38.6 s / 38.6 s</td></tr>
-          <tr><td>BGE-M3 / Nomic Embed v1.5<span class="sub">嵌入模型，1024 维</span></td><td>—</td><td>知识库检索 <code>/v1/embeddings</code></td><td class="num">少量</td><td class="num">—</td></tr>
+          <tr data-status="run"><td>qwen3.6-35b-a3b-uncensored-hauhaucs<span class="sub">A3B MoE · 登记 262144 ctx</span></td><td>35B · 256k</td><td>Q4_K_M · 19.71 GB</td><td>主力：研报、联网调研、投料</td><td class="num">222 次<br><small>502 万 tok</small></td><td class="num">1.21 s<br><small>n=214</small></td><td><span class="badge ok">在用</span></td><td><a href="assistant-01-report.html">→</a></td></tr>
+          <tr data-status="run"><td>huihui-qwen3.5-35b-a3b-abliterated<span class="sub">登记 40960 ctx</span></td><td>35B · 40k</td><td>Q4_K_M · 19.72 GB</td><td>小说、资料整理、任务编排</td><td class="num">60 次<br><small>95 万 tok</small></td><td class="num">3.68 s<br><small>n=58</small></td><td><span class="badge ok">在用</span></td><td><a href="assistant-10-novel-edit.html">→</a></td></tr>
+          <tr data-status="run"><td>qwen3.5-27b<span class="sub">登记 40960 ctx</span></td><td>27B · 40k</td><td>Q4_K_M · 15.59 GB</td><td>研报复核、任务看板巡检</td><td class="num">60 次<br><small>21 万 tok</small></td><td class="num">3.06 s<br><small>n=19</small></td><td><span class="badge ok">在用</span></td><td><a href="assistant-02-review.html">→</a></td></tr>
+          <tr data-status="run"><td>qwen3-30b-a3b-abliterated-erotic-i1<span class="sub">登记 32768 ctx · 04/05 删除后已无助手绑定</span></td><td>30B · 32k</td><td>Q4_K_S · 16.26 GB</td><td>通用对话（原：单文件网页 / 脚本）</td><td class="num">20 次<br><small>27 万 tok</small></td><td class="num">0.96 s<br><small>n=9</small></td><td><span class="badge ok">在用</span></td><td><a href="assistant-04-web.html">→</a></td></tr>
+          <tr data-status="run"><td>gemma-4-26b-a4b-it-heretic<span class="sub">登记 32768 ctx</span></td><td>26B · 32k</td><td>Q4_K_M · 15.64 GB</td><td>生图提示词、绘画 agent 规划</td><td class="num">34 次<br><small>24 万 tok</small></td><td class="num">1.85 s<br><small>n=8</small></td><td><span class="badge ok">在用</span></td><td><a href="assistant-06-imageprompt.html">→</a></td></tr>
+          <tr data-status="run"><td>qwen3.5-4b / 4b-aggressive / 4b-heretic<span class="sub">三档：8192 / 8192 / 262144 ctx</span></td><td>4B</td><td>Q4_K_M · 2.52 GB ×3</td><td>快速问答、媒体管家、转写</td><td class="num">84 次<br><small>47 万 tok</small></td><td class="num">8.18 s / 0.79 s<br><small>heretic 0 次</small></td><td><span class="badge ok">在用</span></td><td><a href="assistant-13-media.html">→</a></td></tr>
+          <tr data-status="run"><td>huihui-neohorse-1-4b-abliterated<span class="sub">登记 32768 ctx</span></td><td>4B · 32k</td><td>Q4_K · 2.59 GB</td><td>速记、摘要、小模型路由</td><td class="num">8 次<br><small>3 000 tok</small></td><td class="num">—</td><td><span class="badge ok">在用</span></td><td><a href="assistant-08-notes.html">→</a></td></tr>
+          <tr data-status="run"><td>deepseek-v4-pro-qwen3.5-9b-uncensored-heretic<span class="sub">登记 8192 ctx · 混合线性注意力 · 多模态</span></td><td>9B · 8k</td><td>Q4_K_M 5.24 GB<br><small>+ mmproj 0.86 GB</small></td><td>看图、推理、工具调用（agent「06 · 深潜」）</td><td class="num">0 次</td><td class="num">—</td><td><span class="badge ok">在用</span></td><td><a href="#agent">04.1 →</a></td></tr>
+          <tr data-status="run"><td>LLaDA-8B-Instruct（Q8 + i1 两个变体）<span class="sub">扩散语言模型 · 登记 4096 ctx</span></td><td>8B · 4k</td><td>Q8_0 7.94 GB<br><small>i1-Q4_K_M 4.59 GB</small></td><td>双向补全（助手已删，权重仍在）</td><td class="num">8 次<br><small>548 tok</small></td><td class="num">38.63 s<br><small>n=6</small></td><td><span class="badge ok">在用</span></td><td><a href="assistant-13-llada.html">→</a></td></tr>
+          <tr data-status="run"><td>MiniCPM-V 2.6<span class="sub">多模态视觉 · 登记 32768 ctx</span></td><td>8B · 32k</td><td>4.36 GB<br><small>+ mmproj 0.97 GB</small></td><td>看图（登记未跑）</td><td class="num">0 次</td><td class="num">—</td><td><span class="badge ok">在用</span></td><td>—</td></tr>
+          <tr data-status="run"><td>BGE-M3<span class="sub">嵌入模型 · 1024 维</span></td><td>—</td><td>0.41 GB</td><td>知识库检索 <code>/v1/embeddings</code></td><td class="num">8 次</td><td class="num">—</td><td><span class="badge ok">在用</span></td><td><a href="mcp-knowledge-hub.html">→</a></td></tr>
+          <tr data-status="run"><td>Nomic Embed v1.5<span class="sub">嵌入模型 · LM Studio 自带 bundled</span></td><td>—</td><td>Q4_K_M · 0.08 GB</td><td>嵌入备选（登记未跑）</td><td class="num">0 次</td><td class="num">—</td><td><span class="badge ok">在用</span></td><td><a href="mcp-knowledge-hub.html">→</a></td></tr>
+          <tr data-status="deleted" class="is-deleted"><td>LLaDA2.0-mini 16B MoE（llada2-mini）<span class="sub">分块扩散 · 登记 32768 ctx</span></td><td>16B · 32k</td><td><b title="HF 缓存里只剩 transformers 模块代码，没有权重 blob">磁盘无权重</b></td><td>结构化短答、function-call</td><td class="num">0 次</td><td class="num">—</td><td><span class="badge del" title="Cherry 登记仍在，磁盘无 GGUF / 权重文件">已删除</span></td><td><a href="assistant-14-llada2-struct.html">→</a></td></tr>
+          <tr data-status="deleted" class="is-deleted"><td>qwen/qwen3.5-35b-a3b<span class="sub">基座版（非 huihui 微调）· ctx 未登记</span></td><td>35B</td><td><b title="~/.lmstudio/models 下没有 qwen3.5-35b 基座的同名 GGUF">磁盘无权重</b></td><td>未接入任何助手</td><td class="num">0 次</td><td class="num">—</td><td><span class="badge del" title="Cherry 登记仍在，磁盘无 GGUF / 权重文件">已删除</span></td><td>—</td></tr>
+          <tr data-status="deleted" class="is-deleted"><td>qwen3-embedding-0.6b<span class="sub">local-embedding provider</span></td><td>0.6B</td><td><b title="C: 与 D: 全盘未检出同名权重文件">磁盘无文件</b></td><td>本地嵌入（未接线）</td><td class="num">0 次</td><td class="num">—</td><td><span class="badge del" title="Cherry 登记仍在，磁盘无 GGUF / 权重文件">已删除</span></td><td>—</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="source">调用次数与时延来自 Cherry <code>ai_usage_record</code>（462 条记录）聚合；时延是首 token / 整条完成的<b>中位值</b>，不是基准测试，受上下文长度影响很大。</p>
+    <p class="source">调用次数与首 token 来自 Cherry <code>ai_usage_record</code>，2026-12-08 全量 <b>520 条</b>复算，按 <code>model_id</code> 合并（<code>lmstudio::</code> 前缀去重）。首 token 取<b>中位值</b>，括号内是该模型有首 token 记录的样本数 —— 不是基准测试，受上下文长度与并发影响很大。
+    12-05 首次成文时是 462 条（qwen3.6 记 157 次、huihui 记 51 次），今日复算已涨到 222 / 60 次，两版数字并存会打架，故整表按新数据重算。
+    「已删除」判定 = Cherry <code>user_model</code> 里<b>登记还在、磁盘上找不到权重</b>；权重还在但没助手用的（30B erotic、LLaDA-8B）仍算「在用」，只在角色栏注明。
+    另：磁盘上还有一个 <code>Qwen3-8B-Q4_K_M.gguf</code>（4.68 GB）<b>未在 Cherry 登记</b>，不在本表内。</p>
 
     <h3 class="sub-kicker">02.2　IDE 内置云端模型（Trae 端，只有目录没有实测）</h3>
     <div class="table-wrap">
@@ -196,38 +212,46 @@
       </table>
     </div>
 
-    <h3 class="sub-kicker" id="assistants">04.2 助手（22 个，实际有调用的 7 个）</h3>
+    <h3 class="sub-kicker" id="assistants">04.2 助手（22 条记录：运行 14 · 已删除 8）</h3>
+    <div class="filters" data-filter-bar data-filter-target="tbl-assistants" role="group" aria-label="按运行状态筛选助手">
+      <button type="button" data-filter="all" aria-pressed="true">全部 22</button>
+      <button type="button" data-filter="run" aria-pressed="false">运行 14</button>
+      <button type="button" data-filter="deleted" aria-pressed="false">已删除 8</button>
+      <span class="count" data-live aria-live="polite">当前显示 22 条</span>
+    </div>
     <div class="table-wrap">
-      <table>
-        <thead><tr><th>助手</th><th>模型</th><th class="num">调用</th><th>最后使用</th><th>状态</th><th>详情</th></tr></thead>
+      <table id="tbl-assistants" data-filter-table>
+        <thead><tr><th>助手</th><th>运行状态</th><th>模型</th><th class="num">调用</th><th>最后使用</th><th>评估</th><th>详情</th></tr></thead>
         <tbody>
-          <tr><td><a href="assistant-cherry.html">Cherry 助手</a></td><td>qwen3-30b</td><td class="num">0</td><td>—</td><td class="bad">空壳</td><td><a href="assistant-cherry.html">→</a></td></tr>
-          <tr><td><a href="assistant-01-report.html">01 行业研报｜主笔（审查版）</a></td><td>qwen3.6-35b</td><td class="num">3</td><td>11-05</td><td class="warn">少量使用（web_search 主场景）</td><td><a href="assistant-01-report.html">→</a></td></tr>
-          <tr><td><a href="assistant-01a-demo.html">01-A 演示项目主笔</a></td><td>qwen3.6-35b</td><td class="num">0</td><td>—</td><td class="bad">01 的复制品</td><td><a href="assistant-01a-demo.html">→</a></td></tr>
-          <tr><td><a href="assistant-02-review.html">02 行业研报｜复核</a></td><td>qwen3.5-27b</td><td class="num">0</td><td>—</td><td class="warn">门禁从未启用</td><td><a href="assistant-02-review.html">→</a></td></tr>
-          <tr><td><a href="assistant-03-rag.html">03 资料整理｜RAG 问答</a></td><td>huihui-35b</td><td class="num">4</td><td>11-06</td><td class="warn">少量使用（未绑知识库）</td><td><a href="assistant-03-rag.html">→</a></td></tr>
-          <tr><td><a href="assistant-04-web.html">04 网页开发｜单文件</a></td><td>qwen3-30b</td><td class="num">0</td><td>—</td><td class="warn">规则被借用，助手空转</td><td><a href="assistant-04-web.html">→</a></td></tr>
-          <tr><td><a href="assistant-05-script.html">05 小软件｜脚本工具</a></td><td>qwen3-30b</td><td class="num">0</td><td>—</td><td class="warn">未验证</td><td><a href="assistant-05-script.html">→</a></td></tr>
-          <tr><td><a href="assistant-06-imageprompt.html">06 生图｜提示词</a></td><td>gemma-4-26b</td><td class="num">0</td><td>—</td><td class="warn">未验证（与生图 Agent 口径冲突）</td><td><a href="assistant-06-imageprompt.html">→</a></td></tr>
-          <tr><td><a href="assistant-07-orchestrate.html">07 Agent｜任务编排</a></td><td>huihui-35b</td><td class="num">3</td><td>11-06</td><td class="warn">少量使用（未跑完一轮）</td><td><a href="assistant-07-orchestrate.html">→</a></td></tr>
-          <tr><td><a href="assistant-08-notes.html">08 速记｜摘要检索</a></td><td>huihui-4b</td><td class="num">0</td><td>—</td><td class="warn">未验证（本机最小模型）</td><td><a href="assistant-08-notes.html">→</a></td></tr>
-          <tr><td><a href="assistant-09-report-free.html">09 行业研报｜无审查</a></td><td>huihui-35b</td><td class="num">0</td><td>—</td><td class="warn">草稿位，未用</td><td><a href="assistant-09-report-free.html">→</a></td></tr>
-          <tr><td><a href="assistant-10-novel-edit.html">10 长篇小说修改｜无审查</a></td><td>huihui-35b</td><td class="num">41</td><td>11-06</td><td class="ok">实际在用，已冷却</td><td><a href="assistant-10-novel-edit.html">→</a></td></tr>
-          <tr><td><a href="assistant-11-novel-download.html">11 小说下载｜无审查</a></td><td>huihui-35b（原 4b）</td><td class="num">64</td><td>12-05</td><td class="bad">失败：白名单挡站 + 4b 窗口太小</td><td><a href="assistant-11-novel-download.html">→</a></td></tr>
-          <tr><td><a href="assistant-12-box.html">12 开箱模拟器｜开发</a></td><td>huihui-35b</td><td class="num">0</td><td>—</td><td class="warn">未验证</td><td><a href="assistant-12-box.html">→</a></td></tr>
-          <tr><td><a href="assistant-13-llada.html">13 LLaDA 扩散｜双向补全</a></td><td>llada-8b</td><td class="num">8</td><td>11-06</td><td class="ok">跑过，能力很窄</td><td><a href="assistant-13-llada.html">→</a></td></tr>
-          <tr><td><a href="assistant-13-media.html">13 本地媒体管家</a></td><td>qwen3.5-4b</td><td class="num">17</td><td>11-06</td><td class="warn">1878 字指令压在 4B 上</td><td><a href="assistant-13-media.html">→</a></td></tr>
-          <tr><td><a href="assistant-14-llada2-struct.html">14 LLaDA2 16B｜结构化短答</a></td><td>llada2-mini</td><td class="num">0</td><td>—</td><td class="warn">未验证</td><td><a href="assistant-14-llada2-struct.html">→</a></td></tr>
-          <tr><td><a href="assistant-14-research.html">14 联网调研｜资料管家</a></td><td>qwen3.6-35b</td><td class="num">27</td><td>12-06</td><td class="ok">活跃，最新一次今天</td><td><a href="assistant-14-research.html">→</a></td></tr>
-          <tr><td><a href="assistant-15-genlab.html">15 本机部署记录</a></td><td>huihui-35b</td><td class="num">0</td><td>—</td><td class="warn">助手 0 次，MCP 链路已通</td><td><a href="assistant-15-genlab.html">→</a></td></tr>
-          <tr><td><a href="assistant-15-llada2-tool.html">15 LLaDA2 16B｜工具调用</a></td><td>llada2-mini</td><td class="num">0</td><td>—</td><td class="warn">未验证</td><td><a href="assistant-15-llada2-tool.html">→</a></td></tr>
-          <tr><td><a href="assistant-15-link.html">15 链接助手｜aitrack投料</a></td><td>qwen3.6-35b</td><td class="num">0</td><td>—</td><td class="warn">12-05 新建，待试跑</td><td><a href="assistant-15-link.html">→</a></td></tr>
-          <tr><td><a href="assistant-16-digest.html">16 总结加工｜aitrack投料</a></td><td>qwen3.6-35b</td><td class="num">0</td><td>—</td><td class="warn">12-05 新建，待试跑</td><td><a href="assistant-16-digest.html">→</a></td></tr>
+          <tr data-status="run"><td><a href="assistant-cherry.html">Cherry 助手</a></td><td><span class="badge ok">运行</span></td><td>qwen3-30b</td><td class="num">0</td><td>—</td><td class="bad">空壳</td><td><a href="assistant-cherry.html">→</a></td></tr>
+          <tr data-status="run"><td><a href="assistant-01-report.html">01 行业研报｜主笔（审查版）</a></td><td><span class="badge ok">运行</span></td><td>qwen3.6-35b</td><td class="num">3</td><td>11-05</td><td class="warn">少量使用（web_search 主场景）</td><td><a href="assistant-01-report.html">→</a></td></tr>
+          <tr data-status="run"><td><a href="assistant-01a-demo.html">01-A 演示项目主笔</a></td><td><span class="badge ok">运行</span></td><td>qwen3.6-35b</td><td class="num">0</td><td>—</td><td class="bad">01 的复制品</td><td><a href="assistant-01a-demo.html">→</a></td></tr>
+          <tr data-status="run"><td><a href="assistant-02-review.html">02 行业研报｜复核</a></td><td><span class="badge ok">运行</span></td><td>qwen3.5-27b</td><td class="num">0</td><td>—</td><td class="warn">门禁从未启用</td><td><a href="assistant-02-review.html">→</a></td></tr>
+          <tr data-status="deleted" class="is-deleted"><td><a href="assistant-03-rag.html">03 资料整理｜RAG 问答</a></td><td><span class="badge del" title="2026-12-08 删除">已删除</span></td><td>huihui-35b</td><td class="num">4</td><td>11-06</td><td class="warn">名下 0 个知识库，RAG 空转</td><td><a href="assistant-03-rag.html">→</a></td></tr>
+          <tr data-status="deleted" class="is-deleted"><td><a href="assistant-04-web.html">04 网页开发｜单文件</a></td><td><span class="badge del" title="2026-12-08 删除">已删除</span></td><td>qwen3-30b</td><td class="num">0</td><td>—</td><td class="warn">33 天 0 调用，无落盘工具</td><td><a href="assistant-04-web.html">→</a></td></tr>
+          <tr data-status="deleted" class="is-deleted"><td><a href="assistant-05-script.html">05 小软件｜脚本工具</a></td><td><span class="badge del" title="2026-12-08 删除">已删除</span></td><td>qwen3-30b</td><td class="num">0</td><td>—</td><td class="warn">33 天 0 调用，选型错配</td><td><a href="assistant-05-script.html">→</a></td></tr>
+          <tr data-status="run"><td><a href="assistant-06-imageprompt.html">06 生图｜提示词</a></td><td><span class="badge ok">运行</span></td><td>gemma-4-26b</td><td class="num">0</td><td>—</td><td class="warn">未验证（与生图 Agent 口径冲突）</td><td><a href="assistant-06-imageprompt.html">→</a></td></tr>
+          <tr data-status="run"><td><a href="assistant-07-orchestrate.html">07 Agent｜任务编排</a></td><td><span class="badge ok">运行</span></td><td>huihui-35b</td><td class="num">3</td><td>11-06</td><td class="warn">少量使用（未跑完一轮）</td><td><a href="assistant-07-orchestrate.html">→</a></td></tr>
+          <tr data-status="run"><td><a href="assistant-08-notes.html">08 速记｜摘要检索</a></td><td><span class="badge ok">运行</span></td><td>huihui-4b</td><td class="num">0</td><td>—</td><td class="warn">未验证（本机最小模型）</td><td><a href="assistant-08-notes.html">→</a></td></tr>
+          <tr data-status="run"><td><a href="assistant-09-report-free.html">09 行业研报｜无审查</a></td><td><span class="badge ok">运行</span></td><td>huihui-35b</td><td class="num">0</td><td>—</td><td class="warn">草稿位，未用</td><td><a href="assistant-09-report-free.html">→</a></td></tr>
+          <tr data-status="run"><td><a href="assistant-10-novel-edit.html">10 长篇小说修改｜无审查</a></td><td><span class="badge ok">运行</span></td><td>huihui-35b</td><td class="num">41</td><td>11-06</td><td class="ok">实际在用，已冷却</td><td><a href="assistant-10-novel-edit.html">→</a></td></tr>
+          <tr data-status="deleted" class="is-deleted"><td><a href="assistant-11-novel-download.html">11 小说下载｜无审查</a></td><td><span class="badge del" title="2026-12-08 删除">已删除</span></td><td>huihui-35b（原 4b）</td><td class="num">64</td><td>12-05</td><td class="bad">白名单挡死小说站</td><td><a href="assistant-11-novel-download.html">→</a></td></tr>
+          <tr data-status="run"><td><a href="assistant-12-box.html">12 开箱模拟器｜开发</a></td><td><span class="badge ok">运行</span></td><td>huihui-35b</td><td class="num">0</td><td>—</td><td class="warn">未验证</td><td><a href="assistant-12-box.html">→</a></td></tr>
+          <tr data-status="deleted" class="is-deleted"><td><a href="assistant-13-llada.html">13 LLaDA 扩散｜双向补全</a></td><td><span class="badge del" title="更早清除，库中已无此助手">已删除</span></td><td>llada-8b</td><td class="num">8</td><td>11-06</td><td class="ok">跑过，能力很窄</td><td><a href="assistant-13-llada.html">→</a></td></tr>
+          <tr data-status="run"><td><a href="assistant-13-media.html">13 本地媒体管家</a></td><td><span class="badge ok">运行</span></td><td>qwen3.5-4b</td><td class="num">17</td><td>11-06</td><td class="warn">1878 字指令压在 4B 上</td><td><a href="assistant-13-media.html">→</a></td></tr>
+          <tr data-status="deleted" class="is-deleted"><td><a href="assistant-14-llada2-struct.html">14 LLaDA2 16B｜结构化短答</a></td><td><span class="badge del" title="更早清除，库中已无此助手">已删除</span></td><td>llada2-mini</td><td class="num">0</td><td>—</td><td class="warn">未验证</td><td><a href="assistant-14-llada2-struct.html">→</a></td></tr>
+          <tr data-status="deleted" class="is-deleted"><td><a href="assistant-14-research.html">14 联网调研｜资料管家</a></td><td><span class="badge del" title="2026-12-08 删除">已删除</span></td><td>qwen3.6-35b</td><td class="num">57</td><td>12-06</td><td class="bad">撞满 30 轮工具上限 + fetch 超时</td><td><a href="assistant-14-research.html">→</a></td></tr>
+          <tr data-status="run"><td><a href="assistant-15-genlab.html">15 本机部署记录</a></td><td><span class="badge ok">运行</span></td><td>huihui-35b</td><td class="num">0</td><td>—</td><td class="warn">助手 0 次，MCP 链路已通</td><td><a href="assistant-15-genlab.html">→</a></td></tr>
+          <tr data-status="deleted" class="is-deleted"><td><a href="assistant-15-llada2-tool.html">15 LLaDA2 16B｜工具调用</a></td><td><span class="badge del" title="更早清除，库中已无此助手">已删除</span></td><td>llada2-mini</td><td class="num">0</td><td>—</td><td class="warn">未验证</td><td><a href="assistant-15-llada2-tool.html">→</a></td></tr>
+          <tr data-status="run"><td><a href="assistant-15-link.html">15 链接助手｜aitrack投料</a></td><td><span class="badge ok">运行</span></td><td>qwen3.6-35b</td><td class="num">0</td><td>—</td><td class="warn">12-05 新建，待试跑</td><td><a href="assistant-15-link.html">→</a></td></tr>
+          <tr data-status="run"><td><a href="assistant-16-digest.html">16 总结加工｜aitrack投料</a></td><td><span class="badge ok">运行</span></td><td>qwen3.6-35b</td><td class="num">0</td><td>—</td><td class="warn">12-05 新建，待试跑</td><td><a href="assistant-16-digest.html">→</a></td></tr>
         </tbody>
       </table>
     </div>
     <p class="source">编号有重复：13 两个、14 两个、15 三个，01 与 01-A 是同指令副本 —— 一共 22 条，不是 16 条。
-    调用次数来自 <code>ai_usage_record</code> 的 <code>source_type='assistant'</code> 分组。</p>
+    运行状态按 Cherry <code>assistant</code> 表的 <code>deleted_at</code> 判定：2026-12-08 删 5 个（03/04/05/11/14），
+    另 3 个（LLaDA 系列）更早清除、库中已无记录。调用次数来自 <code>ai_usage_record</code>，
+    14 号按库内实际 57 次修正（原页面写 27 次，口径不符）。</p>
   </section>
 
   <section class="section" id="mcp">
@@ -816,6 +840,42 @@
         toggle();
       }
     });
+  });
+})();
+
+/* 可筛选表：运行 / 已删除。
+   每根筛选栏用 data-filter-target 指向表 id（找不到就退回同一容器里的 [data-filter-table]）。
+   数据源是行上的 data-status；按钮状态记在 aria-pressed 上，读屏可感知。
+   计数用 aria-live，切换时播报「当前显示 N 条」。页面可有多张表，互不干扰。 */
+(function () {
+  var bars = document.querySelectorAll('[data-filter-bar]');
+
+  Array.prototype.forEach.call(bars, function (bar) {
+    var table = document.getElementById(bar.getAttribute('data-filter-target') || '');
+    if (!table) table = (bar.parentElement || document).querySelector('[data-filter-table]');
+    if (!table) return;
+
+    var rows = Array.prototype.slice.call(table.querySelectorAll('tbody tr'));
+    var btns = Array.prototype.slice.call(bar.querySelectorAll('button[data-filter]'));
+    var live = bar.querySelector('[data-live]');
+
+    function apply(key) {
+      var shown = 0;
+      rows.forEach(function (row) {
+        var hit = key === 'all' || row.getAttribute('data-status') === key;
+        row.hidden = !hit;
+        if (hit) shown++;
+      });
+      btns.forEach(function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-filter') === key ? 'true' : 'false');
+      });
+      if (live) live.textContent = '当前显示 ' + shown + ' 条';
+    }
+
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () { apply(b.getAttribute('data-filter')); });
+    });
+    apply('all');
   });
 })();
 </script>
