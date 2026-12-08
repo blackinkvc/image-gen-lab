@@ -17,8 +17,7 @@
       <a href="index.html">总览</a>
       <a href="evo-x2.html">EVO-X2</a>
       <a href="macmini-m4-16g.html">Mac mini M4</a>
-      <a href="agent-arch.html">Agent 架构</a>
-      <a href="tuning.html">调优</a>
+      <a href="agent-arch.html">agent 架构</a>
       <a href="model-test.html" aria-current="page">模型测试</a>
       <a href="ai-notes.html">AI 笔记</a>
       <a href="write-note.html">写笔记</a>
@@ -60,9 +59,11 @@
       <table>
         <thead><tr><th>项目</th><th>内容</th></tr></thead>
         <tbody>
-          <tr><td>测量时间</td><td>2026-12-09 <b>01:40–02:40</b> 主测（35B 四档 + 4B 的 A/B/A/B 复核 + 16k 补点）；<b>02:40–03:10</b> 建页与复核</td></tr>
-          <tr><td>控制方</td><td><b>WorkBuddy 会话</b>驱动模型 <b>DeepSeek-V4.1-Flash</b>：命令由它写、读数由它读、结论由它下</td></tr>
-          <tr><td>模型与脚本的分工</td><td>模型：锁住变量、拼命令、判读输出、拟合斜率、发现「单次可能是偶然」后追加 A/B/A/B 交错复测；脚本与本机：起停进程、读内存。<b>读数不经过模型</b>，是 <code>GetProcessMemoryInfo</code> 返回的原始字节</td></tr>
+          <tr><td>测量时间</td><td>2026-12-09 <b>01:40:30–02:36:58</b>（墙钟 56 分 28 秒）：01:40–01:53 结构验算与手工试跑、01:53–02:33 无人值守跑档、02:33–02:37 修正后端重测；<b>02:37–03:15</b> 建页与复核</td></tr>
+          <tr><td>Harness</td><td><b>WorkBuddy CLI agent</b>（<code>agent=cli</code>）：模型发工具调用 → 本机执行 → stdout 回上下文；通道是 Bash / PowerShell / Read / Write / Edit / ViewImage</td></tr>
+          <tr><td>模型</td><td><b>deepseek-v4.1-flash</b>（带 reasoning）。测试段 <b>47 次</b>调用、处理 <b>4,826,452</b> token（缓存命中 4,663,296、新增输入 118,228、输出 44,928）；加写页面 136 次、19,067,395；合计 183 次、23,893,847、94 分钟</td></tr>
+          <tr><td>专家</td><td><b>未挂</b>：没有启用专家中心的人格专家/团队。报告里的「专家」若指 35B-A3B 的 MoE 路由专家（256 选 8），那是模型结构，不是 Agent</td></tr>
+          <tr><td>分工</td><td>模型：锁住变量、拼命令、判读输出、拟合斜率、发现「单次可能是偶然」后追加 A/B/A/B 交错复测；脚本与本机：起停进程、读内存。<b>读数不经过模型</b>，是 <code>GetProcessMemoryInfo</code> 返回的原始字节</td></tr>
           <tr><td>机器</td><td>EVO-X2 · Ryzen AI Max+ 395 / Radeon 8060S · 31.6 GB 统一内存（UMA，无独立显存，所以进程独占内存≈设备占用）</td></tr>
           <tr><td>推理后端</td><td>LM Studio 自带的 llama.cpp <b>Vulkan 2.86.0</b> 里的 <code>llama-server.exe</code>，命令行直启，绕过 GUI 与「无界面服务」（后者在本机加载不了模型）</td></tr>
           <tr><td>脚本</td><td><code>tools/kv_repeat2.py</code>（<code>-c</code> 参数化 / <code>-ngl 99</code> 与 <code>-ngl 0</code> 可切 / A/B/A/B 序列 / 自动读 PrivateUsage）、<code>tools/gguf_meta.py</code>（GGUF 头解析，供 02 节验算）</td></tr>
@@ -288,7 +289,7 @@ python tools\kv_repeat2.py MODEL.gguf 35B</pre>
       <div class="panel">
         <div class="card-top"><span class="badge warn">结论 02</span><span class="meta">思考</span></div>
         <h3>开思考分题型，不是「更强只是更慢」</h3>
-        <p>知识型选择题加分（MMLU-Pro +17.5、法律 +7.5），格式型任务减分（工具 −15、检索 −12.5），AIME 直接归零：思考写满 4096 上限，答案没开始写。</p>
+        <p>知识型选择题加分（MMLU-Pro A +17.5 / B +35、法律 +7.5），格式型任务减分（工具两边都 −15、检索 −12.5），AIME 直接归零：思考写满 4096 上限，答案没开始写。</p>
       </div>
       <div class="panel">
         <div class="card-top"><span class="badge bad">结论 03</span><span class="meta">边界</span></div>
@@ -372,6 +373,7 @@ python tools\kv_repeat2.py MODEL.gguf 35B</pre>
         <p>按 22.4 KB/tok 推是 2.7 GB，没真跑过；原生 262144 也还没试。</p>
       </div>
     </div>
+    <p class="source">这三张卡只是摘要，逐条的卡点与关联章节在 <a href="ai-notes.html#open">AI 笔记 · 03 节未完成清单</a>（共 6 项：4 待测、1 待补、1 改进）；单条结论与误差预算见 <a href="note-kv-memory.html">上下文与 KV 显存实测报告</a>。</p>
   </section>
 
   <footer>

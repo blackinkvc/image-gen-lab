@@ -17,8 +17,7 @@
       <a href="index.html">总览</a>
       <a href="evo-x2.html">EVO-X2</a>
       <a href="macmini-m4-16g.html">Mac mini M4</a>
-      <a href="agent-arch.html">Agent 架构</a>
-      <a href="tuning.html">调优</a>
+      <a href="agent-arch.html">agent 架构</a>
       <a href="model-test.html">模型测试</a>
       <a href="ai-notes.html">AI 笔记</a>
       <a href="write-note.html">写笔记</a>
@@ -182,33 +181,40 @@
 
     <div class="table-wrap">
       <table>
-        <thead><tr><th>试卷</th><th class="num">关思考</th><th class="num">开思考</th><th class="num">差值</th><th class="num">中位耗时</th><th class="num">思考字数</th></tr></thead>
+        <thead>
+          <tr>
+            <th>试卷</th>
+            <th class="num">A 关思考</th><th class="num">A 开思考</th>
+            <th class="num">B 关思考</th><th class="num">B 开思考</th>
+            <th>规律</th>
+          </tr>
+        </thead>
         <tbody>
-          <tr><td>法律</td><td class="num">80.0%</td><td class="num ok">87.5%</td><td class="num ok">+7.5</td><td class="num">13.9 s</td><td class="num">3,629</td></tr>
-          <tr><td>心理</td><td class="num">85.0%</td><td class="num ok">87.5%</td><td class="num ok">+2.5</td><td class="num">7.6 s</td><td class="num">1,996</td></tr>
-          <tr><td>MMLU-Pro</td><td class="num warn">45.0%</td><td class="num ok">62.5%</td><td class="num ok">+17.5</td><td class="num">22.8 s</td><td class="num">5,050</td></tr>
-          <tr><td>工具调用</td><td class="num warn">65.0%</td><td class="num warn">50.0%</td><td class="num bad">−15.0</td><td class="num">18.4 s</td><td class="num">3,905</td></tr>
-          <tr><td>联网检索</td><td class="num">100%</td><td class="num">87.5%</td><td class="num bad">−12.5</td><td class="num">3.2 s</td><td class="num">193</td></tr>
-          <tr class="top1"><td><b>AIME 2026</b></td><td class="num">50.0%</td><td class="num bad">0.0%</td><td class="num bad">−50.0</td><td class="num">59.9 s</td><td class="num">9,529</td></tr>
+          <tr><td>法律</td><td class="num">80.0%</td><td class="num ok">87.5%</td><td class="num">75.0%</td><td class="num">75.0%</td><td>A +7.5，B 持平</td></tr>
+          <tr><td>心理</td><td class="num">85.0%</td><td class="num ok">87.5%</td><td class="num">80.0%</td><td class="num ok">87.5%</td><td>两边都小涨</td></tr>
+          <tr class="top1"><td><b>MMLU-Pro</b><span class="sub">十选一</span></td><td class="num warn">45.0%</td><td class="num ok">62.5%</td><td class="num warn">40.0%</td><td class="num ok">75.0%</td><td>两边都大涨，B 多 20 点</td></tr>
+          <tr><td>工具调用</td><td class="num warn">65.0%</td><td class="num bad">50.0%</td><td class="num warn">65.0%</td><td class="num bad">50.0%</td><td>两边都 −15，一分不差</td></tr>
+          <tr><td>联网检索</td><td class="num">100%</td><td class="num bad">87.5%</td><td class="num">100%</td><td class="num">100%</td><td>A −12.5，B 持平</td></tr>
+          <tr><td><b>AIME 2026</b><span class="sub">无选项</span></td><td class="num">50.0%</td><td class="num bad">0.0%</td><td class="num warn">30.0%</td><td class="num bad">0.0%</td><td>两边归零，都是没写完</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="source">A 模型 6 卷已跑完；B 模型的 AIME 同样是 <b>0/8、思考中位 11,174 字、rtok 打满 4,096</b>，其余 5 卷在跑，补齐后本表会更新。开思考时 AIME 上限从 3072 提到 4096。</p>
+    <p class="source">AIME 关思考上限 3072、开思考 4096，其余卷两种模式同上限。开思考后中位耗时：A <b>3.2–59.9 s</b>、B <b>8.6–66.5 s</b>；思考字数：A <b>193–9,529</b>、B <b>87–11,159</b>。关思考的基线见 02 节。</p>
 
     <div class="panel">
       <h3>思考 token 打满 4,096，正文 0 字</h3>
-      <p>AIME 开思考后中位 59.9 秒；逐题记录里，8 道题的 <code>reasoning_tokens</code> 都是 <b>3,951–3,977</b>，<code>completion_tokens</code> 全部正好 <b>4,096</b>，<code>content</code> 长度为 <b>0</b>。也就是模型把整份输出预算花在草稿上，答案一个字都没轮到 —— 分数 0 不是「算错」，是「没写完」。B 模型同样打满（3,944–3,996），思考 11,417 字更极端。</p>
+      <p>AIME 开思考后中位 59.9 秒；逐题记录里，8 道题的 <code>reasoning_tokens</code> 都在 <b>3,940–3,977</b>，<code>completion_tokens</code> 全部正好 <b>4,096</b>，<code>content</code> 长度为 <b>0</b>。也就是模型把整份输出预算花在草稿上，答案一个字都没轮到 —— 分数 0 不是「算错」，是「没写完」。B 模型同样打满（3,939–3,996），思考中位 11,159 字，比 A 更啰嗦。</p>
       <p>这和第三方在 AIME 2026 上的观察一致：abliterated 微调破坏了思考链的收敛能力，模型会在 <code>&lt;think&gt;</code> 里一路生成到 token 上限，不主动收尾。关掉思考反而拿到 50%。</p>
     </div>
 
     <div class="grid grid-2">
       <div class="card">
         <h3>该开的地方：知识型选择题</h3>
-        <p>MMLU-Pro 从 45% 到 62.5%，十选一里提升 17.5 个点，这是实打实的「多想一想能排除干扰项」。代价是 22.8 秒，交互体验不能用，适合批量评测或离线任务。</p>
+        <p>MMLU-Pro 十选一：A 45% → 62.5%，B 40% → 75%。选项越多，思考越值钱 —— 它靠逐个排除干扰项把 10 选 1 做成了 4 选 1 的难度。代价是 22.8 / 46.4 秒，交互不能用，只适合批量评测或离线跑。</p>
       </div>
       <div class="card">
         <h3>不该开的地方：要输出格式的任务</h3>
-        <p>工具调用掉 15 点、检索掉 12.5 点。原因是思考占掉了输出预算，轮到 JSON 或引用标记时被截断。凡是「答案必须是严格结构」的活，思考都是负收益。</p>
+        <p>工具调用两边都从 65% 掉到 50%，一分不差；检索 A 掉 12.5、B 持平（B 检索时几乎不思考，只 87 字）。原因是思考占掉了输出预算，轮到 JSON 或引用标记时被截断。凡是「答案必须是严格结构」的活，思考都是负收益。</p>
       </div>
     </div>
   </section>
