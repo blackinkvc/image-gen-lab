@@ -311,6 +311,10 @@ tbody tr:hover td { background: color-mix(in srgb, var(--accent) 7%, transparent
 td:first-child { color: var(--text); font-weight: 550; white-space: nowrap; }
 td small { color: var(--dim); font-size: 11px; }
 
+/* 表头/表内极密注脚：桌面保持 10/11，手机上统一抬到 12（见文末移动端基线） */
+[data-fs="10"] { font-size: 10px; }
+[data-fs="11"] { font-size: 11px; }
+
 .ok { color: var(--green); }
 .warn { color: var(--amber); }
 .bad { color: var(--red); }
@@ -890,6 +894,7 @@ html body :is(input, textarea, select, [contenteditable]) {
   opacity: 1;
 }
 .refresh-fab.busy .rf-icon { animation: rf-spin .9s linear infinite; }
+.refresh-fab.is-hidden { opacity: 0; pointer-events: none; }
 @keyframes rf-spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 640px) {
@@ -1003,3 +1008,189 @@ html body :is(input, textarea, select, [contenteditable]) {
 tr.is-deleted td { opacity: .62; }
 tr.is-deleted td:first-child a { text-decoration: line-through; text-decoration-thickness: 1px; }
 tr.is-deleted:hover td { opacity: .9; }
+
+/* ==========================================================================
+   手机端基线（2026-12-08）
+   只在这个断点内生效，桌面观感完全不动。
+   口径：390 宽为主、向下兼容 360；正文 15px；固定小字一律抬到 12px 下限；
+        可点元素热区 ≥44；表格在容器内横滑，不再撑破页面；
+        吸顶栏压成单行 48px；底部让出 iPhone Home 条。
+   ========================================================================== */
+
+@media (max-width: 680px) {
+  /* ---- 1. 尺度：令牌整体上调，9.5 / 10 / 11px 在这个断点里消失 ---- */
+  :root {
+    --step-0: 12px;
+    --step-1: 12.5px;
+    --step-2: 13.5px;
+    --step-3: 15px;
+    --step-4: 18px;
+    --step-5: 22px;
+    --step-6: 24px;
+  }
+
+  body { font-size: 15px; line-height: 1.72; }
+  .wrap { padding: 0 16px calc(72px + env(safe-area-inset-bottom, 0px)); }
+  .page { padding-top: 24px; }
+  h1 { font-size: 24px; letter-spacing: -.4px; }
+  h2 { font-size: 18px; }
+  .lede { font-size: 15px; }
+  p { margin-bottom: 12px; }
+  .section { margin-top: 34px; scroll-margin-top: 64px; }
+
+  /* 写死的小字号统一抬到 12px 下限 */
+  .badge, .chip, .tag { font-size: 12px; }
+  .badge, .chip { padding: 4px 10px; }
+  td small, td .sub, .kv dt, .kv dd code, .sub-kicker, .field .hint,
+  .model-score span, .empty .empty-mark, .note-card time, .note-card .note-proj,
+  .section-head .section-num { font-size: 12px; }
+  .section-head { gap: 12px; }
+  .section-head p { font-size: 13px; text-align: left; }
+  .flow, pre, .md-preview { font-size: 12.5px; }
+  [data-fs="10"], [data-fs="11"] { font-size: 12px; }
+
+  /* ---- 2. 吸顶栏：单行 48px，导航横向可滑 ---- */
+  .sitebar { padding-top: env(safe-area-inset-top, 0px); }
+  .sitebar-in { flex-wrap: nowrap; gap: 10px; padding: 4px 0 4px 16px; align-items: center; }
+  .brand { font-size: 15px; flex: 0 0 auto; }
+  .brand span { display: none; }
+  .site-nav {
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 6px;
+    margin-left: 0;
+    padding: 0 16px 0 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    /* 右侧淡出，暗示还能继续往左滑 */
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 18px), transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 18px), transparent 100%);
+  }
+  .site-nav::-webkit-scrollbar { display: none; }
+  .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 0 12px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  /* ---- 3. 点击热区：导航、目录、面包屑、正文内链接一律撑到 ≥40 ---- */
+  .brand { display: inline-flex; align-items: center; min-height: 38px; }
+  .site-nav a { min-height: 40px; }
+  .toc { padding: 8px 10px; gap: 8px; }
+  .toc b { font-size: 12px; }
+  .toc a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .crumb { margin-bottom: 16px; }
+  .crumb a, footer a, .source a {
+    display: inline-block;
+    padding: 8px 2px;
+    margin: -8px -2px;
+  }
+  /* 正文里的行内链接（脚注序号、短引用）也给出可点的厚度 */
+  p a, li a, dd a, .lede a, .pit p a, .marker a {
+    display: inline-block;
+    padding: 7px 1px;
+    margin: -7px -1px;
+  }
+  sup a, .fn a { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; min-height: 28px; padding: 0; margin: -6px -9px; }
+  summary { min-height: 44px; display: flex; align-items: center; }
+  /* 表格单元格里的「→」这类短链接：撑到 32，别和相邻行串心房 */
+  td a, .kv dd a, .pit a, .model-notes a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    min-width: 32px;
+    padding: 0 2px;
+    margin: -8px -2px;
+  }
+
+  /* ---- 4. 表格：容器内横滑 + 宽表首列吸附 + 右缘提示 ---- */
+  /* 手机上不能让列被挤成「一个字一行」（local-pc 曾出现 300 多像素高的行）：
+     table 按内容取宽，单元格给最小宽并限制最大宽，剩下的交给横向滚动 */
+  .table-wrap table { width: max-content; min-width: 100%; }
+  table { font-size: 13px; }
+  th, td { padding: 8px 10px; min-width: 88px; max-width: 52vw; }
+  th, td, td:first-child { white-space: normal; }
+  td:first-child, th:first-child { min-width: 150px; }
+  th { font-size: 12px; }
+  .table-wrap { -webkit-overflow-scrolling: touch; }
+  .table-wrap.is-scrollable { position: relative; }
+  .table-wrap.is-scrollable table.t-wide td:first-child,
+  .table-wrap.is-scrollable table.t-wide th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--surface);
+    box-shadow: 1px 0 0 var(--line);
+  }
+  .table-wrap.is-scrollable table.t-wide th:first-child { background: var(--surface-2); }
+  .table-wrap.is-scrollable::after {
+    content: "↔ 左右滑";
+    position: sticky;
+    right: 0;
+    bottom: 0;
+    display: block;
+    width: max-content;
+    margin: -20px 6px 6px auto;
+    padding: 1px 8px;
+    font: 500 12px/1.6 var(--font-mono);
+    color: var(--dim);
+    background: color-mix(in srgb, var(--bg) 84%, transparent);
+    border: 1px solid var(--line-soft);
+    border-radius: 999px;
+    pointer-events: none;
+  }
+  .table-wrap.is-scrolled::after { display: none; }
+
+  /* ---- 5. 键值表与长串：允许任意位置断开，别撑破屏 ---- */
+  .kv { grid-template-columns: 1fr; }
+  .kv > div { grid-template-columns: 80px minmax(0, 1fr); padding: 8px 12px; }
+  .kv > div:nth-child(odd) { border-right: 0; }
+  code, .note-body, .note-fix, td, dd { overflow-wrap: anywhere; }
+  /* code 桌面是 nowrap（一行一条路径更好读），手机上必须允许断开，
+     否则一个 400px 的路径就把整页撑宽 80px */
+  code { white-space: normal; }
+  pre code, .note-body pre.code code { white-space: pre; overflow-wrap: normal; }
+  pre { overflow-x: auto; }
+
+  /* ---- 6. 表单：iOS 上 16px 以下会触发聚焦放大，输入类一律 16px ---- */
+  .input, input, textarea, select { font-size: 16px; }
+  .btn { min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; }
+  .filters { gap: 8px; }
+  .filters button { min-height: 36px; padding: 0 14px; }
+
+  /* ---- 7. 右下角刷新：44 触控区，贴 Home 条之上 ---- */
+  .refresh-fab {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    padding: 0;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  .refresh-fab .rf-icon { font-size: 18px; }
+  .refresh-fab .rf-text { display: none; }
+  .refresh-fab.msg { width: auto; padding: 0 14px 0 12px; }
+  .refresh-fab.msg .rf-text { display: inline; max-width: 160px; margin-left: 6px; opacity: 1; }
+}
+
+/* 窄机型（360 及以下）：标题再收一档，避免两行占满首屏 */
+@media (max-width: 380px) {
+  h1 { font-size: 22px; }
+  .site-nav a { padding: 0 10px; }
+  table { font-size: 12.5px; }
+}

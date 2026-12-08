@@ -25,6 +25,69 @@
     }
   }
 
+  /* ---------- 1.5 手机端：表格收进可横滑的容器 ----------
+   *
+   * 桌面表格本来铺满版心，手机上却会把整个页面撑宽（local-pc 曾溢出 69px）。
+   * 这里只在 ≤680px 时把裸 table 包进 .table-wrap，并给「真的滑得动」的表
+   * 打上 is-scrollable / t-wide，交给 CSS 做首列吸附与右缘提示。
+   * 回到桌面宽度再把自动加的容器拆掉，还原原始 DOM。
+   */
+
+  var MQ = window.matchMedia('(max-width: 680px)');
+
+  function markTable(box, table) {
+    if (!box || !table) return;
+    if (table.scrollWidth > box.clientWidth + 2) {
+      box.classList.add('is-scrollable');
+      table.classList.add('t-wide');
+    } else {
+      box.classList.remove('is-scrollable');
+      table.classList.remove('t-wide');
+    }
+  }
+
+  function setupTables() {
+    var mobile = MQ.matches;
+    var tables = document.querySelectorAll('table');
+    for (var i = 0; i < tables.length; i++) {
+      var t = tables[i];
+      var box = t.parentElement;
+      var auto = !!(box && box.classList && box.hasAttribute('data-auto-wrap'));
+
+      if (!box || !box.classList.contains('table-wrap')) {
+        if (!mobile) continue;
+        box = document.createElement('div');
+        box.className = 'table-wrap';
+        box.setAttribute('data-auto-wrap', '');
+        t.parentNode.insertBefore(box, t);
+        box.appendChild(t);
+      } else if (!mobile && auto) {
+        var parent = box.parentElement;
+        while (box.firstChild) parent.insertBefore(box.firstChild, box);
+        parent.removeChild(box);
+        continue;
+      }
+
+      if (!box.__bound) {
+        box.__bound = true;
+        (function (b, tb) {
+          b.addEventListener('scroll', function () {
+            if (b.scrollLeft > 8) b.classList.add('is-scrolled');
+          }, { passive: true });
+          window.addEventListener('resize', function () { markTable(b, tb); });
+        })(box, t);
+      }
+      markTable(box, t);
+    }
+  }
+
+  if (document.querySelector('table')) setupTables();
+  if (MQ.addEventListener) {
+    MQ.addEventListener('change', function () { setupTables(); });
+  } else if (MQ.addListener) {
+    MQ.addListener(function () { setupTables(); });
+  }
+
   /* ---------- 2. 右下角刷新按钮 ---------- */
 
   if (document.querySelector('.refresh-fab')) return;
@@ -136,5 +199,19 @@
       e.preventDefault();
       check();
     }
+  });
+
+  /* ---------- 3. 手机上别让刷新按钮压住正在填的输入框 ---------- */
+
+  function isTyping(el) {
+    if (!el || !el.tagName) return false;
+    var t = el.tagName.toLowerCase();
+    return t === 'input' || t === 'textarea' || t === 'select' || el.isContentEditable;
+  }
+  document.addEventListener('focusin', function (e) {
+    if (isTyping(e.target)) fab.classList.add('is-hidden');
+  });
+  document.addEventListener('focusout', function (e) {
+    if (isTyping(e.target)) fab.classList.remove('is-hidden');
   });
 })();

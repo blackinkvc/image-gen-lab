@@ -4,3 +4,6 @@ content/_deploy_inbox/.index.sqlite-*
 
 # Demonotes 的本地元数据
 **/.demonotes/
+
+# 手机端/桌面端自查截图（本地生成，不进版本库）
+.audit/
