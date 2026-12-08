@@ -27,8 +27,8 @@
 
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="local-pc.html">本机</a><span class="sep">/</span><a href="local-pc.html#assistants">助手</a><span class="sep">/</span><span>06 生图｜提示词</span></p>
   <p class="kicker">Assistant detail / Cherry 助手</p>
-  <h1>06 生图｜提示词 <span class="badge warn">未跑过</span></h1>
-  <p class="lede">只出提示词、不生成图片的那一个 —— 与本机已有的生图 Agent 正好互补。</p>
+  <h1>06 生图｜Z-Image 出图 <span class="badge ok">已改造</span></h1>
+  <p class="lede">2026-12-08 重做：不再是「只出提示词」的那一个 —— 35B 写完 prompt 直接调本机 ComfyUI + Z-Image Turbo 出图，产物按批次落到 <code>D:\存图\_AI生成</code>。</p>
 
   <section class="section" id="spec">
     <div class="section-head">
@@ -37,13 +37,13 @@
     </div>
     <dl class="kv">
       <div><dt>载体</dt><dd>Cherry Studio 助手（不是 Agent）</dd></div>
-      <div><dt>模型</dt><dd><code>gemma-4-26b-a4b-it-heretic</code></dd></div>
-      <div><dt>指令</dt><dd>295 字</dd></div>
-      <div><dt>绑定 MCP</dt><dd>无</dd></div>
-      <div><dt>模型调用</dt><dd>0 次</dd></div>
+      <div><dt>模型</dt><dd><code>qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive</code></dd></div>
+      <div><dt>指令</dt><dd>1260 字（改前 295 字）</dd></div>
+      <div><dt>绑定 MCP</dt><dd>本机 ComfyUI 生图（comfy_status / generate_image / generate_variants）</dd></div>
+      <div><dt>模型调用</dt><dd>0 次（改造前从未真正出过图）</dd></div>
       <div><dt>最后使用</dt><dd>—</dd></div>
       <div><dt>创建</dt><dd>11-05</dd></div>
-      <div><dt>状态</dt><dd><span class="warn">未验证</span></dd></div>
+      <div><dt>状态</dt><dd><span class="ok">已改造 12-08，实测出图 1024²/26.7 s</span></dd></div>
     </dl>
   </section>
 
