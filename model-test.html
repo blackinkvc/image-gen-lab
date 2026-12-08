@@ -31,9 +31,19 @@
   <h1>模型测试 <span class="badge ok">4 档上下文实测</span> <span class="badge accent">5 个模型跑分</span></h1>
   <p class="lede">这一页管两件事：模型<b>吃多少内存</b>（上下文长度 → KV 缓存，冷加载实测），和模型<b>会不会做题</b>（MMLU / GSM8K / ARC-C 逐题跑）。所有数字都来自本机 EVO-X2 的进程读数与答题结果，没有一条是抄榜单。</p>
 
+  <nav class="toc" aria-label="本页目录">
+    <b>目录</b>
+    <a href="#context">01 上下文 KV</a>
+    <a href="#formula">02 结构验算</a>
+    <a href="#exam">03 三张卷子</a>
+    <a href="#pitfalls">04 三个测坑</a>
+    <a href="#settings">05 推荐配置</a>
+    <a href="#open">06 还没测的</a>
+  </nav>
+
   <div class="marker">
     <b>与另外两页的分工</b>　<a href="benchmarks.html">标准跑分实测</a> 讲「三个基准怎么跑、分数怎么读」；<a href="model-tests.html">本地模型测试</a> 按模型切开讲「值不值」；本页是<b>总表</b>——把显存成本与做题能力放到同一屏，回答「这机器还能塞几个模型」。<br>
-    <b>测法和坑</b>　每 token 的开销、CPU 后端虚高 18%、<code>n_parallel</code> 的 4 倍陷阱，见本页 02 与 04 节。
+    <b>测法和坑</b>　每 token 的开销、CPU 后端虚高 18%、<code>n_parallel</code> 的 4 倍陷阱，见本页 <a href="#formula">02 节</a>与 <a href="#pitfalls">04 节</a>。
   </div>
 
   <section class="section" id="context">

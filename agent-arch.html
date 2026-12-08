@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>agent 架构与可调旋钮 · image-gen-lab</title>
+<meta name="description" content="一个 agent 由六个零件拼成：模型、上下文、工具、循环、权限、记忆。分清哪些是引擎、哪些只是宿主，再逐个写明每个旋钮能调什么、调过头的后果，附四入口与七家 harness 对照。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="evo-x2.html">EVO-X2</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="ai-notes.html">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="evo-x2.html">EVO-X2</a><span class="sep">/</span><span>agent 架构</span></p>
+  <p class="kicker">Harness / agent 由什么组成</p>
+  <h1>agent 的架构与旋钮 <span class="badge accent">6 个零件</span> <span class="badge neutral">4 个入口</span></h1>
+  <p class="lede">一个 agent 不等于一个模型。它由六个零件拼出来，外面还套着四个入口决定<b>谁能动它、动到什么程度</b>。
+  这一页把零件与旋钮分开，再给七家 harness 的对应叫法。</p>
+
+  <nav class="toc" aria-label="本页目录">
+    <b>目录</b>
+    <a href="#judge">00 什么算引擎</a>
+    <a href="#anatomy">01 六个零件</a>
+    <a href="#entry">02 四个入口</a>
+    <a href="#expert">03 专家 vs 技能</a>
+    <a href="#cross">04 跨 harness</a>
+    <a href="#knobs">05 有用与伪动作</a>
+    <a href="#todo">06 待补</a>
+  </nav>
+
+  <div class="marker">
+    <b>与另外两页的分工</b>　<a href="evo-x2.html#schema">EVO-X2 00 节</a> 管词的定义（谁归哪层）；
+    本页管<b>这台机器怎么拼、手上哪些旋钮</b>；<a href="tuning.html">调优边界</a> 管模型侧（温度、量化、要不要训练）。
+    三页不重复：那边说「词是什么」，这里说「拆开怎么调」。
+  </div>
+
+  <section class="section" id="judge">
+    <div class="section-head">
+      <div><span class="section-num">00 / Judge</span><h2>先把「引擎」这个词判准</h2></div>
+      <p>原先那张表把五个层级混进一列，所以怎么看都不对劲。</p>
+    </div>
+
+    <div class="kv">
+      <div><dt>引擎</dt><dd>加载权重、执行前向计算、吐出 token 或像素的代码</dd></div>
+      <div><dt>宿主</dt><dd>只负责加载、排队、暴露端口和界面，自己不算</dd></div>
+      <div><dt>客户端</dt><dd>只发请求、展示结果，不参与计算</dd></div>
+      <div><dt>agent 宿主</dt><dd>跑「模型 → 工具 → 观察」循环，自己决定下一步调什么</dd></div>
+      <div><dt>语言运行时</dt><dd>Python / Node.js，是另一个维度，不在 AI 分层上</dd></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>原表条目</th><th>实际身份</th><th>层</th><th>算引擎吗</th><th>判定依据</th></tr></thead>
+        <tbody>
+          <tr><td>ROCm / HIP</td><td>驱动与运行时栈</td><td>L0 硬件·驱动</td><td class="bad">不是</td><td>让引擎跑起来的地基，本身不做前向</td></tr>
+          <tr><td>torch（PyTorch）</td><td>计算框架</td><td>L1 计算框架</td><td class="bad">不是</td><td>提供算子与自动求导，采样循环要自己写</td></tr>
+          <tr><td>ComfyUI</td><td>节点式工作流宿主</td><td>L3 模型宿主</td><td class="bad">不是</td><td>调度 DAG、排队、管加载；真正的采样是 diffusers 循环</td></tr>
+          <tr><td>LM Studio</td><td>模型宿主</td><td>L3 模型宿主</td><td class="bad">不是</td><td>自带一份 llama.cpp，对外给 <code>:1234</code> 的 OpenAI 兼容接口</td></tr>
+          <tr><td>Ollama</td><td>模型宿主</td><td>L3 模型宿主</td><td class="bad">不是</td><td>自带一份 ggml runner，对外给 <code>:11434</code></td></tr>
+          <tr><td>Cherry Studio</td><td>聊天客户端</td><td>L4 客户端</td><td class="bad">不是</td><td>管助手、MCP、知识库，推理全部转发出去</td></tr>
+          <tr><td>Demonotes</td><td>文档预览与版本工具</td><td>L4 客户端</td><td class="bad">不是</td><td>读文件、开快照，和推理无关</td></tr>
+          <tr><td>Python</td><td>语言运行时</td><td>跨层</td><td class="bad">不是</td><td>3.11 跑本机脚本，3.13 是 WorkBuddy 内置</td></tr>
+          <tr><td>Node.js</td><td>语言运行时</td><td>跨层</td><td class="bad">不是</td><td>两套并存，部分 MCP 借它启动</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="marker">
+      <b>结论</b>　EVO-X2 上真正算引擎的只有两个：<code>llama.cpp</code>（LM Studio 与 Ollama 各打包了一份）和
+      <b>PyTorch + diffusers 的采样循环</b>（ComfyUI 背后实际干活的）。其余都是基础设施、宿主或客户端。
+    </div>
+  </section>
+
+  <section class="section" id="anatomy">
+    <div class="section-head">
+      <div><span class="section-num">01 / Anatomy</span><h2>agent 的六个零件与旋钮</h2></div>
+      <p>WorkBuddy、Trae、Claude Code 都是这一套骨架，差别在零件规格与默认值。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>零件</th><th>是什么</th><th>在哪调</th><th>调它改变什么</th><th>调过头的后果</th></tr></thead>
+        <tbody>
+          <tr><td>模型 backend</td><td>token 从哪来：云端接口，还是本机 <code>:1234</code></td><td>provider 设置、模型选择</td><td>能力上限、速度、成本</td><td>换成更大尺寸反而卡在等 token</td></tr>
+          <tr><td>上下文</td><td>system 提示词 + 历史 + 检索注入，全部按 token 计费</td><td>提示词文件、ctx 预算、检索策略</td><td>指令遵循、会不会忘事</td><td>塞满窗口，关键信息落到中段被忽略</td></tr>
+          <tr><td>工具</td><td>能碰到什么：读写文件、跑命令、查网页、调 MCP</td><td>tools 白名单、MCP 开关</td><td>能完成哪类任务</td><td>工具过多，选错工具、参数填错</td></tr>
+          <tr><td>循环</td><td>模型 → 工具 → 观察，反复推进的方式</td><td>步数上限、是否先出计划、要不要自检</td><td>完成率、绕圈与否</td><td>上限太低半途而废，太高反复试错烧钱</td></tr>
+          <tr><td>权限</td><td>允许动到什么程度：只读，还是可写可执行</td><td>模式、approval、沙箱、目录白名单</td><td>风险面</td><td>只读什么都干不成；全放开误删文件</td></tr>
+          <tr><td>记忆</td><td>跨轮、跨会话保留什么</td><td>记忆文件、知识库、项目日志</td><td>一致性与连贯</td><td>记错前提，后面全错还理直气壮</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="marker">
+      <b>旋钮不是同权的</b>　改模型和改工具，改的是<b>能力边界</b>；改提示词、步数、权限，改的是<b>怎么用这份能力</b>。
+      前者花钱，后者花时间。多数「效果不好」卡在后者，但人总想先动前者。
+    </div>
+  </section>
+
+  <section class="section" id="entry">
+    <div class="section-head">
+      <div><span class="section-num">02 / Entry</span><h2>四个入口：模式 / 插件 / 专家 / 技能</h2></div>
+      <p>它们不是先后执行的四步，是同一次任务里叠加生效的四层。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>入口</th><th>管什么</th><th>形态</th><th>谁选定</th><th>这次任务里决定</th></tr></thead>
+        <tbody>
+          <tr><td>模式</td><td>运行时权限：只读，还是可写可执行</td><td>一个开关</td><td>你手动切</td><td>能把事情做到什么程度</td></tr>
+          <tr><td>插件</td><td>安装与分发：技能、连接器、CLI 打包在一起</td><td>安装包</td><td>你装或卸</td><td>手上有什么</td></tr>
+          <tr><td>专家</td><td>身份与纪律：谁来做、按什么原则做</td><td>一段 md 提示词</td><td>你手动选，一次一个</td><td>用什么态度做</td></tr>
+          <tr><td>技能</td><td>具体路径：这类任务按 1、2、3 步走</td><td><code>SKILL.md</code> + 脚本 / 模板</td><td>任务匹配后自动加载</td><td>具体怎么做</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="kv">
+      <div><dt>叠加方式</dt><dd>不是排队执行，是同一轮里四者同时生效：插件给工具，专家给纪律，技能给步骤，模式给权限</dd></div>
+      <div><dt>绑定关系</dt><dd>技能可被专家绑定并自动触发；专家随插件分发；模式跟谁都不绑</dd></div>
+      <div><dt>冲突规则</dt><dd>专家同时只能有一个（会互相打架）；技能可以多个共存（按任务挑）</dd></div>
+      <div><dt>成本差异</dt><dd>专家每轮都占上下文；技能不触发就不占，只报名字和描述</dd></div>
+    </div>
+  </section>
+
+  <section class="section" id="expert">
+    <div class="section-head">
+      <div><span class="section-num">03 / Expert</span><h2>专家与技能的分界</h2></div>
+      <p>一句话判据：删掉它 agent 会「变性格」，是专家；会「不会用工具」，是技能。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>维度</th><th>专家</th><th>技能</th></tr></thead>
+        <tbody>
+          <tr><td>管什么</td><td>身份、原则、纪律：先出计划再动手、写完必自检、三次失败就停</td><td>步骤、命令、参数：先读表结构再取数</td></tr>
+          <tr><td>谁选定</td><td>你手动选，一次会话一个</td><td>任务匹配后自动加载，可多个同时存在</td></tr>
+          <tr><td>生命周期</td><td>整轮对话常驻</td><td>只在相关任务期间存在，结束退出上下文</td></tr>
+          <tr><td>上下文成本</td><td>每轮都占</td><td>不触发就不占，只报名字与描述</td></tr>
+          <tr><td>内容形态</td><td>一段 md 系统提示词</td><td><code>SKILL.md</code> + 脚本 / 模板 / CLI</td></tr>
+          <tr><td>多者共存</td><td>不能，会互相冲突</td><td>可以，按任务挑</td></tr>
+          <tr><td>能否嵌套</td><td>专家不能调专家</td><td>技能可以串技能</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-kicker">03.1　解剖一个实例：高级开发工程师</h3>
+    <p>它<b>不是引擎、不是模型、不是独立进程</b>，就是一个 md 文件：</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>部分</th><th>内容</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td>frontmatter</td><td><code>name</code> + <code>description</code></td><td>决定它叫什么、什么时候被推荐</td></tr>
+          <tr><td>system prompt</td><td>身份 + 四条原则（交付为王、小步快跑、言出必行、简洁高效）+ 技术栈 + 铁律工作流 + 代码自检清单</td><td>注入上下文，约束行为方式</td></tr>
+          <tr><td>skill 绑定</td><td><code>fullstack-dev</code> / <code>frontend-dev</code> / <code>browser-use</code></td><td>遇到对应场景自动加载，不用手动点</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="source">文件位置：<code>%USERPROFILE%\.workbuddy\plugins\marketplaces\experts\plugins\senior-developer\agents\senior-developer.md</code></p>
+
+    <div class="pit">
+      <h3>选中它不会变强，只会变乖</h3>
+      <p>同一套权重，被要求先出计划、写完自检、不堆没验证的代码、遇到模糊需求先问 1–3 个问题。
+      <b>能力上限一点没变</b>，变的是约束、命中率与说话方式。把「换个更厉害的专家」当成提升智力，是这套体系里最常见的误解。</p>
+    </div>
+  </section>
+
+  <section class="section" id="cross">
+    <div class="section-head">
+      <div><span class="section-num">04 / Cross</span><h2>七家 harness 的对应叫法</h2></div>
+      <p>这套区分跨产品成立，但只有「技能」真正标准化了，「专家」没有。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>harness</th><th>身份 / 纪律</th><th>流程 / 技能</th><th>权限门控</th><th>拆成几层</th></tr></thead>
+        <tbody>
+          <tr><td>WorkBuddy</td><td>专家（persona，常驻主上下文）</td><td>技能</td><td>模式：问答 / Agent</td><td>是，四层</td></tr>
+          <tr><td>Claude Code</td><td><code>subagent</code>（独立上下文、可限工具）+ <code>CLAUDE.md</code></td><td><code>Skill</code>（<code>SKILL.md</code>）</td><td>approval / hooks</td><td>是，拆得最细</td></tr>
+          <tr><td>Codex CLI</td><td><code>AGENTS.md</code>（仓库约定）</td><td><code>Skills</code>（需启用）</td><td>approval mode</td><td>半边：有规则无独立人格层</td></tr>
+          <tr><td>DSH</td><td><code>AGENTS.md</code> 指令链 + plugins</td><td><code>Skills</code>（模型自己调 <code>skill()</code>）</td><td>插件 profile</td><td>是，复用 Claude / Codex 目录</td></tr>
+          <tr><td>Trae</td><td>自定义 Agent + Rules + memory</td><td><code>Skill</code></td><td>审批</td><td>是，四件套</td></tr>
+          <tr><td>Kimi Code CLI</td><td>会话模型本身，无独立 persona 层</td><td><code>Skills</code>（<code>~/.agents/skills</code>）</td><td>—</td><td>偏半边</td></tr>
+          <tr><td>OpenWork</td><td>工作区 Agent + 四道门控</td><td><code>Skill</code>（兼容 <code>.claude/skills</code>）</td><td>gates</td><td>是，但人格靠工作区</td></tr>
+          <tr><td>Cherry Studio</td><td>助手（对话）+ 智能体（可执行）</td><td>技能</td><td>权限模式</td><td>是，拆得比 WorkBuddy 更细</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="marker">
+      <b>一处必须区分</b>　WorkBuddy 的专家 <b>不等于</b> Claude Code 的 <code>subagent</code>。后者开新上下文、过程不进主对话、只带回结论，还能并行；
+      前者是主对话里一段常驻 persona，占主上下文、看得见全过程。按 Claude 的术语归类，WorkBuddy 的专家更接近 output style 加 system prompt append。
+    </div>
+
+    <p class="source">口径：各产品机制按 2026-12 实际查阅的文档与仓库整理；各家迭代快，机制名以官方文档为准。</p>
+  </section>
+
+  <section class="section" id="knobs">
+    <div class="section-head">
+      <div><span class="section-num">05 / Knobs</span><h2>调了有用，与看起来有用的</h2></div>
+      <p>同一台机器上反复被讨论的动作，分两栏放。</p>
+    </div>
+
+    <div class="caliber">
+      <div>
+        <h4>真能改结果</h4>
+        <p>换 backend 模型、把任务定义写死、工具白名单收窄到 3–5 个、给循环设步数上限、按风险分档给权限、关键约束放上下文开头。</p>
+      </div>
+      <div>
+        <h4>只改表面</h4>
+        <p>装更多 MCP、换更「高级」的专家、抄一份巨型 system prompt、把温度调到 0 求更准、同尺寸换量化档。</p>
+      </div>
+    </div>
+
+    <ul class="rule-list">
+      <li><b>工具越多不一定越强</b>　每个工具的描述都占上下文，可选项一多，选错工具与填错参数的概率同步上升。白名单比全集好用。</li>
+      <li><b>专家不改智力</b>　它改的是纪律与命中率。同一道题，换专家前后对错可能不变，但「先计划再动手」会让返工变少。</li>
+      <li><b>温度 0 不是「更准」</b>　它只是更确定：同一输入更可能给同一答案，错的也照样错。</li>
+      <li><b>抄长提示词风险高</b>　别人的 system prompt 是配别人的模型调出来的，格式不匹配时反而掉点，得自己重测。</li>
+      <li><b>权限是最被低估的旋钮</b>　只读模式下再强的 agent 也只能给建议；放开写权限后，风险从「答错」变成「删错」。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="todo">
+    <div class="section-head">
+      <div><span class="section-num">06 / To fill</span><h2>待补</h2></div>
+      <p>写清楚缺什么，下次才知道补哪。</p>
+    </div>
+    <ul class="rule-list">
+      <li><b>没有同题对照</b>　同一任务在「换专家 / 不换专家」两组下的完成率没跑，目前只有定性判断。</li>
+      <li><b>工具数量的拐点未知</b>　白名单收到几个是最好，没有实测；本机 9 个 MCP 也没做过增减对照。</li>
+      <li><b>各家机制只查了文档</b>　Claude Code / Codex / DSH 等未在本机实跑，对照表来自公开文档，不是实测。</li>
+      <li><b>上下文成本未量化</b>　专家常驻每轮占多少 token、技能清单占多少，没在真实会话里称过。</li>
+    </ul>
+  </section>
+
+  <footer>
+    agent 架构与旋钮 · 6 个零件 / 4 个入口 / 7 家对照<br>
+    术语定义见 <a href="evo-x2.html#schema">EVO-X2 00 节</a> · 模型侧调参见 <a href="tuning.html">调优边界</a><br>
+    <a href="evo-x2.html">← 回 EVO-X2</a> · <a href="index.html">回设备总览</a>
+  </footer>
+
+</main>
+
+  <script src="assets/site.js" defer></script>
+</body>
+</html>
