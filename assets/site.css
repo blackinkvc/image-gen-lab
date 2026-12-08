@@ -1265,3 +1265,14 @@ pre.cmd {
 
 /* 富文本笔记：卡片正文由 markdown 渲染，需要正常空白折叠（默认是给纯文本用的 pre-wrap） */
 .note-card .note-body.rich { white-space: normal; }
+
+/* 笔记列表的搜索行 */
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+}
+.search-row .input { max-width: 320px; }
+.search-row .count { font: 400 var(--step-1)/1.4 var(--font-mono); color: var(--dim); }

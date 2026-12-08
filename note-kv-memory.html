@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上下文与 KV 显存实测报告 · 2026-12-09 · image-gen-lab</title>
+<meta name="description" content="EVO-X2 上把上下文从 8k 提到 32k 到底多吃多少内存：35B 约 0.5 GB、4B 约 0.78 GB。含测量时间、控制方（WorkBuddy + DeepSeek-V4.1-Flash）、五条协议、18% 偏差的返工复盘与复现命令。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="evo-x2.html">EVO-X2</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="agent-arch.html">Agent 架构</a>
+      <a href="tuning.html">调优</a>
+      <a href="model-test.html">模型测试</a>
+      <a href="ai-notes.html" aria-current="page">AI 笔记</a>
+      <a href="write-note.html">写笔记</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="ai-notes.html">AI 笔记</a><span class="sep">/</span><span>上下文与 KV 显存实测报告</span></p>
+  <p class="kicker">Note / 2026-12-09 · EVO-X2 · 实测报告</p>
+  <h1>模型上下文与 KV 显存实测报告 <span class="badge ok">8k→32k 只多 0.5 GB</span> <span class="badge accent">四点实测</span></h1>
+  <p class="lede">问题只有一个：把上下文从 8k 提到 32k，到底多吃多少内存。答案比直觉小得多——<b>35B 约 0.5 GB、4B 约 0.78 GB</b>，而且小模型比大模型更贵。全部数字来自进程读数，没有一条是抄榜单或公式外推。</p>
+
+  <nav class="toc" aria-label="本页目录">
+    <b>目录</b>
+    <a href="#summary">00 摘要</a>
+    <a href="#problem">01 为什么要重测</a>
+    <a href="#method">02 谁测的、怎么测</a>
+    <a href="#result">03 结果</a>
+    <a href="#postmortem">04 返工复盘</a>
+    <a href="#limits">05 测不得的两样</a>
+    <a href="#use">06 三条使用结论</a>
+    <a href="#repro">07 复现</a>
+    <a href="#open">08 还没测的</a>
+  </nav>
+
+  <div class="marker">
+    <b>这条笔记的出处</b>　源文件 <code>content/_ai_notes/2026-12-09-evo-x2-模型上下文与KV显存实测报告.md</code>；图表与全量读数在
+    <a href="model-test.html">模型测试页</a>；完整过程时间线在 <code>content/_deploy_inbox/2026-12-09-模型上下文KV实测的方法与时间.md</code>。
+  </div>
+
+  <section class="section" id="summary">
+    <div class="section-head">
+      <div><span class="section-num">00 / Summary</span><h2>摘要</h2></div>
+      <p>五行看完，细节在后头。</p>
+    </div>
+
+    <div class="kv">
+      <div><dt>8k → 32k · 35B</dt><dd><b class="ok">+0.49 ～ 0.55 GB</b></dd></div>
+      <div><dt>8k → 32k · 4B</dt><dd><b class="ok">+0.78 GB</b>（小模型反而更贵）</dd></div>
+      <div><dt>每 token · 35B</dt><dd>22.4 KB/token（理论 20.48，+8%）</dd></div>
+      <div><dt>每 token · 4B</dt><dd>33.5 KB/token（理论 32.0，+4.5%）</dd></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>结论</th><th>数值</th><th>怎么来的</th></tr></thead>
+        <tbody>
+          <tr><td>32k 总占用 · 35B</td><td class="num">22.34 GB</td><td>19.71 权重 + 约 2.0 缓冲 + 0.67 KV</td></tr>
+          <tr><td>32k 总占用 · 4B</td><td class="num">4.92 GB</td><td>可并行 3–4 个</td></tr>
+          <tr><td>64k 总占用 · 35B</td><td class="num">23.05 GB</td><td>再加一档验证线性</td></tr>
+          <tr><td>8k→32k 的代价</td><td class="num">≈ 0.5 GB</td><td>所以「长上下文很吃显存」是个错觉</td></tr>
+          <tr><td>真正吃显存的是</td><td class="num">n_parallel</td><td>4 槽位 × 64k = KV 四倍（日志实证）</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="problem">
+    <div class="section-head">
+      <div><span class="section-num">01 / Problem</span><h2>为什么要重测，而不是再算一遍</h2></div>
+      <p>第一版结论是外推的，偏了 18%。</p>
+    </div>
+
+    <p>之前所有关于「长上下文吃显存」的说法都是<b>推算</b>出来的：拿 4B 在 CPU 后端测出的每 token 开销，再乘到 35B 身上。这条推算链藏着两个假设——「残差可以跨模型借用」与「后端不影响结果」，两个都不成立。第一版报 <b>32k = 787 MB</b>，实测 0.49–0.55 GB，<b>高估 18%</b>。</p>
+    <p>所以重测的关键不是再算一遍公式，而是<b>只测目标模型本身</b>，并且把「同一次测量的重复性」也一起测出来。</p>
+  </section>
+
+  <section class="section" id="method">
+    <div class="section-head">
+      <div><span class="section-num">02 / Method</span><h2>谁测的、什么时候、怎么测</h2></div>
+      <p>读数不经过模型，是操作系统的原始字节。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项目</th><th>内容</th></tr></thead>
+        <tbody>
+          <tr><td>时间</td><td>2026-12-09 <b>01:40–02:40</b> 主测；<b>02:40–03:10</b> 建页与复核</td></tr>
+          <tr><td>控制方</td><td><b>WorkBuddy 会话</b>驱动 <b>DeepSeek-V4.1-Flash</b>：锁变量、拼命令、读输出、拟合斜率、推翻自己上一轮的结论</td></tr>
+          <tr><td>读数</td><td><code>GetProcessMemoryInfo</code> 的 <code>PrivateUsage</code>，<b>不经过模型</b></td></tr>
+          <tr><td>机器</td><td>EVO-X2 · Ryzen AI Max+ 395 / Radeon 8060S · 31.6 GB 统一内存（UMA，进程独占内存≈设备占用）</td></tr>
+          <tr><td>后端</td><td>LM Studio 自带 llama.cpp <b>Vulkan 2.86.0</b> 的 <code>llama-server.exe</code>，命令行直启</td></tr>
+          <tr><td>隔离</td><td>测前 <code>lms unload --all</code>；每档独立端口 18401–18410、独立冷加载、跑完 <code>taskkill</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>五条协议，缺一条数字就不可信</h3>
+    <ol>
+      <li><b>单变量</b>：同一 GGUF、同一二进制、<code>-ngl 99</code>、<code>-np 1</code>，只改 <code>-c</code>。</li>
+      <li><b>冷加载</b>：每档新建进程，跑完即杀，不复用状态。</li>
+      <li><b>先预热</b>：加载后发一次 <code>max_tokens=4</code> 的请求，否则权重与 KV 还是懒分配，读数偏小。</li>
+      <li><b>读进程独占内存</b>：UMA 机器上这就是真实占用。</li>
+      <li><b>至少四点</b>：三点定斜率，四点才看得出斜率漂移。</li>
+    </ol>
+  </section>
+
+  <section class="section" id="result">
+    <div class="section-head">
+      <div><span class="section-num">03 / Result</span><h2>结果</h2></div>
+      <p>两个模型、七个档位，全部冷加载。</p>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <h3>Qwen3.6-35B-A3B · Q4_K_M · 19.71 GB 权重</h3>
+        <p class="meta">qwen35moe · 40 层 · 全注意力间隔 4 · KV head 2 · K/V 256 维</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>上下文</th><th class="num">独占内存</th><th class="num">较 8k</th><th class="num">折算</th></tr></thead>
+            <tbody>
+              <tr><td>8k</td><td class="num">21,804.1 MB</td><td class="num">—</td><td class="num">基线</td></tr>
+              <tr><td>16k</td><td class="num">21,970.4 MB</td><td class="num">+166 MB</td><td class="num">20.8 KB/tok</td></tr>
+              <tr class="top1"><td>32k</td><td class="num ok">22,342.2 MB</td><td class="num ok">+538 MB</td><td class="num">23.3 KB/tok</td></tr>
+              <tr><td>64k</td><td class="num">23,045.9 MB</td><td class="num">+1,242 MB</td><td class="num">22.0 KB/tok</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>NeoHorse-1-4B · Q4_K · GPU 后端</h3>
+        <p class="meta">33 层 · 8 层全注意力 · KV head 4 · K/V 256 维</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>上下文</th><th class="num">独占内存</th><th class="num">较 8k</th><th class="num">折算</th></tr></thead>
+            <tbody>
+              <tr><td>8k</td><td class="num">4,094.8 MB</td><td class="num">—</td><td class="num">基线</td></tr>
+              <tr class="top1"><td>32k</td><td class="num ok">4,921.4 MB</td><td class="num ok">+780 MB</td><td class="num">33.5 KB/tok</td></tr>
+              <tr><td>64k</td><td class="num">6,011 MB</td><td class="num">+1,871 MB</td><td class="num">≈ 33 KB/tok</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <h3>一致性的三种验法都过了</h3>
+    <ul>
+      <li><b>对得上理论</b>：斜率与 GGUF 结构参数算出的值同向偏差（+8% / +4.5%），量级一致，属对齐填充。</li>
+      <li><b>对得上总量</b>：用「权重 + 固定缓冲 + KV」回算 32k，预测 22,348 MB vs 实测 22,339 MB，差 9 MB。</li>
+      <li><b>不是偶然</b>：A/B/A/B 交错复测，同会话重复误差 0.0 MB / 0.5 MB，效应量 538 MB，信噪比约 1000:1。</li>
+    </ul>
+    <p class="source">完整的四点折线与误差预算是 <a href="model-test.html#context">模型测试页 01 节</a>。</p>
+  </section>
+
+  <section class="section" id="postmortem">
+    <div class="section-head">
+      <div><span class="section-num">04 / Postmortem</span><h2>返工复盘：18% 是这么错的</h2></div>
+      <p>这段比结论有用。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>层</th><th>错在哪</th><th>证据</th></tr></thead>
+        <tbody>
+          <tr><td>第一层</td><td>在 <b>CPU 后端</b>（<code>-ngl 0</code>）测 4B，该后端每 token 比 GPU 多 18%</td><td>同一 GGUF、同一 <code>-c</code>，只换 <code>-ngl</code>，8k→32k 差值从 958 MB 缩到 780 MB</td></tr>
+          <tr><td>第二层</td><td>把这个残差当成「llama.cpp 通用校准系数 1.23」，跨架构套到 35B（混合注意力 MoE）</td><td>35B 实测 +8%、4B +4.5%，残差逐模型不同，不能互借</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pit">
+      <h3>教训一句话</h3>
+      <p>只能测那个具体的模型、在那个具体的后端上。拿别的模型或别的后端去校准，前提就已经不成立了。</p>
+    </div>
+  </section>
+
+  <section class="section" id="limits">
+    <div class="section-head">
+      <div><span class="section-num">05 / Limits</span><h2>两样测不得的东西</h2></div>
+      <p>知道哪里测不到，才知道这组数能用到哪。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>测不得</th><th>原因</th><th>后果</th></tr></thead>
+        <tbody>
+          <tr><td><code>GPU Adapter Memory\Shared Usage</code></td><td>全程恒为 2.2 GB，<b>不随 <code>-c</code> 变化</b>；Vulkan / UMA 上它不反映真实分配</td><td>以后别拿它当显存依据</td></tr>
+          <tr><td>「纯 KV」的绝对值</td><td>19.7 GB 权重与约 2 GB 缓冲、KV 混在同一个进程里</td><td>只能测总量差，KV 那一列是推算值</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="kv">
+      <div><dt>同会话重复</dt><dd>0.0 ～ 0.5 MB</dd></div>
+      <div><dt>跨会话漂移</dt><dd>±42 ～ 47 MB（占总量 0.2%）</dd></div>
+      <div><dt>斜率模型</dt><dd>±8%（对齐填充）</dd></div>
+    </div>
+  </section>
+
+  <section class="section" id="use">
+    <div class="section-head">
+      <div><span class="section-num">06 / Use</span><h2>对实际使用的三条结论</h2></div>
+      <p>这页写出来的目的，是改配置的时候有依据。</p>
+    </div>
+
+    <ol>
+      <li><b>32k 放心开。</b>8k→32k 只多 0.5 GB，别再为了省显存把上下文压到 8k，压了反而会频繁触发上下文压缩、丢细节。</li>
+      <li><b>真正的显存杀手是 <code>n_parallel</code>。</b>LM Studio 日志里 <code>01:26:58 n_slots=4, n_ctx_slot=65536</code> 那次，KV 直接四倍。并行请求数保持 1。</li>
+      <li><b>35B 与 Z-Image 不能同时。</b>32k 下 22.34 GB，31.6 GB 里余约 9 GB；Z-Image 出图峰值约 23 GB。出图前必须卸掉文本模型（生图服务器的钩子就是干这个的）。</li>
+    </ol>
+  </section>
+
+  <section class="section" id="repro">
+    <div class="section-head">
+      <div><span class="section-num">07 / Reproduce</span><h2>复现</h2></div>
+      <p>换模型时把 <code>MODEL.gguf</code> 换掉，其他不动。</p>
+    </div>
+
+    <pre class="cmd">:: 1) 卸空已加载模型（会打断正在跑的会话）
+lms unload --all
+
+:: 2) 后端二进制：LM Studio 自带 Vulkan 2.86.0
+set B=%USERPROFILE%\.lmstudio\extensions\backends
+set B=%B%\llama.cpp-win-x86_64-vulkan-avx2-2.86.0\llama-server.exe
+
+:: 3) 单档启动：只改 -c，其余锁死
+"%B%" -m MODEL.gguf -c 32768 -ngl 99 -np 1 --port 18403
+
+:: 4) 预热一次，让权重与 KV 真正落显存
+curl -s http://127.0.0.1:18403/v1/chat/completions ^
+  -H "Content-Type: application/json" ^
+  -d "{\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}],\"max_tokens\":4}"
+
+:: 5) 跑全档位并打印差值
+python tools\kv_repeat2.py MODEL.gguf 35B</pre>
+
+    <p class="source">脚本在 <code>tools/kv_repeat2.py</code>（自动跑档位、打印差值与 KB/token）与 <code>tools/gguf_meta.py</code>（读 GGUF 结构参数做验算）。</p>
+  </section>
+
+  <section class="section" id="open">
+    <div class="section-head">
+      <div><span class="section-num">08 / Open</span><h2>还没测的</h2></div>
+      <p>留着位置，测了再补。</p>
+    </div>
+
+    <div class="grid grid-3">
+      <div class="empty">
+        <span class="empty-mark">TODO 01</span>
+        <h3>其余 11 个模型</h3>
+        <p>只测了 35B 与 4B，剩下 11 个权重的 KV 还是空白。</p>
+      </div>
+      <div class="empty">
+        <span class="empty-mark">TODO 02</span>
+        <h3>KV 量化 q8_0</h3>
+        <p>理论上减半，但精度代价没评过，不敢推荐。</p>
+      </div>
+      <div class="empty">
+        <span class="empty-mark">TODO 03</span>
+        <h3>128k 档与 n_parallel</h3>
+        <p>128k 怕在 31.6 GB 上直接 OOM；<code>n_parallel</code> 的倍数关系目前只有日志证据。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    笔记 2026-12-09 · 测于 EVO-X2 · 由 WorkBuddy + DeepSeek-V4.1-Flash 驱动，读数取自 <code>GetProcessMemoryInfo</code><br>
+    <a href="ai-notes.html">← 回 AI 笔记</a> · <a href="model-test.html">模型测试页（图表与全量读数）→</a> · <a href="index.html">首页</a>
+  </footer>
+
+</main>
+
+<script src="assets/site.js" defer></script>
+</body>
+</html>
