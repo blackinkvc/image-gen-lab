@@ -33,6 +33,7 @@
 
   <nav class="toc" aria-label="本页目录">
     <b>目录</b>
+    <a href="#method">00 测法与时间</a>
     <a href="#context">01 上下文 KV</a>
     <a href="#formula">02 结构验算</a>
     <a href="#exam">03 三张卷子</a>
@@ -45,6 +46,50 @@
     <b>与另外两页的分工</b>　<a href="benchmarks.html">标准跑分实测</a> 讲「三个基准怎么跑、分数怎么读」；<a href="model-tests.html">本地模型测试</a> 按模型切开讲「值不值」；本页是<b>总表</b>——把显存成本与做题能力放到同一屏，回答「这机器还能塞几个模型」。<br>
     <b>测法和坑</b>　每 token 的开销、CPU 后端虚高 18%、<code>n_parallel</code> 的 4 倍陷阱，见本页 <a href="#formula">02 节</a>与 <a href="#pitfalls">04 节</a>。
   </div>
+
+  <section class="section" id="method">
+    <div class="section-head">
+      <div><span class="section-num">00 / Method</span><h2>谁测的、什么时候测、怎么复现</h2></div>
+      <p>模型只负责下命令和判读读数，数字全部来自操作系统计数器。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项目</th><th>内容</th></tr></thead>
+        <tbody>
+          <tr><td>测量时间</td><td>2026-12-09 <b>01:40–02:40</b> 主测（35B 四档 + 4B 的 A/B/A/B 复核 + 16k 补点）；<b>02:40–03:10</b> 建页与复核</td></tr>
+          <tr><td>控制方</td><td><b>WorkBuddy 会话</b>驱动模型 <b>DeepSeek-V4.1-Flash</b>：命令由它写、读数由它读、结论由它下</td></tr>
+          <tr><td>模型与脚本的分工</td><td>模型：锁住变量、拼命令、判读输出、拟合斜率、发现「单次可能是偶然」后追加 A/B/A/B 交错复测；脚本与本机：起停进程、读内存。<b>读数不经过模型</b>，是 <code>GetProcessMemoryInfo</code> 返回的原始字节</td></tr>
+          <tr><td>机器</td><td>EVO-X2 · Ryzen AI Max+ 395 / Radeon 8060S · 31.6 GB 统一内存（UMA，无独立显存，所以进程独占内存≈设备占用）</td></tr>
+          <tr><td>推理后端</td><td>LM Studio 自带的 llama.cpp <b>Vulkan 2.86.0</b> 里的 <code>llama-server.exe</code>，命令行直启，绕过 GUI 与「无界面服务」（后者在本机加载不了模型）</td></tr>
+          <tr><td>脚本</td><td><code>tools/kv_repeat2.py</code>（<code>-c</code> 参数化 / <code>-ngl 99</code> 与 <code>-ngl 0</code> 可切 / A/B/A/B 序列 / 自动读 PrivateUsage）、<code>tools/gguf_meta.py</code>（GGUF 头解析，供 02 节验算）</td></tr>
+          <tr><td>隔离</td><td>测前 <code>lms unload --all</code> 卸空你已加载的模型；每档独立端口 18401–18410、独立冷加载、跑完即 <code>taskkill</code>；测完 LM Studio 自行 JIT 重载</td></tr>
+          <tr><td>为什么不用现成 bench</td><td><code>llama-bench</code> 只报 tokens/s，不报内存。这里要回答「这机器还能塞几个模型」，只能按进程口径量</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="marker">
+      <b>一轮测完不算，这个数测了三轮</b>　第一轮只测了 4B 就外推 35B（把 CPU 后端的残差当成通用校准系数），结论偏高 18%。发现后作废外推，改成<b>逐档实测 + A/B/A/B 交错复测</b>，才得到 02 节能对上理论值的数。同会话重复误差 0.0–0.5 MB，跨会话漂移 42–47 MB，所以总量报区间、不报单值。
+    </div>
+
+    <h3>复现命令</h3>
+    <pre class="cmd"># 前置：卸空已加载的模型（会打断正在跑的 Cherry 会话，选没人用时做）
+lms unload --all
+
+# 单档：只改 -c，其余锁死
+set B=%USERPROFILE%\.lmstudio\extensions\backends\llama.cpp-win-x86_64-vulkan-avx2-2.86.0\llama-server.exe
+"%B%" -m MODEL.gguf -c 32768 -ngl 99 -np 1 --port 18403
+
+# 预热一次，让权重与 KV 真正落显存，否则读到的是懒加载的偏小值
+curl -s http://127.0.0.1:18403/v1/chat/completions -H "Content-Type: application/json" ^
+  -d "{\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}],\"max_tokens\":4,\"temperature\":0}"
+
+# 全流程：8k / 16k / 32k / 64k 或 A/B/A/B，自动打印每档差值与 KB/token
+python tools\kv_repeat2.py MODEL.gguf 35B</pre>
+
+    <p class="source">完整过程（含三轮返工时间线、误差预算、环境收尾）另存为归档记录：<code>content/_deploy_inbox/2026-12-09-模型上下文KV实测的方法与时间.md</code>。</p>
+  </section>
 
   <section class="section" id="context">
     <div class="section-head">
