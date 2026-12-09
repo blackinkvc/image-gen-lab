@@ -1838,6 +1838,42 @@ details.paper .p-main span { display: block; margin-top: 2px; font-size: 11.5px;
 details.paper .p-meta { font: 10px/1.6 var(--font-mono); color: var(--dim); text-align: right; }
 details.paper[open] > summary { border-bottom: 1px solid var(--line-soft); }
 details.paper .paper-body { padding: 12px 2px 18px 40px; }
+
+/* 逐题明细：本次抽中的 8 题 + 该题被几个模型答对 */
+.qa-wrap { margin: 2px 0 10px; }
+.qa-lead { margin: 0 0 4px; font: 10px/1.7 var(--font-mono); color: var(--dim); letter-spacing: .04em; }
+.qa-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-soft); }
+.qa-item {
+  display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px;
+  padding: 9px 0; border-bottom: 1px solid var(--line-soft);
+}
+.qa-no { font: 10px/1.8 var(--font-mono); color: var(--dim); }
+.qa-stem { margin: 0; font-size: 12.5px; line-height: 1.75; color: var(--text); }
+.qa-opts {
+  display: flex; flex-wrap: wrap; gap: 2px 18px;
+  margin: 5px 0 0; font-size: 11.5px; line-height: 1.65; color: var(--muted);
+}
+.qa-opts b { margin-right: 4px; font: 600 10px/1.6 var(--font-mono); color: var(--accent); }
+/* 选项较长时逐条换行，避免 A 的正文和 B 挤在同一行 */
+.qa-opts.block { display: block; margin-top: 4px; }
+.qa-opts.block span { display: block; padding-left: 15px; position: relative; }
+.qa-opts.block span b { position: absolute; left: 0; }
+.qa-fn { margin: 4px 0 0; font: 10.5px/1.6 var(--font-mono); color: var(--dim); }
+.qa-fn code { color: var(--muted); }
+.qa-meta {
+  display: flex; flex-wrap: wrap; gap: 3px 14px;
+  margin: 5px 0 0; font: 10.5px/1.6 var(--font-mono); color: var(--dim);
+}
+.qa-gold { color: var(--green); }
+.qa-gold code { color: var(--green); }
+.qa-hit::before { content: "·"; margin-right: 6px; color: var(--line); }
+.qa-hit.zero { color: var(--red); }
+@media (max-width: 680px) {
+  details.paper .paper-body { padding-left: 2px; }
+  .qa-item { grid-template-columns: 18px minmax(0, 1fr); }
+  .qa-stem { font-size: 12px; }
+  .qa-meta { font-size: 11px; }
+}
 .paper-q {
   margin: 0; padding: 10px 14px; background: var(--surface-2);
   border-left: 2px solid var(--line); border-radius: 2px;
