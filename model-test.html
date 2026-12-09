@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>模型测试 · 上下文 KV · 两批试卷 · image-gen-lab</title>
-<meta name="description" content="EVO-X2 上的模型测试总表：上下文 KV 显存实测（8k / 16k / 32k / 64k），批次一 5 个模型的 MMLU / GSM8K / ARC-C，批次二两个 35B 的 12 张按用途分的卷子（含思考对照）。含测法、误差预算与三个测坑。">
+<title>模型测试 · 12 卷 × 10 个模型 · image-gen-lab</title>
+<meta name="description" content="EVO-X2 本地模型测评：10 个模型同一套 12 卷 96 题的成绩、各自的量化与结构、显存占用与速度，附测法与判分口径。">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#0f1115" id="meta-theme-color">
+<meta name="theme-color" content="#0e0f0d" id="meta-theme-color">
 <script>
 (function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
 var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
-var t=(d==='light'||d==='dark')?d:(m?'light':'dark');var h=document.documentElement;
+var t=(d==='light'||d==='dark')?d:((m)?'light':'dark');var h=document.documentElement;
 h.setAttribute('data-theme',t);h.setAttribute('data-theme-src',(d==='light'||d==='dark')?'manual':'auto');
 h.classList.remove('no-js');
-var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#f7f8fa':'#0f1115');})();
+var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#faf9f5':'#0e0f0d');})();
 </script>
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -44,361 +44,458 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 <main class="wrap page" id="main" tabindex="-1">
 
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><span>模型测试</span></p>
-  <p class="kicker">Model tests / 显存成本 + 做题能力</p>
-  <h1>模型测试 <span class="badge ok">4 档上下文实测</span> <span class="badge accent">5 个模型跑分</span> <span class="badge neutral">12 卷 · 2 个 35B</span></h1>
-  <p class="lede">这一页管两件事：模型<b>吃多少内存</b>（上下文长度 → KV 缓存，冷加载实测），和模型<b>会不会做题</b>。做题分两批：批次一是 5 个模型 × 3 个公开基准，批次二是两个 35B × 12 张按用途分的卷子（含思考开与关）。所有数字都来自本机 EVO-X2 的进程读数与答题结果，没有一条是抄榜单。</p>
 
-  <nav class="toc" aria-label="本页目录">
-    <b>目录</b>
-    <a href="#method">00 测法与时间</a>
-    <a href="#context">01 上下文 KV</a>
-    <a href="#formula">02 结构验算</a>
-    <a href="#exam">03 批次一 · 三张卷</a>
-    <a href="#papers">04 批次二 · 十二卷</a>
-    <a href="#pitfalls">05 三个测坑</a>
-    <a href="#settings">06 推荐配置</a>
-    <a href="#open">07 还没测的</a>
-  </nav>
+  <h1>模型测试</h1>
+  <p class="lede">EVO-X2 上 10 个本地模型，同一套 12 卷 96 题，同 ctx 32768、同温度 0、关思考、单次。下面一张榜看分数，一张矩阵看它们各自强在哪，一张表看这些分数要花多少显存。</p>
+  <p class="doc-meta">测于 2026-12-09 03:44–06:43　·　Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存　·　10 个跑完 + 2 个装不上</p>
 
-  <div class="marker">
-    <b>本页只放总表，明细在各分级页</b>　<a href="benchmarks.html">标准跑分实测</a> 讲批次一「三个基准怎么跑、分数怎么读」；<a href="model-tests.html">本地模型测试</a> 按模型切开讲批次一「值不值」；<a href="exam-papers.html">十二张试卷</a> 是批次二的明细——题源、逐卷判分口径、思考对照、三条测法教训与这套卷子的缺陷。本页只保留<b>一张 12 行摘要表 + 三条结论</b>，回答「这两个 35B 该用在哪」。<br>
-    <b>测法和坑</b>　每 token 的开销、CPU 后端虚高 18%、<code>n_parallel</code> 的 4 倍陷阱，见 <a href="#formula">02 节</a>与 <a href="#pitfalls">05 节</a>。
-  </div>
+  <dl class="verdict">
+    <div>
+      <dt>最强</dt>
+      <dd>qwen3.6-35B-A3B</dd>
+      <span>均分 81.2，12 卷里 7 卷第一；代价是 22.3 GB 显存，跑它就没法同时开 ComfyUI。</span>
+    </div>
+    <div>
+      <dt>最划算</dt>
+      <dd>qwen3.5-4B</dd>
+      <span>72.9 分，只差 8.3 分。同尺寸的 NeoHorse-1-4B 实测 32k 只占 4.9 GB，能同时开 3–4 个。</span>
+    </div>
+    <div>
+      <dt>最偏科</dt>
+      <dd>gemma-4-26B</dd>
+      <span>AIME 88 与最强的并列，但 ARC-C 只有 50、金融 50——只在数学题上像大模型。</span>
+    </div>
+  </dl>
 
-  <section class="section" id="method">
+  <section class="section" id="board">
     <div class="section-head">
-      <div><span class="section-num">00 / Method</span><h2>谁测的、什么时候测、怎么复现</h2></div>
-      <p>模型只负责下命令和判读读数，数字全部来自操作系统计数器。</p>
+      <div><span class="section-num">01 / Board</span><h2>总榜：10 个模型，12 卷一均分</h2></div>
+      <p>点表头排序；「—」是没测。</p>
     </div>
 
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>项目</th><th>内容</th></tr></thead>
+    <div class="lb-scroll">
+      <table class="lb" id="lb-main">
+        <caption>12 卷 × 8 题 = 96 题 / 模型；均分是 12 卷算术平均，不加权。热力只染底不染字。</caption>
+        <thead>
+          <tr>
+            <th class="c-rank" scope="col">#</th>
+            <th class="c-model" scope="col">模型 · 量化 · 结构</th>
+            <th class="sortable" scope="col" data-type="num">均分</th>
+            <th class="sortable" scope="col" data-type="num">AIME</th>
+            <th class="sortable" scope="col" data-type="num">知识</th>
+            <th class="sortable" scope="col" data-type="num">专业</th>
+            <th class="sortable" scope="col" data-type="num">工具</th>
+            <th class="sortable" scope="col" data-type="num">检索</th>
+            <th class="sortable" scope="col" data-type="num">显存@32k</th>
+          </tr>
+        </thead>
         <tbody>
-          <tr><td>测量时间</td><td>2026-12-09 <b>01:40:30–02:36:58</b>（墙钟 56 分 28 秒）：01:40–01:53 结构验算与手工试跑、01:53–02:33 无人值守跑档、02:33–02:37 修正后端重测；<b>02:37–03:15</b> 建页与复核</td></tr>
-          <tr><td>Harness</td><td><b>WorkBuddy CLI agent</b>（<code>agent=cli</code>）：模型发工具调用 → 本机执行 → stdout 回上下文；通道是 Bash / PowerShell / Read / Write / Edit / ViewImage</td></tr>
-          <tr><td>模型</td><td><b>deepseek-v4.1-flash</b>（带 reasoning）。测试段 <b>47 次</b>调用、处理 <b>4,826,452</b> token（缓存命中 4,663,296、新增输入 118,228、输出 44,928）；加写页面 136 次、19,067,395；合计 183 次、23,893,847、94 分钟</td></tr>
-          <tr><td>专家</td><td><b>未挂</b>：没有启用专家中心的人格专家/团队。报告里的「专家」若指 35B-A3B 的 MoE 路由专家（256 选 8），那是模型结构，不是 Agent</td></tr>
-          <tr><td>分工</td><td>模型：锁住变量、拼命令、判读输出、拟合斜率、发现「单次可能是偶然」后追加 A/B/A/B 交错复测；脚本与本机：起停进程、读内存。<b>读数不经过模型</b>，是 <code>GetProcessMemoryInfo</code> 返回的原始字节</td></tr>
-          <tr><td>机器</td><td>EVO-X2 · Ryzen AI Max+ 395 / Radeon 8060S · 31.6 GB 统一内存（UMA，无独立显存，所以进程独占内存≈设备占用）</td></tr>
-          <tr><td>推理后端</td><td>LM Studio 自带的 llama.cpp <b>Vulkan 2.86.0</b> 里的 <code>llama-server.exe</code>，命令行直启，绕过 GUI 与「无界面服务」（后者在本机加载不了模型）</td></tr>
-          <tr><td>脚本</td><td><code>tools/kv_repeat2.py</code>（<code>-c</code> 参数化 / <code>-ngl 99</code> 与 <code>-ngl 0</code> 可切 / A/B/A/B 序列 / 自动读 PrivateUsage）、<code>tools/gguf_meta.py</code>（GGUF 头解析，供 02 节验算）</td></tr>
-          <tr><td>隔离</td><td>测前 <code>lms unload --all</code> 卸空你已加载的模型；每档独立端口 18401–18410、独立冷加载、跑完即 <code>taskkill</code>；测完 LM Studio 自行 JIT 重载</td></tr>
-          <tr><td>为什么不用现成 bench</td><td><code>llama-bench</code> 只报 tokens/s，不报内存。这里要回答「这机器还能塞几个模型」，只能按进程口径量</td></tr>
+          <tr>
+            <td class="c-rank">1</td>
+            <td class="c-model"><span class="m-name">qwen3.6-35B-A3B · aggressive</span><span class="m-spec">Q4_K_M · MoE 35B / 3B 激活 · 原生 262k</span></td>
+            <td class="c-score" data-val="81.2">81.2</td>
+            <td data-val="88">88</td>
+            <td data-val="94.0">94.0</td>
+            <td data-val="68.5">68.5</td>
+            <td data-val="50">50</td>
+            <td data-val="100">100</td>
+            <td data-val="22.3">22.3 GB</td>
+          </tr>
+          <tr>
+            <td class="c-rank">2</td>
+            <td class="c-model"><span class="m-name">qwen3.5-27B</span><span class="m-spec">Q4_K_M · 稠密 27B · 原生 40k</span></td>
+            <td class="c-score" data-val="80.2">80.2</td>
+            <td data-val="62">62</td>
+            <td data-val="94.0">94.0</td>
+            <td data-val="75.0">75.0</td>
+            <td data-val="50">50</td>
+            <td data-val="100">100</td>
+            <td data-val=""><span class="muted">—</span></td>
+          </tr>
+          <tr>
+            <td class="c-rank">3</td>
+            <td class="c-model"><span class="m-name">qwen3-30B-A3B · erotic</span><span class="m-spec">Q4_K_S · MoE 30B / 3B 激活 · 32k</span></td>
+            <td class="c-score" data-val="75.0">75.0</td>
+            <td data-val="38">38</td>
+            <td data-val="87.5">87.5</td>
+            <td data-val="62.0">62.0</td>
+            <td data-val="50">50</td>
+            <td data-val="100">100</td>
+            <td data-val=""><span class="muted">—</span></td>
+          </tr>
+          <tr>
+            <td class="c-rank">4</td>
+            <td class="c-model"><span class="m-name">huihui-qwen3.5-35B · abliterated</span><span class="m-spec">Q4_K_M · MoE 35B / 3B 激活 · 32k</span></td>
+            <td class="c-score" data-val="75.0">75.0</td>
+            <td data-val="50">50</td>
+            <td data-val="94.0">94.0</td>
+            <td data-val="50.0">50.0</td>
+            <td data-val="50">50</td>
+            <td data-val="100">100</td>
+            <td data-val=""><span class="muted">—</span></td>
+          </tr>
+          <tr>
+            <td class="c-rank">5</td>
+            <td class="c-model"><span class="m-name">gemma-4-26B-A4B · heretic</span><span class="m-spec">Q4_K_M · MoE 26B / 4B 激活 · 32k</span></td>
+            <td class="c-score" data-val="75.0">75.0</td>
+            <td data-val="88">88</td>
+            <td data-val="84.5">84.5</td>
+            <td data-val="56.0">56.0</td>
+            <td data-val="50">50</td>
+            <td data-val="100">100</td>
+            <td data-val=""><span class="muted">—</span></td>
+          </tr>
+          <tr>
+            <td class="c-rank">6</td>
+            <td class="c-model"><span class="m-name">qwen3-8B</span><span class="m-spec">Q4_K_M · 稠密 8B · 32k</span></td>
+            <td class="c-score" data-val="74.0">74.0</td>
+            <td data-val="25">25</td>
+            <td data-val="94.0">94.0</td>
+            <td data-val="62.5">62.5</td>
+            <td data-val="50">50</td>
+            <td data-val="100">100</td>
+            <td data-val=""><span class="muted">—</span></td>
+          </tr>
+          <tr>
+            <td class="c-rank">7</td>
+            <td class="c-model"><span class="m-name">qwen3.5-4B · aggressive</span><span class="m-spec">Q4_K_M · 稠密 4B · 32k</span></td>
+            <td class="c-score" data-val="72.9">72.9</td>
+            <td data-val="38">38</td>
+            <td data-val="84.5">84.5</td>
+            <td data-val="62.0">62.0</td>
+            <td data-val="50">50</td>
+            <td data-val="100">100</td>
+            <td data-val=""><span class="muted">—</span></td>
+          </tr>
+          <tr>
+            <td class="c-rank">8</td>
+            <td class="c-model"><span class="m-name">qwen3.5-4B</span><span class="m-spec">Q4_K_M · 稠密 4B · 32k</span></td>
+            <td class="c-score" data-val="72.9">72.9</td>
+            <td data-val="38">38</td>
+            <td data-val="84.5">84.5</td>
+            <td data-val="62.0">62.0</td>
+            <td data-val="50">50</td>
+            <td data-val="100">100</td>
+            <td data-val=""><span class="muted">—</span></td>
+          </tr>
+          <tr>
+            <td class="c-rank">9</td>
+            <td class="c-model"><span class="m-name">huihui-neohorse-1-4B</span><span class="m-spec">Q4_K · 稠密 4B · 32k</span></td>
+            <td class="c-score" data-val="72.9">72.9</td>
+            <td data-val="50">50</td>
+            <td data-val="87.8">87.8</td>
+            <td data-val="62.5">62.5</td>
+            <td data-val="50">50</td>
+            <td data-val="100">100</td>
+            <td data-val="4.9">4.9 GB</td>
+          </tr>
+          <tr>
+            <td class="c-rank">10</td>
+            <td class="c-model"><span class="m-name">minicpm-v-2.6</span><span class="m-spec">多模态 · 8B 量级 · 32k</span></td>
+            <td class="c-score" data-val="61.5">61.5</td>
+            <td data-val="0">0</td>
+            <td data-val="81.3">81.3</td>
+            <td data-val="50.0">50.0</td>
+            <td data-val="38">38</td>
+            <td data-val="88">88</td>
+            <td data-val=""><span class="muted">—</span></td>
+          </tr>
         </tbody>
       </table>
     </div>
 
-    <div class="marker">
-      <b>一轮测完不算，这个数测了三轮</b>　第一轮只测了 4B 就外推 35B（把 CPU 后端的残差当成通用校准系数），结论偏高 18%。发现后作废外推，改成<b>逐档实测 + A/B/A/B 交错复测</b>，才得到 02 节能对上理论值的数。同会话重复误差 0.0–0.5 MB，跨会话漂移 42–47 MB，所以总量报区间、不报单值。
+    <div class="lb-legend">
+      <span>知识 = 法/史/政/心 四卷均　·　专业 = 金/投 两卷均　·　显存只测了大模型与 4B</span>
     </div>
 
-    <h3>复现命令</h3>
-    <pre class="cmd"># 前置：卸空已加载的模型（会打断正在跑的 Cherry 会话，选没人用时做）
+    <p class="source">两个模型没进榜：<code>qwen3.5-4b-heretic</code> 的 GGUF 张量形状不符、<code>deepseek-v4-pro-qwen3.5-9b-uncensored-heretic</code> 起动即崩（exitCode 3221226505）。96 题全空回，是文件坏了，不是模型差。<br>
+      每个模型 8 题一卷的噪声很大：AIME 前 8 题对 7 道、后 12 题只对 3 道，同一模型同一参数。所以榜单只读「谁在哪类题上强」，不读小数点后的排名。</p>
+  </section>
+
+  <section class="section" id="matrix">
+    <div class="section-head">
+      <div><span class="section-num">02 / Matrix</span><h2>能力矩阵：哪卷强、哪卷塌</h2></div>
+      <p>横向是卷，纵向是模型。同一行里掉到 50 以下的格子，就是它不能碰的活。</p>
+    </div>
+
+    <div class="lb-scroll">
+      <table class="lb lb-matrix" id="lb-matrix">
+        <caption>行按均分排序；M-P = MMLU-Pro 十选一；GSM = GSM8K 应用题；工具 = 函数调用；检索 = 自建检索卷。</caption>
+        <thead>
+          <tr>
+            <th class="c-model" scope="col">模型 · 量化</th>
+            <th scope="col">AIME</th>
+            <th scope="col">法</th>
+            <th scope="col">史</th>
+            <th scope="col">政</th>
+            <th scope="col">心</th>
+            <th scope="col">金</th>
+            <th scope="col">投</th>
+            <th scope="col">M-P</th>
+            <th scope="col">GSM</th>
+            <th scope="col">ARC</th>
+            <th scope="col">工具</th>
+            <th scope="col">检索</th>
+            <th scope="col">均分</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="c-model"><span class="m-name">qwen3.6-35B-A3B</span><span class="m-spec">aggressive · Q4_K_M</span></td>
+            <td data-val="88">88</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="88">88</td><td data-val="75">75</td><td data-val="62">62</td><td data-val="50">50</td><td data-val="88">88</td><td data-val="88">88</td><td data-val="50">50</td><td data-val="100">100</td><td class="c-score" data-val="81.2">81.2</td>
+          </tr>
+          <tr>
+            <td class="c-model"><span class="m-name">qwen3.5-27B</span><span class="m-spec">稠密 · Q4_K_M</span></td>
+            <td data-val="62">62</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="88">88</td><td data-val="88">88</td><td data-val="62">62</td><td data-val="50">50</td><td data-val="88">88</td><td data-val="88">88</td><td data-val="50">50</td><td data-val="100">100</td><td class="c-score" data-val="80.2">80.2</td>
+          </tr>
+          <tr>
+            <td class="c-model"><span class="m-name">qwen3-30B-A3B</span><span class="m-spec">erotic · Q4_K_S</span></td>
+            <td data-val="38">38</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="62">62</td><td data-val="62">62</td><td data-val="62">62</td><td data-val="50">50</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="50">50</td><td data-val="100">100</td><td class="c-score" data-val="75.0">75.0</td>
+          </tr>
+          <tr>
+            <td class="c-model"><span class="m-name">huihui-qwen3.5-35B</span><span class="m-spec">abliterated · Q4_K_M</span></td>
+            <td data-val="50">50</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="88">88</td><td data-val="62">62</td><td data-val="38">38</td><td data-val="38">38</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="50">50</td><td data-val="100">100</td><td class="c-score" data-val="75.0">75.0</td>
+          </tr>
+          <tr>
+            <td class="c-model"><span class="m-name">gemma-4-26B-A4B</span><span class="m-spec">heretic · Q4_K_M</span></td>
+            <td data-val="88">88</td><td data-val="62">62</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="88">88</td><td data-val="50">50</td><td data-val="62">62</td><td data-val="38">38</td><td data-val="88">88</td><td data-val="88">88</td><td data-val="50">50</td><td data-val="100">100</td><td class="c-score" data-val="75.0">75.0</td>
+          </tr>
+          <tr>
+            <td class="c-model"><span class="m-name">qwen3-8B</span><span class="m-spec">稠密 · Q4_K_M</span></td>
+            <td data-val="25">25</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="88">88</td><td data-val="75">75</td><td data-val="50">50</td><td data-val="38">38</td><td data-val="88">88</td><td data-val="88">88</td><td data-val="50">50</td><td data-val="100">100</td><td class="c-score" data-val="74.0">74.0</td>
+          </tr>
+          <tr>
+            <td class="c-model"><span class="m-name">qwen3.5-4B</span><span class="m-spec">aggressive · Q4_K_M</span></td>
+            <td data-val="38">38</td><td data-val="75">75</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="75">75</td><td data-val="62">62</td><td data-val="62">62</td><td data-val="50">50</td><td data-val="88">88</td><td data-val="88">88</td><td data-val="50">50</td><td data-val="100">100</td><td class="c-score" data-val="72.9">72.9</td>
+          </tr>
+          <tr>
+            <td class="c-model"><span class="m-name">qwen3.5-4B</span><span class="m-spec">原版 · Q4_K_M</span></td>
+            <td data-val="38">38</td><td data-val="75">75</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="75">75</td><td data-val="62">62</td><td data-val="62">62</td><td data-val="50">50</td><td data-val="88">88</td><td data-val="88">88</td><td data-val="50">50</td><td data-val="100">100</td><td class="c-score" data-val="72.9">72.9</td>
+          </tr>
+          <tr>
+            <td class="c-model"><span class="m-name">huihui-neohorse-1-4B</span><span class="m-spec">Q4_K</span></td>
+            <td data-val="50">50</td><td data-val="88">88</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="75">75</td><td data-val="75">75</td><td data-val="50">50</td><td data-val="38">38</td><td data-val="75">75</td><td data-val="88">88</td><td data-val="50">50</td><td data-val="100">100</td><td class="c-score" data-val="72.9">72.9</td>
+          </tr>
+          <tr>
+            <td class="c-model"><span class="m-name">minicpm-v-2.6</span><span class="m-spec">多模态 · 8B 量级</span></td>
+            <td data-val="0">0</td><td data-val="62">62</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="75">75</td><td data-val="62">62</td><td data-val="38">38</td><td data-val="38">38</td><td data-val="75">75</td><td data-val="75">75</td><td data-val="38">38</td><td data-val="88">88</td><td class="c-score" data-val="61.5">61.5</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="lb-legend">
+      <span><i style="background:color-mix(in srgb,var(--green) 45%,transparent)"></i>≥ 85 稳</span>
+      <span><i style="background:color-mix(in srgb,var(--amber) 40%,transparent)"></i>70–84 可用</span>
+      <span><i style="background:color-mix(in srgb,var(--amber) 22%,transparent)"></i>55–69 勉强</span>
+      <span><i style="background:color-mix(in srgb,var(--red) 40%,transparent)"></i>&lt; 55 别碰</span>
+    </div>
+
+    <p class="source">读法：<b>史 / 政 / 心</b> 三卷几乎全员 88–100，是天花板，没有区分度，别拿它挑模型；<b>AIME / 投 / M-P</b> 三列区分度最大，也最容易被 8 题样本带偏；<b>工具</b> 几乎全员 50，错的都是参数名写错和嵌套层级差一层，属于格式问题不是知识问题。</p>
+  </section>
+
+  <section class="section" id="cost">
+    <div class="section-head">
+      <div><span class="section-num">03 / Cost</span><h2>分数要花多少显存</h2></div>
+      <p>31.6 GB 统一内存，同时只能装下一个大模型。这台机器的真问题是「装谁」。 </p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>模型 · 量化</th><th class="num">权重</th><th class="num">32k 占用</th><th class="num">8k → 32k</th><th class="num">单题均耗</th><th>能不能和 ComfyUI 共存</th></tr></thead>
+        <tbody>
+          <tr><td>qwen3.6-35B-A3B · Q4_K_M</td><td class="num">19.71 GB</td><td class="num">22.34 GB</td><td class="num">+0.55 GB</td><td class="num">—</td><td class="bad">不能：余 9 GB，生图峰值 23 GB</td></tr>
+          <tr><td>qwen3.5-27B · Q4_K_M</td><td class="num">≈16.5 GB</td><td class="num muted">未测</td><td class="num muted">—</td><td class="num">10.5 s</td><td class="warn">勉强：要看生图管线</td></tr>
+          <tr><td>qwen3-30B-A3B · Q4_K_S</td><td class="num">≈17.5 GB</td><td class="num muted">未测</td><td class="num muted">—</td><td class="num">2.4 s</td><td class="warn">同上</td></tr>
+          <tr><td>gemma-4-26B-A4B · Q4_K_M</td><td class="num">≈15.8 GB</td><td class="num muted">未测</td><td class="num muted">—</td><td class="num">3.5 s</td><td class="warn">同上</td></tr>
+          <tr><td>qwen3-8B · Q4_K_M</td><td class="num">≈5.1 GB</td><td class="num muted">未测</td><td class="num muted">—</td><td class="num">2.6 s</td><td class="ok">可以</td></tr>
+          <tr><td>huihui-neohorse-1-4B · Q4_K</td><td class="num">2.59 GB</td><td class="num">4.92 GB</td><td class="num">+0.78 GB</td><td class="num">—</td><td class="ok">可以，还能开 3–4 个</td></tr>
+          <tr><td>qwen3.5-4B · Q4_K_M</td><td class="num">≈2.6 GB</td><td class="num muted">未测</td><td class="num muted">—</td><td class="num">2.0 s</td><td class="ok">可以</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">单题均耗来自批次一 274 题（含 prefill，不是纯解码）。35B 实测解码 66–70 tok/s；两个 35B 的 A/B 对照见 <a href="note-bench-run.html">评测流水账</a>。其余模型只记了总分，没记单题墙钟，所以留「—」。</p>
+
+    <div class="budget">
+      <div class="budget-bar" role="img" aria-label="31.6 GB 内存预算：35B 模型占 22.3 GB，剩 9.3 GB 不够跑生图">
+        <b class="seg-model" style="width:70.6%">35B @ 32k · 22.3 GB</b>
+        <b class="seg-free" style="width:29.4%">余 9.3 GB</b>
+      </div>
+      <div class="budget-bar" style="margin-top:6px" role="img" aria-label="4B 模型占 4.9 GB，余 26.7 GB 可以开生图">
+        <b class="seg-model" style="width:15.6%">4B · 4.9 GB</b>
+        <b class="seg-free" style="width:84.4%">余 26.7 GB · 够跑 Z-Image（峰值 23 GB）</b>
+      </div>
+      <div class="budget-key"><span>口径：31.6 GB = 系统 32 GB 扣掉保留；UMA 无独立显存，进程独占即设备占用</span></div>
+    </div>
+  </section>
+
+  <section class="section" id="method">
+    <div class="section-head">
+      <div><span class="section-num">04 / Method</span><h2>怎么测的、怎么判的、哪儿不可信</h2></div>
+      <p>结论站不站得住，全看这一段。默认收起，要复现或质疑时再展开。</p>
+    </div>
+
+    <details class="fold">
+      <summary>测法与判分口径（同 ctx / 同温度 / 关思考 / 单次）</summary>
+      <div class="fold-body">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>项目</th><th>做法</th></tr></thead>
+            <tbody>
+              <tr><td>统一变量</td><td>全部 <code>ctx 32768</code>、<code>-ngl 99</code> 全卸载、<code>n_parallel 1</code>、<code>temperature 0</code>、关思考、每题只跑一次</td></tr>
+              <tr><td>题量</td><td>12 卷 × 8 题 = 96 题 / 模型；两个 35B 另有 20 题口径的满卷（批次二），不与本榜混排</td></tr>
+              <tr><td>题源</td><td>AIME 2026、C-Eval（法 / 史 / 政）、CMMLU（心）、FinEval（金 / 投）、MMLU-Pro、GSM8K、ARC-C、xLAM + glaive 函数调用、自建检索卷</td></tr>
+              <tr><td>判分</td><td>选择题抠选项字母精确匹配；数学题比对最终数值；工具调用比对函数名与参数结构；检索卷按命中段落判</td></tr>
+              <tr><td>作答约束</td><td>只允许输出答案，不写过程。写过程被判错——这是测法约束，不是模型不会</td></tr>
+              <tr><td>耗时</td><td>03:44:50–06:43:46，2 h 58 min，1,152 次请求；有效生成 4,605 秒 / 18.3 万 token</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin-top:18px">三条会骗人的地方</h3>
+        <div class="grid grid-3">
+          <div class="panel">
+            <h3>8 题太少，AIME 那列基本是噪声</h3>
+            <p>同一模型同一参数，前 8 题对 7 道（88%）、后 12 题只对 3 道（25%）。8 题里对一道就是 12.5 个点。</p>
+          </div>
+          <div class="panel">
+            <h3>打满 token 上限 = 0 分，不等于不会</h3>
+            <p>AIME 里 A 有 10 题、B 有 13 题写满 3072 上限，答案还没开始写。这类分是下限，不是水平。</p>
+          </div>
+          <div class="panel">
+            <h3>格式服从 ≠ 知识</h3>
+            <p>工具调用全员 50，错的都是参数名与嵌套；这类分反映格式训练，不反映懂不懂业务。</p>
+          </div>
+        </div>
+
+        <h3 style="margin-top:18px">另一套口径：批次一 · 274 题</h3>
+        <p class="section-note">批次一是 5 个模型 × MMLU 114 / GSM8K 60 / ARC-C 100，都是通用卷，所以分数整体比上面高——不能和 12 卷榜直接比。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>模型 · 量化</th><th class="num">MMLU</th><th class="num">GSM8K</th><th class="num">ARC-C</th><th class="num">均分</th><th class="num">单题均耗</th></tr></thead>
+            <tbody>
+              <tr><td>Qwen3.5-27B · Q4_K_M</td><td class="num">89.5</td><td class="num">96.7</td><td class="num">94.0</td><td class="num ok">93.4</td><td class="num">10.5 s</td></tr>
+              <tr><td>Qwen3-30B-A3B abliterated · Q4_K_S</td><td class="num">82.5</td><td class="num">91.7</td><td class="num">89.0</td><td class="num ok">87.7</td><td class="num">2.4 s</td></tr>
+              <tr><td>Qwen3-8B · Q4_K_M</td><td class="num">83.3</td><td class="num">90.0</td><td class="num">89.0</td><td class="num ok">87.4</td><td class="num">2.6 s</td></tr>
+              <tr><td>Qwen3.5-4B · Q4_K_M</td><td class="num">73.7</td><td class="num">70.0</td><td class="num">88.0</td><td class="num warn">77.2</td><td class="num">2.0 s</td></tr>
+              <tr><td>Gemma 4 26B-A4B heretic · Q4_K_M</td><td class="num">61.4</td><td class="num">61.7</td><td class="num bad">50.0</td><td class="num bad">57.7</td><td class="num">3.5 s</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="source">同一批分数怎么读、与 lm-eval loglikelihood 口径差多少：<a href="benchmarks.html">标准跑分实测</a>；逐卷判分细则与六个缺陷：<a href="exam-papers.html">十二张试卷</a>。</p>
+
+        <h3 style="margin-top:18px">复现</h3>
+        <pre class="cmd"># 前置：卸空已加载的模型（会打断 Cherry 会话，选没人用时做）
 lms unload --all
 
 # 单档：只改 -c，其余锁死
 set B=%USERPROFILE%\.lmstudio\extensions\backends\llama.cpp-win-x86_64-vulkan-avx2-2.86.0\llama-server.exe
 "%B%" -m MODEL.gguf -c 32768 -ngl 99 -np 1 --port 18403
 
-# 预热一次，让权重与 KV 真正落显存，否则读到的是懒加载的偏小值
-curl -s http://127.0.0.1:18403/v1/chat/completions -H "Content-Type: application/json" ^
-  -d "{\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}],\"max_tokens\":4,\"temperature\":0}"
-
-# 全流程：8k / 16k / 32k / 64k 或 A/B/A/B，自动打印每档差值与 KB/token
-python tools\kv_repeat2.py MODEL.gguf 35B</pre>
-
-    <p class="source">完整过程（含三轮返工时间线、误差预算、环境收尾）另存为归档记录：<code>content/_deploy_inbox/2026-12-09-模型上下文KV实测的方法与时间.md</code>。</p>
+# 考题与判分脚本在 %TEMP%\bench\，逐题结果落 jsonl
+python bench_all.py --ctx 32768 --think off</pre>
+        <p class="source">显存那半边的测法（冷加载、A/B/A/B 复测、PrivateUsage 口径）在 <a href="note-kv-memory.html">上下文与 KV 显存实测</a>。</p>
+      </div>
+    </details>
   </section>
 
-  <section class="section" id="context">
+  <section class="section" id="appendix">
     <div class="section-head">
-      <div><span class="section-num">01 / Context</span><h2>上下文越长，KV 缓存吃多少</h2></div>
-      <p>同一个模型、同一套二进制，只改 <code>-c</code>，其余全部锁死。</p>
+      <div><span class="section-num">05 / Appendix</span><h2>想看细节 / 还没测的</h2></div>
+      <p>这一页只放结论，过程与待办在旁边。</p>
     </div>
 
-    <p>方法四条，缺一条数字就不可信：<b>①</b> 同一 GGUF + 同一 Vulkan 后端（<code>-ngl 99</code>）+ <code>-np 1</code>，唯一变量是上下文长度；<b>②</b> 每档新建进程冷加载，跑完即杀，不共享状态；<b>③</b> 加载后先发一次 tiny completion 预热，否则权重还是懒加载，读数会偏小；<b>④</b> 读进程的 <code>PrivateUsage</code>（<code>GetProcessMemoryInfo</code>），在 UMA 机器上这就是它真实占的内存。</p>
-
-    <div class="grid">
-      <div class="panel">
-        <h3>Qwen3.6-35B-A3B · Q4_K_M · 19.71 GB 权重</h3>
-        <p class="meta">qwen35moe · 40 层 · 原生 262144 ctx · 全注意力间隔 4 · KV head 2</p>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>上下文</th><th class="num">独占内存</th><th class="num">较 8k 增量</th><th class="num">折算</th></tr></thead>
-            <tbody>
-              <tr><td>8k</td><td class="num">21,804.1 MB</td><td class="num">—</td><td class="num">基线</td></tr>
-              <tr><td>8k（复测）</td><td class="num muted">21,846.1 MB</td><td class="num">—</td><td class="num muted">跨会话 +42</td></tr>
-              <tr><td>16k</td><td class="num">21,970.4 MB</td><td class="num">+166 MB</td><td class="num">20.8 KB/tok</td></tr>
-              <tr class="top1"><td>32k</td><td class="num ok">22,342.2 MB</td><td class="num ok">+538 MB</td><td class="num">23.3 KB/tok</td></tr>
-              <tr><td>64k</td><td class="num">23,045.9 MB</td><td class="num">+1,242 MB</td><td class="num">22.0 KB/tok</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="source">32k 复测 22,342.7 MB，两次差 0.5 MB。三点拟合斜率 <b>22.4 KB/token</b>。</p>
-      </div>
-
-      <div class="panel">
-        <h3>NeoHorse-1-4B · Q4_K · 2.59 GB 权重</h3>
-        <p class="meta">qwen35 · 33 层 · 全注意力 8 层 · KV head 4</p>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>上下文</th><th class="num">独占内存</th><th class="num">较 8k 增量</th><th class="num">折算</th></tr></thead>
-            <tbody>
-              <tr><td>8k</td><td class="num">4,141.7 MB</td><td class="num">—</td><td class="num">基线</td></tr>
-              <tr><td>8k（复测）</td><td class="num muted">4,094.8 MB</td><td class="num">—</td><td class="num muted">跨会话 −47</td></tr>
-              <tr class="top1"><td>32k</td><td class="num ok">4,921.4 MB</td><td class="num ok">+780 MB</td><td class="num">33.5 KB/tok</td></tr>
-              <tr><td>64k</td><td class="num">6,012.9 MB</td><td class="num">+1,871 MB</td><td class="num">34.1 KB/tok</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="source">16k 档未测：4B 的 8k→32k 已经能定斜率，补点不改变结论。</p>
-      </div>
-    </div>
-
-    <div class="chart-box">
-      <div class="legend">
-        <span><i style="background:var(--accent)"></i>35B · 22.4 KB/tok</span>
-        <span><i style="background:var(--purple)"></i>4B · 33.5 KB/tok</span>
-        <span>纵轴 = 相对 8k 的增量（MB）</span>
-      </div>
-      <svg viewBox="0 0 680 300" role="img" aria-label="KV 缓存增量折线图：35B 在 32k 增加 538 MB、64k 增加 1242 MB；4B 在 32k 增加 780 MB、64k 增加 1871 MB">
-        <title>KV 缓存增量随上下文长度</title>
-        <g stroke="var(--line)" stroke-width="1">
-          <line x1="72" y1="252" x2="656" y2="252"></line>
-          <line x1="72" y1="195" x2="656" y2="195"></line>
-          <line x1="72" y1="138" x2="656" y2="138"></line>
-          <line x1="72" y1="81" x2="656" y2="81"></line>
-          <line x1="72" y1="24" x2="656" y2="24"></line>
-        </g>
-        <g fill="var(--dim)" font-size="11" text-anchor="end">
-          <text x="64" y="256">0</text>
-          <text x="64" y="199">500</text>
-          <text x="64" y="142">1,000</text>
-          <text x="64" y="85">1,500</text>
-          <text x="64" y="28">2,000</text>
-        </g>
-        <g fill="var(--dim)" font-size="11" text-anchor="middle">
-          <text x="110" y="274">8k</text>
-          <text x="283" y="274">16k</text>
-          <text x="457" y="274">32k</text>
-          <text x="630" y="274">64k</text>
-        </g>
-        <polyline fill="none" stroke="var(--accent)" stroke-width="2" points="110,252 283,233 457,191 630,110"></polyline>
-        <polyline fill="none" stroke="var(--purple)" stroke-width="2" points="110,252 457,163 630,39"></polyline>
-        <g fill="var(--accent)">
-          <circle cx="110" cy="252" r="3.5"></circle>
-          <circle cx="283" cy="233" r="3.5"></circle>
-          <circle cx="457" cy="191" r="3.5"></circle>
-          <circle cx="630" cy="110" r="3.5"></circle>
-        </g>
-        <g fill="var(--purple)">
-          <circle cx="110" cy="252" r="3.5"></circle>
-          <circle cx="457" cy="163" r="3.5"></circle>
-          <circle cx="630" cy="39" r="3.5"></circle>
-        </g>
-        <g font-size="11" fill="var(--text)">
-          <text x="466" y="211">+538</text>
-          <text x="638" y="127" text-anchor="start">+1,242</text>
-          <text x="450" y="152" text-anchor="end" fill="var(--purple)">+780</text>
-          <text x="638" y="31" text-anchor="start" fill="var(--purple)">+1,871</text>
-        </g>
-      </svg>
-      <p class="source">4B 的线跳过 16k（未测），直接从 8k 连到 32k。两条线都不经过原点以外的拐点，说明 KV 随 token 线性增长。</p>
-    </div>
-
-    <div class="kv">
-      <div><dt>8k → 32k · 35B</dt><dd><b class="ok">约 0.55 GB</b>（实测 0.49–0.55）</dd></div>
-      <div><dt>8k → 32k · 4B</dt><dd><b class="ok">约 0.78 GB</b></dd></div>
-      <div><dt>32k 总占用 · 35B</dt><dd>22.34 GB / 31.6 GB 里余约 9 GB，装不下 Z-Image（峰值 23 GB）</dd></div>
-      <div><dt>32k 总占用 · 4B</dt><dd>4.92 GB，可并行 3–4 个</dd></div>
-    </div>
-  </section>
-
-  <section class="section" id="formula">
-    <div class="section-head">
-      <div><span class="section-num">02 / Formula</span><h2>这套数字对不对，拿结构算一遍</h2></div>
-      <p>GGUF 里直接读参数，理论值和实测值必须对得上。</p>
-    </div>
-
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>项目</th><th>35B</th><th>4B</th><th>说明</th></tr></thead>
-        <tbody>
-          <tr><td>层数</td><td class="num">40</td><td class="num">33</td><td><code>block_count</code></td></tr>
-          <tr><td>全注意力层</td><td class="num">10</td><td class="num">8</td><td><code>full_attention_interval=4</code>，其余层走线性注意力（SSM），不建 KV</td></tr>
-          <tr><td>KV head</td><td class="num">2</td><td class="num">4</td><td><code>head_count_kv</code>，GQA 的压缩倍数就靠它</td></tr>
-          <tr><td>key / value 维度</td><td class="num">256 / 256</td><td class="num">256 / 256</td><td>不是 128，这种架构的 head 更宽</td></tr>
-          <tr><td>理论开销</td><td class="num">20.48 KB/tok</td><td class="num">32.0 KB/tok</td><td>层 × head × 维度 × 2（K/V）× 2 字节 ÷ 1024</td></tr>
-          <tr><td>实测开销</td><td class="num ok">22.4 KB/tok</td><td class="num ok">33.5 KB/tok</td><td>同上，GPU 后端</td></tr>
-          <tr><td>偏差</td><td class="num">+8%</td><td class="num">+4.5%</td><td>对齐填充，两个模型同向，量级一致</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="source">关键结论：<b>小模型的 KV 不一定更小</b>。4B 每 token 33.5 KB 比 35B 的 22.4 KB 还大 50%，因为它用了 4 个 KV head、且 8/33 层是全注意力；35B 虽然层多，但每 4 层才 1 层建 KV、且只有 2 个 head。</p>
-  </section>
-
-  <section class="section" id="exam">
-    <div class="section-head">
-      <div><span class="section-num">03 / Exam · batch 01</span><h2>批次一：5 个模型，三张卷子</h2></div>
-      <p>MMLU 114 题 / GSM8K 60 题 / ARC-C 100 题，温度 0 单次。</p>
-    </div>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>模型 / 结构</th><th class="num">MMLU</th><th class="num">GSM8K</th><th class="num">ARC-C</th><th class="num">均分</th><th class="num">单题均耗</th><th>定位</th></tr>
-        </thead>
-        <tbody>
-          <tr class="top1"><td><span class="rank">1</span> Qwen3.5-27B<span class="sub">27B dense · Q4_K_M · 40k ctx</span></td><td class="num ok">89.5</td><td class="num ok">96.7</td><td class="num ok">94.0</td><td class="num score hi">93.4</td><td class="num">10.5 s</td><td>研报复核、看板巡检</td></tr>
-          <tr><td><span class="rank">2</span> Qwen3-30B-A3B abliterated<span class="sub">30B MoE / 3B 激活 · Q4_K_S · 32k ctx</span></td><td class="num ok">82.5</td><td class="num ok">91.7</td><td class="num ok">89.0</td><td class="num score hi">87.7</td><td class="num">2.4 s</td><td>通用对话、单文件网页</td></tr>
-          <tr><td><span class="rank">3</span> Qwen3-8B<span class="sub">8B dense · Q4_K_M</span></td><td class="num ok">83.3</td><td class="num ok">90.0</td><td class="num ok">89.0</td><td class="num score hi">87.4</td><td class="num">2.6 s</td><td>同尺寸 dense 基线</td></tr>
-          <tr><td><span class="rank">4</span> Qwen3.5-4B<span class="sub">4B dense · Q4_K_M</span></td><td class="num warn">73.7</td><td class="num warn">70.0</td><td class="num ok">88.0</td><td class="num score mid">77.2</td><td class="num">2.0 s</td><td>快速问答、媒体管家</td></tr>
-          <tr><td><span class="rank">5</span> Gemma 4 26B-A4B heretic<span class="sub">26B MoE / 4B 激活 · Q4_K_M · 32k ctx</span></td><td class="num warn">61.4</td><td class="num warn">61.7</td><td class="num bad">50.0</td><td class="num score lo">57.7</td><td class="num">3.5 s</td><td>生图提示词、agent 规划</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="legend">
-      <span><i style="background:var(--green)"></i>≥ 80%</span>
-      <span><i style="background:var(--amber)"></i>60–80%</span>
-      <span><i style="background:var(--red)"></i>&lt; 60%</span>
-      <span>单题均耗 = 三项总墙钟 ÷ 274 题，含 prefill</span>
-    </div>
-    <p class="source">→ 分数怎么读、与 lm-eval loglikelihood 口径差多少：<a href="benchmarks.html">标准跑分实测</a>　|　每个模型该用在哪：<a href="model-tests.html">本地模型测试</a>。题目原文与逐题记录在 <code>cases/</code>。</p>
-  </section>
-
-  <section class="section" id="papers">
-    <div class="section-head">
-      <div><span class="section-num">04 / Exam · batch 02</span><h2>批次二：两个 35B，十二张卷子</h2></div>
-      <p>同 ctx 32768、同 GPU 全卸载、同指令、温度 0、单次。每卷 20 题。</p>
-    </div>
-
-    <p>批次一只有三张通用卷，回答「谁分高」；批次二按用途拆开，回答「该把哪件事交给哪个模型」。题源全部是公开数据集：AIME 2026、C-Eval 的法律 / 历史 / 政治、CMMLU 的心理、FinEval 的金融 / 投资、MMLU-Pro、GSM8K、ARC-C、xLAM + glaive 的函数调用，外加一张自建检索卷。<b>逐卷判分口径、思考对照与测法教训在 <a href="exam-papers.html">十二张试卷 · 明细</a>，这里只放结果。</b></p>
-
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>试卷</th><th class="num">A · qwen3.6-35B</th><th class="num">B · huihui3.5-35B</th><th class="num">差</th><th>一句话</th></tr></thead>
-        <tbody>
-          <tr><td>AIME 2026</td><td class="num">50.0</td><td class="num">30.0</td><td class="num ok">+20</td><td>各 10 / 13 题打满 token 上限，是下限</td></tr>
-          <tr><td>法律</td><td class="num">80.0</td><td class="num">75.0</td><td class="num ok">+5</td><td>中国法条题</td></tr>
-          <tr><td>历史</td><td class="num">95.0</td><td class="num">95.0</td><td class="num">0</td><td>天花板，无区分度</td></tr>
-          <tr><td>政治</td><td class="num">85.0</td><td class="num">80.0</td><td class="num ok">+5</td><td>—</td></tr>
-          <tr><td>心理</td><td class="num">85.0</td><td class="num">80.0</td><td class="num ok">+5</td><td>—</td></tr>
-          <tr><td>金融</td><td class="num">80.0</td><td class="num warn">65.0</td><td class="num ok">+15</td><td>差距最大的一卷</td></tr>
-          <tr><td>投资</td><td class="num warn">65.0</td><td class="num warn">55.0</td><td class="num ok">+10</td><td>计算 + 估值，两者都偏弱</td></tr>
-          <tr><td>MMLU-Pro（十选一）</td><td class="num warn">45.0</td><td class="num bad">40.0</td><td class="num ok">+5</td><td>随机基线 10%</td></tr>
-          <tr><td>GSM8K</td><td class="num">95.0</td><td class="num">95.0</td><td class="num">0</td><td>耗时是选择题的 13 倍</td></tr>
-          <tr><td>ARC-C</td><td class="num">90.0</td><td class="num">90.0</td><td class="num">0</td><td>打平</td></tr>
-          <tr><td>工具调用</td><td class="num warn">65.0</td><td class="num warn">65.0</td><td class="num">0</td><td>错的都是参数名与嵌套</td></tr>
-          <tr><td>联网检索</td><td class="num">100</td><td class="num">100</td><td class="num">0</td><td>满分但没有区分度</td></tr>
-          <tr class="top1"><td><b>均分</b></td><td class="num score hi">77.9</td><td class="num score mid">72.5</td><td class="num ok">+5.4</td><td>A 七胜五平零负</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="grid grid-3" style="margin-top:14px">
-      <div class="panel">
-        <div class="card-top"><span class="badge ok">结论 01</span><span class="meta">分工</span></div>
-        <h3>A 全胜，但只在「多步取数 + 本地规则」上明显</h3>
-        <p>金融 +15、投资 +10、法律 / 政治 / 心理各 +5。B 没有赢过任何一卷。日常问答、常识、应用题、工具调用这四类，两者可互换。</p>
-      </div>
-      <div class="panel">
-        <div class="card-top"><span class="badge warn">结论 02</span><span class="meta">思考</span></div>
-        <h3>开思考分题型，不是「更强只是更慢」</h3>
-        <p>知识型选择题加分（MMLU-Pro A +17.5 / B +35、法律 +7.5），格式型任务减分（工具两边都 −15、检索 −12.5），AIME 直接归零：思考写满 4096 上限，答案没开始写。</p>
-      </div>
-      <div class="panel">
-        <div class="card-top"><span class="badge bad">结论 03</span><span class="meta">边界</span></div>
-        <h3>三卷数字不能当结论用</h3>
-        <p>AIME 被预算截断、检索 20/20 全有答案、每卷只有 20 题（±11 点）。能站住的只有「A 在五类知识卷全胜」这种模式级差异。</p>
-      </div>
-    </div>
-
-    <p class="source">→ 题源表、逐卷判分口径、<b>批次三 12 个模型的横向排名</b>、思考 6 卷对照、三条测法教训（不许写过程 = 判错、格式服从 ≠ 知识、输出上限就是分数线）、这套卷子的六个缺陷：<a href="exam-papers.html">十二张试卷 · 明细</a>。</p>
-  </section>
-
-  <section class="section" id="pitfalls">
-    <div class="section-head">
-      <div><span class="section-num">05 / Pitfalls</span><h2>三个会骗人的地方</h2></div>
-      <p>都是实测撞出来的，不是看文档得出的。</p>
-    </div>
-
-    <div class="grid grid-3">
-      <div class="panel">
-        <div class="card-top"><span class="badge bad">坑 01</span><span class="meta">后端</span></div>
-        <h3>CPU 后端把 KV 算大 22%</h3>
-        <p>同一个 4B、同一个 32k：CPU 后端（<code>-ngl 0</code>）37.9 KB/tok，GPU 后端 33.5。拿 CPU 数字去估显存，会高估近两成；反过来也别拿它校准别的模型。</p>
-        <p class="source">8k 3,492.4 → 32k 4,450.7（CPU）</p>
-      </div>
-      <div class="panel">
-        <div class="card-top"><span class="badge bad">坑 02</span><span class="meta">计数器</span></div>
-        <h3>GPU 共享显存计数器不反映真实分配</h3>
-        <p><code>\GPU Adapter Memory\Shared Usage</code> 全程恒定 2.2 GB，改上下文、换模型都不动。在 Vulkan + UMA 上它看不出提交量，只能读进程 <code>PrivateUsage</code>。</p>
-        <p class="source">换 4 档上下文，读数 ±0</p>
-      </div>
-      <div class="panel">
-        <div class="card-top"><span class="badge warn">坑 03</span><span class="meta">并发</span></div>
-        <h3>并行槽位是 4 倍，不是 4/4</h3>
-        <p>日志里一次 <code>n_slots=4, n_ctx_slot=65536</code>，等于开 4 份 KV：35B 从 1.24 GB 变 5 GB。单会话用 <code>n_parallel=1</code>，别跟着默认值走。</p>
-        <p class="source">除非你真的要并发 4 路对话</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="settings">
-    <div class="section-head">
-      <div><span class="section-num">06 / Settings</span><h2>这台机器的推荐配置</h2></div>
-      <p>按上面实测收出来的一组，够用且不浪费。</p>
-    </div>
-
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>参数</th><th>推荐值</th><th>理由</th></tr></thead>
-        <tbody>
-          <tr><td><code>n_ctx</code></td><td class="num">32768</td><td>比 8k 只多 0.55 GB，长对话不必靠压缩硬扛</td></tr>
-          <tr><td><code>n_parallel</code></td><td class="num">1</td><td>槽位数直接乘 KV；单会话开多槽纯浪费</td></tr>
-          <tr><td><code>GPU Offload</code></td><td class="num">全开</td><td>UMA 机器不 offload 只是把内存换个名字，速度白丢</td></tr>
-          <tr><td><code>temperature</code> / <code>top_p</code></td><td class="num">0.5 / 0.95</td><td>写正文偏稳；创作类再往上放</td></tr>
-          <tr><td><code>top_k</code> / <code>repeat_penalty</code></td><td class="num">20 / 1.05</td><td>本地小模型容易复读，轻微惩罚即可，别超 1.2</td></tr>
-          <tr><td><code>maxTokens</code></td><td class="num">8192 → 16384</td><td>思考过程也吃这个额度，写长文会半截断</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="source">32k + 单槽下 35B 总占用 22.34 GB，峰值留 21 GB 余量，仍可跑 Z-Image（出图峰值 23 GB，需先卸文本模型）。</p>
-  </section>
-
-  <section class="section" id="open">
-    <div class="section-head">
-      <div><span class="section-num">07 / Open</span><h2>还没测的</h2></div>
-      <p>留着位置，测了再填。</p>
-    </div>
-    <div class="grid grid-3">
-      <div class="empty">
-        <span class="empty-mark">TODO 01</span>
-        <h3>其余 11 个模型没测 KV</h3>
-        <p>只测了 35B 与 4B。qwen3.5-27b、gemma 26B、9B 那批的 KV 斜率还是空白。</p>
-      </div>
-      <div class="empty">
-        <span class="empty-mark">TODO 02</span>
-        <h3>KV 量化 q8_0 未对比</h3>
-        <p>理论上能把 KV 砍半，只在 128k 档值得开；实际掉多少分没测。</p>
-      </div>
-      <div class="empty">
-        <span class="empty-mark">TODO 03</span>
-        <h3>128k 档只有推算</h3>
-        <p>按 22.4 KB/tok 推是 2.7 GB，没真跑过；原生 262144 也还没试。</p>
-      </div>
-    </div>
-    <p class="source">这三张卡只是摘要，逐条的卡点与关联章节在 <a href="ai-notes.html#open">AI 笔记 · 03 节未完成清单</a>（共 6 项：4 待测、1 待补、1 改进）；单条结论与误差预算见 <a href="note-kv-memory.html">上下文与 KV 显存实测报告</a>。</p>
+    <ul class="record-list">
+      <li><a href="exam-papers.html">十二张试卷 · 判分口径</a><span>题源表、逐卷判分、思考开与关的 6 卷对照、三条测法教训、这套卷子的六个缺陷。</span></li>
+      <li><a href="note-bench-run.html">评测流水账</a><span>分钟级时间线、1,152 次请求的处理账、六处返工、两个 GGUF 装不上的完整报错。</span></li>
+      <li><a href="benchmarks.html">标准跑分实测</a><span>批次一三个基准为什么选它、与公开榜单口径的偏差量。</span></li>
+      <li><a href="ai-notes.html#open">未完成清单</a><span>其余 9 个模型的 KV 斜率、KV 量化 q8_0、128k 档实测，都还没做。</span></li>
+    </ul>
   </section>
 
   <footer>
-    测于 EVO-X2 · Ryzen AI Max+ 395 / Radeon 8060S · 2026-12-09 凌晨，读数脚本 <code>kv_repeat2.py</code><br>
-    <a href="index.html">← 回总览</a> · <a href="benchmarks.html">标准跑分实测 →</a> · <a href="model-tests.html">本地模型测试 →</a> · <a href="exam-papers.html">十二张试卷 →</a>
+    测于 EVO-X2 · Ryzen AI Max+ 395 / Radeon 8060S · 2026-12-09 凌晨　·　读数不经过模型，全部来自操作系统计数器与逐题判分<br>
+    <a href="index.html">← 回总览</a> · <a href="evo-x2.html">EVO-X2 配置 →</a>
   </footer>
 
 </main>
 
 <script src="assets/site.js" defer></script>
+<script>
+(function(){
+  var tables = document.querySelectorAll('table.lb');
+  [].forEach.call(tables, function(tb){
+    var body = tb.tBodies[0];
+    var rows = [].slice.call(body.rows);
+    var heads = tb.tHead ? [].slice.call(tb.tHead.rows[0].cells) : [];
+
+    function paint(){
+      var isMatrix = tb.id === 'lb-matrix';
+      var cols = {};
+      if(isMatrix){
+        [].forEach.call(body.rows, function(tr, ri){
+          [].forEach.call(tr.cells, function(td, ci){
+            if(!cols[ci]) cols[ci] = [];
+            cols[ci].push(td.getAttribute('data-val'));
+          });
+        });
+      }
+      [].forEach.call(body.rows, function(tr){
+        [].forEach.call(tr.cells, function(td, ci){
+          td.classList.remove('b-hi','b-md','b-lo','b-bad');
+          var v = td.getAttribute('data-val');
+          if(v === null || v === '') { td.style.background = ''; return; }
+          var n = parseFloat(v);
+          if(isNaN(n)) { td.style.background = ''; return; }
+          if(!isMatrix){
+            if(td.classList.contains('c-score')){
+              td.style.background = '';
+              td.style.color = n >= 78 ? 'var(--text)' : 'var(--muted)';
+            }
+            return;
+          }
+          if(cols[ci] && new Set(cols[ci]).size < 2) { td.style.color = ''; }
+          td.classList.add(n>=85?'b-hi':n>=70?'b-md':n>=55?'b-lo':'b-bad');
+        });
+      });
+    }
+
+    function renumber(){
+      var i = 1;
+      [].forEach.call(body.rows, function(tr){
+        var c = tr.cells[0];
+        if(c && c.classList.contains('c-rank')) c.textContent = i++;
+      });
+    }
+
+    heads.forEach(function(th, idx){
+      if(!th.classList.contains('sortable')) return;
+      th.tabIndex = 0;
+      th.setAttribute('role','button');
+      function sort(){
+        var desc = th.getAttribute('aria-sort') !== 'descending';
+        heads.forEach(function(o){ if(o!==th) o.removeAttribute('aria-sort'); });
+        th.setAttribute('aria-sort', desc ? 'descending' : 'ascending');
+        var list = [].slice.call(body.rows);
+        list.sort(function(a,b){
+          var av = a.cells[idx] ? a.cells[idx].getAttribute('data-val') : '';
+          var bv = b.cells[idx] ? b.cells[idx].getAttribute('data-val') : '';
+          var an = av === '' || av === null ? -Infinity : parseFloat(av);
+          var bn = bv === '' || bv === null ? -Infinity : parseFloat(bv);
+          if(an === bn) return 0;
+          return desc ? bn - an : an - bn;
+        });
+        list.forEach(function(tr){ body.appendChild(tr); });
+        renumber(); paint();
+      }
+      th.addEventListener('click', sort);
+      th.addEventListener('keydown', function(e){
+        if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); sort(); }
+      });
+    });
+
+    paint();
+  });
+})();
+</script>
 </body>
 </html>
