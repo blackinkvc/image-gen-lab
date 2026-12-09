@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI 工具笔记 · image-gen-lab</title>
-<meta name="description" content="按日期与项目记录 AI 工具使用笔记：遇到什么、怎么解决。由 Demonotes 写入 md 后自动生成。">
+<title>AI 笔记 · 本地优先，公开站只作镜像</title>
+<meta name="description" content="AI 笔记本地优先：新笔记一律先落 D:\AI笔记\，这个公开站上的 AI 笔记只作定期镜像。">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0f1115" id="meta-theme-color">
@@ -31,7 +31,6 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <a href="agent-arch.html">agent 架构</a>
       <a href="model-test.html">模型测试</a>
       <a href="ai-notes.html" aria-current="page">AI 笔记</a>
-      <a href="write-note.html">写笔记</a>
     </nav>
 
     <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
@@ -43,413 +42,84 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
 <main class="wrap page" id="main" tabindex="-1">
 
-  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><span>AI 工具笔记</span></p>
-  <p class="kicker">AI tool notes / 持续记录</p>
-  <h1>AI 工具笔记 <span class="badge accent">自动生成 · ai-notes.html</span></h1>
-  <p class="lede">像写日记一样记 AI 工具：哪天、在哪个项目上、遇到了什么、怎么解决的。每写一条就落一个 md，页面自动重排。</p>
-
-  <div class="toolbar" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 4px">
-    <a class="btn primary" href="write-note.html">＋ 写一条笔记</a>
-    <a class="btn" href="#notes">看全部笔记 · 4 条</a>
-    <a class="btn" href="#open">未完成 · <span id="open-count-inline">11</span> 项</a>
-    <a class="btn" href="#local">浏览器草稿 · <span id="local-count-inline">0</span> 条</a>
-  </div>
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><span>AI 笔记</span></p>
+  <p class="kicker">Moved / 本地优先 · 公开站作镜像</p>
+  <h1>AI 笔记 <span class="badge accent">本地优先</span> <span class="badge neutral">公开站只作镜像</span></h1>
+  <p class="lede">这个子页连同「写笔记」一起搬到了移动硬盘上的 <code>AI笔记</code> 站。理由很简单：笔记是私人的、常改的，不该跟着这个站一起发布。
+  <b>从 2026-12-09 起定了方向</b>：笔记一律<b>先落本地</b>，公开站上的 AI 笔记只作<b>定期镜像</b>。</p>
 
   <div class="marker">
-    <b>这一页怎么来的</b>　02 的列表行与 03 的未完成项都由 <code>content/_ai_notes/*.md</code> 登记：把一篇 md 丢进投料区、跑一次
-    <code>tools/notes_sync.py</code>，行就有了。分类只看 md 的 <code>project</code> 与 <code>tags</code>，<b>不用读正文</b>；
-    尾巴只看正文里带「还没 / 未完成 / 待办」那一节的三列表格。手写过的行与尾巴不会被重跑覆盖（<code>.synced.json</code> 记着哪条是手写的）。
-    另外站内有个 <a href="write-note.html">写笔记</a> 页：在浏览器里先把草稿写下来、导出 md，再放回 <code>content/_ai_notes/</code>。
+    <b>现在在哪</b>　<code>D:\AI笔记\</code>　三个页面：<code>index.html</code>（主页）、
+    <code>ai-notes.html</code>（AI 笔记）、<code>write-note.html</code>（记笔记）。
+    把 md 拖进 <code>D:\AI笔记\AI笔记-投料区\</code>，Demonotes 每 30 分钟巡检一次就收进去。
+    这条链路不经过这个仓库，所以这里的 <code>content/_ai_notes/</code> 已经空了。
+    以后只按 03 节的约定单向镜像回来。
   </div>
 
-  <section class="section" id="overview">
+  <section class="section" id="why">
     <div class="section-head">
-      <div><span class="section-num">01 / Overview</span><h2>总览</h2></div>
-      <p>先看规模，再按日期往下翻。</p>
+      <div><span class="section-num">01 / Why</span><h2>为什么搬</h2></div>
+      <p>三件事凑到一起，留在站里就不合适了。</p>
     </div>
-  <div class="stats">
-    <div class="stat"><dt>笔记条数</dt><dd id="n-total">4</dd></div>
-    <div class="stat"><dt>涉及项目</dt><dd id="n-projects">1</dd></div>
-    <div class="stat"><dt>未完成项</dt><dd><span id="n-open">11</span><small>待测 / 待补 / 改进</small></dd></div>
-    <div class="stat"><dt>最近一条</dt><dd id="n-latest">2026.12.09</dd></div>
-  </div>
-
-  <p class="source">页面上有两处「没做完」的记号：<b>02 节表格</b>里那条琥珀色竖线的行、以及状态列的「未完成 N」徽标，表示这条笔记还留着尾巴；尾巴逐条拆在 <a href="#open">03 节未完成清单</a>。<b>关掉一项</b>就去 03 节给那行加 <code>is-done</code>——02 节的竖线、徽标数字和「未完成」筛选会自己跟着变。</p>
-
+    <div class="grid">
+      <div class="card">
+        <div class="card-top"><span class="badge accent">1</span><h3>会发布到网上</h3></div>
+        <p>这个站是 GitHub Pages，推上去就是公开的。AI 笔记里全是本机路径、模型名、跑分和踩坑记录，没必要公开。</p>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="badge accent">2</span><h3>写得比部署勤</h3></div>
+        <p>部署记录一周一两条，笔记一天好几条。混在一个仓库里，git 历史全被笔记的琐碎提交淹掉。</p>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="badge accent">3</span><h3>要能随手拖</h3></div>
+        <p>新站的核心是「拖一个 md 进去就行」。移动硬盘上的目录做投料区，比往仓库里塞文件顺手得多。</p>
+      </div>
+    </div>
   </section>
 
-    <section class="section" id="notes">
+  <section class="section" id="where">
     <div class="section-head">
-      <div><span class="section-num">02 / Notes</span><h2>全部笔记 <span class="badge neutral">4 条</span></h2></div>
-      <p>一行一条，正文在三级页面里看。</p>
+      <div><span class="section-num">02 / Where</span><h2>旧的去哪了</h2></div>
+      <p>一个字都没丢。</p>
     </div>
+    <p class="source">原有的 4 条笔记（含 <code>note-kv-memory</code> / <code>note-agent-terms</code> / <code>note-bench-run</code> 三张手写详情页）全部搬到新站的 <code>content/_ai_notes/</code>，03 节的 12 行未完成清单也一并过去并重排编号。这里删掉的只是「在公开站点上渲染」这件事——md 的历史仍然留在这个仓库的 git 里，<code>git log -- content/_ai_notes</code> 能翻到。</p>
+  </section>
 
-    <div class="filters" data-filter-bar data-filter-target="tbl-notes" role="group" aria-label="按项目、标签与完成状态筛选笔记">
-      <button type="button" data-filter="all" aria-pressed="true">全部 <span data-n="all">3</span></button>
-      <button type="button" data-filter="todo" aria-pressed="false">未完成 <span data-n="todo">1</span></button>
-      <button type="button" data-filter="EVO-X2" aria-pressed="false">EVO-X2 <span data-n="EVO-X2">2</span></button>
-      <button type="button" data-filter="报告" aria-pressed="false">报告 <span data-n="报告">4</span></button>
-      <button type="button" data-filter="智能体" aria-pressed="false">智能体 <span data-n="智能体">1</span></button>
-      <button type="button" data-filter="模型测试" aria-pressed="false">模型测试 <span data-n="模型测试">2</span></button>
-      <button type="button" data-filter="harness" aria-pressed="false">harness <span data-n="harness">1</span></button>
-      <button type="button" data-filter="显存" aria-pressed="false">显存 <span data-n="显存">1</span></button>
-      <button type="button" data-filter="KV缓存" aria-pressed="false">KV缓存 <span data-n="KV缓存">1</span></button>
-      <button type="button" data-filter="术语" aria-pressed="false">术语 <span data-n="术语">1</span></button>
-      <span class="count" data-live aria-live="polite">当前显示 3 条</span>
-    </div>
-
-    <div class="search-row">
-      <input class="input" type="search" id="note-q" placeholder="搜标题、项目或标签…" aria-label="搜索笔记">
-      <span class="count" id="q-live" aria-live="polite"></span>
+  <section class="section" id="sync">
+    <div class="section-head">
+      <div><span class="section-num">03 / Sync</span><h2>本地优先，这里只作镜像</h2></div>
+      <p>2026-12-09 定下的规矩。写得比代码多，所以先把方向定死，免得两边各写一份。</p>
     </div>
 
     <div class="table-wrap">
-      <table id="tbl-notes" data-filter-table>
-        <thead><tr><th>日期</th><th>项目</th><th>标题</th><th>状态</th><th>标签</th><th class="num">篇幅</th><th>详情</th></tr></thead>
+      <table>
+        <thead><tr><th class="num">#</th><th>约定</th><th>具体</th></tr></thead>
         <tbody>
-          <tr class="row-open" data-status="EVO-X2 报告 智能体 Cherry 体检 todo">
-            <td class="num">2026.12.09</td>
-            <td>EVO-X2</td>
-            <td><a href="agent-check.html">智能体体检报告：十个里只有两个真能干活<span class="sub">指令 / MCP / 模型文件 / 历史成功率逐个体检；短 id 不含量化档，七个 GGUF 共 79 GB，一个起不来、一个撞 8192 上下文；含删前备份与回滚路径</span></a></td>
-            <td><a class="badge warn" href="#open" aria-label="这条笔记还有 3 项没做完，跳到未完成清单">未完成 3</a></td>
-            <td><div class="tags"><span class="tag">智能体</span><span class="tag">Cherry</span><span class="tag">体检</span></div></td>
-            <td class="num">8 节<br><small>4 张表</small></td>
-            <td><a href="agent-check.html">→</a></td>
-          </tr>
-          <tr class="row-open" data-status="EVO-X2 报告 模型测试 harness token账 todo">
-            <td class="num">2026.12.09</td>
-            <td>EVO-X2</td>
-            <td><a href="note-bench-run.html">本地模型评测流水账：谁测的、怎么操控本机、烧了多少<span class="sub">1,728 次本地推理、309 次 agent 调用、4,561 万处理 token；分钟级时间线、harness/模型/专家分工、双账本、两个坏 GGUF 与六处返工</span></a></td>
-            <td><a class="badge warn" href="#open" aria-label="这条笔记还有 3 项没做完，跳到未完成清单">未完成 3</a></td>
-            <td><div class="tags"><span class="tag">模型测试</span><span class="tag">harness</span><span class="tag">token账</span></div></td>
-            <td class="num">10 节<br><small>7 张表</small></td>
-            <td><a href="note-bench-run.html">→</a></td>
-          </tr>
-          <tr data-src="2026-12-09-agent-架构口径校正记录.md" data-status="EVO-X2 术语 口径校正 agent架构 harness 结构整理">
-            <td class="num">2026.12.09</td>
-            <td>EVO-X2</td>
-            <td><a href="note-agent-terms.html">agent 架构的口径校正：四处混层、四条伪动作，以及一次结构合并<span class="sub">引擎/宿主/客户端被判成一列；四入口是叠加的四层；专家不改智力；模型侧与 agent 侧合并成一页</span></a></td>
-            <td><span class="badge ok">已完成</span></td>
-            <td><div class="tags"><span class="tag">术语</span><span class="tag">口径校正</span><span class="tag">agent架构</span><span class="tag">harness</span><span class="tag">结构整理</span></div></td>
-            <td class="num">7 节<br><small>4 张表</small></td>
-            <td><a href="note-agent-terms.html">→</a></td>
-          </tr>
-          <tr class="row-open" data-src="2026-12-09-evo-x2-模型上下文与KV显存实测报告.md" data-status="EVO-X2 模型测试 KV缓存 显存 实测方法 llama.cpp DeepSeek-V4.1-Flash todo">
-            <td class="num">2026.12.09</td>
-            <td>EVO-X2</td>
-            <td><a href="note-kv-memory.html">模型上下文与 KV 显存实测报告：8k→32k 到底多占多少（35B / 4B）<span class="sub">35B 只多 0.5 GB、4B 反而 0.78 GB；含分钟级时间线、harness 与 token 账、18% 偏差复盘与复现命令</span></a></td>
-            <td><a class="badge warn" href="#open" aria-label="这条笔记还有 6 项没做完，跳到未完成清单">未完成 6</a></td>
-            <td><div class="tags"><span class="tag">模型测试</span><span class="tag">KV缓存</span><span class="tag">显存</span><span class="tag">实测方法</span><span class="tag">llama.cpp</span><span class="tag">DeepSeek-V4.1-Flash</span></div></td>
-            <td class="num">9 节<br><small>6 张表</small></td>
-            <td><a href="note-kv-memory.html">→</a></td>
-          </tr>
+          <tr><td class="num">1</td><td>唯一真相源在本地</td><td>所有 AI 笔记<b>先落 <code>D:\AI笔记\</code></b>（投料区 → Demonotes 归档）。不先在公开站写，也不在这里改。</td></tr>
+          <tr><td class="num">2</td><td>同步是单向的</td><td><b>本地 → 公开站</b>，只推不拉。公开站上直接改的东西会被下一次同步覆盖，所以别在这边改内容。</td></tr>
+          <tr><td class="num">3</td><td>同步是定期的</td><td>按固定周期把本地已归档的笔记镜像过来，不是实时。<b>具体怎么定时（脚本、任务计划还是提交时触发）以后再做</b>，位置留在本节。</td></tr>
+          <tr><td class="num">4</td><td>镜像什么</td><td>笔记页 + 索引（笔记条数、未完成清单、最近更新）。<b>私人明细照旧不进公开站</b>——需要分版本时，本地出全文，这里放公开摘要版。</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="source">这一列是 <code>content/_ai_notes/*.md</code> 的登记表：一行一条 md，正文在各自的详情页。<b>分类只读 front-matter</b>——<code>project</code> 与 <code>tags</code> 直接变成项目列、标签列与筛选项，脚本不解析正文去猜主题。<b>未完成 N</b> 是数 03 节指向这条笔记且没关的行；行首那条琥珀竖线、「未完成」筛选的命中，都跟着它走。改标签就改 md 的 <code>tags:</code>，再跑一次同步，这一行会原地重画。</p>
-  </section>
 
-  <section class="section" id="open">
-    <div class="section-head">
-      <div><span class="section-num">03 / Open</span><h2>未完成清单 <span class="badge warn" id="open-badge">11 项</span></h2></div>
-      <p>哪条笔记还欠着什么，集中在这张表里。</p>
+    <div class="pit">
+      <h3>为什么改成单向</h3>
+      <p>两边都能写就得处理冲突：改一边、另一边还是旧的，最后谁对谁错说不清。定成单向后，问题只剩「上次同步是什么时候」，
+      而这个用一列时间戳就能说清。代价是公开站上的历史改动会被覆盖——所以那边不再当编辑入口，只当发布出口。</p>
     </div>
 
-    <div class="marker">
-      <b>为什么单开一张表</b>　笔记的结论常写完了，尾巴还留着——「还没测的」「要不要改」「缺一档数据」。尾巴散在各篇的正文末尾，翻不到，就永远不做。所以在这里集中登记：<b>类型</b>分 <span class="tag warn">待测</span> <span class="tag warn">待补</span> <span class="tag plan">改进</span> 三类，做完一行就把标签换成 <span class="tag done">已完成</span> 并写上日期，<b>不删行</b>——留痕比清空有用。
-    </div>
-
-    <div class="filters" data-filter-bar data-filter-target="tbl-open" role="group" aria-label="按类型筛选未完成项">
-      <button type="button" data-filter="all" aria-pressed="true">全部 <span data-n="all">12</span></button>
-      <button type="button" data-filter="待测" aria-pressed="false">待测 <span data-n="待测">7</span></button>
-      <button type="button" data-filter="待补" aria-pressed="false">待补 <span data-n="待补">2</span></button>
-      <button type="button" data-filter="改进" aria-pressed="false">改进 <span data-n="改进">2</span></button>
-      <button type="button" data-filter="已完成" aria-pressed="false">已完成 <span data-n="已完成">0</span></button>
-      <span class="count" data-live aria-live="polite">当前显示 12 项</span>
-    </div>
-
-    <div class="table-wrap">
-      <table id="tbl-open">
-        <thead><tr><th>#</th><th>所属笔记</th><th>类型</th><th>没做完的事</th><th>卡在哪 / 下一步</th><th class="num">落在</th></tr></thead>
-        <tbody>
-          <tr data-status="待测">
-            <td class="num">01</td>
-            <td><a href="note-kv-memory.html">上下文与 KV 显存实测</a><span class="sub">2026.12.09</span></td>
-            <td><span class="tag warn">待测</span></td>
-            <td>其余 11 个本地模型的 KV 显存</td>
-            <td>一档要「冷加载 → 预热 → 杀进程」，单模型约 40 分钟；先按小/中/大三档抽样，别一次全铺开</td>
-            <td class="num"><a href="note-kv-memory.html#open">08 节</a></td>
-          </tr>
-          <tr data-status="待测">
-            <td class="num">02</td>
-            <td><a href="note-kv-memory.html">上下文与 KV 显存实测</a><span class="sub">2026.12.09</span></td>
-            <td><span class="tag warn">待测</span></td>
-            <td>KV 量化 <code>q8_0</code> 到底省多少、精度掉多少</td>
-            <td>省一半是理论值；没有可靠的精度评测集，只省显存不敢推荐</td>
-            <td class="num"><a href="note-kv-memory.html#open">08 节</a></td>
-          </tr>
-          <tr data-status="待测">
-            <td class="num">03</td>
-            <td><a href="note-kv-memory.html">上下文与 KV 显存实测</a><span class="sub">2026.12.09</span></td>
-            <td><span class="tag warn">待测</span></td>
-            <td>128k 档在 31.6 GB 上会不会直接 OOM</td>
-            <td>怕跑一半吃满统一内存；先按 22 KB/tok 估总量，再决定敢不敢裸测</td>
-            <td class="num"><a href="note-kv-memory.html#open">08 节</a></td>
-          </tr>
-          <tr data-status="待测">
-            <td class="num">04</td>
-            <td><a href="note-kv-memory.html">上下文与 KV 显存实测</a><span class="sub">2026.12.09</span></td>
-            <td><span class="tag warn">待测</span></td>
-            <td><code>n_parallel</code> 的倍数关系</td>
-            <td>只有日志证据（<code>n_slots=4</code> → KV 四倍），没做受控实测；改 <code>-np</code> 跑 1/2/4 三档即可</td>
-            <td class="num"><a href="note-kv-memory.html#use">06 节</a></td>
-          </tr>
-          <tr data-status="待补">
-            <td class="num">05</td>
-            <td><a href="note-kv-memory.html">上下文与 KV 显存实测</a><span class="sub">2026.12.09</span></td>
-            <td><span class="tag warn">待补</span></td>
-            <td>4B 缺 16k 这一档（只测了 8k / 32k / 64k）</td>
-            <td>补一档约 15 分钟；三点定斜率少一个锚点，看不出漂移</td>
-            <td class="num"><a href="note-kv-memory.html#result">03 节</a></td>
-          </tr>
-          <tr data-status="改进">
-            <td class="num">06</td>
-            <td><a href="note-kv-memory.html">上下文与 KV 显存实测</a><span class="sub">2026.12.09</span></td>
-            <td><span class="tag plan">改进</span></td>
-            <td>「纯 KV」的绝对值还是拆不出来，只能报总量差</td>
-            <td>想试 <code>--no-kv-offload</code>，或把 KV 单独放一个进程里量一次，把推算值换成实测值</td>
-            <td class="num"><a href="note-kv-memory.html#limits">05 节</a></td>
-          </tr>
-          <tr class="is-done" data-status="已完成">
-            <td class="num">07</td>
-            <td><a href="note-bench-run.html">本地模型评测流水账</a><span class="sub">2026.12.09</span></td>
-            <td><span class="tag done">完成</span></td>
-            <td>TIER3：其余 10 个模型 × 12 卷</td>
-            <td>03:44:50–06:43:46 跑完，1,152 次请求；两个 GGUF 装不上（此后不再重试）；成绩见<a href="exam-papers.html#cross">十二张试卷 04 节</a></td>
-            <td class="num"><a href="exam-papers.html#cross">04 节</a></td>
-          </tr>
-          <tr data-status="待测">
-            <td class="num">08</td>
-            <td><a href="note-bench-run.html">本地模型评测流水账</a><span class="sub">2026.12.09</span></td>
-            <td><span class="tag warn">待测</span></td>
-            <td>Q6_K 量化对照</td>
-            <td>两模型本机只有 Q4_K_M 一档；Q6 要另下约 20 GB，且 Q4 对多步推理最敏感，值得一比</td>
-            <td class="num"><a href="note-bench-run.html#open">08 节</a></td>
-          </tr>
-          <tr data-status="改进">
-            <td class="num">09</td>
-            <td><a href="note-bench-run.html">本地模型评测流水账</a><span class="sub">2026.12.09</span></td>
-            <td><span class="tag plan">改进</span></td>
-            <td>检索卷 20/20 没有区分度</td>
-            <td>补「不该查」的常识题 + 「该说没查到」的无答案题，这一卷才测得到判断力</td>
-            <td class="num"><a href="note-bench-run.html#open">08 节</a></td>
-          </tr>
-          <tr data-status="待补">
-            <td class="num">10</td>
-            <td><a href="agent-check.html">智能体体检报告</a><span class="sub">2026.12.09</span></td>
-            <td><span class="tag warn">待补</span></td>
-            <td>端到端冒烟一次都没做</td>
-            <td>结论全靠配置 + 复用批次三实测；要真验得逐个装卸模型、各发一条最小指令，独占 GPU 约 1 小时</td>
-            <td class="num"><a href="agent-check.html#open">06 节</a></td>
-          </tr>
-          <tr data-status="待测">
-            <td class="num">11</td>
-            <td><a href="agent-check.html">智能体体检报告</a><span class="sub">2026.12.09</span></td>
-            <td><span class="tag warn">待测</span></td>
-            <td>06 · 深潜 换一个能加载的 9B-VL 再验</td>
-            <td>981 字指令是全机最认真的一份；现成 27B / 35B 能替但丢了「看图」，要么下 9B-VL，要么接受纯文本</td>
-            <td class="num"><a href="agent-check.html#open">06 节</a></td>
-          </tr>
-          <tr data-status="待测">
-            <td class="num">12</td>
-            <td><a href="agent-check.html">智能体体检报告</a><span class="sub">2026.12.09</span></td>
-            <td><span class="tag warn">待测</span></td>
-            <td>知识采集员、笔记收料员 各派一次真实任务</td>
-            <td>两条都只是「配好」，零成功记录；派活才知道是真好用还是像 06 一样卡在模型层</td>
-            <td class="num"><a href="agent-check.html#open">06 节</a></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="source">这张表是<b>人工登记</b>，不由 md 生成——它记的是「还差什么」，不是「写了什么」。<b>每一行都写全笔记名与日期</b>，不用「同上」：笔记会越来越多，行要能被单独摘出来、单独搜索、单独链接。<b>数字全都是数出来的</b>——按钮上的分类计数、标题旁「N 项」、01 节的统计卡，都从这张表的行数算，加行删行不用回来改数字；关掉一项就给行加 <code>is-done</code>、把标签换成 <code>tag done</code>，事由会自动划掉、计数自动减一。</p>
-  </section>
-
-  <section class="section" id="local">
-    <div class="section-head">
-      <div><span class="section-num">04 / Drafts</span><h2>浏览器里的草稿 <span class="badge neutral" id="draft-badge">0</span></h2></div>
-      <p>在「写一条」页保存的，还没落成 md 的。</p>
-    </div>
-
-    <div class="note-list" id="local-list"></div>
-
-    <div class="empty" id="local-empty">
-      <span class="empty-mark">NO DRAFTS</span>
-      <h3>浏览器里还没有草稿</h3>
-      <p><a href="write-note.html">去写一条</a>，保存后会先留在这里，再导出 md 落到 <code>content/_ai_notes/</code>。</p>
-    </div>
+    <p class="source">落地位置：镜像脚本与定时配置还没建；建的时候按本节四条来，别把方向改成双向。
+    本次先落地的实例：<code>note-agent-check</code>（智能体实跑与处置）先写在本地站，公开站这边只留 <a href="agent-check.html">摘要</a>。</p>
   </section>
 
   <footer>
-    AI 工具笔记子页 · 行与尾巴由 <code>content/_ai_notes/*.md</code> 登记，<code>tools/notes_sync.py</code> 重画<br>
-    分类只读 <code>project</code> / <code>tags</code>；关项在 03 节加 <code>is-done</code>，编号每次同步重排 ·
+    AI 笔记本地优先 · 公开站只作镜像 · 同步机制待建<br>
     <a href="index.html">← 回设备总览</a>
   </footer>
 
 </main>
 
-<script>
-/* 两张表共用一套筛选：02 的笔记表按项目 / 标签 / 状态，03 的未完成表按类型。
-   按钮组写在 [data-filter-bar] 里，用 data-filter-target 指向表格 id；行上的 data-status
-   是空格分隔的 token，点按钮就按 token 命中。按钮上 `<span data-n>` 的数字是数出来的，
-   加行删行都不用回来改数字；搜索只挂给笔记表，与筛选叠加生效。 */
-(function () {
-  function tokens(row) {
-    return (row.getAttribute('data-status') || '').split(/\s+/).filter(Boolean);
-  }
-
-  function wire(bar) {
-    var table = document.getElementById(bar.getAttribute('data-filter-target') || '');
-    if (!table) return;
-    var rows = Array.prototype.slice.call(table.querySelectorAll('tbody tr'));
-    var btns = Array.prototype.slice.call(bar.querySelectorAll('button[data-filter]'));
-    var live = bar.querySelector('[data-live]');
-    var isNotes = table.id === 'tbl-notes';
-    var q = isNotes ? document.getElementById('note-q') : null;
-    var qlive = isNotes ? document.getElementById('q-live') : null;
-    var key = 'all';
-
-    var tally = {};
-    rows.forEach(function (row) {
-      tokens(row).forEach(function (t) { tally[t] = (tally[t] || 0) + 1; });
-    });
-
-    btns.forEach(function (b) {
-      var slot = b.querySelector('[data-n]');
-      if (!slot) return;
-      var k = b.getAttribute('data-filter');
-      slot.textContent = k === 'all' ? rows.length : (tally[k] || 0);
-    });
-
-    function apply() {
-      var kw = q ? q.value.trim().toLowerCase() : '';
-      var shown = 0;
-      rows.forEach(function (row) {
-        var hitKey = (key === 'all') || tokens(row).indexOf(key) >= 0;
-        var hitKw = !kw || (row.textContent || '').toLowerCase().indexOf(kw) >= 0;
-        var hit = hitKey && hitKw;
-        row.hidden = !hit;
-        if (hit) shown++;
-      });
-      btns.forEach(function (b) {
-        b.setAttribute('aria-pressed', b.getAttribute('data-filter') === key ? 'true' : 'false');
-      });
-      if (live) live.textContent = '当前显示 ' + shown + (isNotes ? ' 条' : ' 项');
-      if (qlive) qlive.textContent = kw ? ('匹配「' + q.value.trim() + '」' + shown + ' 条') : '';
-    }
-
-    btns.forEach(function (b) {
-      b.addEventListener('click', function () { key = b.getAttribute('data-filter'); apply(); });
-    });
-    if (q) q.addEventListener('input', apply);
-    apply();
-  }
-
-  /* 02 节每行的「未完成 N」不写死：去 03 节数一数，指向同一个详情页的行有几条没关，
-     就把数字、徽标样式、row-open 记号、todo 令牌一起刷成一致。新增笔记只在 03 节加行即可。 */
-  var noteTable = document.getElementById('tbl-notes');
-  var openTable = document.getElementById('tbl-open');
-  if (noteTable && openTable) {
-    var openRows = Array.prototype.slice.call(openTable.querySelectorAll('tbody tr:not(.is-done)'));
-    Array.prototype.slice.call(noteTable.querySelectorAll('tbody tr')).forEach(function (row) {
-      var head = row.querySelector('td:nth-child(3) a[href]');
-      if (!head) return;
-      var href = head.getAttribute('href').split('#')[0];
-      var n = openRows.filter(function (r) {
-        var a = r.querySelector('td:nth-child(2) a[href]');
-        return a && a.getAttribute('href').split('#')[0] === href;
-      }).length;
-      row.classList.toggle('row-open', n > 0);
-      var tok = (row.getAttribute('data-status') || '').split(/\s+/).filter(function (t) { return t && t !== 'todo'; });
-      if (n > 0) tok.push('todo');
-      row.setAttribute('data-status', tok.join(' '));
-      var badge = row.querySelector('td .badge');
-      if (!badge) return;
-      badge.textContent = n > 0 ? ('未完成 ' + n) : '已完成';
-      badge.className = n > 0 ? 'badge warn' : 'badge ok';
-      badge.setAttribute('aria-label', n > 0 ? ('这条笔记还有 ' + n + ' 项没做完，跳到未完成清单') : '这条笔记的尾巴都做完了');
-    });
-  }
-
-  Array.prototype.slice.call(document.querySelectorAll('[data-filter-bar]')).forEach(wire);
-
-  /* 未完成项的合计：从 03 节表格的行数算一遍，同步到统计卡、标题徽标与工具条，
-     免得三个地方手改数字还对不上。关掉一项（行加 is-done）就自动减。 */
-  if (document.getElementById('tbl-open')) {
-    var live2 = document.querySelectorAll('#tbl-open tbody tr:not(.is-done)').length;
-    ['n-open', 'open-count-inline'].forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el) el.textContent = live2;
-    });
-    var ob = document.getElementById('open-badge');
-    if (ob) ob.textContent = live2 + ' 项';
-  }
-})();
-</script>
-
-<script>
-/* 把「写笔记」页存在 localStorage 的草稿补显示到这一页。
-   这一页本身是 Demonotes 从 md 生成的：md 有几条就是几条，
-   下面的草稿是还没落盘的，单独放在 02 节，不混进 01 的总览口径。
-   生成器重跑后这段脚本会丢，但草稿仍在浏览器里，重新贴回来即可。 */
-(function () {
-  var KEY = 'genlab.aiNotes.v1';
-  var list = [];
-  try { list = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { list = []; }
-  if (!Array.isArray(list)) list = [];
-
-  var mdCount = 0; /* 01 节统计是 md 口径，脚本不动它 */
-  var mdStats = document.querySelector('#n-total');
-  if (mdStats) mdCount = parseInt(mdStats.textContent, 10) || 0;
-
-  var inline = document.getElementById('local-count-inline');
-  if (inline) inline.textContent = list.length;
-  var badge = document.getElementById('draft-badge');
-  if (badge) badge.textContent = list.length + ' 条';
-
-  var box = document.getElementById('local-list');
-  var empty = document.getElementById('local-empty');
-  if (!box) return;
-  if (!list.length) { if (empty) empty.style.display = ''; return; }
-  if (empty) empty.style.display = 'none';
-
-  /* md 还是 0 条时，别让页面看着自相矛盾：指一下下面就有草稿 */
-  var hint = document.getElementById('md-empty-hint');
-  if (hint && !mdCount) hint.innerHTML = '下面 <a href="#local">04 节</a>有 ' + list.length + ' 条浏览器草稿，导出后放进目录，下次生成就会进这里。';
-
-  list.sort(function (a, b) { return (b.date + b.ts) > (a.date + a.ts) ? 1 : -1; });
-
-  function esc(s) {
-    return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; });
-  }
-  function fmt(d) { var p = String(d).split('-'); return p.length === 3 ? p[0] + '.' + p[1] + '.' + p[2] : d; }
-
-  list.forEach(function (n) {
-    var el = document.createElement('article');
-    el.className = 'note-card';
-    var tags = (n.tags || []).map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('');
-    el.innerHTML =
-      '<div class="note-head"><time>' + esc(fmt(n.date)) + '</time>' +
-      '<span class="note-proj">' + esc(n.project || '未标项目') + '</span>' +
-      '<h3>' + esc(n.title || '无标题') + '</h3></div>' +
-      (n.what ? '<p class="note-body">' + esc(n.what) + '</p>' : '') +
-      (n.fix ? '<p class="note-fix">' + esc(n.fix) + '</p>' : '') +
-      (tags ? '<div class="note-foot"><div class="tags">' + tags + '</div></div>' : '');
-    box.appendChild(el);
-  });
-
-  /* 统计口径：01 只算 md（由生成器写死），02 的草稿在标题徽标上标注，两边不混 */
-})();
-</script>
   <script src="assets/site.js" defer></script>
 </body>
 </html>

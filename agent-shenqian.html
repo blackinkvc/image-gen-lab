@@ -31,7 +31,6 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <a href="agent-arch.html">agent 架构</a>
       <a href="model-test.html">模型测试</a>
       <a href="ai-notes.html">AI 笔记</a>
-      <a href="write-note.html">写笔记</a>
     </nav>
 
     <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
@@ -45,7 +44,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="evo-x2.html">EVO-X2</a><span class="sep">/</span><a href="evo-x2.html#agent">Agent</a><span class="sep">/</span><span>06 · 深潜</span></p>
   <p class="kicker">Agent detail / claude-code</p>
-  <h1>06 · 深潜 <span class="badge bad">模型不可用</span> <span class="badge warn">待换模型</span></h1>
+  <h1>06 · 深潜 <span class="badge del">已删除</span> <span class="badge bad">模型两次起不来</span></h1>
   <p class="lede">定位最清楚的本地 Agent —— 9B、多模态、零外发，981 字指令写完了，一次会话都没开过。</p>
 
   <div class="marker">
@@ -56,6 +55,10 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     白白烧掉 91 分钟。所以「0 次会话」不是没来得及跑，是<b>跑不起来</b>。
     <b>但没删它</b> —— 981 字指令是全机写得最认真的一份，换一个能加载的模型（27B 稠密或 3.6-35B）就能活。
     删掉只剩备份里那串文本，不划算。
+  </div>
+
+  <div class="marker">
+    <b>2026-12-09 22:47 · 模型起不来，删掉</b>　仓库里那个 9B 权重第二次复现加载崩溃（86% 退出，<code>exitCode=3221226505</code> / <code>0xC0000409</code>）。981 字指令是全机最认真的一份，已完整留档——以后要重开，先换权重再照本页重建。
   </div>
 
   <section class="section" id="spec">
