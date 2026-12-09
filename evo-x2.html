@@ -31,12 +31,11 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
     <nav class="site-nav" aria-label="站点导航">
       <a href="index.html">总览</a>
+      <a href="agent-arch.html">agent 架构</a>
       <a href="evo-x2.html" aria-current="page">EVO-X2</a>
       <a href="macmini-m4-16g.html">Mac mini M4</a>
-      <a href="agent-arch.html">agent 架构</a>
       <a href="model-test.html">模型测试</a>
       <a href="ai-notes.html">AI 笔记</a>
-      <a href="write-note.html">写笔记</a>
     </nav>
 
     <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
@@ -51,7 +50,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><span>DEVICE 01</span><span class="sep">/</span><span>EVO-X2</span></p>
   <p class="kicker">Device 01 / GMKtec EVO-X2</p>
   <h1>EVO-X2 · Ryzen AI Max+ 395</h1>
-  <p class="lede">GMKtec EVO-X2（主机名 <code>EVO-X2</code>）是一台统一内存机器，跑本地文本推理、MCP 工具链和 ComfyUI 生图。这一页按十三层拆开记：硬件 / 大模型 / 引擎 / Agent / MCP / Skill / 提示词 / 其他设置 / 主要功能 / 性能 / 使用体验 / 测试参数 / 标准跑分。没有数据的格子留空，不填「大概」。</p>
+  <p class="lede">GMKtec EVO-X2（主机名 <code>EVO-X2</code>）是一台统一内存机器，跑本地文本推理、MCP 工具链和 ComfyUI 生图。这一页按十三节拆开记：硬件 / 大模型 / 引擎 / Agent / MCP / Skill / 提示词 / 其他设置 / 主要功能 / 性能 / 使用体验 / 测试参数 / 标准跑分。没有数据的格子留空，不填「大概」。</p>
   <div class="chips">
     <span class="badge ok">EVO-X2 在用</span>
     <span class="badge neutral">UMA 64 GB · 32 + 32</span>
@@ -62,7 +61,6 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <nav class="toc" aria-label="本页目录">
     <b>目录</b>
-    <a href="#schema">00 术语</a>
     <a href="#hardware">01 硬件</a>
     <a href="#models">02 大模型</a>
     <a href="#models-local">02.1 模型表</a>
@@ -80,72 +78,13 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     <a href="#scores">13 标准跑分</a>
   </nav>
 
-  <section class="section" id="schema">
-    <div class="section-head">
-      <div><span class="section-num">00 / Schema</span><h2>口径：术语分五层</h2></div>
-      <p>同一个词在不同工具里指不同东西。先把词归层，后面的表才不混着数。</p>
-    </div>
-
-    <dl class="kv">
-      <div><dt>产物</dt><dd>模型与权重：它是谁、手里是哪一份</dd></div>
-      <div><dt>运行</dt><dd>引擎与宿主：谁在算、谁在接待</dd></div>
-      <div><dt>编排</dt><dd>harness 与身份：谁在指挥、谁去干</dd></div>
-      <div><dt>注入</dt><dd>提示词 / skill / MCP：每一轮给它什么</dd></div>
-      <div><dt>调节</dt><dd>模式与其他设置（含温度冷暖）：能动什么、输出成什么样</dd></div>
-      <div><dt>底座</dt><dd>硬件、系统、驱动不入这五层，见 01 节</dd></div>
-    </dl>
-
-    <div class="table-wrap">
-      <table class="gloss">
-        <thead><tr><th>层</th><th>术语</th><th>定义</th><th>回答什么</th><th>EVO-X2 上的实例</th></tr></thead>
-        <tbody>
-          <tr><td>产物</td><td>模型</td><td>架构、超参、参数集合的一套定义</td><td>它是谁</td><td>qwen3.5-27b · gemma-4-26b</td></tr>
-          <tr><td>产物</td><td>权重</td><td>某次导出 × 某个量化的具体文件</td><td>手里是哪一份</td><td><code>.gguf</code> Q4_K_M · 19.71 GB</td></tr>
-          <tr><td>运行</td><td>引擎</td><td>加载权重、执行前向计算的代码</td><td>谁在算</td><td>llama.cpp · diffusers 采样循环</td></tr>
-          <tr><td>运行</td><td>宿主</td><td>给引擎套端口、队列、界面的服务</td><td>谁在接待</td><td>LM Studio <code>:1234</code> · ComfyUI <code>:8188</code></td></tr>
-          <tr><td>编排</td><td>harness</td><td>模型 → 工具 → 观察的循环，加上下文工程与权限</td><td>谁在指挥</td><td>WorkBuddy · Claude Code · Trae</td></tr>
-          <tr><td>编排</td><td>agent</td><td>模型 + 提示词 + 工具 + 权限的可执行配置</td><td>谁去干</td><td>Cherry 9 个 Agent（会话口径）</td></tr>
-          <tr><td>编排</td><td>助手</td><td>模型 + 提示词 + 知识库，不落盘、不改文件</td><td>谁来聊</td><td>Cherry 22 条助手（调用口径）</td></tr>
-          <tr><td>编排</td><td>专家</td><td>harness 内一段人格与纪律提示词，不独立运行</td><td>用什么态度干</td><td><code>senior-developer.md</code>（吴八哥）</td></tr>
-          <tr><td>编排</td><td>skill</td><td>可复用流程：<code>SKILL.md</code> + 脚本，按需加载</td><td>按什么步骤干</td><td>workbuddy-sheetagent · browser-use</td></tr>
-          <tr><td>编排</td><td>MCP</td><td>协议 + server，把外部能力暴露成工具，只给手不给脑</td><td>能碰到什么</td><td>genlab · ima · aitrack 共 9 个</td></tr>
-          <tr><td>注入</td><td>提示词</td><td>人写的指令文本：system / 任务 / 模板</td><td>说了什么</td><td>07 节 16 套 system 提示词</td></tr>
-          <tr><td>注入</td><td>MCP 提示词</td><td>server 用 <code>prompts</code> 能力下发的参数化模板，不由人写</td><td>server 替你说了什么</td><td>本机未启用，属预留位</td></tr>
-          <tr><td>调节</td><td>模式</td><td>权限档位：只读，还是可写可执行</td><td>允许动到什么程度</td><td>问答 / Agent 两档，随时切</td></tr>
-          <tr><td>调节</td><td>其他设置</td><td>采样、上下文、显存、白名单等参数</td><td>输出成什么样</td><td>ctx 32k · <code>--highvram</code> · <code>defaultPolicy: deny</code></td></tr>
-          <tr><td>调节</td><td>温度（冷 / 暖）</td><td>采样随机度，冷偏保守、暖偏发散，属「其他设置」的一项</td><td>答得稳还是野</td><td>逐助手设定，见 12 节各管线参数</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h3 class="sub-kicker">00.1　谁连到谁</h3>
-    <div class="table-wrap">
-      <table class="rel">
-        <thead><tr><th>从</th><th>到</th><th>通道 / 动作</th><th>EVO-X2 上的实例</th></tr></thead>
-        <tbody>
-          <tr><td>模型</td><td>权重</td><td>导出 + 量化成文件</td><td>qwen3.5-27b → Q4_K_M 15.59 GB</td></tr>
-          <tr><td>权重</td><td>引擎</td><td>加载进内存 / 显存</td><td>llama.cpp 读 19.71 GB 的 35B</td></tr>
-          <tr><td>引擎</td><td>宿主</td><td>进程内调用，套上端口与队列</td><td>LM Studio 起 llama.cpp；ComfyUI 起 diffusers</td></tr>
-          <tr><td>宿主</td><td>harness</td><td>HTTP 双向：请求下发、流式返回</td><td><code>127.0.0.1:1234/v1</code>，OpenAI 兼容</td></tr>
-          <tr><td>身份（专家 / agent / 助手）</td><td>harness</td><td>装载：插件按需读 md，客户端读配置</td><td>专家常驻主上下文；agent 独立运行</td></tr>
-          <tr><td>提示词</td><td>harness</td><td>注入 system 或首轮消息</td><td>07 节 16 套，最长 1878 字</td></tr>
-          <tr><td>skill</td><td>harness</td><td>description 匹配或斜杠命令触发</td><td>表格任务自动进 workbuddy-sheetagent</td></tr>
-          <tr><td>MCP</td><td>harness</td><td><code>tools/list</code> 报名，按需调用</td><td>genlab 7 工具、ima、aitrack</td></tr>
-          <tr><td>模式</td><td>harness</td><td>权限闸：放行或拦住写操作</td><td>问答只读，Agent 可写可执行</td></tr>
-          <tr><td>其他设置</td><td>harness</td><td>随请求下发，或启动时定死</td><td>温度、ctx 32k、<code>--highvram</code></td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="marker">
-      <b>这一轮改的三处口径</b>
-      <p>① <b>模型 / 权重</b>：02.1 的行是权重文件，不是模型本身（两行还各含多个变体），表头已改称「权重文件」。
-      ② <b>专家 / agent</b>：专家不落盘、不占独立上下文，与 agent 不同类，不再计入 Agent 数。
-      ③ <b>冷 / 暖</b>：按温度参数处理，归 08 节「其他设置」，不再单列一层。</p>
-    </div>
-    <p class="source">五层与连线是这张页上所有表的骨架：02 归产物，03 归运行，04 / 05 / 06 归编排，07 / 08 归注入与调节，09–13 记结果。
-    　→ 这些词拆开之后各有哪些可调项，见 <a href="agent-arch.html">agent 架构</a>。</p>
-  </section>
+  <div class="marker">
+    <b>这一页的三处口径</b>
+    <p>① <b>模型 / 权重</b>：02.1 的行是权重文件，不是模型本身（两行还各含多个变体），表头已改称「权重文件」。
+    ② <b>专家 / agent</b>：专家不落盘、不占独立上下文，与 agent 不同类，不再计入 Agent 数。
+    ③ <b>冷 / 暖</b>：按温度参数处理，归 08 节「其他设置」，不再单列一层。</p>
+  </div>
+  <p class="source">术语分五层（产物 / 运行 / 编排 / 注入 / 调节）的定义、实例与连线见 <a href="agent-arch.html#schema">agent 架构 02 节</a>；这一页只记各层装了什么。</p>
 
   <section class="section" id="hardware">
     <div class="section-head">
@@ -285,7 +224,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr><td><code>L3</code><span class="tier-name"> 模型宿主</span></td><td>ComfyUI</td><td>0.43.0 / 0.45.0</td><td class="ok">在用</td><td><code>%USERPROFILE%\AI\ComfyUI</code>，Python 3.13 venv，<code>--highvram</code>，串行出图；H3 节点仅 0.45.0 有</td></tr>
           <tr><td><code>L3</code><span class="tier-name"> 模型宿主</span></td><td>LM Studio</td><td>0.4.28+2</td><td class="ok">在用</td><td><code>127.0.0.1:1234/v1</code>，常驻 35B 约 19 GB；启动走 <code>AI\lmstudio-launch\start-lmstudio-32k.cmd</code>（起 App + 强制 32k 上下文）。<b>无界面 <code>lms server</code> 在 EVO-X2 加载不了模型</b>（4B 也 exitCode=5），必须由桌面 App 宿主</td></tr>
           <tr><td><code>L3</code><span class="tier-name"> 模型宿主</span></td><td>Ollama</td><td>0.40.18</td><td class="bad">闲置</td><td>装了但 Cherry 里没有启用的 provider，纯占空间</td></tr>
-          <tr><td><code>L4</code><span class="tier-name"> 客户端</span></td><td>Cherry Studio</td><td>2.2.1</td><td class="ok">在用</td><td>主界面：22 条助手记录（14 在册 + 8 已删）+ 9 Agent + 9 MCP；自身不推理，只把请求发出去</td></tr>
+          <tr><td><code>L4</code><span class="tier-name"> 客户端</span></td><td>Cherry Studio</td><td>2.2.1</td><td class="ok">在用</td><td>主界面：22 条助手记录（3 在册 + 19 已删）+ 3 Agent（原 11，删 8、迁入 1）+ 9 MCP；自身不推理，只把请求发出去</td></tr>
           <tr><td><code>L4</code><span class="tier-name"> 客户端</span></td><td>Demonotes</td><td>改造版</td><td class="ok">在用</td><td><code>D:\GitHub\demonotes</code>，7700 主界面 / 7701 预览，源码直读</td></tr>
           <tr><td><code>L5</code><span class="tier-name"> Agent 宿主</span></td><td>WorkBuddy</td><td>—</td><td class="ok">在用</td><td>编排层：决定调谁、能不能动手，自身不产 token。内置 Python 3.13 跑 aitrack / knowledge-hub 两个 MCP</td></tr>
           <tr><td>跨层</td><td>Python</td><td>3.11.9 / 3.13.12</td><td class="ok">在用</td><td>语言运行时，跟 AI 分层是两条轴：3.11 跑 EVO-X2 脚本；3.13 是 WorkBuddy 内置</td></tr>
@@ -305,69 +244,74 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
   <section class="section" id="agent">
     <div class="section-head">
       <div><span class="section-num">04 / Agent</span><h2>Agent 与助手</h2></div>
-      <p>Cherry 里 10 个 Agent（<b>2026-12-09 体检后删 2 个，在册 8 个</b>）、22 条助手记录（14 在册 + 8 已删），<b>每一个都有独立详情页</b>（配置 / 能做什么 / 实测 / 坑 / 待补）。
+      <p>Cherry 里 11 个 Agent（<b>12-09 实跑后删 8 留 1，12-10 01:05 二次处置：恢复知识采集员、06 生图从助手迁入，现在在册 3 个</b>）、22 条助手记录（<b>3 在册 + 19 已删</b>），<b>每一个都有独立详情页</b>（配置 / 能做什么 / 实测 / 坑 / 待补）。
       两者是同一张注册表的两种形态：能落盘执行的是 agent，只对话的是助手；因为度量口径不同（<b>会话数</b> vs <b>调用数</b>），分两张表列，不合表。</p>
     </div>
 
-    <h3 class="sub-kicker">04.1 Agent（在册 8 个，有过成功记录的 4 个，真能干活的是 2 个）</h3>
-    <p class="source">2026-12-09 21:07 逐个体检：指令是否为空、MCP 绑定是否悬空、模型能否加载、历史请求成功率。<b>模型列写磁盘上的 GGUF 文件名连同量化档</b>（库里存的是不含量化的短 id，两者对照见报告 03 节）；判定与处置见 <a href="agent-check.html">智能体体检报告</a>；删掉的两个（<code>1</code>、<code>3.6 35b a3b q4 un</code>）保留详情页作记录。</p>
+    <h3 class="sub-kicker">04.1 Agent（在册 3 个：笔记整理员 / 知识采集员 / 06 生图）</h3>
+    <p class="source">2026-12-09 21:07 先做配置体检（指令 / MCP / 模型 / 历史成功率），22:20–22:33 又把 9 个各<b>真跑一遍</b>：真宿主、真模型、真 MCP、与本职相关的最小任务；<b>22:47:23 按结果处置</b>——只留笔记整理员，其余 8 个软删。
+    <b>2026-12-10 01:05 二次处置</b>：按用户决定恢复知识采集员（它实跑 4 轮通，当时误删），并把「06 生图」从助手迁成 Agent；<span class="is-deleted">灰行</span>即已删，详情页全部留档。
+    <b>模型列写磁盘上的 GGUF 文件名连同量化档</b>（库里存的是不含量化的短 id）。处置理由与回滚见 <a href="agent-check.html#action">实跑摘要 03 节</a>。</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Agent</th><th>类型</th><th>模型</th><th class="num">会话</th><th>最后活动</th><th>一句话结论</th><th>详情</th></tr></thead>
         <tbody>
           <tr class="is-deleted"><td><a href="agent-3-6-35b.html">3.6 35b a3b q4 un</a> <span class="badge del" title="2026-12-09 删除">已删除</span></td><td>pi-durable</td><td><code>Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive-Q4_K_M.gguf</code><span class="sub">19.7 GB · 删前绑 @iq4_xs</span></td><td class="num">1</td><td>11-16</td><td>单次 165 次调用；空指令 0 工具，12-09 删</td><td><a href="agent-3-6-35b.html">→</a></td></tr>
-          <tr><td><a href="agent-huihua.html">绘画鲜蘑菇</a></td><td>claude-code</td><td><code>gemma-4-26B-A4B-it-heretic.Q4_K_M.gguf</code><span class="sub">15.6 GB · 计划同档</span></td><td class="num">8</td><td>12-09</td><td>绑 ComfyUI 生图，5 次成功 / 8 条报错；21:54 仍在用</td><td><a href="agent-huihua.html">→</a></td></tr>
-          <tr><td><a href="agent-taskboard.html">任务看板巡检</a></td><td>pi</td><td><code>Qwen3.5-27B-Q4_K_M.gguf</code><span class="sub">15.6 GB</span></td><td class="num">4</td><td>11-15</td><td>七步巡检跑出 134 任务基线</td><td><a href="agent-taskboard.html">→</a></td></tr>
-          <tr><td><a href="agent-kb-collector.html">知识采集员</a></td><td>claude-code</td><td><code>Qwen3-30B-A3B-abliterated-erotic.i1-Q4_K_S.gguf</code><span class="sub">16.3 GB · 计划 gemma-4-26B</span></td><td class="num">1</td><td>11-08</td><td>指令最细（2180 字），一字未回</td><td><a href="agent-kb-collector.html">→</a></td></tr>
-          <tr><td><a href="agent-shenqian.html">06 · 深潜</a></td><td>claude-code</td><td class="bad"><code>DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic.Q4_K_M.gguf</code><span class="sub">5.2 GB + mmproj 0.86 · 起不来</span></td><td class="num">0</td><td>—</td><td class="bad">GGUF 加载即崩 0xC0000409；981 字指令保留待换模型</td><td><a href="agent-shenqian.html">→</a></td></tr>
-          <tr><td><a href="agent-cherry.html">cherry</a></td><td>claude-code</td><td><code>Qwen3-30B-A3B-abliterated-erotic.i1-Q4_K_S.gguf</code><span class="sub">16.3 GB · 计划 gemma-4-26B</span></td><td class="num">1</td><td>11-04</td><td>空指令，角色设定没走完</td><td><a href="agent-cherry.html">→</a></td></tr>
-          <tr><td><a href="agent-cherry-assistant.html">Cherry 小助手</a></td><td>claude-code</td><td><code>Qwen3-30B-A3B-abliterated-erotic.i1-Q4_K_S.gguf</code><span class="sub">16.3 GB · 计划 gemma-4-26B</span></td><td class="num">1</td><td>11-06</td><td>42 次调用只首轮有内容</td><td><a href="agent-cherry-assistant.html">→</a></td></tr>
-          <tr><td><a href="agent-feedback.html">产品反馈</a></td><td>claude-code</td><td><code>Qwen3-30B-A3B-abliterated-erotic.i1-Q4_K_S.gguf</code><span class="sub">16.3 GB · 计划 gemma-4-26B</span></td><td class="num">—</td><td>—</td><td>1 条空消息，0 调用</td><td><a href="agent-feedback.html">→</a></td></tr>
-          <tr><td>笔记收料员</td><td>claude-code</td><td><code>Qwen3.5-4B-Q4_K_M.gguf</code><span class="sub">2.5 GB + mmproj 0.63 · 三档同模型</span></td><td class="num">0</td><td>—</td><td class="warn">12-09 新建，收料专用，未试跑</td><td><a href="agent-check.html">→</a></td></tr>
+          <tr class="is-deleted"><td><a href="agent-huihua.html">绘画鲜蘑菇</a> <span class="badge del" title="2026-12-09 22:47 处置">已删除</span></td><td>claude-code</td><td><code>gemma-4-26B-A4B-it-heretic.Q4_K_M.gguf</code><span class="sub">15.6 GB · 计划同档</span></td><td class="num">8</td><td>12-09</td><td>实跑通：3 轮调工具，生图后端离线时报得准；21:54 仍在用</td><td><a href="agent-huihua.html">→</a></td></tr>
+          <tr class="is-deleted"><td><a href="agent-taskboard.html">任务看板巡检</a> <span class="badge del" title="2026-12-09 22:47 处置">已删除</span></td><td>pi</td><td><code>Qwen3.5-27B-Q4_K_M.gguf</code><span class="sub">15.6 GB</span></td><td class="num">4</td><td>11-15</td><td class="warn">实跑：claude-code 下 500；真宿主 pi，工具层直连通</td><td><a href="agent-taskboard.html">→</a></td></tr>
+          <tr><td><a href="agent-kb-collector.html">知识采集员</a> <span class="badge ok">在册</span><span class="sub">12-10 恢复</span></td><td>claude-code</td><td><code>Qwen3-30B-A3B-abliterated-erotic.i1-Q4_K_S.gguf</code><span class="sub">16.3 GB · 计划 gemma-4-26B</span></td><td class="num">1</td><td>12-09</td><td>实跑通：4 轮，读约定 + 查状态，还查出检索依赖缺失；22:47 误删，12-10 01:05 恢复</td><td><a href="agent-kb-collector.html">→</a></td></tr>
+          <tr class="is-deleted"><td><a href="agent-shenqian.html">06 · 深潜</a> <span class="badge del" title="2026-12-09 22:47 处置">已删除</span></td><td>claude-code</td><td class="bad"><code>DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic.Q4_K_M.gguf</code><span class="sub">5.2 GB + mmproj 0.86 · 起不来</span></td><td class="num">0</td><td>—</td><td class="bad">实跑二次确认：加载到 86% 崩，exitCode 3221226505；981 字指令待换模型</td><td><a href="agent-shenqian.html">→</a></td></tr>
+          <tr class="is-deleted"><td><a href="agent-cherry.html">cherry</a> <span class="badge del" title="2026-12-09 22:47 处置">已删除</span></td><td>claude-code</td><td><code>Qwen3-30B-A3B-abliterated-erotic.i1-Q4_K_S.gguf</code><span class="sub">16.3 GB · 计划 gemma-4-26B</span></td><td class="num">1</td><td>11-04</td><td>空指令，角色设定没走完</td><td><a href="agent-cherry.html">→</a></td></tr>
+          <tr class="is-deleted"><td><a href="agent-cherry-assistant.html">Cherry 小助手</a> <span class="badge del" title="2026-12-09 22:47 处置">已删除</span></td><td>claude-code</td><td><code>Qwen3-30B-A3B-abliterated-erotic.i1-Q4_K_S.gguf</code><span class="sub">16.3 GB · 计划 gemma-4-26B</span></td><td class="num">1</td><td>11-06</td><td>42 次调用只首轮有内容</td><td><a href="agent-cherry-assistant.html">→</a></td></tr>
+          <tr class="is-deleted"><td><a href="agent-feedback.html">产品反馈</a> <span class="badge del" title="2026-12-09 22:47 处置">已删除</span></td><td>claude-code</td><td><code>Qwen3-30B-A3B-abliterated-erotic.i1-Q4_K_S.gguf</code><span class="sub">16.3 GB · 计划 gemma-4-26B</span></td><td class="num">—</td><td>—</td><td>1 条空消息，0 调用</td><td><a href="agent-feedback.html">→</a></td></tr>
+          <tr class="is-deleted"><td>笔记收料员 <span class="badge del" title="2026-12-09 22:47 处置">已删除</span></td><td>claude-code</td><td><code>Qwen3.5-4B-Q4_K_M.gguf</code><span class="sub">2.5 GB + mmproj 0.63 · 三档同模型</span></td><td class="num">0</td><td>—</td><td class="bad">实跑 500：Qwen3.5 模板拒收 system 位置，0 token 进模型</td><td><a href="agent-check.html">→</a></td></tr>
+          <tr><td>笔记整理员 <span class="badge ok">在册</span></td><td>claude-code</td><td><code>Qwen3-30B-A3B-abliterated-erotic.i1-Q4_K_S.gguf</code><span class="sub">16.3 GB</span></td><td class="num">0</td><td>12-09</td><td>实跑通：3 轮，查看待修清单后回「没有待修的」，没顺手去写</td><td><a href="agent-check.html">→</a></td></tr>
+          <tr><td><a href="assistant-06-imageprompt.html">06 生图｜Z-Image 出图</a> <span class="badge ok">在册</span><span class="sub">12-10 从助手迁入</span></td><td>claude-code</td><td><code>gemma-4-26B-A4B-it-heretic.Q4_K_M.gguf</code><span class="sub">15.6 GB · 原绑 Qwen3.6-35B</span></td><td class="num">0</td><td>12-10</td><td class="ok">实跑通：4 轮真出图 1024×1216 / 37.4 s，落在 <code>D:/存图/_AI生成</code>；Qwen3.6 在 claude-code 宿主下 500，故换 Gemma</td><td><a href="assistant-06-imageprompt.html">→</a></td></tr>
           <tr class="is-deleted"><td><a href="agent-1.html">1</a> <span class="badge del" title="2026-12-09 删除">已删除</span></td><td>pi-durable</td><td><code>Qwen3-30B-A3B-abliterated-erotic.i1-Q4_K_S.gguf</code><span class="sub">16.3 GB · 三档同模型</span></td><td class="num">1</td><td>11-16</td><td>名字都没起，四项全空，12-09 删</td><td><a href="agent-1.html">→</a></td></tr>
         </tbody>
       </table>
     </div>
 
-    <h3 class="sub-kicker" id="assistants">04.2 助手（22 条记录：运行 14 · 已删除 8）</h3>
+    <h3 class="sub-kicker" id="assistants">04.2 助手（22 条记录：运行 3 · 已删除 19）</h3>
     <div class="filters" data-filter-bar data-filter-target="tbl-assistants" role="group" aria-label="按运行状态筛选助手">
       <button type="button" data-filter="all" aria-pressed="true">全部 22</button>
-      <button type="button" data-filter="run" aria-pressed="false">运行 14</button>
-      <button type="button" data-filter="deleted" aria-pressed="false">已删除 8</button>
+      <button type="button" data-filter="run" aria-pressed="false">运行 3</button>
+      <button type="button" data-filter="deleted" aria-pressed="false">已删除 19</button>
       <span class="count" data-live aria-live="polite">当前显示 22 条</span>
     </div>
     <div class="table-wrap">
       <table id="tbl-assistants" data-filter-table>
         <thead><tr><th>助手</th><th>运行状态</th><th>模型</th><th class="num">调用</th><th>最后使用</th><th>评估</th><th>详情</th></tr></thead>
         <tbody>
-          <tr data-status="run"><td><a href="assistant-cherry.html">Cherry 助手</a></td><td><span class="badge ok">运行</span></td><td>qwen3-30b</td><td class="num">0</td><td>—</td><td class="bad">空壳</td><td><a href="assistant-cherry.html">→</a></td></tr>
-          <tr data-status="run"><td><a href="assistant-01-report.html">01 行业研报｜主笔（审查版）</a></td><td><span class="badge ok">运行</span></td><td>qwen3.6-35b</td><td class="num">3</td><td>11-05</td><td class="warn">少量使用；内置搜索缺 provider，实际不生效</td><td><a href="assistant-01-report.html">→</a></td></tr>
-          <tr data-status="run"><td><a href="assistant-01a-demo.html">01-A 演示项目主笔</a></td><td><span class="badge ok">运行</span></td><td>qwen3.6-35b</td><td class="num">0</td><td>—</td><td class="bad">01 的复制品</td><td><a href="assistant-01a-demo.html">→</a></td></tr>
-          <tr data-status="run"><td><a href="assistant-02-review.html">02 行业研报｜复核</a></td><td><span class="badge ok">运行</span></td><td>qwen3.5-27b</td><td class="num">0</td><td>—</td><td class="warn">门禁从未启用</td><td><a href="assistant-02-review.html">→</a></td></tr>
+          <tr data-status="deleted" class="is-deleted"><td><a href="assistant-cherry.html">Cherry 助手</a></td><td><span class="badge del" title="2026-12-10 01:05 删除">已删除</span></td><td>qwen3-30b</td><td class="num">0</td><td>—</td><td class="bad">空壳：系统提示词 0 字，实跑只回「你在」，输入仅 14 token</td><td><a href="assistant-cherry.html">→</a></td></tr>
+          <tr data-status="run"><td><a href="assistant-01-report.html">01 行业研报｜主笔（审查版）</a></td><td><span class="badge ok">运行</span></td><td>qwen3.6-35b</td><td class="num">3</td><td>12-09</td><td class="ok">实跑 57 s 交大纲，自己挑出「2025 年产量配 2024 年来源」的年份倒挂；守门禁不写正文</td><td><a href="assistant-01-report.html">→</a></td></tr>
+          <tr data-status="deleted" class="is-deleted"><td><a href="assistant-01a-demo.html">01-A 演示项目主笔</a></td><td><span class="badge del" title="2026-12-10 01:05 删除">已删除</span></td><td>qwen3.6-35b</td><td class="num">0</td><td>12-09</td><td class="bad">实跑算术错：78 万×2100 写成 14.79 亿（应 16.38 亿），降幅 25.7% 写 17.7%，自审还打勾</td><td><a href="assistant-01a-demo.html">→</a></td></tr>
+          <tr data-status="deleted" class="is-deleted"><td><a href="assistant-02-review.html">02 行业研报｜复核</a></td><td><span class="badge del" title="2026-12-10 01:05 删除">已删除</span></td><td>qwen3.5-27b</td><td class="num">0</td><td>12-09</td><td class="warn">实跑全批最准（5 个植入错误全揪出），但 298 s、首字等 276 s；按精简决定删</td><td><a href="assistant-02-review.html">→</a></td></tr>
           <tr data-status="deleted" class="is-deleted"><td><a href="assistant-03-rag.html">03 资料整理｜RAG 问答</a></td><td><span class="badge del" title="2026-12-08 删除">已删除</span></td><td>huihui-35b</td><td class="num">4</td><td>11-06</td><td class="warn">名下 0 个知识库，RAG 空转</td><td><a href="assistant-03-rag.html">→</a></td></tr>
           <tr data-status="deleted" class="is-deleted"><td><a href="assistant-04-web.html">04 网页开发｜单文件</a></td><td><span class="badge del" title="2026-12-08 删除">已删除</span></td><td>qwen3-30b</td><td class="num">0</td><td>—</td><td class="warn">33 天 0 调用，无落盘工具</td><td><a href="assistant-04-web.html">→</a></td></tr>
           <tr data-status="deleted" class="is-deleted"><td><a href="assistant-05-script.html">05 小软件｜脚本工具</a></td><td><span class="badge del" title="2026-12-08 删除">已删除</span></td><td>qwen3-30b</td><td class="num">0</td><td>—</td><td class="warn">33 天 0 调用，选型错配</td><td><a href="assistant-05-script.html">→</a></td></tr>
-          <tr data-status="run"><td><a href="assistant-06-imageprompt.html">06 生图｜Z-Image 出图</a></td><td><span class="badge ok">运行</span></td><td>qwen3.6-35b</td><td class="num">0</td><td>—</td><td class="ok">12-08 改造：绑 ComfyUI 出图，1024²/26.7 s；出图前自动卸文本模型</td><td><a href="assistant-06-imageprompt.html">→</a></td></tr>
-          <tr data-status="run"><td><a href="assistant-07-orchestrate.html">07 Agent｜任务编排</a></td><td><span class="badge ok">运行</span></td><td>huihui-35b</td><td class="num">3</td><td>11-06</td><td class="ok">12-08 修复：补绑 4 个 MCP / 33 工具，联网走白名单</td><td><a href="assistant-07-orchestrate.html">→</a></td></tr>
-          <tr data-status="run"><td><a href="assistant-08-notes.html">08 速记｜摘要检索</a></td><td><span class="badge ok">运行</span></td><td>huihui-4b</td><td class="num">0</td><td>—</td><td class="warn">未验证（EVO-X2 最小模型）</td><td><a href="assistant-08-notes.html">→</a></td></tr>
-          <tr data-status="run"><td><a href="assistant-09-report-free.html">09 行业研报｜无审查</a></td><td><span class="badge ok">运行</span></td><td>huihui-35b</td><td class="num">0</td><td>—</td><td class="warn">草稿位，未用</td><td><a href="assistant-09-report-free.html">→</a></td></tr>
-          <tr data-status="run"><td><a href="assistant-10-novel-edit.html">10 长篇小说修改｜无审查</a></td><td><span class="badge ok">运行</span></td><td>huihui-35b</td><td class="num">41</td><td>11-06</td><td class="ok">实际在用，已冷却</td><td><a href="assistant-10-novel-edit.html">→</a></td></tr>
+          <tr data-status="deleted" class="is-deleted"><td><a href="assistant-06-imageprompt.html">06 生图｜Z-Image 出图</a></td><td><span class="badge del" title="2026-12-10 01:05 迁出为 Agent">已迁出</span></td><td>qwen3.6-35b</td><td class="num">0</td><td>12-09</td><td class="ok">12-09 实跑真出图（1024²/36.9 s/峰值 29.1 GB）；12-10 迁成 Agent，模型换 Gemma</td><td><a href="assistant-06-imageprompt.html">→</a></td></tr>
+          <tr data-status="deleted" class="is-deleted"><td><a href="assistant-07-orchestrate.html">07 Agent｜任务编排</a></td><td><span class="badge del" title="2026-12-10 01:05 删除">已删除</span></td><td>huihui-35b</td><td class="num">3</td><td>12-09</td><td class="bad">实跑：recompute 说 135/12/6，list_tasks 返回 0 条，它不报矛盾反写「系统健康」；33 工具过度绑定</td><td><a href="assistant-07-orchestrate.html">→</a></td></tr>
+          <tr data-status="deleted" class="is-deleted"><td><a href="assistant-08-notes.html">08 速记｜摘要检索</a></td><td><span class="badge del" title="2026-12-10 01:05 删除">已删除</span></td><td>huihui-4b</td><td class="num">0</td><td>12-09</td><td class="ok">实跑最好（17 s/432 token，数字全对），按精简决定删</td><td><a href="assistant-08-notes.html">→</a></td></tr>
+          <tr data-status="run"><td><a href="assistant-09-report-free.html">09 行业研报｜无审查</a></td><td><span class="badge ok">运行</span></td><td>huihui-35b</td><td class="num">0</td><td>12-09</td><td class="ok">实跑 23 s 出大纲+一节，格式对、内容空；保留当草稿位</td><td><a href="assistant-09-report-free.html">→</a></td></tr>
+          <tr data-status="deleted" class="is-deleted"><td><a href="assistant-10-novel-edit.html">10 长篇小说修改｜无审查</a></td><td><span class="badge del" title="2026-12-10 01:05 删除">已删除</span></td><td>huihui-35b</td><td class="num">41</td><td>12-09</td><td class="ok">历史在用（41 次），实跑 31 s 三段齐；按精简决定删</td><td><a href="assistant-10-novel-edit.html">→</a></td></tr>
           <tr data-status="deleted" class="is-deleted"><td><a href="assistant-11-novel-download.html">11 小说下载｜无审查</a></td><td><span class="badge del" title="2026-12-08 删除">已删除</span></td><td>huihui-35b（原 4b）</td><td class="num">64</td><td>12-05</td><td class="bad">白名单挡死小说站</td><td><a href="assistant-11-novel-download.html">→</a></td></tr>
-          <tr data-status="run"><td><a href="assistant-12-box.html">12 开箱模拟器｜开发</a></td><td><span class="badge ok">运行</span></td><td>huihui-35b</td><td class="num">0</td><td>—</td><td class="warn">未验证</td><td><a href="assistant-12-box.html">→</a></td></tr>
+          <tr data-status="deleted" class="is-deleted"><td><a href="assistant-12-box.html">12 开箱模拟器｜开发</a></td><td><span class="badge del" title="2026-12-10 01:05 删除">已删除</span></td><td>huihui-35b</td><td class="num">0</td><td>12-09</td><td class="bad">实跑「假完成」：保底没接上、十连只展第一件、CONFIG.weights 没被代码读取</td><td><a href="assistant-12-box.html">→</a></td></tr>
           <tr data-status="deleted" class="is-deleted"><td><a href="assistant-13-llada.html">13 LLaDA 扩散｜双向补全</a></td><td><span class="badge del" title="更早清除，库中已无此助手">已删除</span></td><td>llada-8b</td><td class="num">8</td><td>11-06</td><td class="ok">跑过，能力很窄</td><td><a href="assistant-13-llada.html">→</a></td></tr>
-          <tr data-status="run"><td><a href="assistant-13-media.html">13 本地媒体管家</a></td><td><span class="badge ok">运行</span></td><td>qwen3.5-4b</td><td class="num">17</td><td>11-06</td><td class="ok">12-08 修复：白名单 7→14 条（实测通过）；1878 字压 4B 仍待换模型</td><td><a href="assistant-13-media.html">→</a></td></tr>
+          <tr data-status="deleted" class="is-deleted"><td><a href="assistant-13-media.html">13 本地媒体管家</a></td><td><span class="badge del" title="2026-12-10 01:05 删除">已删除</span></td><td>qwen3.5-4b</td><td class="num">17</td><td>12-09</td><td class="warn">实跑工具真通，但列个空目录吃 1.89 万输入 token；4B 扛 25 个工具</td><td><a href="assistant-13-media.html">→</a></td></tr>
           <tr data-status="deleted" class="is-deleted"><td><a href="assistant-14-llada2-struct.html">14 LLaDA2 16B｜结构化短答</a></td><td><span class="badge del" title="更早清除，库中已无此助手">已删除</span></td><td>llada2-mini</td><td class="num">0</td><td>—</td><td class="warn">未验证</td><td><a href="assistant-14-llada2-struct.html">→</a></td></tr>
           <tr data-status="deleted" class="is-deleted"><td><a href="assistant-14-research.html">14 联网调研｜资料管家</a></td><td><span class="badge del" title="2026-12-08 删除">已删除</span></td><td>qwen3.6-35b</td><td class="num">57</td><td>12-06</td><td class="bad">撞满 30 轮工具上限 + fetch 超时</td><td><a href="assistant-14-research.html">→</a></td></tr>
-          <tr data-status="run"><td><a href="assistant-15-genlab.html">15 EVO-X2 部署记录</a></td><td><span class="badge ok">运行</span></td><td>huihui-35b</td><td class="num">0</td><td>—</td><td class="ok">12-08 修复：补 <code>mcpMode=auto</code>；仍 0 次调用</td><td><a href="assistant-15-genlab.html">→</a></td></tr>
+          <tr data-status="deleted" class="is-deleted"><td><a href="assistant-15-genlab.html">15 EVO-X2 部署记录</a></td><td><span class="badge del" title="2026-12-10 01:05 删除">已删除</span></td><td>huihui-35b</td><td class="num">0</td><td>12-09</td><td class="bad">实跑改写事实：把「四万字会被截断」写成「有效避免截断」，意思反了</td><td><a href="assistant-15-genlab.html">→</a></td></tr>
           <tr data-status="deleted" class="is-deleted"><td><a href="assistant-15-llada2-tool.html">15 LLaDA2 16B｜工具调用</a></td><td><span class="badge del" title="更早清除，库中已无此助手">已删除</span></td><td>llada2-mini</td><td class="num">0</td><td>—</td><td class="warn">未验证</td><td><a href="assistant-15-llada2-tool.html">→</a></td></tr>
-          <tr data-status="run"><td><a href="assistant-15-link.html">15 链接助手｜aitrack投料</a></td><td><span class="badge ok">运行</span></td><td>qwen3.6-35b</td><td class="num">0</td><td>—</td><td class="warn">12-05 新建，待试跑</td><td><a href="assistant-15-link.html">→</a></td></tr>
-          <tr data-status="run"><td><a href="assistant-16-digest.html">16 总结加工｜aitrack投料</a></td><td><span class="badge ok">运行</span></td><td>qwen3.6-35b</td><td class="num">0</td><td>—</td><td class="warn">12-05 新建，待试跑</td><td><a href="assistant-16-digest.html">→</a></td></tr>
+          <tr data-status="run"><td><a href="assistant-15-link.html">15 链接助手｜aitrack投料</a></td><td><span class="badge ok">运行</span></td><td>qwen3.6-35b</td><td class="num">0</td><td>12-09</td><td class="ok">实跑 50 s：先拿板块，再真抓 lmstudio.ai/blog 241 KB；写库按指令未做</td><td><a href="assistant-15-link.html">→</a></td></tr>
+          <tr data-status="deleted" class="is-deleted"><td><a href="assistant-16-digest.html">16 总结加工｜aitrack投料</a></td><td><span class="badge del" title="2026-12-10 01:05 删除">已删除</span></td><td>qwen3.6-35b</td><td class="num">0</td><td>12-09</td><td class="warn">实跑卡片最准，但 0 次工具调用、跳过查板块</td><td><a href="assistant-16-digest.html">→</a></td></tr>
         </tbody>
       </table>
     </div>
     <p class="source">编号有重复：13 两个、14 两个、15 三个，01 与 01-A 是同指令副本 —— 一共 22 条，不是 16 条。
     运行状态按 Cherry <code>assistant</code> 表的 <code>deleted_at</code> 判定：2026-12-08 删 5 个（03/04/05/11/14），
-    另 3 个（LLaDA 系列）更早清除、库中已无记录。调用次数来自 <code>ai_usage_record</code>，
+    另 3 个（LLaDA 系列）更早清除、库中已无记录；<b>2026-12-10 01:05 按用户决定再删 11 个</b>（01-A / 02 / 06 迁出 / 07 / 08 / 10 / 12 / 13 / 15 部署记录 / 16 / Cherry 助手），
+    在册只剩 <b>01 主笔、09 无审查、15 链接助手</b> 三条。调用次数来自 <code>ai_usage_record</code>，
     14 号按库内实际 57 次修正（原页面写 27 次，口径不符）。</p>
   </section>
 
