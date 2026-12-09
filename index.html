@@ -7,14 +7,14 @@
 <meta name="description" content="按设备记录本地 AI 工具链：装了什么、怎么配的、跑起来好不好用、踩过什么坑。">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#0f1115" id="meta-theme-color">
+<meta name="theme-color" content="#0e0f0d" id="meta-theme-color">
 <script>
 (function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
 var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
 var t=(d==='light'||d==='dark')?d:(m?'light':'dark');var h=document.documentElement;
 h.setAttribute('data-theme',t);h.setAttribute('data-theme-src',(d==='light'||d==='dark')?'manual':'auto');
 h.classList.remove('no-js');
-var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#f7f8fa':'#0f1115');})();
+var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#faf9f5':'#0e0f0d');})();
 </script>
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -43,70 +43,61 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
 <main class="wrap page" id="main" tabindex="-1">
 
-  <p class="kicker">Device index / 2026-12</p>
-  <h1>设备部署记录站 <span class="badge accent">线上首页 · index.html</span></h1>
-  <p class="lede">按设备记本地部署实况：这台机器上装了什么、怎么配的、跑起来到底怎么样、踩过什么坑、该怎么改。</p>
+  <header class="doc-head">
+    <h1>设备部署记录站</h1>
+    <p class="lede">两台机器上装了什么、怎么配的、跑出来怎么样、踩过哪些坑。数字是实测的，配置是抄自己机器的，结论只在这两台设备上成立。</p>
+    <p class="doc-meta">最后整理 2026-12-09　·　GitHub Pages 入口　·　事实源 <code>content/_deploy_inbox/</code></p>
+  </header>
 
-  <div class="marker">
-    <b>关于这个页面</b>　这是 GitHub Pages 对外呈现的入口文件（仓库根 <code>index.html</code>）。
-    在 Demonotes 里，本仓库作为项目导入后，入口已标注为这个文件——你看到的线上样子，就等于 Demonotes 标注入口的那份。
-    各设备的详细配置与案例放在子页；记录投在 <code>content/_deploy_inbox/</code>，审阅后才会推到这里汇总。
-  </div>
-
-  <section class="section" id="devices">
-    <div class="section-head">
-      <div><span class="section-num">01 / Devices</span><h2>设备索引</h2></div>
-      <p>一台设备一个子页。先看配置，再看组件，最后看跑出来的案例。</p>
-    </div>
-
-    <div class="grid">
-      <a class="card device" href="evo-x2.html">
-        <div class="card-top">
-          <span class="badge ok">在用</span>
-          <span class="device-role">DEVICE 01</span>
-        </div>
-        <p class="device-name">EVO-X2 · Ryzen AI Max+ 395</p>
-        <p>Radeon 8060S 统一内存 64 GB，Windows + ROCm。主力跑 Cherry / LM Studio / ComfyUI 与生图管线。</p>
-        <div class="tags"><span class="tag">配置已记</span><span class="tag">组件已记</span><span class="tag">案例已补</span></div>
+  <section class="section" id="index">
+    <h2>目录</h2>
+    <div class="index-list">
+      <a class="entry" href="evo-x2.html">
+        <span class="entry-no">01</span>
+        <span class="entry-body"><b>EVO-X2 · Ryzen AI Max+ 395</b><span>Radeon 8060S · 64 GB 统一内存（32 系统 / 32 显存）· Windows + ROCm 10.0 · 主力机</span></span>
+        <span class="entry-arrow">→</span>
       </a>
-
-      <a class="card device" href="macmini-m4-16g.html">
-        <div class="card-top">
-          <span class="badge neutral">占位</span>
-          <span class="device-role">DEVICE 02</span>
-        </div>
-        <p class="device-name">Mac mini M4 · 16 GB</p>
-        <p>Apple M4 统一内存 16 GB。当前只落硬件与软件配置，案例区留空，等实测回来再补。</p>
-        <div class="tags"><span class="tag">配置已记</span><span class="tag">案例待补</span></div>
+      <a class="entry" href="macmini-m4-16g.html">
+        <span class="entry-no">02</span>
+        <span class="entry-body"><b>Mac mini M4 · 16 GB</b><span>只有硬件与软件配置，案例区空着等实测</span></span>
+        <span class="entry-arrow">→</span>
       </a>
-    </div>
-  </section>
-
-  <section class="section" id="method">
-    <div class="section-head">
-      <div><span class="section-num">01.1 / Method</span><h2>方法与调优</h2></div>
-      <p>跟具体设备无关的部分单独成页：agent 怎么工作、各部分怎么调。</p>
-    </div>
-
-    <div class="grid">
-      <a class="card" href="agent-arch.html" style="grid-column:1/-1">
-        <div class="card-top">
-          <span class="badge accent">结构</span>
-          <span class="device-role">METHOD 01 · agent 怎么工作</span>
-        </div>
-        <p class="device-name">agent 架构</p>
-        <p>一个 agent 不等于一个模型。这一页先走一遍一轮任务的循环（模型决策 → 权限检查 → 调工具 → 观察回填），再把六个组成部分拆开：模型 backend、上下文、工具、循环、权限、记忆，每一块在哪儿调、调过头会怎样。</p>
-        <div class="tags"><span class="tag">一轮怎么走</span><span class="tag">6 个组成部分</span><span class="tag">4 个入口</span><span class="tag">7 家 harness</span></div>
+      <a class="entry" href="agent-arch.html">
+        <span class="entry-no">03</span>
+        <span class="entry-body"><b>agent 架构</b><span>一轮任务怎么走 · 六个组成部分各在哪儿调 · 专家与技能的区别 · 7 家 harness</span></span>
+        <span class="entry-arrow">→</span>
+      </a>
+      <a class="entry" href="model-test.html">
+        <span class="entry-no">04</span>
+        <span class="entry-body"><b>模型测试</b><span>10 个本地模型同一套 12 卷 96 题 · 可排序总榜 · 能力矩阵 · 显存与速度</span></span>
+        <span class="entry-arrow">→</span>
+      </a>
+      <a class="entry" href="comfyui-pipelines.html">
+        <span class="entry-no">05</span>
+        <span class="entry-body"><b>ComfyUI 生图管线</b><span>七套管线逐条参数与实测 · 142 行台账 · 串行出图</span></span>
+        <span class="entry-arrow">→</span>
+      </a>
+      <a class="entry" href="minimax-h3.html">
+        <span class="entry-no">06</span>
+        <span class="entry-body"><b>MiniMax H3</b><span>生图 1024² 40 s · 两条视频参数通过 · 32+32 内存拆分</span></span>
+        <span class="entry-arrow">→</span>
+      </a>
+      <a class="entry" href="ai-notes.html">
+        <span class="entry-no">07</span>
+        <span class="entry-body"><b>AI 笔记</b><span>按日期倒序 · md 归档与浏览器草稿分开算</span></span>
+        <span class="entry-arrow">→</span>
+      </a>
+      <a class="entry" href="write-note.html">
+        <span class="entry-no">08</span>
+        <span class="entry-body"><b>写笔记</b><span>填表 → 浏览器草稿 → 导出 md 放进 <code>content/_ai_notes/</code></span></span>
+        <span class="entry-arrow">→</span>
       </a>
     </div>
   </section>
 
   <section class="section" id="components">
-    <div class="section-head">
-      <div><span class="section-num">02 / Components</span><h2>核心组件</h2></div>
-      <p>跨设备摘要。完整版本、绑定关系与配置要点见各设备子页。</p>
-    </div>
-
+    <h2>核心组件状态</h2>
+    <p class="section-note">EVO-X2 上正在跑的东西。完整版本与绑定关系见设备子页。</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>组件</th><th>版本</th><th>状态</th><th>说明</th></tr></thead>
@@ -120,67 +111,22 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
         </tbody>
       </table>
     </div>
-    <p class="source">→ <a href="evo-x2.html#models">EVO-X2：大模型与生图模型表</a>　·　这些组件谁算引擎、agent 由哪六个部分组成，见 <a href="agent-arch.html">agent 架构</a></p>
+    <p class="source">→ <a href="evo-x2.html#models">EVO-X2：大模型与生图模型表</a>　·　哪些算引擎、agent 由哪六部分组成，见 <a href="agent-arch.html">agent 架构</a></p>
   </section>
 
-  <section class="section" id="pipelines">
-    <div class="section-head">
-      <div><span class="section-num">03 / Pipelines</span><h2>生图与跑分</h2></div>
-      <p>生图全部跑在 EVO-X2 ComfyUI 上，串行、不开并发；跑分分两批：5 个模型 × 3 个公开基准，加两个 35B × 12 张按用途分的卷子。数字都是跑出来的，不是抄的。</p>
-    </div>
-
-    <div class="grid">
-      <a class="card" href="comfyui-pipelines.html">
-        <div class="card-top"><span class="badge ok">7 套</span><span class="meta">142 行台账</span></div>
-        <h3>ComfyUI 生图管线</h3>
-        <p>SDXL / Z-Image Turbo·Base / 双采（否决）/ latent 放大链 / Krea 2 / MOSS。一套一条参数与实测。</p>
-        <div class="tags"><span class="tag">29.2 s 中位</span><span class="tag">22 GB 峰值</span><span class="tag">4096×6144</span></div>
-      </a>
-
-      <a class="card" href="minimax-h3.html">
-        <div class="card-top"><span class="badge ok">5 项 · 4 通过</span><span class="meta">11-22 → 11-23</span></div>
-        <h3>MiniMax H3 · 生图与生视频</h3>
-        <p>1024² 生图 40 s；832×480 视频 2.33 s / 5.17 s 两条通过；GGUF 否决；内存 48+16 → 32+32。</p>
-        <div class="tags"><span class="tag">1668 s / 5.17 s</span><span class="tag">37.8 GB</span><span class="tag">GGUF 否决</span></div>
-      </a>
-
-      <a class="card" href="benchmarks.html">
-        <div class="card-top"><span class="badge ok">5 个模型</span><span class="meta">MMLU / GSM8K / ARC-C</span></div>
-        <h3>本地模型标准跑分</h3>
-        <p>用三个公开基准逐题实测 EVO-X2 5 个本地模型，同题同口径；并给出与 lm-eval loglikelihood 口径的偏差量。</p>
-        <div class="tags"><span class="tag">27B 89.5% MMLU</span><span class="tag">274 题 / 模型</span><span class="tag">生成式评测</span></div>
-      </a>
-
-      <a class="card" href="model-test.html">
-        <div class="card-top"><span class="badge accent">4 档实测</span><span class="meta">8k → 64k · 12 卷</span></div>
-        <h3>模型测试 · 上下文与跑分总表</h3>
-        <p>同一屏看显存成本与做题能力：35B 从 8k 到 32k 只多 0.55 GB，4B 反而更贵；批次二把两个 35B 按 12 张卷子拆开，均分 77.9 对 72.5。</p>
-        <div class="tags"><span class="tag">22.4 KB/tok</span><span class="tag">12 卷 · 2 模型</span><span class="tag">含思考对照</span></div>
-      </a>
-
-      <a class="card" href="model-tests.html">
-        <div class="card-top"><span class="badge accent">模型口径</span><span class="meta">5 段 + 3 类测不了</span></div>
-        <h3>本地模型测试 · 一个一个看</h3>
-        <p>同一批数据换一个切法：每个模型一段，写规格、分数、单题均耗、该用在哪、别用在哪。</p>
-        <div class="tags"><span class="tag">4B 会判断不会算</span><span class="tag">MoE 打平 8B</span><span class="tag">27B 每题 10.5 s</span></div>
-      </a>
-
-      <a class="card" href="cases/2026-11-image-pipelines/index.html" style="grid-column:1/-1">
-        <div class="card-top"><span class="badge neutral">案例 · 2026-11</span><span class="meta">原样归档</span></div>
-        <h3>生图实验档案站 · 原始快照</h3>
-        <p>七套管线的第一版独立档案：7 个方案详情页（参数 / 实测 / 判定）、同 prompt 同 seed 并排横评、按方案筛选的案例图墙。</p>
-        <p>11-23 站点归档清空后，页面与图片一直留在分支 <code>trae/agent-q4UK6E</code> 上；12-08 取回原样归档，内部链接与资源路径未改。</p>
-        <div class="tags"><span class="tag">7 个详情页</span><span class="tag">横评对照</span><span class="tag">142 张台账</span></div>
-      </a>
-    </div>
+  <section class="section" id="tests">
+    <h2>实测记录</h2>
+    <p class="section-note">生图全在 EVO-X2 的 ComfyUI 上串行跑，不开并发。跑分数字都是逐题跑出来的。</p>
+    <ul class="record-list">
+      <li><a href="benchmarks.html">本地模型标准跑分</a><span>5 个模型 × MMLU / GSM8K / ARC-C，274 题/模型；27B 拿 89.5% MMLU，并给出与 lm-eval loglikelihood 口径的偏差量。</span></li>
+      <li><a href="model-tests.html">一个模型一个模型看</a><span>同一批数据换切法：规格、分数、单题均耗、该用在哪、别用在哪。4B 会判断不会算，MoE 打平 8B，27B 每题 10.5 s。</span></li>
+      <li><a href="cases/2026-11-image-pipelines/index.html">生图实验档案 · 原始快照</a><span>七套管线的第一版独立档案，7 个详情页 + 同 prompt 同 seed 横评 + 案例图墙。11-23 归档清空后从分支取回，原样保留。</span></li>
+    </ul>
   </section>
 
   <section class="section" id="workflow">
-    <div class="section-head">
-      <div><span class="section-num">04 / Workflow</span><h2>记录工作流</h2></div>
-      <p>事实源是投料区的 md；首页是汇总视图，两者不互相覆盖。</p>
-    </div>
-
+    <h2>记录工作流</h2>
+    <p class="section-note">事实源是投料区的 md，首页只是汇总视图，两者不互相覆盖。</p>
     <div class="flow">本对话 / Cherry 助手  <span class="hl">──写入──&gt;</span>  content/_deploy_inbox/*.md
                                       │
                                       ▼
@@ -189,74 +135,20 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
                                       │
                                       ▼
                               确认后 git push → 线上 Pages</div>
-
-    <div class="grid" style="margin-top:14px">
-      <a class="card" href="write-note.html">
-        <div class="card-top"><span class="badge accent">写笔记</span><span class="meta">表单 · 导出 md</span></div>
-        <h3>写一条 AI 工具笔记</h3>
-        <p>日期、项目、遇到什么、怎么解决的，填完先存成浏览器草稿，再导出 md 放进 <code>content/_ai_notes/</code>。</p>
-        <div class="card-foot"><span class="meta">→ 打开写笔记页</span></div>
-      </a>
-      <a class="card" href="ai-notes.html">
-        <div class="card-top"><span class="badge neutral">笔记列表</span><span class="meta">按日期倒序</span></div>
-        <h3>AI 工具笔记</h3>
-        <p>md 生成的那部分是 01 节，浏览器里的草稿落在 02 节，两边分开算，不会互相盖住。</p>
-        <div class="card-foot"><span class="meta">→ 看已有的笔记</span></div>
-      </a>
-    </div>
   </section>
 
-  <section class="section" id="records">
-    <div class="section-head">
-      <div><span class="section-num">05 / Records</span><h2>首批记录</h2></div>
-      <p>从工具链体检、实战踩坑到模型绑定，先把「怎么配的」留下来。</p>
-    </div>
-
-    <div class="grid">
-      <article class="card">
-        <div class="card-top"><span class="badge neutral">总览</span></div>
-        <h3>EVO-X2 AI 工具链总览</h3>
-        <div class="meta">2026-12-05 · workbuddy</div>
-        <p>Cherry 2.2.1 + LM Studio 0.4.28 为主，8 个 MCP 逐个 stdio 握手，8/8 全部成功。</p>
-        <p>结论：工具本身都健康，问题在绑定错位和配置意图与场景不匹配。</p>
-        <div class="tags"><span class="tag">总览</span><span class="tag">Cherry</span><span class="tag">LM-Studio</span></div>
-      </article>
-
-      <article class="card">
-        <div class="card-top"><span class="badge warn">踩坑</span></div>
-        <h3>小说下载助手的两处实战坑</h3>
-        <div class="meta">2026-12-05 · workbuddy</div>
-        <p>4b 只有 8192 窗口，任务反复压缩上下文跑了 43 分钟没成果 → 换 35B（40960）。</p>
-        <p>白名单硬闸只放行影视/GitHub，小说站全被拦 → 解绑，走 zlib。</p>
-        <div class="tags"><span class="tag">4b→35b</span><span class="tag">白名单</span></div>
-      </article>
-
-      <article class="card">
-        <div class="card-top"><span class="badge neutral">助手</span></div>
-        <h3>Cherry 助手模型绑定与上下文</h3>
-        <div class="meta">2026-12-05 · workbuddy</div>
-        <p>两套本地 35B：qwen3.5-35B（40960，去审查）和 qwen3.6-35B（262144）。</p>
-        <p>14 助手的 8 个唯一模型全部 HTTP 200；改 Cherry 数据库前必须完全退出客户端。</p>
-        <div class="tags"><span class="tag">模型</span><span class="tag">上下文</span></div>
-      </article>
-
-      <article class="card">
-        <div class="card-top"><span class="badge neutral">工作流</span></div>
-        <h3>入口标注说明</h3>
-        <div class="meta">2026-12-05 · workbuddy</div>
-        <p>Demonotes 项目 <code>entry</code> 字段指向仓库根 <code>index.html</code>，即本页。</p>
-        <p>投料区的 md 是事实源；这个文件是汇总视图，两者不互相覆盖。</p>
-        <div class="tags"><span class="tag">入口</span><span class="tag">Demonotes</span></div>
-      </article>
-    </div>
+  <section class="section" id="notes">
+    <h2>首批笔记</h2>
+    <ul class="record-list">
+      <li><a href="assistant-01-report.html">EVO-X2 AI 工具链总览</a><span>2026-12-05 · Cherry 2.2.1 + LM Studio 0.4.28 为主，8 个 MCP 逐个 stdio 握手，8/8 成功。工具都健康，问题在绑定错位和配置意图与场景不匹配。</span></li>
+      <li><a href="assistant-11-novel-download.html">小说下载助手的两处实战坑</a><span>2026-12-05 · 4b 只有 8192 窗口，反复压缩上下文跑了 43 分钟没成果 → 换 35B（40960）；白名单硬闸只放行影视/GitHub，小说站全被拦 → 解绑走 zlib。</span></li>
+      <li><a href="assistant-cherry.html">Cherry 助手模型绑定与上下文</a><span>2026-12-05 · 两套本地 35B：qwen3.5-35B（40960，去审查）和 qwen3.6-35B（262144）；14 助手的 8 个唯一模型全部 HTTP 200。</span></li>
+      <li><a href="mcp-genlab-inbox.html">入口标注说明</a><span>2026-12-05 · Demonotes 项目 <code>entry</code> 字段指向仓库根 <code>index.html</code>，即本页。</span></li>
+    </ul>
   </section>
 
   <section class="section" id="lessons">
-    <div class="section-head">
-      <div><span class="section-num">06 / Lessons</span><h2>关键教训</h2></div>
-      <p>能连上只是第一步，配对了才有用。</p>
-    </div>
-
+    <h2>关键教训</h2>
     <div class="pit">
       <h3>工具「能用」和「用对地方」是两回事</h3>
       <p>小说下载助手绑了影视素材白名单硬闸，注定失败。绑定前先看工具的意图和边界。</p>
