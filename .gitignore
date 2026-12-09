@@ -7,8 +7,3 @@ content/_deploy_inbox/.index.sqlite-*
 
 # 手机端/桌面端自查截图（本地生成，不进版本库）
 .audit/
-
-# AI 笔记投料区：待收的 md 与原件的归档，都是本地中转，不进版本库
-content/_ai_notes/_drop/*.md
-content/_ai_notes/_drop/_done/
-!content/_ai_notes/_drop/README.md

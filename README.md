@@ -46,30 +46,6 @@ ComfyUI + Demonotes + zlib + 各种助手/Agent。配置散在数据库、脚本
 - `reviewed` — 你已在 Demonotes 里看过 / 改过
 - `published` — 已确认，可以 push
 
-## AI 笔记怎么进来（`content/_ai_notes/`）
-
-`ai-notes.html` 的 02 列表与 03 未完成清单**由 md 登记**，不再靠手改 HTML。
-md 放进 `content/_ai_notes/_drop/`，跑一次同步：
-
-```bash
-python tools/notes_sync.py all          # 收料 + 登记 + 生成详情页
-python tools/notes_sync.py status       # 只体检：待收 / 未登记 / 未完成几项
-python tools/notes_sync.py todo list    # 未完成清单（--json 给机器读）
-python tools/notes_sync.py publish "说明"   # 提交并推 main
-```
-
-Windows 上双击 `tools\sync-notes.cmd` 等价于 `all`；`tools\sync-notes.cmd publish "说明"` 直接发。
-Cherry 里的「AI 笔记管家」通过 MCP `genlab-notes`（`%USERPROFILE%\AI\genlab-notes\server.py`）
-调同一套命令，助手只触发、不搬运正文。
-
-约定三条：
-
-- **事实源是 md**，页面是派生产物；`content/_ai_notes/.synced.json` 记 md ↔ 页面，防止重复登记、保护手写的详情页。
-- **尾巴**写在正文里带「还没 / 未完成 / 待办」字样的那一节，下面放三列表格 `类型 | 没做完的事 | 卡在哪 / 下一步`，类型只认 `待测`/`待补`/`改进`。同步时抽进 03 节。
-- **不删行**：关掉一项是给行加 `is-done`、标签换 `已完成` 并写日期；编号每次同步重排，已关的行留着。
-- **分类只读 frontmatter**：`project` 与 `tags` 直接变成项目列、标签列与筛选项，脚本不解析正文猜主题；
-  改了 tags 再跑一次同步，那一行原地重画（手写过的 03 节尾巴不动）。缺 project/tags 时会在日志里列「! 缺分类」，不默认编一个。
-
 ## 目录结构
 
 ```
