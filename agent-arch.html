@@ -26,12 +26,11 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
     <nav class="site-nav" aria-label="站点导航">
       <a href="index.html">总览</a>
+      <a href="agent-arch.html" aria-current="page">agent 架构</a>
       <a href="evo-x2.html">EVO-X2</a>
       <a href="macmini-m4-16g.html">Mac mini M4</a>
-      <a href="agent-arch.html" aria-current="page">agent 架构</a>
       <a href="model-test.html">模型测试</a>
       <a href="ai-notes.html">AI 笔记</a>
-      <a href="write-note.html">写笔记</a>
     </nav>
 
     <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
@@ -52,7 +51,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
   <nav class="toc" aria-label="本页目录">
     <b>目录</b>
     <a href="#loop">01 怎么工作</a>
-    <a href="#terms">02 名词</a>
+    <a href="#schema">02 术语</a>
     <a href="#parts">03 六部分与调法</a>
     <a href="#entry">04 四个入口</a>
     <a href="#expert">05 专家与技能</a>
@@ -62,7 +61,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <div class="marker">
     <b>这一页的范围</b>　讲 agent 本身的结构与可调项：模型 backend、上下文、工具、循环、权限、记忆，以及决定「谁能动它」的四个入口。<br>
-    <b>词的定义</b>见 <a href="evo-x2.html#schema">EVO-X2 00 节</a>（谁归哪层）；<b>分数从哪来</b>见
+    <b>词的定义</b>见本页 <a href="#schema">02 节</a>（谁归哪层）；<b>分数从哪来</b>见
     <a href="benchmarks.html">标准跑分实测</a> 与 <a href="model-tests.html">本地模型测试</a>；模型侧那几项采样与量化参数收在 <a href="#model">07 节</a>。
   </div>
 
@@ -99,20 +98,69 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     </div>
   </section>
 
-  <section class="section" id="terms">
+  <section class="section" id="schema">
+    <span id="terms"></span>
     <div class="section-head">
-      <div><span class="section-num">02 / Terms</span><h2>几个常混的名词</h2></div>
-      <p>判据只有一条：有没有真正执行前向计算。按它把常见条目分开，后面讲配置才不会串层。</p>
+      <div><span class="section-num">02 / Schema</span><h2>口径：术语分五层</h2></div>
+      <p>同一个词在不同工具里指不同东西。先把词归层，后面的配置才不会混着数。</p>
     </div>
 
-    <div class="kv">
-      <div><dt>引擎</dt><dd>加载权重、执行前向计算、吐出 token 或像素的代码</dd></div>
-      <div><dt>宿主</dt><dd>只负责加载、排队、暴露端口和界面，自己不算</dd></div>
-      <div><dt>客户端</dt><dd>只发请求、展示结果，不参与计算</dd></div>
-      <div><dt>agent 宿主</dt><dd>跑「模型 → 工具 → 观察」循环，自己决定下一步调什么</dd></div>
-      <div><dt>语言运行时</dt><dd>Python / Node.js，是另一个维度，不在 AI 分层上</dd></div>
+    <dl class="kv">
+      <div><dt>产物</dt><dd>模型与权重：它是谁、手里是哪一份</dd></div>
+      <div><dt>运行</dt><dd>引擎、宿主与客户端：谁在算、谁在接待、谁在用</dd></div>
+      <div><dt>编排</dt><dd>harness 与身份：谁在指挥、谁去干</dd></div>
+      <div><dt>注入</dt><dd>提示词 / skill / MCP：每一轮给它什么</dd></div>
+      <div><dt>调节</dt><dd>模式与其他设置（含温度冷暖）：能动什么、输出成什么样</dd></div>
+      <div><dt>底座</dt><dd>硬件、系统、驱动不入这五层，见 <a href="evo-x2.html#hardware">EVO-X2 01 节</a></dd></div>
+    </dl>
+
+    <div class="table-wrap">
+      <table class="gloss">
+        <thead><tr><th>层</th><th>术语</th><th>定义</th><th>回答什么</th><th>实例（EVO-X2）</th></tr></thead>
+        <tbody>
+          <tr><td>产物</td><td>模型</td><td>架构、超参、参数集合的一套定义</td><td>它是谁</td><td>qwen3.5-27b · gemma-4-26b</td></tr>
+          <tr><td>产物</td><td>权重</td><td>某次导出 × 某个量化的具体文件</td><td>手里是哪一份</td><td><code>.gguf</code> Q4_K_M · 19.71 GB</td></tr>
+          <tr><td>运行</td><td>引擎</td><td>加载权重、执行前向计算的代码</td><td>谁在算</td><td>llama.cpp · diffusers 采样循环</td></tr>
+          <tr><td>运行</td><td>宿主</td><td>给引擎套端口、队列、界面的服务</td><td>谁在接待</td><td>LM Studio <code>:1234</code> · ComfyUI <code>:8188</code></td></tr>
+          <tr><td>运行</td><td>客户端</td><td>只发请求、展示结果的界面，不参与计算</td><td>谁来用</td><td>Cherry Studio · Demonotes</td></tr>
+          <tr><td>运行</td><td>语言运行时</td><td>Python / Node.js，是另一个维度，不在 AI 分层上</td><td>用什么跑</td><td>Python 3.11 / 3.13 · Node.js</td></tr>
+          <tr><td>编排</td><td>harness</td><td>模型 → 工具 → 观察的循环，加上下文工程与权限</td><td>谁在指挥</td><td>WorkBuddy · Claude Code · Trae</td></tr>
+          <tr><td>编排</td><td>agent</td><td>模型 + 提示词 + 工具 + 权限的可执行配置</td><td>谁去干</td><td>Cherry 9 个 Agent（会话口径）</td></tr>
+          <tr><td>编排</td><td>助手</td><td>模型 + 提示词 + 知识库，不落盘、不改文件</td><td>谁来聊</td><td>Cherry 22 条助手（调用口径）</td></tr>
+          <tr><td>编排</td><td>专家</td><td>harness 内一段人格与纪律提示词，不独立运行</td><td>用什么态度干</td><td><code>senior-developer.md</code>（吴八哥）</td></tr>
+          <tr><td>编排</td><td>skill</td><td>可复用流程：<code>SKILL.md</code> + 脚本，按需加载</td><td>按什么步骤干</td><td>workbuddy-sheetagent · browser-use</td></tr>
+          <tr><td>编排</td><td>MCP</td><td>协议 + server，把外部能力暴露成工具，只给手不给脑</td><td>能碰到什么</td><td>genlab · ima · aitrack 共 9 个</td></tr>
+          <tr><td>注入</td><td>提示词</td><td>人写的指令文本：system / 任务 / 模板</td><td>说了什么</td><td>EVO-X2 07 节 16 套 system 提示词</td></tr>
+          <tr><td>注入</td><td>MCP 提示词</td><td>server 用 <code>prompts</code> 能力下发的参数化模板，不由人写</td><td>server 替你说了什么</td><td>本机未启用，属预留位</td></tr>
+          <tr><td>调节</td><td>模式</td><td>权限档位：只读，还是可写可执行</td><td>允许动到什么程度</td><td>问答 / Agent 两档，随时切</td></tr>
+          <tr><td>调节</td><td>其他设置</td><td>采样、上下文、显存、白名单等参数</td><td>输出成什么样</td><td>ctx 32k · <code>--highvram</code> · <code>defaultPolicy: deny</code></td></tr>
+          <tr><td>调节</td><td>温度（冷 / 暖）</td><td>采样随机度，冷偏保守、暖偏发散，属「其他设置」的一项</td><td>答得稳还是野</td><td>逐助手设定，见 EVO-X2 12 节各管线参数</td></tr>
+        </tbody>
+      </table>
     </div>
 
+    <h3 class="sub-kicker">02.1　谁连到谁</h3>
+    <div class="table-wrap">
+      <table class="rel">
+        <thead><tr><th>从</th><th>到</th><th>通道 / 动作</th><th>实例（EVO-X2）</th></tr></thead>
+        <tbody>
+          <tr><td>模型</td><td>权重</td><td>导出 + 量化成文件</td><td>qwen3.5-27b → Q4_K_M 15.59 GB</td></tr>
+          <tr><td>权重</td><td>引擎</td><td>加载进内存 / 显存</td><td>llama.cpp 读 19.71 GB 的 35B</td></tr>
+          <tr><td>引擎</td><td>宿主</td><td>进程内调用，套上端口与队列</td><td>LM Studio 起 llama.cpp；ComfyUI 起 diffusers</td></tr>
+          <tr><td>宿主</td><td>客户端</td><td>HTTP 单向：请求下发、流式返回</td><td><code>127.0.0.1:1234/v1</code>，OpenAI 兼容</td></tr>
+          <tr><td>宿主</td><td>harness</td><td>HTTP 双向：请求下发、流式返回</td><td>WorkBuddy 接 <code>:1234</code> 与 <code>:8188</code></td></tr>
+          <tr><td>身份（专家 / agent / 助手）</td><td>harness</td><td>装载：插件按需读 md，客户端读配置</td><td>专家常驻主上下文；agent 独立运行</td></tr>
+          <tr><td>提示词</td><td>harness</td><td>注入 system 或首轮消息</td><td>EVO-X2 07 节 16 套，最长 1878 字</td></tr>
+          <tr><td>skill</td><td>harness</td><td>description 匹配或斜杠命令触发</td><td>表格任务自动进 workbuddy-sheetagent</td></tr>
+          <tr><td>MCP</td><td>harness</td><td><code>tools/list</code> 报名，按需调用</td><td>genlab 7 工具、ima、aitrack</td></tr>
+          <tr><td>模式</td><td>harness</td><td>权限闸：放行或拦住写操作</td><td>问答只读，Agent 可写可执行</td></tr>
+          <tr><td>其他设置</td><td>harness</td><td>随请求下发，或启动时定死</td><td>温度、ctx 32k、<code>--highvram</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-kicker" id="engine-check">02.2　判据：哪些软件真的在做前向计算</h3>
+    <p class="section-note">上一张说「词归哪类」，这一张说「具体某个软件属哪类、算不算引擎」。判据只有一条：有没有真正执行前向计算。</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>条目</th><th>实际身份</th><th>层</th><th>算引擎吗</th><th>判定依据</th></tr></thead>
@@ -134,6 +182,8 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <b>结论</b>　EVO-X2 上真正执行前向计算的只有两个：<code>llama.cpp</code>（LM Studio 与 Ollama 各打包了一份）和
       <b>PyTorch + diffusers 的采样循环</b>（ComfyUI 背后实际干活的）。其余都是基础设施、宿主或客户端。
     </div>
+    <p class="source">五层是本站所有表的骨架：EVO-X2 的 02 归产物，03 归运行，04–06 归编排，07–08 归注入与调节，09–13 记结果。
+    　→ 每一块具体怎么调，见下文 <a href="#parts">03 节</a>。</p>
   </section>
 
   <section class="section" id="parts">
@@ -344,7 +394,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <footer>
     agent 架构 · 6 个组成部分 / 4 个入口 / 7 家对照 / 模型参数速查<br>
-    术语定义见 <a href="evo-x2.html#schema">EVO-X2 00 节</a> · 分数来源见 <a href="model-tests.html">本地模型测试</a> 与 <a href="benchmarks.html">标准跑分实测</a><br>
+    术语定义见本页 <a href="#schema">02 节</a> · 分数来源见 <a href="model-tests.html">本地模型测试</a> 与 <a href="benchmarks.html">标准跑分实测</a><br>
     <a href="evo-x2.html">← 回 EVO-X2</a> · <a href="index.html">回设备总览</a>
   </footer>
 

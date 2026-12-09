@@ -26,12 +26,11 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
     <nav class="site-nav" aria-label="站点导航">
       <a href="index.html">总览</a>
+      <a href="agent-arch.html">agent 架构</a>
       <a href="evo-x2.html">EVO-X2</a>
       <a href="macmini-m4-16g.html">Mac mini M4</a>
-      <a href="agent-arch.html">agent 架构</a>
       <a href="model-test.html" aria-current="page">模型测试</a>
       <a href="ai-notes.html">AI 笔记</a>
-      <a href="write-note.html">写笔记</a>
     </nav>
 
     <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
@@ -579,7 +578,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
         </tbody>
       </table>
     </div>
-    <p class="source">单题均耗来自批次一 274 题（含 prefill，非纯解码）。35B 实测解码 66–70 tok/s；两个 35B 的 A/B 对照见 <a href="note-bench-run.html">评测流水账</a>。其余模型仅记录总分，未记录单题墙钟，故留「—」。</p>
+    <p class="source">单题均耗来自批次一 274 题（含 prefill，非纯解码）。35B 实测解码 66–70 tok/s；两个 35B 的 A/B 对照见 <a href="ai-notes.html">评测流水账</a>（原文在 <code>content/_ai_notes/</code>）。其余模型仅记录总分，未记录单题墙钟，故留「—」。</p>
 
     <div class="budget">
       <div class="budget-bar" role="img" aria-label="31.6 GB 内存预算：35B 模型占 22.3 GB，剩余 9.3 GB，不足以运行生图管线">
@@ -659,7 +658,7 @@ set B=%USERPROFILE%\.lmstudio\extensions\backends\llama.cpp-win-x86_64-vulkan-av
 
 # 考题与判分脚本在 %TEMP%\bench\，逐题结果落 jsonl
 python bench_all.py --ctx 32768 --think off</pre>
-        <p class="source">显存部分的测法（冷加载、A/B/A/B 复测、PrivateUsage 口径）在 <a href="note-kv-memory.html">上下文与 KV 显存实测</a>。</p>
+        <p class="source">显存部分的测法（冷加载、A/B/A/B 复测、PrivateUsage 口径）在 <a href="ai-notes.html">上下文与 KV 显存实测</a>。</p>
       </div>
     </details>
   </section>
@@ -672,7 +671,7 @@ python bench_all.py --ctx 32768 --think off</pre>
 
     <ul class="record-list">
       <li><a href="exam-papers.html">十二张试卷 · 判分口径</a><span>题源表、逐卷判分、思考开与关的 6 卷对照、三条测法教训、这套卷子的六个缺陷。</span></li>
-      <li><a href="note-bench-run.html">评测流水账</a><span>分钟级时间线、1,152 次请求的处理明细、六次重跑、两个 GGUF 加载失败的完整报错。</span></li>
+      <li><a href="ai-notes.html">评测流水账</a><span>分钟级时间线、1,152 次请求的处理明细、六次重跑、两个 GGUF 加载失败的完整报错。原文在 <code>content/_ai_notes/</code>，公开站不再单独渲染。</span></li>
       <li><a href="benchmarks.html">标准跑分实测</a><span>批次一的基准选型理由，与公开榜单口径的偏差量。</span></li>
       <li><a href="ai-notes.html#open">未完成清单</a><span>其余 9 个模型的 KV 斜率、KV 量化 q8_0、128k 档实测，均未完成。</span></li>
     </ul>
