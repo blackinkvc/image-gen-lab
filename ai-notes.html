@@ -1,14 +1,25 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="no-js" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI 工具笔记 · image-gen-lab</title>
 <meta name="description" content="按日期与项目记录 AI 工具使用笔记：遇到什么、怎么解决。由 Demonotes 写入 md 后自动生成。">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f1115" id="meta-theme-color">
+<script>
+(function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
+var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+var t=(d==='light'||d==='dark')?d:(m?'light':'dark');var h=document.documentElement;
+h.setAttribute('data-theme',t);h.setAttribute('data-theme-src',(d==='light'||d==='dark')?'manual':'auto');
+h.classList.remove('no-js');
+var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#f7f8fa':'#0f1115');})();
+</script>
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
+<a class="skip-link" href="#main">跳到正文</a>
 
 <header class="sitebar">
   <div class="sitebar-in">
@@ -22,10 +33,15 @@
       <a href="ai-notes.html" aria-current="page">AI 笔记</a>
       <a href="write-note.html">写笔记</a>
     </nav>
+
+    <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
+      <svg class="tb-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.6A5.6 5.6 0 0 1 6.4 2.6a5.6 5.6 0 1 0 7 7Z" fill="currentColor"/></svg>
+      <svg class="tb-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"/></svg>
+    </button>
   </div>
 </header>
 
-<main class="wrap page">
+<main class="wrap page" id="main" tabindex="-1">
 
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><span>AI 工具笔记</span></p>
   <p class="kicker">AI tool notes / 持续记录</p>
@@ -40,8 +56,9 @@
   </div>
 
   <div class="marker">
-    <b>这一页怎么来的</b>　01 / 02 / 04 节由 Demonotes 的「AI 笔记」工具写入 <code>content/_ai_notes/*.md</code> 后自动生成，事实源是那些 md；
-    <b>03 节的未完成清单是手维护的</b>，重跑生成不会动它（新增一口 md 时记得回来补行）。
+    <b>这一页怎么来的</b>　02 的列表行与 03 的未完成项都由 <code>content/_ai_notes/*.md</code> 登记：把一篇 md 丢进投料区、跑一次
+    <code>tools/notes_sync.py</code>，行就有了。分类只看 md 的 <code>project</code> 与 <code>tags</code>，<b>不用读正文</b>；
+    尾巴只看正文里带「还没 / 未完成 / 待办」那一节的三列表格。手写过的行与尾巴不会被重跑覆盖（<code>.synced.json</code> 记着哪条是手写的）。
     另外站内有个 <a href="write-note.html">写笔记</a> 页：在浏览器里先把草稿写下来、导出 md，再放回 <code>content/_ai_notes/</code>。
   </div>
 
@@ -57,7 +74,7 @@
     <div class="stat"><dt>最近一条</dt><dd id="n-latest">2026.12.09</dd></div>
   </div>
 
-  <p class="source">页面上有两处「没做完」的记号：<b>02 节表格</b>里那条琥珀色竖线的行、以及状态列的 <span class="badge warn">未完成 9</span>，表示这条笔记还留着尾巴；尾巴逐条拆在 <a href="#open">03 节未完成清单</a>。<b>关掉一项</b>就去 03 节给那行加 <code>is-done</code>——02 节的竖线、徽标数字和「未完成」筛选会自己跟着变。</p>
+  <p class="source">页面上有两处「没做完」的记号：<b>02 节表格</b>里那条琥珀色竖线的行、以及状态列的「未完成 N」徽标，表示这条笔记还留着尾巴；尾巴逐条拆在 <a href="#open">03 节未完成清单</a>。<b>关掉一项</b>就去 03 节给那行加 <code>is-done</code>——02 节的竖线、徽标数字和「未完成」筛选会自己跟着变。</p>
 
   </section>
 
@@ -92,34 +109,34 @@
           <tr class="row-open" data-status="EVO-X2 报告 模型测试 harness token账 todo">
             <td class="num">2026.12.09</td>
             <td>EVO-X2</td>
-            <td><a href="note-bench-run.html">本地模型评测流水账：谁测的、怎么操控本机、烧了多少<span class="sub">576 次本地推理、269 次 agent 调用、4,039 万处理 token；分钟级时间线、harness/模型/专家分工、双账本与六处返工</span></a></td>
+            <td><a href="note-bench-run.html">本地模型评测流水账：谁测的、怎么操控本机、烧了多少<span class="sub">1,728 次本地推理、309 次 agent 调用、4,561 万处理 token；分钟级时间线、harness/模型/专家分工、双账本、两个坏 GGUF 与六处返工</span></a></td>
             <td><a class="badge warn" href="#open" aria-label="这条笔记还有 3 项没做完，跳到未完成清单">未完成 3</a></td>
             <td><div class="tags"><span class="tag">模型测试</span><span class="tag">harness</span><span class="tag">token账</span></div></td>
             <td class="num">10 节<br><small>7 张表</small></td>
             <td><a href="note-bench-run.html">→</a></td>
           </tr>
-          <tr data-status="EVO-X2 报告 术语 口径校正">
+          <tr data-src="2026-12-09-agent-架构口径校正记录.md" data-status="EVO-X2 术语 口径校正 agent架构 harness 结构整理">
             <td class="num">2026.12.09</td>
             <td>EVO-X2</td>
-            <td><a href="note-agent-terms.html">agent 架构的口径校正记录：四处混层、四条伪动作<span class="sub">引擎/宿主/客户端被判成一列；四入口是叠加的四层；专家不改智力；模型侧与 agent 侧合并成一页</span></a></td>
+            <td><a href="note-agent-terms.html">agent 架构的口径校正：四处混层、四条伪动作，以及一次结构合并<span class="sub">引擎/宿主/客户端被判成一列；四入口是叠加的四层；专家不改智力；模型侧与 agent 侧合并成一页</span></a></td>
             <td><span class="badge ok">已完成</span></td>
-            <td><div class="tags"><span class="tag">术语</span><span class="tag">口径校正</span><span class="tag">agent架构</span></div></td>
-            <td class="num">7 节<br><small>5 张表</small></td>
+            <td><div class="tags"><span class="tag">术语</span><span class="tag">口径校正</span><span class="tag">agent架构</span><span class="tag">harness</span><span class="tag">结构整理</span></div></td>
+            <td class="num">7 节<br><small>4 张表</small></td>
             <td><a href="note-agent-terms.html">→</a></td>
           </tr>
-          <tr class="row-open" data-status="EVO-X2 报告 模型测试 KV缓存 显存 实测方法 llama.cpp todo">
+          <tr class="row-open" data-src="2026-12-09-evo-x2-模型上下文与KV显存实测报告.md" data-status="EVO-X2 模型测试 KV缓存 显存 实测方法 llama.cpp DeepSeek-V4.1-Flash todo">
             <td class="num">2026.12.09</td>
             <td>EVO-X2</td>
-            <td><a href="note-kv-memory.html">模型上下文与 KV 显存实测报告：8k→32k 到底多占多少<span class="sub">35B 只多 0.5 GB、4B 反而 0.78 GB；含分钟级时间线、harness 与 token 账、18% 偏差复盘与复现命令</span></a></td>
+            <td><a href="note-kv-memory.html">模型上下文与 KV 显存实测报告：8k→32k 到底多占多少（35B / 4B）<span class="sub">35B 只多 0.5 GB、4B 反而 0.78 GB；含分钟级时间线、harness 与 token 账、18% 偏差复盘与复现命令</span></a></td>
             <td><a class="badge warn" href="#open" aria-label="这条笔记还有 6 项没做完，跳到未完成清单">未完成 6</a></td>
-            <td><div class="tags"><span class="tag">模型测试</span><span class="tag">KV缓存</span><span class="tag">显存</span><span class="tag">实测方法</span></div></td>
-            <td class="num">9 节<br><small>8 张表</small></td>
+            <td><div class="tags"><span class="tag">模型测试</span><span class="tag">KV缓存</span><span class="tag">显存</span><span class="tag">实测方法</span><span class="tag">llama.cpp</span><span class="tag">DeepSeek-V4.1-Flash</span></div></td>
+            <td class="num">9 节<br><small>6 张表</small></td>
             <td><a href="note-kv-memory.html">→</a></td>
           </tr>
         </tbody>
       </table>
     </div>
-    <p class="source">这一列是 <code>content/_ai_notes/*.md</code> 的登记表：一行一条 md，正文在各自的详情页。<b>筛选</b>按项目、标签与完成状态，<b>搜索</b>匹配标题与标签；行上的 <code>data-status</code> 决定它出现在哪些筛选里，新增笔记时一并填上即可。md 的 front-matter 里写 <code>open: N</code>，这一行就带上 <code>todo</code> 令牌与 <code>row-open</code> 类——行首那条琥珀竖线和「未完成 N」徽标都是它带出来的。</p>
+    <p class="source">这一列是 <code>content/_ai_notes/*.md</code> 的登记表：一行一条 md，正文在各自的详情页。<b>分类只读 front-matter</b>——<code>project</code> 与 <code>tags</code> 直接变成项目列、标签列与筛选项，脚本不解析正文去猜主题。<b>未完成 N</b> 是数 03 节指向这条笔记且没关的行；行首那条琥珀竖线、「未完成」筛选的命中，都跟着它走。改标签就改 md 的 <code>tags:</code>，再跑一次同步，这一行会原地重画。</p>
   </section>
 
   <section class="section" id="open">
@@ -193,13 +210,13 @@
             <td>想试 <code>--no-kv-offload</code>，或把 KV 单独放一个进程里量一次，把推算值换成实测值</td>
             <td class="num"><a href="note-kv-memory.html#limits">05 节</a></td>
           </tr>
-          <tr data-status="待测">
+          <tr class="is-done" data-status="已完成">
             <td class="num">07</td>
             <td><a href="note-bench-run.html">本地模型评测流水账</a><span class="sub">2026.12.09</span></td>
-            <td><span class="tag warn">待测</span></td>
+            <td><span class="tag done">完成</span></td>
             <td>TIER3：其余 10 个模型 × 12 卷</td>
-            <td>03:29:21 起跑，03:43:58 在换模型时整条 shell 无声中断，03:44:50 断点续跑；跑完才有跨模型对比</td>
-            <td class="num"><a href="note-bench-run.html#open">08 节</a></td>
+            <td>03:44:50–06:43:46 跑完，1,152 次请求；两个 GGUF 装不上（此后不再重试）；成绩见<a href="exam-papers.html#cross">十二张试卷 04 节</a></td>
+            <td class="num"><a href="exam-papers.html#cross">04 节</a></td>
           </tr>
           <tr data-status="待测">
             <td class="num">08</td>
@@ -239,8 +256,8 @@
   </section>
 
   <footer>
-    AI 工具笔记子页 · 由 Demonotes「AI 笔记」工具写入 <code>content/_ai_notes/*.md</code> 后自动生成<br>
-    02 节的「未完成」记号来自 md 的 <code>open:</code> 字段，03 节的清单是人工登记的尾巴 ·
+    AI 工具笔记子页 · 行与尾巴由 <code>content/_ai_notes/*.md</code> 登记，<code>tools/notes_sync.py</code> 重画<br>
+    分类只读 <code>project</code> / <code>tags</code>；关项在 03 节加 <code>is-done</code>，编号每次同步重排 ·
     <a href="index.html">← 回设备总览</a>
   </footer>
 

@@ -1,14 +1,25 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="no-js" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>一次本地模型评测的流水账：谁测的、怎么操控本机、烧了多少 · 2026-12-09 · image-gen-lab</title>
-<meta name="description" content="从「改用本地 35B」到交出十二卷成绩，3 小时里跑了 576 次本地推理。含精确到分钟的时间线（2026-12-09 00:36:56–03:38:55）、harness / 模型 / 专家三个角色的分工、操控本机的五条通道、agent 侧 4561 万 token 与本地侧 26 万生成 token 的双账本、返工复盘与复现命令。">
+<meta name="description" content="从「改用本地 35B」到交出十二卷成绩，前后跑了 1,728 次本地推理。含精确到分钟的时间线（2026-12-09 00:36:56 起，测试横跨到 06:43:46）、harness / 模型 / 专家三个角色的分工、操控本机的五条通道、agent 侧 4561 万 token 与本地侧 26 万生成 token 的双账本、返工复盘与复现命令。">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f1115" id="meta-theme-color">
+<script>
+(function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
+var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+var t=(d==='light'||d==='dark')?d:(m?'light':'dark');var h=document.documentElement;
+h.setAttribute('data-theme',t);h.setAttribute('data-theme-src',(d==='light'||d==='dark')?'manual':'auto');
+h.classList.remove('no-js');
+var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#f7f8fa':'#0f1115');})();
+</script>
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
+<a class="skip-link" href="#main">跳到正文</a>
 
 <header class="sitebar">
   <div class="sitebar-in">
@@ -22,14 +33,19 @@
       <a href="ai-notes.html" aria-current="page">AI 笔记</a>
       <a href="write-note.html">写笔记</a>
     </nav>
+
+    <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
+      <svg class="tb-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.6A5.6 5.6 0 0 1 6.4 2.6a5.6 5.6 0 1 0 7 7Z" fill="currentColor"/></svg>
+      <svg class="tb-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"/></svg>
+    </button>
   </div>
 </header>
 
-<main class="wrap page">
+<main class="wrap page" id="main" tabindex="-1">
 
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="ai-notes.html">AI 笔记</a><span class="sep">/</span><span>本地模型评测流水账</span></p>
   <p class="kicker">Note / 2026-12-09 00:36:56–03:38:55 · EVO-X2 · 过程报告</p>
-  <h1>本地模型评测流水账 <span class="badge ok">576 次本地推理</span> <span class="badge accent">双账本</span> <a class="badge warn" href="ai-notes.html#open">未完成 3 项</a></h1>
+  <h1>本地模型评测流水账 <span class="badge ok">1,728 次本地推理</span> <span class="badge accent">双账本</span> <a class="badge warn" href="ai-notes.html#open">未完成 2 项</a></h1>
   <p class="lede">这页不写分数，写<b>分数是怎么被生产出来的</b>：谁在下命令、命令怎么落到这台机器上、每一步花了几分钟、烧掉多少 token。结论本身在 <a href="exam-papers.html">十二张试卷</a>，这里只留过程与账目。</p>
 
   <nav class="toc" aria-label="本页目录">
@@ -61,8 +77,8 @@
     <div class="kv">
       <div><dt>墙钟</dt><dd><b>3 h 01 min</b><br><small>00:36:56 → 03:38:55</small></dd></div>
       <div><dt>agent 侧调用</dt><dd><b>309 次</b><br><small>处理 4,561 万 token</small></dd></div>
-      <div><dt>本地推理</dt><dd><b>576 次</b><br><small>累计生成 4,778 秒</small></dd></div>
-      <div><dt>生成 / 思考 token</dt><dd><b>26.1 万 / 13.6 万</b><br><small>由被测模型产出</small></dd></div>
+      <div><dt>本地推理</dt><dd><b>1,728 次</b><br><small>累计生成 9,383 秒</small></dd></div>
+      <div><dt>生成 / 思考 token</dt><dd><b>44.4 万 / 13.6 万</b><br><small>由被测模型产出</small></dd></div>
       <div><dt>无人值守</dt><dd><b>22 min</b><br><small>02:41–03:03 零调用</small></dd></div>
       <div><dt>返工</dt><dd><b>6 处</b><br><small>3 处判分、3 处换算</small></dd></div>
     </div>
@@ -74,9 +90,9 @@
           <tr><td>谁在测</td><td>WorkBuddy CLI agent + <b>deepseek-v4.1-flash</b>，未挂专家</td><td>会话元数据 <code>agent=cli</code>，模型名逐条带在请求里</td></tr>
           <tr><td>怎么碰硬件</td><td>只有六个工具通道，全部落到 Bash / PowerShell</td><td>336 次 function_call，逐条有时间戳</td></tr>
           <tr><td>本地推理怎么调</td><td>HTTP 打 <code>127.0.0.1:1234/v1/chat/completions</code></td><td>不点 GUI，装卸模型走 <code>lms.exe</code></td></tr>
-          <tr><td>576 次跑多久</td><td>两轮 81 min 38 s（32:56 + 48:42）</td><td>脚本自己装模型、跑卷、卸载、落日志</td></tr>
+          <tr><td>1,728 次跑多久</td><td>两轮 81 min 38 s + 第三批 2 h 58 min</td><td>脚本自己装模型、跑卷、卸载、落日志</td></tr>
           <tr><td>agent 烧多少</td><td>4,561 万处理 token，其中 98.8% 命中前缀缓存</td><td>每条消息的 <code>input/cache_read/output</code></td></tr>
-          <tr><td>本地烧多少</td><td>26.1 万生成 token + 13.6 万思考 token</td><td>逐题记录里的 <code>ctok / rtok</code></td></tr>
+          <tr><td>本地烧多少</td><td>44.4 万生成 token + 13.6 万思考 token</td><td>逐题记录里的 <code>ctok / rtok</code></td></tr>
         </tbody>
       </table>
     </div>
@@ -140,6 +156,12 @@
           <tr><td class="num">03:30:35–03:31:13</td><td>commit → push 冲突 → <code>git reset --soft origin/main</code> 重放 → push 成功</td><td><code>117b873..d98d80c</code>；期间另一个会话推过仓库</td></tr>
           <tr><td class="num">03:31:32</td><td>交付两个页面</td><td>就是你在 genlab 里看到的那两页</td></tr>
           <tr><td class="num">03:32:02</td><td>用户要这份过程报告</td><td>本页</td></tr>
+          <tr><td class="num">03:43:58</td><td><b>TIER3 无声中断</b>：换模型那一步整条后台 shell 退出，退出码 0、无 traceback</td><td>27B 的 AIME 停在 5/8；这类失败最难查，因为日志「什么都没说」</td></tr>
+          <tr><td class="num">03:44:50</td><td>写 <code>run_v3.sh</code>，按模型逐个记账、按 <code>idx</code> 跳过已完成题，重启</td><td>断点续跑：前 5 题没重跑</td></tr>
+          <tr><td class="num">04:00:52–04:09:39</td><td>27B、30B、gemma-26B 依次跑完，每个约 4–15 分钟</td><td>轻的模型反而快，MoE 激活量小</td></tr>
+          <tr><td class="num">04:09:39–05:40:31</td><td><b>91 分钟白跑</b>：<code>deepseek-v4-pro-9b</code> 装不上，96 题各重试 3 次全 400</td><td>引擎起动即崩（<code>0xC0000409</code>），脚本照着重试，账照记</td></tr>
+          <tr><td class="num">06:43:46</td><td><b>TIER3 完成</b>：1,152 次请求，2 h 58 min</td><td>193 次空回里 192 次来自两个坏 GGUF</td></tr>
+          <tr><td class="num">06:47 起</td><td>汇总同口径 8 题成绩、定位两个 400 的根因、把结果下沉到 <a href="exam-papers.html#cross">十二张试卷 04 节</a></td><td>8 题 vs 20 题的差距大过模型之间的差距</td></tr>
         </tbody>
       </table>
     </div>
@@ -220,7 +242,8 @@
           <tr><td>TIER1</td><td>A + B，12 卷 × 20 题，关思考</td><td class="num">480</td><td class="num">32 分 56 秒</td><td class="num">1,923 s</td><td class="num">119,468</td><td class="num">0</td></tr>
           <tr><td>TIER2</td><td>A + B，6 卷 × 8 题，开思考</td><td class="num">96</td><td class="num">48 分 42 秒</td><td class="num">2,855 s</td><td class="num">141,208</td><td class="num">136,265</td></tr>
           <tr class="top1"><td><b>两轮合计</b></td><td>02:05:06 → 03:29:21</td><td class="num">576</td><td class="num">81 分 38 秒</td><td class="num">4,778 s</td><td class="num">260,676</td><td class="num">136,265</td></tr>
-          <tr><td>TIER3</td><td>其余 10 个模型，仍在跑<br><small>03:43:58 第一次中断，03:44:50 断点续跑</small></td><td class="num">进行中</td><td class="num">03:29:21 →</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+          <tr><td>TIER3</td><td>12 个模型，12 卷 × 8 题<br><small>03:43:58 断过一次，03:44:50 续跑</small></td><td class="num">1,152</td><td class="num">2 h 58 min</td><td class="num">4,605 s</td><td class="num">183,266</td><td class="num">0</td></tr>
+          <tr class="top1"><td><b>三批合计</b></td><td>00:36 起，含两次中断与续跑</td><td class="num">1,728</td><td class="num">3 h 40 min</td><td class="num">9,383 s</td><td class="num">443,942</td><td class="num">136,265</td></tr>
         </tbody>
       </table>
     </div>
@@ -233,7 +256,7 @@
       </div>
       <div class="card">
         <h3>为什么本地侧只有 26 万</h3>
-        <p>每题一次、每次几百 token，量级本来就小。真正的成本不是 token，是<b>时间</b>：576 次请求压掉了 81 分钟 GPU 独占，其中 22 分钟人完全在等。</p>
+        <p>每题一次、每次几百 token，量级本来就小。真正的成本不是 token，是<b>时间</b>：1,728 次请求压掉了 3 小时 40 分 GPU 独占，其中 31 分钟人完全在等；另有 91 分钟烧在一个装不上的模型上。</p>
       </div>
     </div>
   </section>
@@ -304,15 +327,16 @@
   <section class="section" id="open">
     <div class="section-head">
       <div><span class="section-num">08 / Open</span><h2>还没测完的</h2></div>
-      <p>第三轮此刻还在后台跑。</p>
+      <p>第三轮 06:43:46 跑完，清单从三项减到两项。</p>
     </div>
 
     <div class="grid grid-3">
-      <div class="empty" id="todo-01">
-        <span class="empty-mark">TODO 01</span>
-        <h3>TIER3：其余 10 个模型</h3>
-        <p>03:29:21 起了 27B 的 AIME，每题近 100 秒；10 个模型 × 12 卷预计两三小时。期间反复装卸模型，别的活别在这台机器上做。</p>
-        <p><b>它断过一次：</b>03:43:58 跑到「卸载 27B、装 30B」这一步时，整条后台 shell 无声退出（退出码 0、无 traceback、日志停在 load 那一行，当时 27B 的 AIME 只做完 5/8）。已改成按模型逐个记账、支持断点续跑的 <code>run_v3.sh</code>，03:44:50 重启——已完成的题按 idx 跳过，不会重复烧 GPU。这也说明长跑必须能续，不能指望一次跑完。</p>
+      <div class="panel" id="todo-01">
+        <div class="card-top"><span class="badge ok">已完成</span><span class="meta">TIER3</span></div>
+        <h3>其余 10 个模型，跑完了</h3>
+        <p>03:44:50 → <b>06:43:46</b>，2 h 58 min，12 个模型 × 12 卷 × 8 题 = <b>1,152</b> 次请求。有效生成累计 4,605 秒、18.3 万 token。</p>
+        <p><b>两个模型根本没跑起来：</b><code>qwen3.5-4b-heretic</code> 的 GGUF 张量形状不符（<code>blk.0.attn_qkv</code> 要 10240 实得 8192），<code>deepseek-v4-pro-…-9b-heretic</code> 的 <code>llama-server</code> 起动即崩（<code>0xC0000409</code>）。193 次空回里 192 次是这两个；后者还白烧 91 分钟重试。成绩与结论见 <a href="exam-papers.html#cross">十二张试卷 · 04 节</a>。</p>
+        <p class="source">最大的收获不是排名，是发现 8 题不够：A 的 AIME 前 8 题 7 对、后 12 题 3 对。</p>
       </div>
       <div class="empty" id="todo-02">
         <span class="empty-mark">TODO 02</span>
@@ -326,7 +350,7 @@
       </div>
     </div>
 
-    <p class="source">这三项已登记到 <a href="ai-notes.html#open">AI 笔记 · 03 节未完成清单</a>；标题旁「未完成 3 项」的徽标就是入口。另有一项不算测试但悬着：<b>ComfyUI 在 01:03 被杀后没有重启</b>。</p>
+    <p class="source">最后两项已登记到 <a href="ai-notes.html#open">AI 笔记 · 03 节未完成清单</a>；TIER3 那一行已关掉。另有一项不算测试但悬着：<b>ComfyUI 在 01:03 被杀后没有重启</b>。</p>
   </section>
 
   <section class="section" id="repro">
@@ -347,6 +371,8 @@ lms unload --all
 # 2) 两轮跑分，脚本自己装卸模型、逐题落 jsonl
 bash run_tier1.sh    # 关思考：12 卷 × 20 题 × 2 模型 = 480 次，02:05:06–02:38:02
 bash run_tier2.sh    # 开思考：6 卷 × 8 题 × 2 模型 = 96 次，02:40:39–03:29:21
+bash run_v3.sh       # 第三批：12 个模型 × 12 卷 × 8 题 = 1,152 次，03:44:50–06:43:46
+                     # 按模型逐个记账；已写盘的题按 idx 跳过，断了直接重跑这一条
 
 # 3) 判分与汇总（日志留的是跑完当时的即时分，页面用重算后的口径）
 python summarize_ab.py   # 读 results2\*.jsonl → 每卷 ok/n、中位秒、思考字数
@@ -354,7 +380,7 @@ python summarize_ab.py   # 读 results2\*.jsonl → 每卷 ok/n、中位秒、�
 # 关键参数：ctx 32768 / --gpu max / --parallel 1 / temp 0 / 单次采样
 # 关思考：请求顶层 reasoning_effort="none"（chat_template_kwargs 会被 LM Studio 丢掉）</pre>
 
-    <p class="source">脚本：<code>%TEMP%\bench\bench_all.py</code>、<code>run_tier1.sh</code>、<code>run_tier2.sh</code>、<code>summarize_ab.py</code>；逐题记录 <code>results2\*.jsonl</code>；日志 <code>log_tier1.txt</code>、<code>log_tier23.txt</code>。Python 必须用 <code>C:\Users\pamphile\AppData\Local\Programs\Python\Python311\python.exe</code>（装了 pyarrow），系统默认的不是它。</p>
+    <p class="source">脚本：<code>%TEMP%\bench\bench_all.py</code>、<code>run_tier1.sh</code>、<code>run_tier2.sh</code>、<code>run_v3.sh</code>、<code>summarize_ab.py</code>、<code>agg3.py</code>；逐题记录 <code>results2\*.jsonl</code>；日志 <code>log_tier1.txt</code>、<code>log_tier23.txt</code>、<code>log_v3.txt</code>。Python 必须用 <code>C:\Users\pamphile\AppData\Local\Programs\Python\Python311\python.exe</code>（装了 pyarrow），系统默认的不是它。</p>
   </section>
 
   <footer>

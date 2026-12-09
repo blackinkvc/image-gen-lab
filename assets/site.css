@@ -24,10 +24,9 @@
   --green: var(--dn-ok, #9ece6a);
   --amber: var(--dn-warn, #e0af68);
   --red: var(--dn-bad, #f7768e);
-  --purple: var(--dn-accent, #bb9af7);
+  --purple: var(--dn-purple, #bb9af7);
 
   --shadow-color: var(--dn-shadow, rgb(0 0 0 / .28));
-  color-scheme: var(--dn-scheme, dark);
 
   --radius-lg: 14px;
   --radius-md: 10px;
@@ -46,6 +45,31 @@
   --step-4: 17px;
   --step-5: 21px;
   --step-6: 27px;
+
+  /* 2026-12 主题化新增：值都等于深色现状，切换主题时才由下面的浅色段改写 */
+  --focus: #7aa2f7;                        /* 焦点环专用，独立于 accent */
+  --field-line: var(--line);               /* 兜底：无 data-theme 的页（local-pc / tuning）里
+                                              表单边框不会因变量未定义而回落成 currentColor
+                                              （深色下那是近黑描边）；真正的值在两个主题块里 */
+  --code-bg: var(--surface-2);             /* 代码块底，浅色另给 */
+  --bar-bg: color-mix(in srgb, var(--bg) 92%, transparent);
+  --bar-h: 56px;                           /* JS 会用 ResizeObserver 覆盖成实测值 */
+}
+
+/* color-scheme 是渲染提示、不是设计令牌，所以写字面量而不接 var：
+   接 var 的话，Demonotes 注入的浅色 scheme 会把「手选暗色」的滚动条刷成浅色。 */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* ---------- P2 欠账（两笔一起记，下轮评审处理；本轮一律不动，保深色像素零变化） ----------
+     1) 表单静止边框：下面这一行取值对 --bg 只有 1.30:1，
+        低于 WCAG 1.4.11 的 3:1 → 目标 #5f6a7c。
+     2) 焦点光晕偏弱：.field input:focus 的 box-shadow 用 --accent 16%，
+        在白底上约 1.25:1、在深色底上约 1.35:1；深色这一档只靠 6.31 的边框兜着焦点指示。
+        浅色那半边已经给到 40%（alpha 混合在相反方向上感知不对称，同百分比 ≠ 同观感）。
+        动深色 16% 会破坏「深色像素零变化」，故与上面一条一起延后。
+     ------------------------------------------------------------------------- */
+  --field-line: var(--line);
 }
 
 * { box-sizing: border-box; }
@@ -62,12 +86,19 @@ body {
 
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
-a:focus-visible,
-button:focus-visible {
-  outline: 2px solid var(--accent);
+
+/* 焦点环：全站可聚焦元素统一一套，色用 --focus 而不是 accent */
+:is(a, button, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
   border-radius: 3px;
 }
+/* 横滑容器内的 chip / 卡片：环画在内侧，避免被 overflow/mask 裁掉 */
+.site-nav a:focus-visible,
+.toc a:focus-visible,
+.table-wrap:focus-visible { outline-offset: -2px; }
+/* 跳转焦点落点（main#main）不要给自己描一圈 */
+main:focus, main:focus-visible { outline: none; }
 
 code {
   font-family: var(--font-mono);
@@ -91,7 +122,7 @@ code {
 
 .sitebar {
   border-bottom: 1px solid var(--line);
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  background: var(--bar-bg);
   backdrop-filter: blur(10px);
   position: sticky;
   top: 0;
@@ -101,7 +132,7 @@ code {
 .sitebar-in {
   max-width: 1040px;
   margin: 0 auto;
-  padding: 12px 24px;
+  padding: 10px 24px;
   display: flex;
   align-items: center;
   gap: 18px;
@@ -205,7 +236,13 @@ p { margin: 0 0 10px; }
 
 /* ---------- sections ---------- */
 
-.section { margin-top: 44px; scroll-margin-top: 88px; }
+.section { margin-top: 44px; }
+
+/* 吸顶栏高度是实测变量，锚点落位跟着它走；挂在 .sub-kicker、表格等任意 main 内 id 上也一样准。
+   用 :where(main) 是为了不贡献特异性（整条仍是 0,1,0，与 .section 同级），
+   将来谁再写 .section { scroll-margin-top } 也不会被这条静默压死。
+   全站只允许这一条 scroll-margin-top 声明。 */
+:where(main) [id] { scroll-margin-top: calc(var(--bar-h) + 24px); }
 
 .section-head {
   display: flex;
@@ -516,7 +553,7 @@ table.tiers td:nth-child(3), table.tiers td:nth-child(4) { white-space: nowrap; 
 .note-body pre.code {
   margin: 0 0 8px;
   padding: 10px 12px;
-  background: var(--surface-2);
+  background: var(--code-bg);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   overflow-x: auto;
@@ -674,7 +711,9 @@ footer {
   .sitebar-in { padding: 10px 16px; gap: 10px; }
   .site-nav { margin-left: 0; width: 100%; }
   .page { padding-top: 28px; }
-  .grid, .grid-3, .kv { grid-template-columns: 1fr; }
+  /* minmax(0, …)：1fr 的轨道最小是 min-content，内部放宽表的 .panel 会把轨道撑到
+     460px（model-test / note-kv-memory 曾经整页溢出 86px），给 0 下限才收得住 */
+  .grid, .grid-3, .kv { grid-template-columns: minmax(0, 1fr); }
   .kv > div:nth-child(odd) { border-right: 0; }
   .kv > div:nth-last-child(2) { border-bottom: 1px solid var(--line); }
   .section-head { display: block; }
@@ -785,7 +824,7 @@ tr.top1 .rank { color: var(--accent); font-weight: 700; }
   font: var(--step-2)/1.6 var(--font-ui);
   color: var(--text);
   background: var(--bg);
-  border: 1px solid var(--line);
+  border: 1px solid var(--field-line);
   border-radius: var(--radius-sm);
   padding: 8px 11px;
   transition: border-color .15s ease;
@@ -796,11 +835,18 @@ tr.top1 .rank { color: var(--accent); font-weight: 700; }
 .field textarea:focus {
   outline: none;
   border-color: var(--accent);
+  /* 16% 偏弱（深色底 ≈1.35:1），与 --field-line 同列 P2 欠账，
+     登记处见 :root[data-theme="dark"] 的注释；浅色那半边另给 40%。 */
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
 }
+/* 表单 hover：深浅共用一条，只动 1px 边框（视觉占位不变），
+   与 focus 的「边框 + 3px 外扩光晕」两个通道拉开层级。 */
+.field input:hover,
+.field textarea:hover,
+.field select:hover,
+.input:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--field-line)); }
 .field input::placeholder,
 .field textarea::placeholder { color: color-mix(in srgb, var(--dim) 78%, transparent); }
-.field select { appearance: none; background-image: none; cursor: pointer; }
 
 .form-foot {
   display: flex;
@@ -926,7 +972,13 @@ html body :is(input, textarea, select, [contenteditable]) {
   opacity: 1;
 }
 .refresh-fab.busy .rf-icon { animation: rf-spin .9s linear infinite; }
-.refresh-fab.is-hidden { opacity: 0; pointer-events: none; }
+/* 藏起来就等于不可聚焦：只写 opacity 的话 Tab 还会停在看不见的按钮上 */
+.refresh-fab.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity .15s ease, visibility 0s .15s;
+}
 @keyframes rf-spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 640px) {
@@ -934,6 +986,97 @@ html body :is(input, textarea, select, [contenteditable]) {
 }
 @media print {
   .refresh-fab { display: none; }
+}
+
+/* ==========================================================================
+   主题切换 / 吸顶栏 / 键盘可达（2026-12）
+   深色下这些规则与改造前等价或纯属新增，浅色的差异化写法集中在文件末尾。
+   ========================================================================== */
+
+/* ---- 吸顶栏「已滚动」态：只动阴影，不改高度/内边距 ---- */
+.sitebar.is-stuck {
+  box-shadow: 0 1px 0 var(--line), 0 8px 18px -12px var(--shadow-color);
+}
+
+/* ---- 主题切换按钮：桌面 36×36，热区靠 ::after 补到 44 ---- */
+.theme-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px; height: 36px;
+  position: relative;
+  padding: 0;
+  color: var(--dim);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color .15s ease, background .15s ease, border-color .15s ease;
+}
+.theme-btn::after { content: ""; position: absolute; inset: -4px; border-radius: 999px; }
+.theme-btn:hover { color: var(--text); background: var(--surface-2); border-color: var(--line); }
+.theme-btn:active { background: var(--surface-3); }
+.theme-btn svg { width: 16px; height: 16px; display: block; }
+/* 图标显示「当前是什么」：暗色显月，亮色显日 */
+:root[data-theme="dark"] .tb-sun,
+:root[data-theme="light"] .tb-moon { display: none; }
+.no-js .theme-btn { display: none; }
+
+/* ---- 跳到正文：只在拿到焦点时出现 ---- */
+.skip-link {
+  position: fixed;
+  top: 8px; left: 8px;
+  z-index: 120;
+  padding: 8px 14px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-sm);
+  font: 550 var(--step-2)/1 var(--font-ui);
+  transform: translateY(-180%);
+  transition: transform .12s ease;
+}
+.skip-link:focus-visible { transform: translateY(0); }
+
+/* ---- 回到顶部：与右下角刷新同一簇，竖排 ---- */
+.top-fab {
+  position: fixed;
+  right: 16px; bottom: 58px;
+  z-index: 90;
+  width: 34px; height: 34px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font: 600 13px/1 var(--font-ui);
+  color: var(--muted);
+  background: var(--bar-bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .15s ease, visibility 0s .15s;
+}
+.top-fab.is-on { opacity: 1; visibility: visible; transition: opacity .15s ease, visibility 0s; }
+.top-fab:hover, .top-fab:focus-visible { color: var(--text); border-color: var(--accent-line); opacity: 1; }
+
+/* ---- 目录当前节（scrollspy 写的 aria-current） ---- */
+.toc a[aria-current="location"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  font-weight: 600;
+}
+
+/* ---- 可横滑的表格容器自己是一个 tab 停靠点（site.js 只在真滑得动时给 tabindex） ---- */
+.table-wrap[tabindex]:focus-visible { outline-offset: 2px; }
+
+/* ---- [hidden] 保险：防止组件的 display 规则把它顶回来 ---- */
+[hidden] { display: none !important; }
+
+@media print {
+  .top-fab { display: none; }
 }
 
 /* ---------- 模型口径：一个模型一块 ---------- */
@@ -1062,13 +1205,13 @@ tr.is-deleted:hover td { opacity: .9; }
   }
 
   body { font-size: 15px; line-height: 1.72; }
-  .wrap { padding: 0 16px calc(72px + env(safe-area-inset-bottom, 0px)); }
+  .wrap { padding: 0 16px calc(122px + env(safe-area-inset-bottom, 0px)); }
   .page { padding-top: 24px; }
   h1 { font-size: 24px; letter-spacing: -.4px; }
   h2 { font-size: 18px; }
   .lede { font-size: 15px; }
   p { margin-bottom: 12px; }
-  .section { margin-top: 34px; scroll-margin-top: 64px; }
+  .section { margin-top: 34px; }
 
   /* 写死的小字号统一抬到 12px 下限 */
   .badge, .chip, .tag { font-size: 12px; }
@@ -1083,7 +1226,10 @@ tr.is-deleted:hover td { opacity: .9; }
 
   /* ---- 2. 吸顶栏：单行 48px，导航横向可滑 ---- */
   .sitebar { padding-top: env(safe-area-inset-top, 0px); }
-  .sitebar-in { flex-wrap: nowrap; gap: 10px; padding: 4px 0 4px 16px; align-items: center; }
+  /* 手机吸顶栏是 48，锚点 = 48 + 24 = 72（原来是 64）。
+     JS 跑起来后会被 RO 写成本机实测值；脚本慢或失败时就是这个兜底。 */
+  :root { --bar-h: 48px; }
+  .sitebar-in { flex-wrap: nowrap; gap: 8px; padding: 4px 8px 4px 16px; align-items: center; }
   .brand { font-size: 15px; flex: 0 0 auto; }
   .brand span { display: none; }
   .site-nav {
@@ -1093,7 +1239,7 @@ tr.is-deleted:hover td { opacity: .9; }
     justify-content: flex-start;
     gap: 6px;
     margin-left: 0;
-    padding: 0 16px 0 0;
+    padding: 0 8px 0 0;
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: none;
@@ -1251,6 +1397,11 @@ tr.is-deleted:hover td { opacity: .9; }
   table.rel td:nth-child(3) { font-size: 13px; margin-top: 4px; }
   table.rel td:nth-child(4) { font-size: 12px; color: var(--dim); margin-top: 2px; }
   table.rel td:nth-child(4)::before { content: "实例　"; }
+
+  /* ---- 9. 主题切换与回到顶部：按钮撑到触控尺寸，和刷新同一簇 ---- */
+  .theme-btn { width: 40px; height: 40px; }
+  .theme-btn svg { width: 18px; height: 18px; }
+  .top-fab { width: 44px; height: 44px; right: 12px; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* 窄机型（360 及以下）：标题再收一档，避免两行占满首屏 */
@@ -1281,7 +1432,7 @@ tr.is-deleted:hover td { opacity: .9; }
 pre.cmd {
   margin-top: 12px;
   padding: 14px 16px;
-  background: var(--surface-2);
+  background: var(--code-bg);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   font: 400 12.5px/1.7 var(--font-mono);
@@ -1303,3 +1454,97 @@ pre.cmd {
 }
 .search-row .input { max-width: 320px; }
 .search-row .count { font: 400 var(--step-1)/1.4 var(--font-mono); color: var(--dim); }
+
+/* ==========================================================================
+   light theme（整段新增）
+   —— 浅色下 surface 系列方向反转：surface(白) > bg(纸) > surface-2 > surface-3（向内凹）
+   —— 取舍：深色块继续整套桥接 --dn-*（Demonotes 换皮肤时跟随），
+      浅色块**全部字面值、不桥接任何 --dn-***，保证「用户选了浅色就一定浅色」，
+      不会被注入的深色皮肤压回去，也不会出现「背景跟着皮肤变、卡片还是字面值」的半截状态。
+      自查：本段内 `--dn-` 命中数必须是 0。
+   ========================================================================== */
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --surface-2: #eef1f6;
+  --surface-3: #e2e7ef;
+  --line: #dde2ea;
+  --line-soft: #e9edf3;
+  --text: #1d222e;
+  --muted: #4a5364;
+  --dim: #646e80;
+  --accent: #2b5ac0;
+  --accent-soft: #e8eefc;
+  --accent-line: #b7c8ee;
+  --green: #2b7040;
+  --amber: #8a5508;
+  --red: #b52a41;
+  --purple: #7444cf;
+  --shadow-color: rgb(19 26 40 / .08);
+  --shadow-sm: 0 1px 2px 0 rgb(19 26 40 / .06);
+  --shadow-md: 0 6px 14px -6px rgb(19 26 40 / .10), 0 1px 2px 0 rgb(19 26 40 / .06);
+  --focus: #2b5ac0;
+  --field-line: #818c9e;
+  --code-bg: #f7f8fa;
+  --bar-bg: color-mix(in srgb, var(--bg) 96%, transparent);
+}
+
+[data-theme="light"] .site-nav a:hover { background: var(--surface-2); }
+[data-theme="light"] .sitebar { background: var(--bar-bg); box-shadow: 0 1px 0 var(--line-soft); }
+@supports not (backdrop-filter: blur(1px)) { .sitebar { background: var(--bg); } }
+
+/* 边框比例取 75%（规格初稿写 55%）：浅色下 badge / tag 的底是 10~14% 的同色淡底，
+   55% 混合对底只有 2.3~2.5:1，达不到「边缘元素 3:1」；75% 实测 3.2~3.5:1，
+   对白底与被压在下面的 --bg 也都在 3.6:1 以上。 */
+[data-theme="light"] .badge.ok   { border-color: color-mix(in srgb, var(--green) 75%, var(--line)); }
+[data-theme="light"] .badge.warn { border-color: color-mix(in srgb, var(--amber) 75%, var(--line)); }
+[data-theme="light"] .badge.bad  { border-color: color-mix(in srgb, var(--red)   75%, var(--line)); }
+[data-theme="light"] .tag.warn,
+[data-theme="light"] .tag.plan,
+[data-theme="light"] .tag.done { border-color: color-mix(in srgb, currentColor 75%, var(--line)); }
+
+[data-theme="light"] tbody tr:hover td        { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+[data-theme="light"] tr.row-open td           { background: color-mix(in srgb, var(--amber) 6%, transparent); }
+[data-theme="light"] tr.row-open:hover td     { background: color-mix(in srgb, var(--amber) 12%, transparent); }
+[data-theme="light"] tr.is-done td:nth-child(4) { text-decoration-color: var(--dim); }
+[data-theme="light"] .feat-table .feat:hover td { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+[data-theme="light"] .feat-table .feat.open td  { background: color-mix(in srgb, var(--accent) 11%, transparent); }
+
+[data-theme="light"] .btn.primary:hover { background: color-mix(in srgb, var(--accent) 20%, var(--surface)); }
+[data-theme="light"] .field input:focus,
+[data-theme="light"] .field select:focus,
+[data-theme="light"] .field textarea:focus,
+[data-theme="light"] .input:focus {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 40%, transparent);
+}
+[data-theme="light"] .field input::placeholder,
+[data-theme="light"] .field textarea::placeholder { color: var(--dim); }
+
+[data-theme="light"] .note-fix  { border-left-color: color-mix(in srgb, var(--green)  60%, var(--line)); }
+[data-theme="light"] .model.lead { border-left-color: color-mix(in srgb, var(--green) 72%, var(--line)); }
+[data-theme="light"] .use        { border-left-color: color-mix(in srgb, var(--accent) 62%, var(--line)); }
+[data-theme="light"] .refresh-fab { opacity: 1; color: var(--muted); }
+
+/* 手机端横向滑动表：首列吸附后，行状态底色要能看见 */
+[data-theme="light"] .table-wrap.is-scrollable table.t-wide tbody tr:hover td:first-child {
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+}
+[data-theme="light"] .table-wrap.is-scrollable table.t-wide tr.row-open td:first-child {
+  background: color-mix(in srgb, var(--amber) 6%, var(--surface));
+}
+
+/* 浅色下 is-stuck 得压过上面那条静态的 1px 线（同为 0,2,0，靠顺序取胜） */
+[data-theme="light"] .sitebar.is-stuck {
+  box-shadow: 0 1px 0 var(--line), 0 8px 18px -12px var(--shadow-color);
+}
+
+/* 主题切换是硬切，没有任何过渡：
+   evo-x2 有 949 个 td、206 个 tr 是透明底、文字直接坐在 body 上，
+   只过渡 body 会出现「白卡片浮在黑底上」的中途帧；只过渡白名单会让文字先变色、
+   底色还没变；全量过渡要在 2000+ 元素上跑 11 帧。全量硬切没有中间态、
+   不污染现有 hover 过渡、也不掉帧。图标同样是瞬时切换。 */
+
+
