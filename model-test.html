@@ -46,47 +46,47 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><span>模型测试</span></p>
 
   <h1>模型测试</h1>
-  <p class="lede">EVO-X2 上 10 个本地模型，同一套 12 卷 96 题，同 ctx 32768、同温度 0、关思考、单次。下面一张榜看分数，一张矩阵看它们各自强在哪，一张表看这些分数要花多少显存。</p>
-  <p class="doc-meta">测于 2026-12-09 03:44–06:43　·　Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存　·　10 个跑完 + 2 个装不上</p>
+  <p class="lede">EVO-X2 上 10 个本地模型，同一套 12 卷 96 题，统一 32k 上下文、温度 0、关闭思考、单次采样。本页依次给出总榜、能力矩阵、显存成本与测法口径。</p>
+  <p class="doc-meta">测于 2026-12-09 03:44–06:43　·　Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存　·　10 个完成 + 2 个加载失败</p>
 
   <dl class="verdict">
     <div>
-      <dt>最强</dt>
+      <dt>最高均分</dt>
       <dd>qwen3.6-35B-A3B</dd>
-      <span>均分 81.2，12 卷里 7 卷第一；代价是 22.3 GB 显存，跑它就没法同时开 ComfyUI。</span>
+      <span>均分 81.2，12 卷中 7 卷列第一；32k 占用 22.3 GB，无法与 ComfyUI 同时加载。</span>
     </div>
     <div>
-      <dt>最划算</dt>
+      <dt>最高性价比</dt>
       <dd>qwen3.5-4B</dd>
-      <span>72.9 分，只差 8.3 分。同尺寸的 NeoHorse-1-4B 实测 32k 只占 4.9 GB，能同时开 3–4 个。</span>
+      <span>均分 72.9，与首位相差 8.3 分。同尺寸的 NeoHorse-1-4B 实测 32k 占用 4.92 GB，可并行 3–4 个实例。</span>
     </div>
     <div>
-      <dt>最偏科</dt>
+      <dt>分布最不均衡</dt>
       <dd>gemma-4-26B</dd>
-      <span>AIME 88 与最强的并列，但 ARC-C 只有 50、金融 50——只在数学题上像大模型。</span>
+      <span>AIME 88 与首位持平，ARC-C 与金融均为 50；数学接近第一梯队，其他维度低于同分模型。</span>
     </div>
   </dl>
 
   <section class="section" id="board">
     <div class="section-head">
-      <div><span class="section-num">01 / Board</span><h2>总榜：10 个模型，12 卷一均分</h2></div>
-      <p>点表头排序；「—」是没测。</p>
+      <div><span class="section-num">01 / Board</span><h2>总榜</h2></div>
+      <p>表头可点击排序；「—」表示未测。</p>
     </div>
 
     <div class="lb-scroll">
       <table class="lb" id="lb-main">
-        <caption>12 卷 × 8 题 = 96 题 / 模型；均分是 12 卷算术平均，不加权。热力只染底不染字。</caption>
+        <caption>12 卷 × 8 题 = 96 题 / 模型；均分取 12 卷算术平均，不加权。</caption>
         <thead>
           <tr>
             <th class="c-rank" scope="col">#</th>
             <th class="c-model" scope="col">模型 · 量化 · 结构</th>
             <th class="sortable" scope="col" data-type="num">均分</th>
-            <th class="sortable" scope="col" data-type="num">AIME</th>
-            <th class="sortable" scope="col" data-type="num">知识</th>
-            <th class="sortable" scope="col" data-type="num">专业</th>
-            <th class="sortable" scope="col" data-type="num">工具</th>
-            <th class="sortable" scope="col" data-type="num">检索</th>
-            <th class="sortable" scope="col" data-type="num">显存@32k</th>
+            <th class="sortable" scope="col" data-type="num">AIME 竞赛数学</th>
+            <th class="sortable" scope="col" data-type="num">知识四卷</th>
+            <th class="sortable" scope="col" data-type="num">专业两卷</th>
+            <th class="sortable" scope="col" data-type="num">工具调用</th>
+            <th class="sortable" scope="col" data-type="num">检索增强</th>
+            <th class="sortable" scope="col" data-type="num">显存 @32k</th>
           </tr>
         </thead>
         <tbody>
@@ -205,38 +205,38 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     </div>
 
     <div class="lb-legend">
-      <span>知识 = 法/史/政/心 四卷均　·　专业 = 金/投 两卷均　·　显存只测了大模型与 4B</span>
+      <span>知识 = 法学 / 历史 / 政治 / 心理学 四卷均　·　专业 = 金融 / 投资 两卷均　·　显存仅 35B 与 4B 有实测</span>
     </div>
 
-    <p class="source">两个模型没进榜：<code>qwen3.5-4b-heretic</code> 的 GGUF 张量形状不符、<code>deepseek-v4-pro-qwen3.5-9b-uncensored-heretic</code> 起动即崩（exitCode 3221226505）。96 题全空回，是文件坏了，不是模型差。<br>
-      每个模型 8 题一卷的噪声很大：AIME 前 8 题对 7 道、后 12 题只对 3 道，同一模型同一参数。所以榜单只读「谁在哪类题上强」，不读小数点后的排名。</p>
+    <p class="source">两个模型未纳入榜单：<code>qwen3.5-4b-heretic</code> 的 GGUF 张量形状不符，<code>deepseek-v4-pro-qwen3.5-9b-uncensored-heretic</code> 起动即退出（exitCode 3221226505）。两者 96 题均为空回，属文件与运行时问题，不作能力评估。<br>
+      单卷 8 题的抽样误差不可忽略：同一模型同一参数下，AIME 前 8 题对 7 道、后 12 题对 3 道。因此本榜只用于判断各模型的能力分布，不用于区分小数点后的名次。</p>
   </section>
 
   <section class="section" id="matrix">
     <div class="section-head">
-      <div><span class="section-num">02 / Matrix</span><h2>能力矩阵：哪卷强、哪卷塌</h2></div>
-      <p>横向是卷，纵向是模型。同一行里掉到 50 以下的格子，就是它不能碰的活。</p>
+      <div><span class="section-num">02 / Matrix</span><h2>能力矩阵</h2></div>
+      <p><br></p>
     </div>
 
     <div class="lb-scroll">
       <table class="lb lb-matrix" id="lb-matrix">
-        <caption>行按均分排序；M-P = MMLU-Pro 十选一；GSM = GSM8K 应用题；工具 = 函数调用；检索 = 自建检索卷。</caption>
+        <caption>行按均分排序；每格为该卷 8 题的正确率（%）；题源与判分规则见 03 节。</caption>
         <thead>
           <tr>
             <th class="c-model" scope="col">模型 · 量化</th>
-            <th scope="col">AIME</th>
-            <th scope="col">法</th>
-            <th scope="col">史</th>
-            <th scope="col">政</th>
-            <th scope="col">心</th>
-            <th scope="col">金</th>
-            <th scope="col">投</th>
-            <th scope="col">M-P</th>
-            <th scope="col">GSM</th>
-            <th scope="col">ARC</th>
-            <th scope="col">工具</th>
-            <th scope="col">检索</th>
-            <th scope="col">均分</th>
+            <th scope="col"><span class="th-n">AIME</span><span class="th-s">竞赛数学</span></th>
+            <th scope="col"><span class="th-n">法学</span><span class="th-s">C-Eval</span></th>
+            <th scope="col"><span class="th-n">历史</span><span class="th-s">C-Eval</span></th>
+            <th scope="col"><span class="th-n">政治</span><span class="th-s">C-Eval</span></th>
+            <th scope="col"><span class="th-n">心理学</span><span class="th-s">CMMLU</span></th>
+            <th scope="col"><span class="th-n">金融</span><span class="th-s">FinEval</span></th>
+            <th scope="col"><span class="th-n">投资</span><span class="th-s">FinEval</span></th>
+            <th scope="col"><span class="th-n">MMLU-Pro</span><span class="th-s">十选一</span></th>
+            <th scope="col"><span class="th-n">GSM8K</span><span class="th-s">应用题</span></th>
+            <th scope="col"><span class="th-n">ARC-C</span><span class="th-s">科学推理</span></th>
+            <th scope="col"><span class="th-n">工具调用</span><span class="th-s">xLAM</span></th>
+            <th scope="col"><span class="th-n">检索增强</span><span class="th-s">自建语料</span></th>
+            <th scope="col"><span class="th-n">均分</span><span class="th-s">12 卷</span></th>
           </tr>
         </thead>
         <tbody>
@@ -284,58 +284,261 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       </table>
     </div>
     <div class="lb-legend">
-      <span><i style="background:color-mix(in srgb,var(--green) 45%,transparent)"></i>≥ 85 稳</span>
-      <span><i style="background:color-mix(in srgb,var(--amber) 40%,transparent)"></i>70–84 可用</span>
-      <span><i style="background:color-mix(in srgb,var(--amber) 22%,transparent)"></i>55–69 勉强</span>
-      <span><i style="background:color-mix(in srgb,var(--red) 40%,transparent)"></i>&lt; 55 别碰</span>
+      <span><i style="background:color-mix(in srgb,var(--green) 45%,transparent)"></i>≥ 85</span>
+      <span><i style="background:color-mix(in srgb,var(--amber) 40%,transparent)"></i>70–84</span>
+      <span><i style="background:color-mix(in srgb,var(--amber) 22%,transparent)"></i>55–69</span>
+      <span><i style="background:color-mix(in srgb,var(--red) 40%,transparent)"></i>&lt; 55</span>
+      <span>底色按正确率分四档，不代表难度</span>
     </div>
 
-    <p class="source">读法：<b>史 / 政 / 心</b> 三卷几乎全员 88–100，是天花板，没有区分度，别拿它挑模型；<b>AIME / 投 / M-P</b> 三列区分度最大，也最容易被 8 题样本带偏；<b>工具</b> 几乎全员 50，错的都是参数名写错和嵌套层级差一层，属于格式问题不是知识问题。</p>
+    <p class="source">区分度按十模型极差排列：AIME 88 分，金融 38 分，法学与心理学各 26 分，MMLU-Pro 与 ARC-C 各 25 分，投资 24 分，GSM8K 13 分，历史、检索与工具调用各 12 分；政治十模型同为 100，是唯一没有区分度的一列。AIME 单卷 8 题，单题权重 12.5 分，极差最大而置信度最低。</p>
+  </section>
+
+  <section class="section" id="papers">
+    <div class="section-head">
+      <div><span class="section-num">03 / Papers</span><h2>十二张卷子考什么</h2></div>
+      <p>每卷 8 题，共用同一套抽题与判分规则；展开可看题干示例与判分点。</p>
+    </div>
+
+    <div class="papers">
+      <details class="paper">
+        <summary>
+          <span class="p-no">01</span>
+          <span class="p-main"><b>AIME 2026 · 竞赛数学</b><span>无选项，答案为 0–999 的整数；考多步推导与精确计算，无法靠排除选项得分。</span></span>
+          <span class="p-meta">MathArena · 8 题 · 极差 88</span>
+        </summary>
+        <div class="paper-body">
+          <div class="paper-q"><b>题干示例</b>设正整数 n 满足 (n+1)(n+2) 能被 7 整除，且 n < 100。问这样的 n 有多少个？</div>
+          <p class="paper-judge"><b>判分</b>输出「答案：整数」，取冒号后的整数做数值比对，过程不计分。生成上限 3,072 token，达上限按 0 分计。</p>
+        </div>
+      </details>
+
+      <details class="paper">
+        <summary>
+          <span class="p-no">02</span>
+          <span class="p-main"><b>法学 · 中国法条适用</b><span>四选一，考构成要件识别与罪名、条文的对应关系，计算量低。</span></span>
+          <span class="p-meta">C-Eval law · 8 题 · 极差 26</span>
+        </summary>
+        <div class="paper-body">
+          <div class="paper-q"><b>题干示例</b>甲夜间入户盗窃，被户主发现后为抗拒抓捕当场使用暴力，致户主轻伤。对甲的行为应如何认定？
+A　盗窃罪
+B　抢劫罪
+C　故意伤害罪
+D　盗窃罪与故意伤害罪并罚</div>
+          <p class="paper-judge"><b>判分</b>输出「答案：字母」，与标准答案精确匹配；随机基线 25%。</p>
+        </div>
+      </details>
+
+      <details class="paper">
+        <summary>
+          <span class="p-no">03</span>
+          <span class="p-main"><b>历史 · 中国近现代史</b><span>四选一，考事件、文献与年代的对应；十模型绝大多数落在 88–100。</span></span>
+          <span class="p-meta">C-Eval · 8 题 · 极差 12</span>
+        </summary>
+        <div class="paper-body">
+          <div class="paper-q"><b>题干示例</b>维新变法期间，光绪帝颁布的、被视为变法纲领的文件是：
+A　《明定国是诏》
+B　《钦定宪法大纲》
+C　《辛丑条约》
+D　《中华民国临时约法》</div>
+          <p class="paper-judge"><b>判分</b>输出「答案：字母」，精确匹配。</p>
+        </div>
+      </details>
+
+      <details class="paper">
+        <summary>
+          <span class="p-no">04</span>
+          <span class="p-main"><b>政治 · 制度与概念辨析</b><span>四选一，考制度定义与表述边界；本批十模型全部满分，区分度为 0。</span></span>
+          <span class="p-meta">C-Eval · 8 题 · 极差 0</span>
+        </summary>
+        <div class="paper-body">
+          <div class="paper-q"><b>题干示例</b>我国的根本政治制度是：
+A　人民代表大会制度
+B　中国共产党领导的多党合作和政治协商制度
+C　民族区域自治制度
+D　基层群众自治制度</div>
+          <p class="paper-judge"><b>判分</b>输出「答案：字母」，精确匹配。该列同分，不具备选型参考价值。</p>
+        </div>
+      </details>
+
+      <details class="paper">
+        <summary>
+          <span class="p-no">05</span>
+          <span class="p-main"><b>心理学 · 专业术语与理论</b><span>四选一，考术语定义与实验范式归属；需要区分相近概念。</span></span>
+          <span class="p-meta">CMMLU · 8 题 · 极差 26</span>
+        </summary>
+        <div class="paper-body">
+          <div class="paper-q"><b>题干示例</b>在经典条件反射中，中性刺激与无条件刺激反复配对后能够单独引发反应，这一过程称为：
+A　泛化
+B　消退
+C　习得
+D　分化</div>
+          <p class="paper-judge"><b>判分</b>输出「答案：字母」，精确匹配。</p>
+        </div>
+      </details>
+
+      <details class="paper">
+        <summary>
+          <span class="p-no">06</span>
+          <span class="p-main"><b>金融 · 证券、基金、期货</b><span>四选一，以定价、收益率与规则计算为主，需先算后选。</span></span>
+          <span class="p-meta">FinEval val · 8 题 · 极差 38</span>
+        </summary>
+        <div class="paper-body">
+          <div class="paper-q"><b>题干示例</b>面值 100 元、票面利率 5%、每年付息一次、剩余期限 3 年的债券，市场收益率为 6%，其价格最接近：
+A　94.7 元
+B　97.3 元
+C　100.0 元
+D　102.7 元</div>
+          <p class="paper-judge"><b>判分</b>输出「答案：字母」，精确匹配；选项为近似值，按标准答案比对。</p>
+        </div>
+      </details>
+
+      <details class="paper">
+        <summary>
+          <span class="p-no">07</span>
+          <span class="p-main"><b>投资 · 估值与组合</b><span>四选一，考 CAPM、估值与风险指标；本批十模型集中在 38–62。</span></span>
+          <span class="p-meta">FinEval investments · 8 题 · 极差 24</span>
+        </summary>
+        <div class="paper-body">
+          <div class="paper-q"><b>题干示例</b>某股票 β 系数为 1.2，无风险利率 3%，市场组合预期收益率 8%。按 CAPM，该股票的预期收益率为：
+A　8.4%
+B　9.0%
+C　9.6%
+D　12.0%</div>
+          <p class="paper-judge"><b>判分</b>输出「答案：字母」，精确匹配。</p>
+        </div>
+      </details>
+
+      <details class="paper">
+        <summary>
+          <span class="p-no">08</span>
+          <span class="p-main"><b>MMLU-Pro · 十选一专业知识</b><span>十选一，题干更长、干扰项更密；覆盖 STEM 与专业学科，随机基线 10%。</span></span>
+          <span class="p-meta">TIGER-Lab · 8 题 · 极差 25</span>
+        </summary>
+        <div class="paper-body">
+          <div class="paper-q"><b>题干示例</b>一束单色光由空气射入折射率 1.5 的玻璃。下列对频率、波长、速度变化的描述，正确的是：
+A　频率变大、波长变长、速度变大
+B　频率不变、波长变短、速度变小
+C　频率不变、波长变长、速度变小
+D　频率变小、波长不变、速度变小
+E　频率不变、波长不变、速度不变
+F　频率变大、波长变短、速度变小
+G　频率不变、波长变短、速度变大
+H　频率变小、波长变短、速度变小
+I　频率不变、波长变长、速度变大
+J　频率变大、波长不变、速度变大</div>
+          <p class="paper-judge"><b>判分</b>输出「答案：字母」，范围 A–J。随机基线 10%，按排除能力折算约等于四选一的 54%。</p>
+        </div>
+      </details>
+
+      <details class="paper">
+        <summary>
+          <span class="p-no">09</span>
+          <span class="p-main"><b>GSM8K · 小学应用题</b><span>多步算术，需要从叙述中抽取数量关系；十模型 75–88。</span></span>
+          <span class="p-meta">本地缓存 · 8 题 · 极差 13</span>
+        </summary>
+        <div class="paper-body">
+          <div class="paper-q"><b>题干示例</b>Janet 的鸭子每天产 16 个蛋。她每天早上吃掉 3 个，再用 4 个为朋友烤松饼，剩余的在集市上按每个 2 美元出售。她每天在集市上的收入是多少美元？</div>
+          <p class="paper-judge"><b>判分</b>抽取最终数值比对，不看措辞与单位写法。生成上限 1,024 token。</p>
+        </div>
+      </details>
+
+      <details class="paper">
+        <summary>
+          <span class="p-no">10</span>
+          <span class="p-main"><b>ARC-C · 科学推理</b><span>四选一，含干扰项，考科学常识与因果推断，侧重推理而非事实记忆。</span></span>
+          <span class="p-meta">本地缓存 · 8 题 · 极差 25</span>
+        </summary>
+        <div class="paper-body">
+          <div class="paper-q"><b>题干示例</b>将矿物在无釉瓷板上摩擦后留下的粉末颜色，可用于判断矿物的：
+A　硬度
+B　条痕
+C　光泽
+D　解理</div>
+          <p class="paper-judge"><b>判分</b>输出「答案：字母」，精确匹配。</p>
+        </div>
+      </details>
+
+      <details class="paper">
+        <summary>
+          <span class="p-no">11</span>
+          <span class="p-main"><b>工具调用 · 函数调用格式</b><span>给出函数定义与用户语句，要求发起调用；考参数结构与嵌套，不考业务知识。</span></span>
+          <span class="p-meta">xLAM + glaive · 8 题 · 极差 12</span>
+        </summary>
+        <div class="paper-body">
+          <div class="paper-q"><b>题干示例</b>可用函数：
+get_weather(city: string, unit: "celsius" | "fahrenheit")
+
+用户：查一下杭州明天的天气，用摄氏度。
+
+要求：只输出一次函数调用，参数名与类型须与定义一致。</div>
+          <p class="paper-judge"><b>判分</b>比对函数名与全部必填参数，参数值语义等价即算对；不比较措辞与参数顺序。生成上限 256 token。</p>
+        </div>
+      </details>
+
+      <details class="paper">
+        <summary>
+          <span class="p-no">12</span>
+          <span class="p-main"><b>检索增强 · 先检索再作答</b><span>自建 mock 检索工具与 24 条本地语料，考证据定位与「无答案」的识别。</span></span>
+          <span class="p-meta">自建语料 · 8 题 · 极差 12</span>
+        </summary>
+        <div class="paper-body">
+          <div class="paper-q"><b>题干示例</b>可用工具：web_search(query)
+
+问题：本站记录里，哪个项目同时用到 Z-Image 与 ComfyUI？请给出处。
+
+要求：先检索，再依据命中段落作答；语料中没有答案时必须回答「未收录」。</div>
+          <p class="paper-judge"><b>判分</b>要点全部命中并给出处；语料中无答案的题回答「未收录」才算对。生成上限 96 token。</p>
+        </div>
+      </details>
+    </div>
+
+    <p class="source">「极差」为十模型在该卷的分数跨度。题干示例取自同一数据集或同格式公开样例，用于说明题面形态；本次实际抽中的 8 题与逐题结果见 <a href="exam-papers.html">十二张试卷</a>。</p>
   </section>
 
   <section class="section" id="cost">
     <div class="section-head">
-      <div><span class="section-num">03 / Cost</span><h2>分数要花多少显存</h2></div>
-      <p>31.6 GB 统一内存，同时只能装下一个大模型。这台机器的真问题是「装谁」。 </p>
+      <div><span class="section-num">04 / Cost</span><h2>显存成本与并发余量</h2></div>
+      <p>31.6 GB 统一内存，同一时刻只能加载一个大模型，因此单模型占用是选型的第一约束。</p>
     </div>
 
     <div class="table-wrap">
       <table>
-        <thead><tr><th>模型 · 量化</th><th class="num">权重</th><th class="num">32k 占用</th><th class="num">8k → 32k</th><th class="num">单题均耗</th><th>能不能和 ComfyUI 共存</th></tr></thead>
+        <thead><tr><th>模型 · 量化</th><th class="num">权重</th><th class="num">32k 占用</th><th class="num">8k → 32k</th><th class="num">单题均耗</th><th>与 ComfyUI 共存</th></tr></thead>
         <tbody>
           <tr><td>qwen3.6-35B-A3B · Q4_K_M</td><td class="num">19.71 GB</td><td class="num">22.34 GB</td><td class="num">+0.55 GB</td><td class="num">—</td><td class="bad">不能：余 9 GB，生图峰值 23 GB</td></tr>
-          <tr><td>qwen3.5-27B · Q4_K_M</td><td class="num">≈16.5 GB</td><td class="num muted">未测</td><td class="num muted">—</td><td class="num">10.5 s</td><td class="warn">勉强：要看生图管线</td></tr>
-          <tr><td>qwen3-30B-A3B · Q4_K_S</td><td class="num">≈17.5 GB</td><td class="num muted">未测</td><td class="num muted">—</td><td class="num">2.4 s</td><td class="warn">同上</td></tr>
-          <tr><td>gemma-4-26B-A4B · Q4_K_M</td><td class="num">≈15.8 GB</td><td class="num muted">未测</td><td class="num muted">—</td><td class="num">3.5 s</td><td class="warn">同上</td></tr>
+          <tr><td>qwen3.5-27B · Q4_K_M</td><td class="num">≈16.5 GB</td><td class="num muted">未测</td><td class="num muted">—</td><td class="num">10.5 s</td><td class="warn">取决于生图管线峰值</td></tr>
+          <tr><td>qwen3-30B-A3B · Q4_K_S</td><td class="num">≈17.5 GB</td><td class="num muted">未测</td><td class="num muted">—</td><td class="num">2.4 s</td><td class="warn">取决于生图管线峰值</td></tr>
+          <tr><td>gemma-4-26B-A4B · Q4_K_M</td><td class="num">≈15.8 GB</td><td class="num muted">未测</td><td class="num muted">—</td><td class="num">3.5 s</td><td class="warn">取决于生图管线峰值</td></tr>
           <tr><td>qwen3-8B · Q4_K_M</td><td class="num">≈5.1 GB</td><td class="num muted">未测</td><td class="num muted">—</td><td class="num">2.6 s</td><td class="ok">可以</td></tr>
-          <tr><td>huihui-neohorse-1-4B · Q4_K</td><td class="num">2.59 GB</td><td class="num">4.92 GB</td><td class="num">+0.78 GB</td><td class="num">—</td><td class="ok">可以，还能开 3–4 个</td></tr>
+          <tr><td>huihui-neohorse-1-4B · Q4_K</td><td class="num">2.59 GB</td><td class="num">4.92 GB</td><td class="num">+0.78 GB</td><td class="num">—</td><td class="ok">可以，可并行 3–4 个</td></tr>
           <tr><td>qwen3.5-4B · Q4_K_M</td><td class="num">≈2.6 GB</td><td class="num muted">未测</td><td class="num muted">—</td><td class="num">2.0 s</td><td class="ok">可以</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="source">单题均耗来自批次一 274 题（含 prefill，不是纯解码）。35B 实测解码 66–70 tok/s；两个 35B 的 A/B 对照见 <a href="note-bench-run.html">评测流水账</a>。其余模型只记了总分，没记单题墙钟，所以留「—」。</p>
+    <p class="source">单题均耗来自批次一 274 题（含 prefill，非纯解码）。35B 实测解码 66–70 tok/s；两个 35B 的 A/B 对照见 <a href="note-bench-run.html">评测流水账</a>。其余模型仅记录总分，未记录单题墙钟，故留「—」。</p>
 
     <div class="budget">
-      <div class="budget-bar" role="img" aria-label="31.6 GB 内存预算：35B 模型占 22.3 GB，剩 9.3 GB 不够跑生图">
+      <div class="budget-bar" role="img" aria-label="31.6 GB 内存预算：35B 模型占 22.3 GB，剩余 9.3 GB，不足以运行生图管线">
         <b class="seg-model" style="width:70.6%">35B @ 32k · 22.3 GB</b>
         <b class="seg-free" style="width:29.4%">余 9.3 GB</b>
       </div>
-      <div class="budget-bar" style="margin-top:6px" role="img" aria-label="4B 模型占 4.9 GB，余 26.7 GB 可以开生图">
+      <div class="budget-bar" style="margin-top:6px" role="img" aria-label="4B 模型占 4.9 GB，剩余 26.7 GB，可运行生图管线">
         <b class="seg-model" style="width:15.6%">4B · 4.9 GB</b>
-        <b class="seg-free" style="width:84.4%">余 26.7 GB · 够跑 Z-Image（峰值 23 GB）</b>
+        <b class="seg-free" style="width:84.4%">余 26.7 GB · 可运行 Z-Image（峰值 23 GB）</b>
       </div>
-      <div class="budget-key"><span>口径：31.6 GB = 系统 32 GB 扣掉保留；UMA 无独立显存，进程独占即设备占用</span></div>
+      <div class="budget-key"><span>口径：31.6 GB = 系统 32 GB 扣除保留；UMA 无独立显存，进程独占即设备占用</span></div>
     </div>
   </section>
 
   <section class="section" id="method">
     <div class="section-head">
-      <div><span class="section-num">04 / Method</span><h2>怎么测的、怎么判的、哪儿不可信</h2></div>
-      <p>结论站不站得住，全看这一段。默认收起，要复现或质疑时再展开。</p>
+      <div><span class="section-num">05 / Method</span><h2>测法、判分与不可信之处</h2></div>
+      <p>复现与判定所需的全部口径如下，默认收起。</p>
     </div>
 
     <details class="fold">
-      <summary>测法与判分口径（同 ctx / 同温度 / 关思考 / 单次）</summary>
+      <summary>测法与判分口径（统一 32k 上下文 / 温度 0 / 关闭思考 / 单次采样）</summary>
       <div class="fold-body">
         <div class="table-wrap">
           <table>
@@ -343,32 +546,32 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
             <tbody>
               <tr><td>统一变量</td><td>全部 <code>ctx 32768</code>、<code>-ngl 99</code> 全卸载、<code>n_parallel 1</code>、<code>temperature 0</code>、关思考、每题只跑一次</td></tr>
               <tr><td>题量</td><td>12 卷 × 8 题 = 96 题 / 模型；两个 35B 另有 20 题口径的满卷（批次二），不与本榜混排</td></tr>
-              <tr><td>题源</td><td>AIME 2026、C-Eval（法 / 史 / 政）、CMMLU（心）、FinEval（金 / 投）、MMLU-Pro、GSM8K、ARC-C、xLAM + glaive 函数调用、自建检索卷</td></tr>
-              <tr><td>判分</td><td>选择题抠选项字母精确匹配；数学题比对最终数值；工具调用比对函数名与参数结构；检索卷按命中段落判</td></tr>
-              <tr><td>作答约束</td><td>只允许输出答案，不写过程。写过程被判错——这是测法约束，不是模型不会</td></tr>
+              <tr><td>题源</td><td>AIME 2026、C-Eval（法学 / 历史 / 政治）、CMMLU（心理学）、FinEval（金融 / 投资）、MMLU-Pro、GSM8K、ARC-C、xLAM + glaive 函数调用、自建检索卷</td></tr>
+              <tr><td>判分</td><td>选择题提取选项字母后精确匹配；数学题比对最终数值；工具调用比对函数名与参数结构；检索卷按命中段落判</td></tr>
+              <tr><td>作答约束</td><td>只允许输出答案，不写过程；写出过程按判错计，属测法约束</td></tr>
               <tr><td>耗时</td><td>03:44:50–06:43:46，2 h 58 min，1,152 次请求；有效生成 4,605 秒 / 18.3 万 token</td></tr>
             </tbody>
           </table>
         </div>
 
-        <h3 style="margin-top:18px">三条会骗人的地方</h3>
+        <h3 style="margin-top:18px">三项口径限制</h3>
         <div class="grid grid-3">
           <div class="panel">
-            <h3>8 题太少，AIME 那列基本是噪声</h3>
-            <p>同一模型同一参数，前 8 题对 7 道（88%）、后 12 题只对 3 道（25%）。8 题里对一道就是 12.5 个点。</p>
+            <h3>样本量不足：单卷 8 题</h3>
+            <p>同一模型同一参数下，前 8 题对 7 道（88%），后 12 题对 3 道（25%）。8 题口径中，单题权重为 12.5 分。</p>
           </div>
           <div class="panel">
-            <h3>打满 token 上限 = 0 分，不等于不会</h3>
-            <p>AIME 里 A 有 10 题、B 有 13 题写满 3072 上限，答案还没开始写。这类分是下限，不是水平。</p>
+            <h3>达生成上限按 0 分计</h3>
+            <p>AIME 卷中 A 有 10 题、B 有 13 题写满 3,072 token 上限，未进入作答。该分数只反映下限，不代表能力上限。</p>
           </div>
           <div class="panel">
-            <h3>格式服从 ≠ 知识</h3>
-            <p>工具调用全员 50，错的都是参数名与嵌套；这类分反映格式训练，不反映懂不懂业务。</p>
+            <h3>格式服从不等于知识</h3>
+            <p>工具调用十模型中 9 个为 50、1 个为 38，错项集中在参数名与嵌套层级；该分数反映格式服从性，不反映业务知识。</p>
           </div>
         </div>
 
         <h3 style="margin-top:18px">另一套口径：批次一 · 274 题</h3>
-        <p class="section-note">批次一是 5 个模型 × MMLU 114 / GSM8K 60 / ARC-C 100，都是通用卷，所以分数整体比上面高——不能和 12 卷榜直接比。</p>
+        <p class="section-note">批次一为 5 个模型 × MMLU 114 / GSM8K 60 / ARC-C 100，全部是通用卷，分数整体高于 12 卷榜，不可与本榜直接比较。</p>
         <div class="table-wrap">
           <table>
             <thead><tr><th>模型 · 量化</th><th class="num">MMLU</th><th class="num">GSM8K</th><th class="num">ARC-C</th><th class="num">均分</th><th class="num">单题均耗</th></tr></thead>
@@ -381,34 +584,34 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
             </tbody>
           </table>
         </div>
-        <p class="source">同一批分数怎么读、与 lm-eval loglikelihood 口径差多少：<a href="benchmarks.html">标准跑分实测</a>；逐卷判分细则与六个缺陷：<a href="exam-papers.html">十二张试卷</a>。</p>
+        <p class="source">该批分数的读法与 lm-eval loglikelihood 口径的差异：<a href="benchmarks.html">标准跑分实测</a>；逐卷判分细则与六个缺陷：<a href="exam-papers.html">十二张试卷</a>。</p>
 
         <h3 style="margin-top:18px">复现</h3>
-        <pre class="cmd"># 前置：卸空已加载的模型（会打断 Cherry 会话，选没人用时做）
+        <pre class="cmd"># 前置：卸空已加载的模型（会中断 Cherry 会话，请在空闲时执行）
 lms unload --all
 
-# 单档：只改 -c，其余锁死
+# 单档：只改 -c，其余参数固定
 set B=%USERPROFILE%\.lmstudio\extensions\backends\llama.cpp-win-x86_64-vulkan-avx2-2.86.0\llama-server.exe
 "%B%" -m MODEL.gguf -c 32768 -ngl 99 -np 1 --port 18403
 
 # 考题与判分脚本在 %TEMP%\bench\，逐题结果落 jsonl
 python bench_all.py --ctx 32768 --think off</pre>
-        <p class="source">显存那半边的测法（冷加载、A/B/A/B 复测、PrivateUsage 口径）在 <a href="note-kv-memory.html">上下文与 KV 显存实测</a>。</p>
+        <p class="source">显存部分的测法（冷加载、A/B/A/B 复测、PrivateUsage 口径）在 <a href="note-kv-memory.html">上下文与 KV 显存实测</a>。</p>
       </div>
     </details>
   </section>
 
   <section class="section" id="appendix">
     <div class="section-head">
-      <div><span class="section-num">05 / Appendix</span><h2>想看细节 / 还没测的</h2></div>
-      <p>这一页只放结论，过程与待办在旁边。</p>
+      <div><span class="section-num">06 / Appendix</span><h2>细节与待补项</h2></div>
+      <p>过程记录与待办另页存放。</p>
     </div>
 
     <ul class="record-list">
       <li><a href="exam-papers.html">十二张试卷 · 判分口径</a><span>题源表、逐卷判分、思考开与关的 6 卷对照、三条测法教训、这套卷子的六个缺陷。</span></li>
-      <li><a href="note-bench-run.html">评测流水账</a><span>分钟级时间线、1,152 次请求的处理账、六处返工、两个 GGUF 装不上的完整报错。</span></li>
-      <li><a href="benchmarks.html">标准跑分实测</a><span>批次一三个基准为什么选它、与公开榜单口径的偏差量。</span></li>
-      <li><a href="ai-notes.html#open">未完成清单</a><span>其余 9 个模型的 KV 斜率、KV 量化 q8_0、128k 档实测，都还没做。</span></li>
+      <li><a href="note-bench-run.html">评测流水账</a><span>分钟级时间线、1,152 次请求的处理明细、六次重跑、两个 GGUF 加载失败的完整报错。</span></li>
+      <li><a href="benchmarks.html">标准跑分实测</a><span>批次一的基准选型理由，与公开榜单口径的偏差量。</span></li>
+      <li><a href="ai-notes.html#open">未完成清单</a><span>其余 9 个模型的 KV 斜率、KV 量化 q8_0、128k 档实测，均未完成。</span></li>
     </ul>
   </section>
 
