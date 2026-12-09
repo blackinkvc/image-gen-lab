@@ -220,7 +220,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
     <div class="lb-scroll">
       <table class="lb lb-matrix" id="lb-matrix">
-        <caption>行按均分排序；每格为该卷 8 题的正确率（%）；题源与判分规则见 03 节。</caption>
+        <caption>行按均分排序；每格为该卷 8 题的正确率（%）；题源与判分规则见下文 02.1。</caption>
         <thead>
           <tr>
             <th class="c-model" scope="col">模型 · 量化</th>
@@ -292,213 +292,215 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     </div>
 
     <p class="source">区分度按十模型极差排列：AIME 88 分，金融 38 分，法学与心理学各 26 分，MMLU-Pro 与 ARC-C 各 25 分，投资 24 分，GSM8K 13 分，历史、检索与工具调用各 12 分；政治十模型同为 100，是唯一没有区分度的一列。AIME 单卷 8 题，单题权重 12.5 分，极差最大而置信度最低。</p>
-  </section>
 
-  <section class="section" id="papers">
-    <div class="section-head">
-      <div><span class="section-num">03 / Papers</span><h2>十二张卷子考什么</h2></div>
-      <p>每卷 8 题，共用同一套抽题与判分规则；展开可看题干示例与判分点。</p>
+    <div class="sub-block" id="papers">
+      <div class="sub-head">
+        <div><span class="sub-num">02.1 / Papers</span><h3>十二张卷子考什么</h3></div>
+        <p>每卷 8 题，共用同一套抽题与判分规则；展开可看题干示例与判分点。</p>
+      </div>
+
+      <div class="papers">
+        <details class="paper">
+          <summary>
+            <span class="p-no">01</span>
+            <span class="p-main"><b>AIME 2026 · 竞赛数学</b><span>无选项，答案为 0–999 的整数；考多步推导与精确计算，无法靠排除选项得分。</span></span>
+            <span class="p-meta">MathArena · 8 题 · 极差 88</span>
+          </summary>
+          <div class="paper-body">
+            <div class="paper-q"><b>题干示例</b>设正整数 n 满足 (n+1)(n+2) 能被 7 整除，且 n < 100。问这样的 n 有多少个？</div>
+            <p class="paper-judge"><b>判分</b>输出「答案：整数」，取冒号后的整数做数值比对，过程不计分。生成上限 3,072 token，达上限按 0 分计。</p>
+          </div>
+        </details>
+
+        <details class="paper">
+          <summary>
+            <span class="p-no">02</span>
+            <span class="p-main"><b>法学 · 中国法条适用</b><span>四选一，考构成要件识别与罪名、条文的对应关系，计算量低。</span></span>
+            <span class="p-meta">C-Eval law · 8 题 · 极差 26</span>
+          </summary>
+          <div class="paper-body">
+            <div class="paper-q"><b>题干示例</b>甲夜间入户盗窃，被户主发现后为抗拒抓捕当场使用暴力，致户主轻伤。对甲的行为应如何认定？
+  A　盗窃罪
+  B　抢劫罪
+  C　故意伤害罪
+  D　盗窃罪与故意伤害罪并罚</div>
+            <p class="paper-judge"><b>判分</b>输出「答案：字母」，与标准答案精确匹配；随机基线 25%。</p>
+          </div>
+        </details>
+
+        <details class="paper">
+          <summary>
+            <span class="p-no">03</span>
+            <span class="p-main"><b>历史 · 中国近现代史</b><span>四选一，考事件、文献与年代的对应；十模型绝大多数落在 88–100。</span></span>
+            <span class="p-meta">C-Eval · 8 题 · 极差 12</span>
+          </summary>
+          <div class="paper-body">
+            <div class="paper-q"><b>题干示例</b>维新变法期间，光绪帝颁布的、被视为变法纲领的文件是：
+  A　《明定国是诏》
+  B　《钦定宪法大纲》
+  C　《辛丑条约》
+  D　《中华民国临时约法》</div>
+            <p class="paper-judge"><b>判分</b>输出「答案：字母」，精确匹配。</p>
+          </div>
+        </details>
+
+        <details class="paper">
+          <summary>
+            <span class="p-no">04</span>
+            <span class="p-main"><b>政治 · 制度与概念辨析</b><span>四选一，考制度定义与表述边界；本批十模型全部满分，区分度为 0。</span></span>
+            <span class="p-meta">C-Eval · 8 题 · 极差 0</span>
+          </summary>
+          <div class="paper-body">
+            <div class="paper-q"><b>题干示例</b>我国的根本政治制度是：
+  A　人民代表大会制度
+  B　中国共产党领导的多党合作和政治协商制度
+  C　民族区域自治制度
+  D　基层群众自治制度</div>
+            <p class="paper-judge"><b>判分</b>输出「答案：字母」，精确匹配。该列同分，不具备选型参考价值。</p>
+          </div>
+        </details>
+
+        <details class="paper">
+          <summary>
+            <span class="p-no">05</span>
+            <span class="p-main"><b>心理学 · 专业术语与理论</b><span>四选一，考术语定义与实验范式归属；需要区分相近概念。</span></span>
+            <span class="p-meta">CMMLU · 8 题 · 极差 26</span>
+          </summary>
+          <div class="paper-body">
+            <div class="paper-q"><b>题干示例</b>在经典条件反射中，中性刺激与无条件刺激反复配对后能够单独引发反应，这一过程称为：
+  A　泛化
+  B　消退
+  C　习得
+  D　分化</div>
+            <p class="paper-judge"><b>判分</b>输出「答案：字母」，精确匹配。</p>
+          </div>
+        </details>
+
+        <details class="paper">
+          <summary>
+            <span class="p-no">06</span>
+            <span class="p-main"><b>金融 · 证券、基金、期货</b><span>四选一，以定价、收益率与规则计算为主，需先算后选。</span></span>
+            <span class="p-meta">FinEval val · 8 题 · 极差 38</span>
+          </summary>
+          <div class="paper-body">
+            <div class="paper-q"><b>题干示例</b>面值 100 元、票面利率 5%、每年付息一次、剩余期限 3 年的债券，市场收益率为 6%，其价格最接近：
+  A　94.7 元
+  B　97.3 元
+  C　100.0 元
+  D　102.7 元</div>
+            <p class="paper-judge"><b>判分</b>输出「答案：字母」，精确匹配；选项为近似值，按标准答案比对。</p>
+          </div>
+        </details>
+
+        <details class="paper">
+          <summary>
+            <span class="p-no">07</span>
+            <span class="p-main"><b>投资 · 估值与组合</b><span>四选一，考 CAPM、估值与风险指标；本批十模型集中在 38–62。</span></span>
+            <span class="p-meta">FinEval investments · 8 题 · 极差 24</span>
+          </summary>
+          <div class="paper-body">
+            <div class="paper-q"><b>题干示例</b>某股票 β 系数为 1.2，无风险利率 3%，市场组合预期收益率 8%。按 CAPM，该股票的预期收益率为：
+  A　8.4%
+  B　9.0%
+  C　9.6%
+  D　12.0%</div>
+            <p class="paper-judge"><b>判分</b>输出「答案：字母」，精确匹配。</p>
+          </div>
+        </details>
+
+        <details class="paper">
+          <summary>
+            <span class="p-no">08</span>
+            <span class="p-main"><b>MMLU-Pro · 十选一专业知识</b><span>十选一，题干更长、干扰项更密；覆盖 STEM 与专业学科，随机基线 10%。</span></span>
+            <span class="p-meta">TIGER-Lab · 8 题 · 极差 25</span>
+          </summary>
+          <div class="paper-body">
+            <div class="paper-q"><b>题干示例</b>一束单色光由空气射入折射率 1.5 的玻璃。下列对频率、波长、速度变化的描述，正确的是：
+  A　频率变大、波长变长、速度变大
+  B　频率不变、波长变短、速度变小
+  C　频率不变、波长变长、速度变小
+  D　频率变小、波长不变、速度变小
+  E　频率不变、波长不变、速度不变
+  F　频率变大、波长变短、速度变小
+  G　频率不变、波长变短、速度变大
+  H　频率变小、波长变短、速度变小
+  I　频率不变、波长变长、速度变大
+  J　频率变大、波长不变、速度变大</div>
+            <p class="paper-judge"><b>判分</b>输出「答案：字母」，范围 A–J。随机基线 10%，按排除能力折算约等于四选一的 54%。</p>
+          </div>
+        </details>
+
+        <details class="paper">
+          <summary>
+            <span class="p-no">09</span>
+            <span class="p-main"><b>GSM8K · 小学应用题</b><span>多步算术，需要从叙述中抽取数量关系；十模型 75–88。</span></span>
+            <span class="p-meta">本地缓存 · 8 题 · 极差 13</span>
+          </summary>
+          <div class="paper-body">
+            <div class="paper-q"><b>题干示例</b>Janet 的鸭子每天产 16 个蛋。她每天早上吃掉 3 个，再用 4 个为朋友烤松饼，剩余的在集市上按每个 2 美元出售。她每天在集市上的收入是多少美元？</div>
+            <p class="paper-judge"><b>判分</b>抽取最终数值比对，不看措辞与单位写法。生成上限 1,024 token。</p>
+          </div>
+        </details>
+
+        <details class="paper">
+          <summary>
+            <span class="p-no">10</span>
+            <span class="p-main"><b>ARC-C · 科学推理</b><span>四选一，含干扰项，考科学常识与因果推断，侧重推理而非事实记忆。</span></span>
+            <span class="p-meta">本地缓存 · 8 题 · 极差 25</span>
+          </summary>
+          <div class="paper-body">
+            <div class="paper-q"><b>题干示例</b>将矿物在无釉瓷板上摩擦后留下的粉末颜色，可用于判断矿物的：
+  A　硬度
+  B　条痕
+  C　光泽
+  D　解理</div>
+            <p class="paper-judge"><b>判分</b>输出「答案：字母」，精确匹配。</p>
+          </div>
+        </details>
+
+        <details class="paper">
+          <summary>
+            <span class="p-no">11</span>
+            <span class="p-main"><b>工具调用 · 函数调用格式</b><span>给出函数定义与用户语句，要求发起调用；考参数结构与嵌套，不考业务知识。</span></span>
+            <span class="p-meta">xLAM + glaive · 8 题 · 极差 12</span>
+          </summary>
+          <div class="paper-body">
+            <div class="paper-q"><b>题干示例</b>可用函数：
+  get_weather(city: string, unit: "celsius" | "fahrenheit")
+
+  用户：查一下杭州明天的天气，用摄氏度。
+
+  要求：只输出一次函数调用，参数名与类型须与定义一致。</div>
+            <p class="paper-judge"><b>判分</b>比对函数名与全部必填参数，参数值语义等价即算对；不比较措辞与参数顺序。生成上限 256 token。</p>
+          </div>
+        </details>
+
+        <details class="paper">
+          <summary>
+            <span class="p-no">12</span>
+            <span class="p-main"><b>检索增强 · 先检索再作答</b><span>自建 mock 检索工具与 24 条本地语料，考证据定位与「无答案」的识别。</span></span>
+            <span class="p-meta">自建语料 · 8 题 · 极差 12</span>
+          </summary>
+          <div class="paper-body">
+            <div class="paper-q"><b>题干示例</b>可用工具：web_search(query)
+
+  问题：本站记录里，哪个项目同时用到 Z-Image 与 ComfyUI？请给出处。
+
+  要求：先检索，再依据命中段落作答；语料中没有答案时必须回答「未收录」。</div>
+            <p class="paper-judge"><b>判分</b>要点全部命中并给出处；语料中无答案的题回答「未收录」才算对。生成上限 96 token。</p>
+          </div>
+        </details>
+      </div>
+
+      <p class="source">「极差」为十模型在该卷的分数跨度。题干示例取自同一数据集或同格式公开样例，用于说明题面形态；本次实际抽中的 8 题与逐题结果见 <a href="exam-papers.html">十二张试卷</a>。</p>
     </div>
 
-    <div class="papers">
-      <details class="paper">
-        <summary>
-          <span class="p-no">01</span>
-          <span class="p-main"><b>AIME 2026 · 竞赛数学</b><span>无选项，答案为 0–999 的整数；考多步推导与精确计算，无法靠排除选项得分。</span></span>
-          <span class="p-meta">MathArena · 8 题 · 极差 88</span>
-        </summary>
-        <div class="paper-body">
-          <div class="paper-q"><b>题干示例</b>设正整数 n 满足 (n+1)(n+2) 能被 7 整除，且 n < 100。问这样的 n 有多少个？</div>
-          <p class="paper-judge"><b>判分</b>输出「答案：整数」，取冒号后的整数做数值比对，过程不计分。生成上限 3,072 token，达上限按 0 分计。</p>
-        </div>
-      </details>
 
-      <details class="paper">
-        <summary>
-          <span class="p-no">02</span>
-          <span class="p-main"><b>法学 · 中国法条适用</b><span>四选一，考构成要件识别与罪名、条文的对应关系，计算量低。</span></span>
-          <span class="p-meta">C-Eval law · 8 题 · 极差 26</span>
-        </summary>
-        <div class="paper-body">
-          <div class="paper-q"><b>题干示例</b>甲夜间入户盗窃，被户主发现后为抗拒抓捕当场使用暴力，致户主轻伤。对甲的行为应如何认定？
-A　盗窃罪
-B　抢劫罪
-C　故意伤害罪
-D　盗窃罪与故意伤害罪并罚</div>
-          <p class="paper-judge"><b>判分</b>输出「答案：字母」，与标准答案精确匹配；随机基线 25%。</p>
-        </div>
-      </details>
-
-      <details class="paper">
-        <summary>
-          <span class="p-no">03</span>
-          <span class="p-main"><b>历史 · 中国近现代史</b><span>四选一，考事件、文献与年代的对应；十模型绝大多数落在 88–100。</span></span>
-          <span class="p-meta">C-Eval · 8 题 · 极差 12</span>
-        </summary>
-        <div class="paper-body">
-          <div class="paper-q"><b>题干示例</b>维新变法期间，光绪帝颁布的、被视为变法纲领的文件是：
-A　《明定国是诏》
-B　《钦定宪法大纲》
-C　《辛丑条约》
-D　《中华民国临时约法》</div>
-          <p class="paper-judge"><b>判分</b>输出「答案：字母」，精确匹配。</p>
-        </div>
-      </details>
-
-      <details class="paper">
-        <summary>
-          <span class="p-no">04</span>
-          <span class="p-main"><b>政治 · 制度与概念辨析</b><span>四选一，考制度定义与表述边界；本批十模型全部满分，区分度为 0。</span></span>
-          <span class="p-meta">C-Eval · 8 题 · 极差 0</span>
-        </summary>
-        <div class="paper-body">
-          <div class="paper-q"><b>题干示例</b>我国的根本政治制度是：
-A　人民代表大会制度
-B　中国共产党领导的多党合作和政治协商制度
-C　民族区域自治制度
-D　基层群众自治制度</div>
-          <p class="paper-judge"><b>判分</b>输出「答案：字母」，精确匹配。该列同分，不具备选型参考价值。</p>
-        </div>
-      </details>
-
-      <details class="paper">
-        <summary>
-          <span class="p-no">05</span>
-          <span class="p-main"><b>心理学 · 专业术语与理论</b><span>四选一，考术语定义与实验范式归属；需要区分相近概念。</span></span>
-          <span class="p-meta">CMMLU · 8 题 · 极差 26</span>
-        </summary>
-        <div class="paper-body">
-          <div class="paper-q"><b>题干示例</b>在经典条件反射中，中性刺激与无条件刺激反复配对后能够单独引发反应，这一过程称为：
-A　泛化
-B　消退
-C　习得
-D　分化</div>
-          <p class="paper-judge"><b>判分</b>输出「答案：字母」，精确匹配。</p>
-        </div>
-      </details>
-
-      <details class="paper">
-        <summary>
-          <span class="p-no">06</span>
-          <span class="p-main"><b>金融 · 证券、基金、期货</b><span>四选一，以定价、收益率与规则计算为主，需先算后选。</span></span>
-          <span class="p-meta">FinEval val · 8 题 · 极差 38</span>
-        </summary>
-        <div class="paper-body">
-          <div class="paper-q"><b>题干示例</b>面值 100 元、票面利率 5%、每年付息一次、剩余期限 3 年的债券，市场收益率为 6%，其价格最接近：
-A　94.7 元
-B　97.3 元
-C　100.0 元
-D　102.7 元</div>
-          <p class="paper-judge"><b>判分</b>输出「答案：字母」，精确匹配；选项为近似值，按标准答案比对。</p>
-        </div>
-      </details>
-
-      <details class="paper">
-        <summary>
-          <span class="p-no">07</span>
-          <span class="p-main"><b>投资 · 估值与组合</b><span>四选一，考 CAPM、估值与风险指标；本批十模型集中在 38–62。</span></span>
-          <span class="p-meta">FinEval investments · 8 题 · 极差 24</span>
-        </summary>
-        <div class="paper-body">
-          <div class="paper-q"><b>题干示例</b>某股票 β 系数为 1.2，无风险利率 3%，市场组合预期收益率 8%。按 CAPM，该股票的预期收益率为：
-A　8.4%
-B　9.0%
-C　9.6%
-D　12.0%</div>
-          <p class="paper-judge"><b>判分</b>输出「答案：字母」，精确匹配。</p>
-        </div>
-      </details>
-
-      <details class="paper">
-        <summary>
-          <span class="p-no">08</span>
-          <span class="p-main"><b>MMLU-Pro · 十选一专业知识</b><span>十选一，题干更长、干扰项更密；覆盖 STEM 与专业学科，随机基线 10%。</span></span>
-          <span class="p-meta">TIGER-Lab · 8 题 · 极差 25</span>
-        </summary>
-        <div class="paper-body">
-          <div class="paper-q"><b>题干示例</b>一束单色光由空气射入折射率 1.5 的玻璃。下列对频率、波长、速度变化的描述，正确的是：
-A　频率变大、波长变长、速度变大
-B　频率不变、波长变短、速度变小
-C　频率不变、波长变长、速度变小
-D　频率变小、波长不变、速度变小
-E　频率不变、波长不变、速度不变
-F　频率变大、波长变短、速度变小
-G　频率不变、波长变短、速度变大
-H　频率变小、波长变短、速度变小
-I　频率不变、波长变长、速度变大
-J　频率变大、波长不变、速度变大</div>
-          <p class="paper-judge"><b>判分</b>输出「答案：字母」，范围 A–J。随机基线 10%，按排除能力折算约等于四选一的 54%。</p>
-        </div>
-      </details>
-
-      <details class="paper">
-        <summary>
-          <span class="p-no">09</span>
-          <span class="p-main"><b>GSM8K · 小学应用题</b><span>多步算术，需要从叙述中抽取数量关系；十模型 75–88。</span></span>
-          <span class="p-meta">本地缓存 · 8 题 · 极差 13</span>
-        </summary>
-        <div class="paper-body">
-          <div class="paper-q"><b>题干示例</b>Janet 的鸭子每天产 16 个蛋。她每天早上吃掉 3 个，再用 4 个为朋友烤松饼，剩余的在集市上按每个 2 美元出售。她每天在集市上的收入是多少美元？</div>
-          <p class="paper-judge"><b>判分</b>抽取最终数值比对，不看措辞与单位写法。生成上限 1,024 token。</p>
-        </div>
-      </details>
-
-      <details class="paper">
-        <summary>
-          <span class="p-no">10</span>
-          <span class="p-main"><b>ARC-C · 科学推理</b><span>四选一，含干扰项，考科学常识与因果推断，侧重推理而非事实记忆。</span></span>
-          <span class="p-meta">本地缓存 · 8 题 · 极差 25</span>
-        </summary>
-        <div class="paper-body">
-          <div class="paper-q"><b>题干示例</b>将矿物在无釉瓷板上摩擦后留下的粉末颜色，可用于判断矿物的：
-A　硬度
-B　条痕
-C　光泽
-D　解理</div>
-          <p class="paper-judge"><b>判分</b>输出「答案：字母」，精确匹配。</p>
-        </div>
-      </details>
-
-      <details class="paper">
-        <summary>
-          <span class="p-no">11</span>
-          <span class="p-main"><b>工具调用 · 函数调用格式</b><span>给出函数定义与用户语句，要求发起调用；考参数结构与嵌套，不考业务知识。</span></span>
-          <span class="p-meta">xLAM + glaive · 8 题 · 极差 12</span>
-        </summary>
-        <div class="paper-body">
-          <div class="paper-q"><b>题干示例</b>可用函数：
-get_weather(city: string, unit: "celsius" | "fahrenheit")
-
-用户：查一下杭州明天的天气，用摄氏度。
-
-要求：只输出一次函数调用，参数名与类型须与定义一致。</div>
-          <p class="paper-judge"><b>判分</b>比对函数名与全部必填参数，参数值语义等价即算对；不比较措辞与参数顺序。生成上限 256 token。</p>
-        </div>
-      </details>
-
-      <details class="paper">
-        <summary>
-          <span class="p-no">12</span>
-          <span class="p-main"><b>检索增强 · 先检索再作答</b><span>自建 mock 检索工具与 24 条本地语料，考证据定位与「无答案」的识别。</span></span>
-          <span class="p-meta">自建语料 · 8 题 · 极差 12</span>
-        </summary>
-        <div class="paper-body">
-          <div class="paper-q"><b>题干示例</b>可用工具：web_search(query)
-
-问题：本站记录里，哪个项目同时用到 Z-Image 与 ComfyUI？请给出处。
-
-要求：先检索，再依据命中段落作答；语料中没有答案时必须回答「未收录」。</div>
-          <p class="paper-judge"><b>判分</b>要点全部命中并给出处；语料中无答案的题回答「未收录」才算对。生成上限 96 token。</p>
-        </div>
-      </details>
-    </div>
-
-    <p class="source">「极差」为十模型在该卷的分数跨度。题干示例取自同一数据集或同格式公开样例，用于说明题面形态；本次实际抽中的 8 题与逐题结果见 <a href="exam-papers.html">十二张试卷</a>。</p>
   </section>
 
   <section class="section" id="cost">
     <div class="section-head">
-      <div><span class="section-num">04 / Cost</span><h2>显存成本与并发余量</h2></div>
+      <div><span class="section-num">03 / Cost</span><h2>显存成本与并发余量</h2></div>
       <p>31.6 GB 统一内存，同一时刻只能加载一个大模型，因此单模型占用是选型的第一约束。</p>
     </div>
 
@@ -533,7 +535,7 @@ get_weather(city: string, unit: "celsius" | "fahrenheit")
 
   <section class="section" id="method">
     <div class="section-head">
-      <div><span class="section-num">05 / Method</span><h2>测法、判分与不可信之处</h2></div>
+      <div><span class="section-num">04 / Method</span><h2>测法、判分与不可信之处</h2></div>
       <p>复现与判定所需的全部口径如下，默认收起。</p>
     </div>
 
@@ -603,7 +605,7 @@ python bench_all.py --ctx 32768 --think off</pre>
 
   <section class="section" id="appendix">
     <div class="section-head">
-      <div><span class="section-num">06 / Appendix</span><h2>细节与待补项</h2></div>
+      <div><span class="section-num">05 / Appendix</span><h2>细节与待补项</h2></div>
       <p>过程记录与待办另页存放。</p>
     </div>
 
