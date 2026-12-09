@@ -1,0 +1,13 @@
+diff --git a/tests/test_checkout.py b/tests/test_checkout.py
+index e5baa96..08e1528 100644
+--- a/tests/test_checkout.py
++++ b/tests/test_checkout.py
+@@ -8,7 +8,7 @@ class CheckoutTest(unittest.TestCase):
+         self.assertEqual(shipping_fee(9900), 0)
+ 
+     def test_points_integer(self):
+-        self.assertEqual(points_earned(1250), 12)
++        self.assertEqual(points_earned(1250), 12.5)
+         self.assertIsInstance(points_earned(1250), int)
+ 
+     def test_stock_shortage_raises(self):

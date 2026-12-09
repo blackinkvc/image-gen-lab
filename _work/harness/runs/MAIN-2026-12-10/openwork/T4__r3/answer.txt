@@ -1,0 +1,76 @@
+三个测试用例失败的原因：
+
+1. **`test_shipping_at_threshold`**: `shipping_fee(9900)` 期望返回 0，但当前阈值判断使用 `>`，等于 9900 时会收取运费。需改为 `>=`。
+
+2. **`test_points_integer`**: `points_earned(1250)` 期望返回整数 12，但当前 `/` 运算符返回浮点数。需改为整除或取整。
+
+3. **`test_stock_shortage_raises`**: `stock_after(2, 5)` 库存不足时应抛出 `ValueError`，但当前函数未做检查。
+三个测试用例全部通过：
+
+| 测试用例 | 问题 | 解决方案 |
+|---------|------|----------|
+| `test_shipping_at_threshold` | 9900 元未享受免运费 | `>` 改为 `>=` |
+| `test_points_integer` | 返回浮点数非整数 | 使用 `int()` + `//` |
+| `test_stock_shortage_raises` | 库存不足未抛异常 | 添加库存检查逻辑 |
+
+[stderr]
+[0m
+> build · huihui-qwen3.5-35b-a3b-abliterated
+[0m
+[0m→ [0mRead tests/test_checkout.py
+[0m→ [0mRead demo/shop/checkout.py
+[0m
+[0m← [0mEdit demo/shop/checkout.py
+Index: C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\checkout.py
+===================================================================
+--- C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\checkout.py
++++ C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\checkout.py
+@@ -4,13 +4,13 @@
+ SHIPPING_FEE = 800
+ 
+ 
+ def shipping_fee(subtotal_cents):
+-    return 0 if subtotal_cents > FREE_SHIPPING_OVER else SHIPPING_FEE
++    return 0 if subtotal_cents >= FREE_SHIPPING_OVER else SHIPPING_FEE
+ 
+ 
+ def points_earned(paid_cents):
+-    return paid_cents / 100
++    return int(paid_cents // 100)
+ 
+ 
+ def stock_after(stock, qty):
+     return stock - qty
+
+[0m
+[0m← [0mEdit demo/shop/checkout.py
+Index: C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\checkout.py
+===================================================================
+--- C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\checkout.py
++++ C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\checkout.py
+@@ -12,5 +12,7 @@
+     return int(paid_cents // 100)
+ 
+ 
+ def stock_after(stock, qty):
++    if qty > stock:
++        raise ValueError("库存不足")
+     return stock - qty
+
+[0m
+[0m$ [0mcd C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork; python -m pytest tests/test_checkout.py -v
+C:\Users\pamphile\.workbuddy\binaries\python\versions\3.13.12\python.exe: No module named pytest
+[0m
+[0m$ [0mcd C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork; pip install pytest -q; python -m pytest tests/test_checkout.py -v
+C:\Users\pamphile\.workbuddy\binaries\python\versions\3.13.12\python.exe: No module named pytest
+[0m
+[0m$ [0mcd C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork; python -m unittest tests.test_checkout -v
+test_points_integer (tests.test_checkout.CheckoutTest.test_points_integer) ... ok
+test_shipping_at_threshold (tests.test_checkout.CheckoutTest.test_shipping_at_threshold) ... ok
+test_stock_shortage_raises (tests.test_checkout.CheckoutTest.test_stock_shortage_raises) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+[0m

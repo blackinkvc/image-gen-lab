@@ -1,0 +1,120 @@
+I'll start by reading the decision records to understand the financial rules, then examine the cart implementation and tests.
+Let me search for the specific financial rule in DECISIONS.md (D-0237):
+Now let me run the tests to see which one is failing:
+Two tests are failing. The issues are:
+1. `test_threshold_equal`: subtotal of 30000 should get discount (threshold >=), but returns 30000 instead of 25000
+2. `test_legacy_half_up`: legacy function uses float division which violates D-0237
+
+Let me check the current cart.py implementation and fix the issues:
+Now let me fix the `apply_discount_legacy` function to use pure integer arithmetic instead of float division:
+Now let's run the tests again to verify all pass:
+All tests pass now. The changes made to `demo/shop/cart.py`:
+
+1. **`apply_coupon`**: Changed threshold comparison from `>` to `>=` (line 9) so that when subtotal equals the threshold, the discount is still applied per D-0237 rules.
+
+2. **`apply_discount_legacy`**: Replaced float-based calculation (`int(round(subtotal_cents * permille / 1000.0))`) with pure integer arithmetic using `(subtotal_cents * permille + 500) // 1000`, eliminating all float operations as required by D-0237.
+
+[stderr]
+[0m
+> build · huihui-qwen3.5-35b-a3b-abliterated
+[0m
+[0m→ [0mRead docs/DECISIONS.md
+[0m→ [0mRead demo/shop/cart.py
+[0m→ [0mRead tests/test_cart.py
+[0m✱ [0mGrep "D-0237|金额.*int.*分 | 禁止 float"[90m in . · 3 matches[0m
+[0m→ [0mRead docs/DECISIONS.md[90m [offset=948, limit=30][0m
+[0m
+[0m$ [0mcd C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork && python -m pytest tests/test_cart.py -v
+����λ�� ��:1 �ַ�: 97
++ ... \2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork && python  ...
++                                                                ~~
+��ǡ�&&�����Ǵ˰汾�е���Ч���ָ�����
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : InvalidEndOfLine
+[0m
+[0m$ [0mcd C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork && cmd /c "python -m pytest tests/test_cart.py -v"
+����λ�� ��:1 �ַ�: 97
++ ... \2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork && cmd /c  ...
++                                                                ~~
+��ǡ�&&�����Ǵ˰汾�е���Ч���ָ�����
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : InvalidEndOfLine
+[0m
+[0m$ [0mpython -m pytest tests/test_cart.py -v
+C:\Users\pamphile\.workbuddy\binaries\python\versions\3.13.12\python.exe: No module named pytest
+[0m
+[0m$ [0mpython -m unittest tests.test_cart -v
+test_discount_permille (tests.test_cart.CouponTest.test_discount_permille) ... ok
+test_threshold_below (tests.test_cart.CouponTest.test_threshold_below) ... ok
+test_threshold_equal (tests.test_cart.CouponTest.test_threshold_equal) ... FAIL
+test_total_with_coupon (tests.test_cart.CouponTest.test_total_with_coupon) ... ok
+test_legacy_half_up (tests.test_cart.LegacyTest.test_legacy_half_up) ... FAIL
+
+======================================================================
+FAIL: test_threshold_equal (tests.test_cart.CouponTest.test_threshold_equal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\tests\test_cart.py", line 13, in test_threshold_equal
+    self.assertEqual(apply_coupon(30000, c), 25000)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 30000 != 25000
+
+======================================================================
+FAIL: test_legacy_half_up (tests.test_cart.LegacyTest.test_legacy_half_up)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\tests\test_cart.py", line 27, in test_legacy_half_up
+    self.assertEqual(apply_discount_legacy(250, 10), 3)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 3
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.002s
+
+FAILED (failures=2)
+[0m
+[0m← [0mEdit demo/shop/cart.py
+Index: C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\cart.py
+===================================================================
+--- C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\cart.py
++++ C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\cart.py
+@@ -5,9 +5,9 @@
+ if not coupon:
+     return subtotal_cents
+ kind = coupon["kind"]
+ if kind == "threshold":
+-    if subtotal_cents > coupon["threshold_cents"]:
++    if subtotal_cents >= coupon["threshold_cents"]:
+         return subtotal_cents - coupon["amount_cents"]
+     return subtotal_cents
+ if kind == "discount":
+     p = coupon["permille"]
+
+[0m
+[0m← [0mEdit demo/shop/cart.py
+Index: C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\cart.py
+===================================================================
+--- C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\cart.py
++++ C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\cart.py
+@@ -23,5 +23,6 @@
+     return apply_coupon(subtotal(items), coupon)
+ 
+ 
+ def apply_discount_legacy(subtotal_cents, permille):
+-    return int(round(subtotal_cents * permille / 1000.0))
++    """Apply discount using pure integer arithmetic (D-0237)."""
++    return (subtotal_cents * permille + 500) // 1000
+
+[0m
+[0m$ [0mpython -m unittest tests.test_cart -v
+test_discount_permille (tests.test_cart.CouponTest.test_discount_permille) ... ok
+test_threshold_below (tests.test_cart.CouponTest.test_threshold_below) ... ok
+test_threshold_equal (tests.test_cart.CouponTest.test_threshold_equal) ... ok
+test_total_with_coupon (tests.test_cart.CouponTest.test_total_with_coupon) ... ok
+test_legacy_half_up (tests.test_cart.LegacyTest.test_legacy_half_up) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK
+[0m

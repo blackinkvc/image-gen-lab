@@ -1,0 +1,13 @@
+```json
+{
+  "threshold_compare": ">=",
+  "equal_threshold_applies": true,
+  "discount_formula": "打折券使用千分比 p，最终价格 = (原价 × p + 500) ÷ 1000（整数除法）"
+}
+```
+
+[stderr]
+[0m
+> build · huihui-qwen3.5-35b-a3b-abliterated
+[0m
+[0m→ [0mRead demo/shop/cart.py
