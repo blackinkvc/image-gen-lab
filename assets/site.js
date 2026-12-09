@@ -81,6 +81,14 @@
     for (var i = 0; i < tables.length; i++) {
       var t = tables[i];
       var box = t.parentElement;
+
+      /* 页面自带的横滑容器（.lb-scroll 等）：不再套一层，否则双层滚动、
+         外层永远 scrollLeft=0，窄屏直接把右半张表裁掉。只做标记。 */
+      if (box && box.classList && box.classList.contains('lb-scroll')) {
+        markTable(box, t);
+        continue;
+      }
+
       var auto = !!(box && box.classList && box.hasAttribute('data-auto-wrap'));
 
       if (!box || !box.classList.contains('table-wrap')) {
