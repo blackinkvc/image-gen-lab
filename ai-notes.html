@@ -50,8 +50,8 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <div class="toolbar" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 4px">
     <a class="btn primary" href="write-note.html">＋ 写一条笔记</a>
-    <a class="btn" href="#notes">看全部笔记 · 3 条</a>
-    <a class="btn" href="#open">未完成 · <span id="open-count-inline">9</span> 项</a>
+    <a class="btn" href="#notes">看全部笔记 · 4 条</a>
+    <a class="btn" href="#open">未完成 · <span id="open-count-inline">11</span> 项</a>
     <a class="btn" href="#local">浏览器草稿 · <span id="local-count-inline">0</span> 条</a>
   </div>
 
@@ -68,9 +68,9 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <p>先看规模，再按日期往下翻。</p>
     </div>
   <div class="stats">
-    <div class="stat"><dt>笔记条数</dt><dd id="n-total">3</dd></div>
+    <div class="stat"><dt>笔记条数</dt><dd id="n-total">4</dd></div>
     <div class="stat"><dt>涉及项目</dt><dd id="n-projects">1</dd></div>
-    <div class="stat"><dt>未完成项</dt><dd><span id="n-open">9</span><small>待测 / 待补 / 改进</small></dd></div>
+    <div class="stat"><dt>未完成项</dt><dd><span id="n-open">11</span><small>待测 / 待补 / 改进</small></dd></div>
     <div class="stat"><dt>最近一条</dt><dd id="n-latest">2026.12.09</dd></div>
   </div>
 
@@ -80,7 +80,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
     <section class="section" id="notes">
     <div class="section-head">
-      <div><span class="section-num">02 / Notes</span><h2>全部笔记 <span class="badge neutral">3 条</span></h2></div>
+      <div><span class="section-num">02 / Notes</span><h2>全部笔记 <span class="badge neutral">4 条</span></h2></div>
       <p>一行一条，正文在三级页面里看。</p>
     </div>
 
@@ -88,7 +88,8 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <button type="button" data-filter="all" aria-pressed="true">全部 <span data-n="all">3</span></button>
       <button type="button" data-filter="todo" aria-pressed="false">未完成 <span data-n="todo">1</span></button>
       <button type="button" data-filter="EVO-X2" aria-pressed="false">EVO-X2 <span data-n="EVO-X2">2</span></button>
-      <button type="button" data-filter="报告" aria-pressed="false">报告 <span data-n="报告">3</span></button>
+      <button type="button" data-filter="报告" aria-pressed="false">报告 <span data-n="报告">4</span></button>
+      <button type="button" data-filter="智能体" aria-pressed="false">智能体 <span data-n="智能体">1</span></button>
       <button type="button" data-filter="模型测试" aria-pressed="false">模型测试 <span data-n="模型测试">2</span></button>
       <button type="button" data-filter="harness" aria-pressed="false">harness <span data-n="harness">1</span></button>
       <button type="button" data-filter="显存" aria-pressed="false">显存 <span data-n="显存">1</span></button>
@@ -106,6 +107,15 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <table id="tbl-notes" data-filter-table>
         <thead><tr><th>日期</th><th>项目</th><th>标题</th><th>状态</th><th>标签</th><th class="num">篇幅</th><th>详情</th></tr></thead>
         <tbody>
+          <tr class="row-open" data-status="EVO-X2 报告 智能体 Cherry 体检 todo">
+            <td class="num">2026.12.09</td>
+            <td>EVO-X2</td>
+            <td><a href="agent-check.html">智能体体检报告：十个里只有两个真能干活<span class="sub">指令 / MCP / 模型文件 / 历史成功率逐个体检；短 id 不含量化档，七个 GGUF 共 79 GB，一个起不来、一个撞 8192 上下文；含删前备份与回滚路径</span></a></td>
+            <td><a class="badge warn" href="#open" aria-label="这条笔记还有 3 项没做完，跳到未完成清单">未完成 3</a></td>
+            <td><div class="tags"><span class="tag">智能体</span><span class="tag">Cherry</span><span class="tag">体检</span></div></td>
+            <td class="num">8 节<br><small>4 张表</small></td>
+            <td><a href="agent-check.html">→</a></td>
+          </tr>
           <tr class="row-open" data-status="EVO-X2 报告 模型测试 harness token账 todo">
             <td class="num">2026.12.09</td>
             <td>EVO-X2</td>
@@ -141,7 +151,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <section class="section" id="open">
     <div class="section-head">
-      <div><span class="section-num">03 / Open</span><h2>未完成清单 <span class="badge warn" id="open-badge">9 项</span></h2></div>
+      <div><span class="section-num">03 / Open</span><h2>未完成清单 <span class="badge warn" id="open-badge">11 项</span></h2></div>
       <p>哪条笔记还欠着什么，集中在这张表里。</p>
     </div>
 
@@ -150,12 +160,12 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     </div>
 
     <div class="filters" data-filter-bar data-filter-target="tbl-open" role="group" aria-label="按类型筛选未完成项">
-      <button type="button" data-filter="all" aria-pressed="true">全部 <span data-n="all">9</span></button>
-      <button type="button" data-filter="待测" aria-pressed="false">待测 <span data-n="待测">6</span></button>
-      <button type="button" data-filter="待补" aria-pressed="false">待补 <span data-n="待补">1</span></button>
+      <button type="button" data-filter="all" aria-pressed="true">全部 <span data-n="all">12</span></button>
+      <button type="button" data-filter="待测" aria-pressed="false">待测 <span data-n="待测">7</span></button>
+      <button type="button" data-filter="待补" aria-pressed="false">待补 <span data-n="待补">2</span></button>
       <button type="button" data-filter="改进" aria-pressed="false">改进 <span data-n="改进">2</span></button>
       <button type="button" data-filter="已完成" aria-pressed="false">已完成 <span data-n="已完成">0</span></button>
-      <span class="count" data-live aria-live="polite">当前显示 9 项</span>
+      <span class="count" data-live aria-live="polite">当前显示 12 项</span>
     </div>
 
     <div class="table-wrap">
@@ -233,6 +243,30 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
             <td>检索卷 20/20 没有区分度</td>
             <td>补「不该查」的常识题 + 「该说没查到」的无答案题，这一卷才测得到判断力</td>
             <td class="num"><a href="note-bench-run.html#open">08 节</a></td>
+          </tr>
+          <tr data-status="待补">
+            <td class="num">10</td>
+            <td><a href="agent-check.html">智能体体检报告</a><span class="sub">2026.12.09</span></td>
+            <td><span class="tag warn">待补</span></td>
+            <td>端到端冒烟一次都没做</td>
+            <td>结论全靠配置 + 复用批次三实测；要真验得逐个装卸模型、各发一条最小指令，独占 GPU 约 1 小时</td>
+            <td class="num"><a href="agent-check.html#open">06 节</a></td>
+          </tr>
+          <tr data-status="待测">
+            <td class="num">11</td>
+            <td><a href="agent-check.html">智能体体检报告</a><span class="sub">2026.12.09</span></td>
+            <td><span class="tag warn">待测</span></td>
+            <td>06 · 深潜 换一个能加载的 9B-VL 再验</td>
+            <td>981 字指令是全机最认真的一份；现成 27B / 35B 能替但丢了「看图」，要么下 9B-VL，要么接受纯文本</td>
+            <td class="num"><a href="agent-check.html#open">06 节</a></td>
+          </tr>
+          <tr data-status="待测">
+            <td class="num">12</td>
+            <td><a href="agent-check.html">智能体体检报告</a><span class="sub">2026.12.09</span></td>
+            <td><span class="tag warn">待测</span></td>
+            <td>知识采集员、笔记收料员 各派一次真实任务</td>
+            <td>两条都只是「配好」，零成功记录；派活才知道是真好用还是像 06 一样卡在模型层</td>
+            <td class="num"><a href="agent-check.html#open">06 节</a></td>
           </tr>
         </tbody>
       </table>

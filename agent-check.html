@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>智能体体检 · 2026-12-09 · image-gen-lab</title>
-<meta name="description" content="Cherry 里 10 个智能体逐个查：指令是否为空、MCP 有没有悬空、模型能不能加载、历史请求成功率。4 档判定，删 2 个，留 8 个。">
+<title>智能体体检报告 · 2026-12-09 · image-gen-lab</title>
+<meta name="description" content="Cherry 里 10 个智能体逐个查：指令字数、MCP 绑定、模型 GGUF 文件与量化、历史成功率。2 个真能用、4 个没真用起来、1 个模型起不来、删 2 个空壳，附模型文件对照与回滚路径。">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0f1115" id="meta-theme-color">
@@ -22,6 +22,12 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 .panel code,.caliber code,.pit code,.marker code{white-space:normal;word-break:break-word;overflow-wrap:anywhere}
 .grid-3>.panel{min-width:0}
 .panel{overflow-wrap:anywhere}
+/* 模型列写全名：文件名比 id 长得多，允许在表内换行，别把表撑成一条线 */
+.table-wrap code{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+.table-wrap td .sub{white-space:normal}
+.table-wrap td.bad code{color:inherit}
+pre.code{margin:0;padding:10px 12px;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);overflow-x:auto}
+pre.code code{background:none;border:0;padding:0;color:var(--text);white-space:pre;font-size:var(--step-1)}
 </style>
 </head>
 <body>
@@ -49,27 +55,62 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
 <main class="wrap page" id="main" tabindex="-1">
 
-  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="evo-x2.html#agent">EVO-X2 · Agent</a><span class="sep">/</span><span>智能体检</span></p>
-  <p class="kicker">Audit / 2026-12-09 21:07</p>
-  <h1>智能体体检 <span class="badge ok">4 个能用</span> <span class="badge bad">5 个空壳</span> <span class="badge del">删 2 个</span></h1>
-  <p class="lede">把 Cherry 里 10 个智能体逐个查了一遍：<b>指令写没写、工具绑没绑、模型起不起来、历史上有没有成功过一次</b>。
-  四档判定，删掉 2 个纯壳，保留 8 个 —— 其中 1 个模型坏但指令值钱，3 个是内置不能删。</p>
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="ai-notes.html">AI 笔记</a><span class="sep">/</span><span>智能体体检报告</span></p>
+  <p class="kicker">Note / 2026-12-09 21:07 起 · Cherry Studio 2.2.1 · 配置体检报告</p>
+  <h1>智能体体检报告 <span class="badge ok">留 8 个</span> <span class="badge bad">5 个没真用起来</span> <span class="badge del">删 2 个</span></h1>
+  <p class="lede">Cherry 里 10 个智能体，逐个查<b>指令写没写、工具绑没绑、模型文件在不在、历史上有没有成功过一次</b>。
+  结论是：<b>2 个真能干活</b>，4 个配好或内置但没真用起来，1 个模型文件根本起不来，2 个纯壳已删。
+  报告里把每个智能体背后的 <b>GGUF 文件名连同量化档一起写上</b>——因为这个库里存的是短 id，短 id 不含量化，正是「名字对不上就每次 400」的来源。</p>
 
   <nav class="toc" aria-label="本页目录">
     <b>目录</b>
+    <a href="#summary">00 摘要</a>
     <a href="#how">01 验什么、怎么验</a>
     <a href="#result">02 十个的结论</a>
-    <a href="#kinds">03 三种不正常</a>
-    <a href="#action">04 删了什么、怎么回滚</a>
-    <a href="#open">05 还悬着的</a>
+    <a href="#files">03 模型文件对照</a>
+    <a href="#kinds">04 三种「不正常」</a>
+    <a href="#action">05 删了什么、怎么回滚</a>
+    <a href="#open">06 还悬着的</a>
+    <a href="#repro">07 复现</a>
   </nav>
 
   <div class="marker">
     <b>先说清楚这份体检的边界</b>　它是<b>配置体检 + 复用已有实测</b>，不是对每个智能体重新端到端跑一遍。
     原因是逐个跑要反复装卸 20 GB 级的权重，一次几十秒到几分钟，会打断正在用的会话；而模型层能不能跑，
     批次三的 12 卷测试已经给出了答案（<a href="exam-papers.html#cross">十二张试卷 04 节</a>）。
-    所以：<b>配置缺陷是这次新查的，模型可用性是引用的既有实测</b>。
+    所以：<b>配置缺陷是这次新查的，模型可用性是引用的既有实测</b>。快照时间 2026-12-09 22:00。
   </div>
+
+  <section class="section" id="summary">
+    <div class="section-head">
+      <div><span class="section-num">00 / Summary</span><h2>摘要</h2></div>
+      <p>六个数字，加五个问答。</p>
+    </div>
+
+    <div class="kv">
+      <div><dt>在册 / 删除</dt><dd><b>10 → 8</b><br><small>软删 2 个空壳</small></dd></div>
+      <div><dt>真跑通</dt><dd><b>2 个</b><br><small>绘画鲜蘑菇、任务看板巡检</small></dd></div>
+      <div><dt>没真用起来</dt><dd><b>5 个</b><br><small>3 内置 + 2 配好未跑</small></dd></div>
+      <div><dt>模型起不来</dt><dd><b>1 个</b><br><small>06 · 深潜</small></dd></div>
+      <div><dt>模型文件占用</dt><dd><b>79 GB</b><br><small>7 个 GGUF + 2 个 mmproj</small></dd></div>
+      <div><dt>端到端冒烟</dt><dd><b>0 次</b><br><small>只读取证，没触发推理</small></dd></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>问了什么</th><th>答案</th><th>证据</th></tr></thead>
+        <tbody>
+          <tr><td>几个真能干活</td><td><b>2 个</b>：绘画鲜蘑菇 5 次成功、任务看板巡检 4 次成功</td><td><code>agent_session_message.status='success'</code></td></tr>
+          <tr><td>最贵的一个问题</td><td>06 · 深潜 的 GGUF 起动即崩，<code>exitCode=3221226505</code></td><td>报错原文 + 批次三 96 题全空回</td></tr>
+          <tr><td>最隐蔽的一个问题</td><td>任务看板巡检 9595 token 撞 8192 上下文，2 次回复被截断</td><td><code>exceed_context_size_error</code></td></tr>
+          <tr><td>删了什么</td><td><code>1</code>、<code>3.6 35b a3b q4 un</code> 两个纯壳，软删不物理删</td><td><code>agent.deleted_at</code></td></tr>
+          <tr><td>没做什么</td><td>端到端冒烟；模型可用性全部引用批次三实测</td><td>见上方边界说明</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="source">四个判定口径互斥：<b>能用</b>（非空指令 + 有过成功回复）· <b>配好未跑</b>（配置齐全、零成功）· <b>内置空指令</b>（应用自带、指令本来就空）· <b>空壳</b>（空指令 + 零成功 + 无工具）。</p>
+  </section>
 
   <section class="section" id="how">
     <div class="section-head">
@@ -83,7 +124,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
         <tbody>
           <tr><td>指令</td><td><code>instructions</code> 字数是否为 0</td><td><code>agent.instructions</code></td><td>空指令 = 没有身份，只剩默认模板</td></tr>
           <tr><td>工具</td><td>绑了哪些 MCP、引用是否还在库里、是否 <code>is_active</code></td><td><code>agent_mcp_server</code> × <code>mcp_server</code></td><td>悬空引用 = 每次调工具都失败</td></tr>
-          <tr><td>模型</td><td>主模型 / 计划模型 / 小模型是否在本机可加载</td><td>LM Studio 模型列表 + 批次三实测</td><td><b>这一项最硬</b>，对不上就每次 400</td></tr>
+          <tr><td>模型</td><td>主 / 计划 / 小模型三档 id，再落到磁盘上的 GGUF 文件与量化档</td><td><code>agent.model</code> + LM Studio 模型列表 + <code>~/.lmstudio/models</code></td><td><b>这一项最硬</b>，文件对不上就每次 400</td></tr>
           <tr><td>历史成功率</td><td>名下会话里成功回复数、报错数、报错原文</td><td><code>agent_session_message_part</code> 的 <code>data-error</code></td><td>区分「没跑过」与「跑了跑不动」</td></tr>
           <tr><td>工作区</td><td>有没有可写的目录</td><td><code>agent_workspace</code></td><td>没有目录的 agent 只能空谈</td></tr>
         </tbody>
@@ -100,40 +141,158 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
   <section class="section" id="result">
     <div class="section-head">
       <div><span class="section-num">02 / Result</span><h2>十个的结论</h2></div>
-      <p>四档：<b>能用</b>（有成功产出）· <b>配好未跑</b>（配置齐、零成功记录）· <b>模型不可用</b> · <b>空壳</b>。</p>
+      <p>模型列写的是<b>磁盘上真实的 GGUF 文件名</b>，含量化档与后缀；短 id 见 03 节对照。</p>
     </div>
 
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>智能体</th><th>类型</th><th>主模型</th>
+            <th>智能体</th><th>类型</th><th>主模型（文件 · 量化）</th>
             <th class="num">指令</th><th class="num">MCP</th>
             <th class="num">会话</th><th class="num">成功</th><th class="num">报错</th>
             <th>判定</th><th>处置</th>
           </tr>
         </thead>
         <tbody>
-          <tr><td><a href="agent-huihua.html">绘画鲜蘑菇</a></td><td>claude-code</td><td>gemma-4-26b</td><td class="num">完整</td><td class="num">3</td><td class="num">8</td><td class="num ok">4</td><td class="num">6</td><td><span class="badge ok">能用</span></td><td>保留</td></tr>
-          <tr><td><a href="agent-taskboard.html">任务看板巡检</a></td><td>pi-durable</td><td>qwen3.5-27b</td><td class="num">完整</td><td class="num">1</td><td class="num">4</td><td class="num ok">4</td><td class="num">4</td><td><span class="badge ok">能用</span></td><td>保留</td></tr>
-          <tr><td><a href="agent-kb-collector.html">知识采集员</a></td><td>claude-code</td><td>qwen3-30b</td><td class="num">2180 字</td><td class="num">2</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td><span class="badge warn">配好未跑</span></td><td>保留</td></tr>
-          <tr><td>笔记收料员</td><td>claude-code</td><td>qwen3.5-4b</td><td class="num">完整</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td><span class="badge warn">配好未跑</span></td><td>保留（12-09 新建）</td></tr>
-          <tr><td><a href="agent-shenqian.html">06 · 深潜</a></td><td>claude-code</td><td class="bad">deepseek-v4-9b</td><td class="num">981 字</td><td class="num">2</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td><span class="badge bad">模型不可用</span></td><td>保留待换模型</td></tr>
-          <tr><td><a href="agent-cherry.html">cherry</a></td><td>claude-code</td><td>qwen3-30b</td><td class="num bad">0</td><td class="num">2</td><td class="num">1</td><td class="num">3</td><td class="num">0</td><td><span class="badge bad">空壳</span></td><td>不动（内置）</td></tr>
-          <tr><td><a href="agent-cherry-assistant.html">Cherry 小助手</a></td><td>claude-code</td><td>qwen3-30b</td><td class="num bad">0</td><td class="num">2</td><td class="num">1</td><td class="num">1</td><td class="num">6</td><td><span class="badge bad">空壳</span></td><td>不动（内置）</td></tr>
-          <tr><td><a href="agent-feedback.html">产品反馈</a></td><td>claude-code</td><td>qwen3-30b</td><td class="num bad">0</td><td class="num">2</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td><span class="badge bad">空壳</span></td><td>不动（内置）</td></tr>
-          <tr class="is-deleted"><td><a href="agent-3-6-35b.html">3.6 35b a3b q4 un</a> <span class="badge del">已删除</span></td><td>pi-durable</td><td>qwen3.6-35b</td><td class="num bad">0</td><td class="num bad">0</td><td class="num">1</td><td class="num">1</td><td class="num">6</td><td><span class="badge bad">空壳</span></td><td><b>12-09 21:07 删</b></td></tr>
-          <tr class="is-deleted"><td><a href="agent-1.html">1</a> <span class="badge del">已删除</span></td><td>pi-durable</td><td>qwen3-30b</td><td class="num bad">0</td><td class="num bad">0</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td><span class="badge bad">空壳</span></td><td><b>12-09 21:07 删</b></td></tr>
+          <tr>
+            <td><a href="agent-huihua.html">绘画鲜蘑菇</a></td><td>claude-code</td>
+            <td><code>gemma-4-26B-A4B-it-heretic.Q4_K_M.gguf</code><span class="sub">15.6 GB · 计划模型同档</span></td>
+            <td class="num">795 字</td><td class="num">3</td><td class="num">8</td><td class="num ok">5</td><td class="num">8</td>
+            <td><span class="badge ok">能用</span></td><td>保留</td>
+          </tr>
+          <tr>
+            <td><a href="agent-taskboard.html">任务看板巡检</a></td><td>pi-durable</td>
+            <td><code>Qwen3.5-27B-Q4_K_M.gguf</code><span class="sub">15.6 GB · 计划/小模型未设</span></td>
+            <td class="num">714 字</td><td class="num">1</td><td class="num">4</td><td class="num ok">4</td><td class="num">4</td>
+            <td><span class="badge ok">能用</span></td><td>保留</td>
+          </tr>
+          <tr>
+            <td><a href="agent-kb-collector.html">知识采集员</a></td><td>claude-code</td>
+            <td><code>Qwen3-30B-A3B-abliterated-erotic.i1-Q4_K_S.gguf</code><span class="sub">16.3 GB · 计划 gemma-4-26B</span></td>
+            <td class="num">2180 字</td><td class="num">2</td><td class="num">1</td><td class="num">0</td><td class="num">1</td>
+            <td><span class="badge warn">配好未跑</span></td><td>保留</td>
+          </tr>
+          <tr>
+            <td>笔记收料员</td><td>claude-code</td>
+            <td><code>Qwen3.5-4B-Q4_K_M.gguf</code><span class="sub">2.5 GB + mmproj 0.63 · 三档同模型</span></td>
+            <td class="num">1107 字</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td>
+            <td><span class="badge warn">配好未跑</span></td><td>保留（12-09 新建）</td>
+          </tr>
+          <tr>
+            <td><a href="agent-shenqian.html">06 · 深潜</a></td><td>claude-code</td>
+            <td class="bad"><code>DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic.Q4_K_M.gguf</code><span class="sub">5.2 GB + mmproj 0.86 · 起不来</span></td>
+            <td class="num">981 字</td><td class="num">2</td><td class="num">0</td><td class="num">0</td><td class="num">0</td>
+            <td><span class="badge bad">模型不可用</span></td><td>保留待换模型</td>
+          </tr>
+          <tr>
+            <td><a href="agent-cherry.html">cherry</a></td><td>claude-code</td>
+            <td><code>Qwen3-30B-A3B-abliterated-erotic.i1-Q4_K_S.gguf</code><span class="sub">16.3 GB · 计划 gemma-4-26B</span></td>
+            <td class="num bad">0</td><td class="num">2</td><td class="num">1</td><td class="num ok">3</td><td class="num">0</td>
+            <td><span class="badge bad">内置空指令</span></td><td>不动（内置）</td>
+          </tr>
+          <tr>
+            <td><a href="agent-cherry-assistant.html">Cherry 小助手</a></td><td>claude-code</td>
+            <td><code>Qwen3-30B-A3B-abliterated-erotic.i1-Q4_K_S.gguf</code><span class="sub">16.3 GB · 计划 gemma-4-26B</span></td>
+            <td class="num bad">0</td><td class="num">2</td><td class="num">1</td><td class="num ok">1</td><td class="num">6</td>
+            <td><span class="badge bad">内置空指令</span></td><td>不动（内置）</td>
+          </tr>
+          <tr>
+            <td><a href="agent-feedback.html">产品反馈</a></td><td>claude-code</td>
+            <td><code>Qwen3-30B-A3B-abliterated-erotic.i1-Q4_K_S.gguf</code><span class="sub">16.3 GB · 计划 gemma-4-26B</span></td>
+            <td class="num bad">0</td><td class="num">2</td><td class="num">1</td><td class="num">0</td><td class="num">0</td>
+            <td><span class="badge bad">内置空指令</span></td><td>不动（内置）</td>
+          </tr>
+          <tr class="is-deleted">
+            <td><a href="agent-3-6-35b.html">3.6 35b a3b q4 un</a> <span class="badge del">已删除</span></td><td>pi-durable</td>
+            <td><code>Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive-Q4_K_M.gguf</code><span class="sub">19.7 GB · 删前绑的是 @iq4_xs</span></td>
+            <td class="num bad">0</td><td class="num bad">0</td><td class="num">1</td><td class="num">1</td><td class="num">6</td>
+            <td><span class="badge bad">空壳</span></td><td><b>12-09 21:08 删</b></td>
+          </tr>
+          <tr class="is-deleted">
+            <td><a href="agent-1.html">1</a> <span class="badge del">已删除</span></td><td>pi-durable</td>
+            <td><code>Qwen3-30B-A3B-abliterated-erotic.i1-Q4_K_S.gguf</code><span class="sub">16.3 GB · 三档同模型</span></td>
+            <td class="num bad">0</td><td class="num bad">0</td><td class="num">1</td><td class="num">0</td><td class="num">1</td>
+            <td><span class="badge bad">空壳</span></td><td><b>12-09 21:08 删</b></td>
+          </tr>
         </tbody>
       </table>
     </div>
-    <p class="source">口径：指令「0」= <code>instructions</code> 为空或只有空白；成功/报错按 <code>agent_session_message.status</code> 计 assistant 消息；
-    报错明细取自 <code>data-error</code> 的 <code>message</code> 字段。查询时间 2026-12-09 21:07。</p>
+    <p class="source">口径：指令「0」= <code>instructions</code> 为空或只有空白；成功/报错按 <code>agent_session_message.status</code> 计 <code>role=assistant</code> 的消息；
+    报错明细取自 <code>data-error</code> 的 <code>message</code> 字段。快照 2026-12-09 22:00，<b>绘画鲜蘑菇在 21:54 还跑过一次真实生图</b>，所以它是十个里唯一当天有活动的。</p>
+  </section>
+
+  <section class="section" id="files">
+    <div class="section-head">
+      <div><span class="section-num">03 / Files</span><h2>模型文件对照：短 id 到底指向哪个文件</h2></div>
+      <p>这是「名字不全」的根因——库里存的是 LM Studio 的目录派生 id，<b>不含量化档</b>，与磁盘文件名不是一回事。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>LM Studio id（库里存的）</th><th>实际 GGUF 文件</th><th>量化</th><th class="num">体积</th><th>用在谁身上</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>gemma-4-26b-a4b-it-heretic</code></td>
+            <td><code>gemma-4-26B-A4B-it-heretic.Q4_K_M.gguf</code></td>
+            <td>Q4_K_M</td><td class="num">15.6 GB</td>
+            <td>绘画鲜蘑菇（主 + 计划）；三个内置的计划模型</td>
+          </tr>
+          <tr>
+            <td><code>qwen3.5-27b</code></td>
+            <td><code>Qwen3.5-27B-Q4_K_M.gguf</code></td>
+            <td>Q4_K_M</td><td class="num">15.6 GB</td>
+            <td>任务看板巡检（unsloth 版）</td>
+          </tr>
+          <tr>
+            <td><code>qwen3-30b-a3b-abliterated-erotic-i1</code></td>
+            <td><code>Qwen3-30B-A3B-abliterated-erotic.i1-Q4_K_S.gguf</code></td>
+            <td>i1-Q4_K_S</td><td class="num">16.3 GB</td>
+            <td>知识采集员、cherry、Cherry 小助手、产品反馈、已删的「1」</td>
+          </tr>
+          <tr>
+            <td><code>qwen3.5-4b</code></td>
+            <td><code>Qwen3.5-4B-Q4_K_M.gguf</code><br><code>mmproj-Qwen3.5-4B-BF16.gguf</code></td>
+            <td>Q4_K_M</td><td class="num">2.5 + 0.63 GB</td>
+            <td>笔记收料员（主 / 计划 / 小 三档同一个）</td>
+          </tr>
+          <tr>
+            <td><code>deepseek-v4-pro-qwen3.5-9b-uncensored-heretic</code></td>
+            <td><code>DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic.Q4_K_M.gguf</code><br><code>…heretic.mmproj-f16.gguf</code></td>
+            <td>Q4_K_M</td><td class="num">5.2 + 0.86 GB</td>
+            <td>06 · 深潜（mradermacher 版，<b>起不来</b>）</td>
+          </tr>
+          <tr>
+            <td><code>qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive</code></td>
+            <td><code>Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive-Q4_K_M.gguf</code></td>
+            <td>Q4_K_M</td><td class="num">19.7 GB</td>
+            <td>已删的「3.6 35b a3b q4 un」（HauhauCS 版）</td>
+          </tr>
+          <tr>
+            <td><code>huihui-neohorse-1-4b-abliterated</code></td>
+            <td><code>Huihui-NeoHorse-1-4B-abliterated-Q4_K.gguf</code></td>
+            <td>Q4_K</td><td class="num">2.6 GB</td>
+            <td>绘画鲜蘑菇与三个内置的<b>小模型</b></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pit">
+      <h3>短 id 不含量化，这就是 400 的来源</h3>
+      <p>同一套权重换一个量化档，在 LM Studio 里只是另一个文件，但 Cherry 只记目录派生的短名。
+      <b>3.6 35b a3b q4 un</b> 那次 6 条报错里有 1 条是
+      <code>400 Failed to load model "qwen3.6-35b-a3b@iq4_xs"</code>——<code>@iq4_xs</code> 这个写法在库里根本不存在，
+      本机只有 <code>Q4_K_M</code> 那一档；模型名对不上，请求每次都被拒。</p>
+    </div>
+
+    <p class="source">体积是文件实际大小（<code>~/.lmstudio/models</code>，2026-12-09 22:00）。七个主模型 + 两个 mmproj 合计约 <b>79 GB</b>；
+    其中 06 深潜那个 5.2 GB 的权重下载完整、张量正常，崩的是 <code>llama-server</code> 运行时，不是文件缺片。</p>
   </section>
 
   <section class="section" id="kinds">
     <div class="section-head">
-      <div><span class="section-num">03 / Kinds</span><h2>三种「不正常」根本不是一回事</h2></div>
+      <div><span class="section-num">04 / Kinds</span><h2>三种「不正常」根本不是一回事</h2></div>
       <p>混在一起就会得出「删掉一半」的结论。拆开看，只有一类该删。</p>
     </div>
 
@@ -141,22 +300,22 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <div class="panel">
         <div class="card-top"><span class="badge bad">类型甲</span><span class="meta">坏了</span></div>
         <h3>模型起不来</h3>
-        <p>只有 <code>06 · 深潜</code> 一个：<code>deepseek-v4-pro-9b</code> 这个 GGUF 的
+        <p>只有 <code>06 · 深潜</code> 一个：<code>DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic.Q4_K_M.gguf</code> 的
         <code>llama-server</code> 起动即崩，退出码 <code>3221226505</code>（<code>0xC0000409</code>）。
         批次三实测 96 题全空回、各重试 3 次仍失败，白烧 91 分钟。</p>
-        <p class="source">这类是文件问题，换模型就能救，不该删。</p>
+        <p class="source">这类是运行时问题，换个能加载的模型就能救，不该删。</p>
       </div>
       <div class="panel">
         <div class="card-top"><span class="badge warn">类型乙</span><span class="meta">空的</span></div>
         <h3>没有指令、没有工具</h3>
         <p>5 个。<b>cherry、Cherry 小助手、产品反馈</b> 是内置模板，指令本来就空；
         <b>3.6 35b a3b q4 un</b> 和 <b>1</b> 是手动建了没写内容，MCP 也是 0。</p>
-        <p class="source">内置的三个删了会影响应用，前两个删了没损失。</p>
+        <p class="source">内置的三个删了会影响应用，后两个删了没损失。</p>
       </div>
       <div class="panel">
         <div class="card-top"><span class="badge ok">类型丙</span><span class="meta">只是没跑</span></div>
         <h3>配好了没人用</h3>
-        <p><code>知识采集员</code>（2180 字指令 + 2 工具）和 <code>笔记收料员</code>（12-09 刚建）配置齐全，但一次成功回复都没有。</p>
+        <p><code>知识采集员</code>（2180 字指令 + 2 工具）和 <code>笔记收料员</code>（1107 字指令，12-09 刚建）配置齐全，但一次成功回复都没有。</p>
         <p class="source">不删，该做的是给它们派一次真实任务。</p>
       </div>
     </div>
@@ -164,31 +323,34 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     <div class="caliber">
       <div>
         <h4>「能用」的两个也不是全绿</h4>
-        <p>绘画鲜蘑菇 8 次会话里 6 次报错、任务看板巡检 4 次会话 4 次报错。但报错原文是环境问题，不是配置问题：
-        <b>500 Internal server error</b>、<b>400 No models loaded</b>、<b>输出撞到 max tokens 上限被截断</b>，
-        还有一次 <b>Claude Code 进程以 3221226505 退出</b>。都是 LM Studio 没装模型或进程崩了，重开即可。</p>
+        <p>绘画鲜蘑菇 8 次会话里 5 次成功、8 条报错、1 次中断；任务看板巡检 4 次会话 4 次成功、4 条报错。
+        报错原文大多属环境问题：<b>500 Internal server error</b>、<b>400 Failed to load model</b>、
+        <b>输出撞到 max tokens 被截断</b>，还有一次 <b>Claude Code 进程以 3221226505 退出</b>。</p>
       </div>
       <div>
-        <h4>报错率不能单独当判据</h4>
-        <p>这台机器的错误几乎全是「模型没加载」：Cherry 的 <code>lmstudio::</code> 通道要求模型已就绪，
-        而 LM Studio 的 JIT 在并发或显存吃紧时经常拒载。所以正确的判据是
-        <b>有没有过一次成功回复</b>，而不是错误数占比。</p>
+        <h4>但有一条不是环境问题</h4>
+        <p>任务看板巡检的 <code>request (9595 tokens) exceeds the available context size (8192 tokens)</code>
+        是<b>配置问题</b>：模型被 JIT 加载成 8192 上下文，而巡检的系统提示词加工具清单本身就超过 9.5k。
+        同一天 Cherry 那条 9 小时长对话也是这个病根（<a href="mcp-zlib-library.html">见 zlib 笔记</a>）。</p>
       </div>
     </div>
+
+    <p class="source">报错率不能单独当判据：这台机器的错误几乎全是「模型没加载」，Cherry 的 <code>lmstudio::</code> 通道要求模型已就绪，
+    而 LM Studio 的 JIT 在并发或显存吃紧时经常拒载。所以正确的判据是<b>有没有过一次成功回复</b>，而不是错误数占比。</p>
   </section>
 
   <section class="section" id="action">
     <div class="section-head">
-      <div><span class="section-num">04 / Action</span><h2>删了什么、怎么回滚</h2></div>
+      <div><span class="section-num">05 / Action</span><h2>删了什么、怎么回滚</h2></div>
       <p>动的是 <code>agent</code> 与 <code>agent_session</code> 两张表，软删除，不物理删行。</p>
     </div>
 
     <dl class="kv">
       <div><dt>删除对象</dt><dd><code>1</code>（ced77254）· <code>3.6 35b a3b q4 un</code>（d983b79d）</dd></div>
       <div><dt>方式</dt><dd><code>UPDATE agent SET deleted_at=…</code>，名下会话一并置删；记录仍在表里，可恢复</dd></div>
-      <div><dt>时间</dt><dd>2026-12-09 21:07</dd></div>
+      <div><dt>时间</dt><dd>2026-12-09 21:08（21:07 起查，21:08 落库）</dd></div>
       <div><dt>备份</dt><dd><code>%TEMP%\cherry-backup-210756\</code>（含 <code>-wal</code>，即删除前的最新状态）</dd></div>
-      <div><dt>生效</dt><dd>需重启 Cherry Studio，界面才会刷掉这两条</dd></div>
+      <div><dt>生效</dt><dd>需重启 Cherry Studio，界面才会刷掉这两条；21:51 已重启确认</dd></div>
       <div><dt>回滚</dt><dd>把备份的 <code>.sqlite</code> / <code>-wal</code> / <code>-shm</code> 三个文件盖回去，或只把这两行的 <code>deleted_at</code> 置空</dd></div>
     </dl>
 
@@ -205,8 +367,8 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <section class="section" id="open">
     <div class="section-head">
-      <div><span class="section-num">05 / Open</span><h2>还悬着的</h2></div>
-      <p>三件，按代价排序。</p>
+      <div><span class="section-num">06 / Open</span><h2>还悬着的</h2></div>
+      <p>四件：一件顺手、一件最该做、一件别碰、一件最贵。</p>
     </div>
 
     <div class="grid grid-3">
@@ -214,7 +376,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
         <div class="card-top"><span class="badge warn">待办 01</span><span class="meta">最省事</span></div>
         <h3>06 · 深潜 换个模型</h3>
         <p>981 字指令是全机最认真的一份，只差一个能加载的 9B 多模态。本机现成的
-        <code>qwen3.5-27b</code> 或 <code>qwen3.6-35b-a3b</code> 都能替，但都不是多模态 ——
+        <code>Qwen3.5-27B-Q4_K_M</code> 或 <code>Qwen3.6-35B-A3B</code> 都能替，但都不是多模态 ——
         「看图」这个定位会丢。要么下个能跑的 9B-VL，要么接受纯文本。</p>
       </div>
       <div class="panel">
@@ -231,14 +393,48 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       </div>
     </div>
 
-    <p class="source">下一步若要真验「能不能跑通」，得逐个装卸模型做端到端冒烟测试；这份体检没做，因为它会打断正在用的会话，
-    且需要独占 GPU 约一小时。</p>
+    <div class="pit">
+      <h3>待办 04：端到端冒烟一次都没做</h3>
+      <p>这份报告的「能不能跑」全部来自批次三的分数，不是今天现跑的。要真验，得逐个装卸模型、
+      各发一条最小指令，确认「加载 → 首 token → 工具调用 → 落盘」四步都通。
+      代价是独占 GPU 约一小时，且会打断正在用的会话，所以留到晚上不干活时做。</p>
+    </div>
+  </section>
+
+  <section class="section" id="repro">
+    <div class="section-head">
+      <div><span class="section-num">07 / Repro</span><h2>复现</h2></div>
+      <p>只读查询，不写库。Cherry 运行时先把三个文件拷出来再查，避免和 WAL 抢。</p>
+    </div>
+
+<pre class="code"><code># 1. 拷一份带 -wal 的库，避免读到半截事务
+cd %APPDATA%\CherryStudio\Data
+copy cherrystudio.sqlite* %TEMP%\chk\
+
+# 2. 十个 agent 的配置：指令字数、MCP 数、三档模型
+SELECT name, length(instructions) AS ins, model, plan_model, small_model
+FROM agent ORDER BY created_at;
+
+# 3. 历史成功率：只数 assistant 的回复
+SELECT a.name, m.status, count(*)
+FROM agent a
+JOIN agent_session s ON s.agent_id = a.id
+JOIN agent_session_message m ON m.session_id = s.id AND m.role = 'assistant'
+GROUP BY a.name, m.status;
+
+# 4. 报错原文（含 exitCode / n_ctx / model 名）
+SELECT p.payload
+FROM agent_session_message_part p
+WHERE p.type = 'data-error';</code></pre>
+
+    <p class="source">模型文件与量化档来自 <code>~/.lmstudio/models/**/*.gguf</code> 的实际文件名与字节数；
+    短 id 与文件的映射关系由 LM Studio 的目录派生规则给出，同一目录换量化档会得到同一个 id —— 这是 03 节那个 400 的机制。</p>
   </section>
 
   <footer>
-    智能体体检 · 2026-12-09 21:07 · 10 查 / 2 删 / 8 留<br>
-    逐个详情见 <a href="evo-x2.html#agent">EVO-X2 04 节</a> · 判定口径见本页 01 节 · 模型实测见 <a href="exam-papers.html#cross">十二张试卷</a><br>
-    <a href="evo-x2.html#agent">← 回 EVO-X2 · Agent 与助手</a> · <a href="index.html">回设备总览</a>
+    智能体体检报告 · 2026-12-09 22:00 快照 · 10 查 / 2 删 / 8 留 / 2 真跑通<br>
+    逐个体检记录见 <a href="evo-x2.html#agent">EVO-X2 04 节</a> · 判定口径见本页 01 节 · 模型实测见 <a href="exam-papers.html#cross">十二张试卷</a><br>
+    <a href="ai-notes.html">← 回 AI 笔记</a> · <a href="evo-x2.html#agent">回 EVO-X2 · Agent 与助手</a> · <a href="index.html">回设备总览</a>
   </footer>
 
 </main>
