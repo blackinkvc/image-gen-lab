@@ -45,8 +45,17 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="evo-x2.html">EVO-X2</a><span class="sep">/</span><a href="evo-x2.html#agent">Agent</a><span class="sep">/</span><span>3.6 35b a3b q4 un</span></p>
   <p class="kicker">Agent detail / pi-durable</p>
-  <h1>3.6 35b a3b q4 un <span class="badge warn">跑过一次长任务</span></h1>
+  <h1>3.6 35b a3b q4 un <span class="badge warn">跑过一次长任务</span> <span class="badge del">已删除</span></h1>
   <p class="lede">全机最重的一次模型调用：25 分钟 165 次，但它对着 64 GB 的机器说自己「约 16 GB 内存」。</p>
+
+  <div class="marker">
+    <b>2026-12-09 21:07 · 体检后删除</b>　判定依据不是那 165 次调用，而是现在的配置：<b>指令为空、MCP 0 个、<code>pi-durable</code></b>。
+    名下会话 1 条、7 次请求里 6 次报错，原文是
+    <code>400 Failed to load model "qwen3.6-35b-a3b@iq4_xs"</code> —— 当时绑的是 IQ4_XS 这一档，本机只有
+    <code>qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive</code>（Q4_K_M），模型名对不上就每次 400；
+    后面几条 <code>500 ERR_CONNECTION_REFUSED</code> 是 LM Studio 没在 1234 监听。
+    即便把模型名改对，它依然是个空指令、零工具的裸壳，所以直接删，不留。本页留作记录。
+  </div>
 
   <section class="section" id="spec">
     <div class="section-head">

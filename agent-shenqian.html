@@ -45,8 +45,18 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="evo-x2.html">EVO-X2</a><span class="sep">/</span><a href="evo-x2.html#agent">Agent</a><span class="sep">/</span><span>06 · 深潜</span></p>
   <p class="kicker">Agent detail / claude-code</p>
-  <h1>06 · 深潜 <span class="badge warn">未跑</span></h1>
+  <h1>06 · 深潜 <span class="badge bad">模型不可用</span> <span class="badge warn">待换模型</span></h1>
   <p class="lede">定位最清楚的本地 Agent —— 9B、多模态、零外发，981 字指令写完了，一次会话都没开过。</p>
+
+  <div class="marker">
+    <b>2026-12-09 21:07 · 体检查出的硬伤：它绑的模型在本机起不来</b>　
+    <code>deepseek-v4-pro-qwen3.5-9b-uncensored-heretic</code> 这个 GGUF 在 LM Studio 里
+    <code>llama-server</code> 起动即崩，退出码 <code>3221226505</code>（<code>0xC0000409</code>）。
+    这一点在批次三测试里已经被实测坐实：它名下 96 道题全部空回、各重试 3 次仍在 <code>lms load</code> 阶段失败，
+    白白烧掉 91 分钟。所以「0 次会话」不是没来得及跑，是<b>跑不起来</b>。
+    <b>但没删它</b> —— 981 字指令是全机写得最认真的一份，换一个能加载的模型（27B 稠密或 3.6-35B）就能活。
+    删掉只剩备份里那串文本，不划算。
+  </div>
 
   <section class="section" id="spec">
     <div class="section-head">
@@ -61,7 +71,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <div><dt>会话 / 调用</dt><dd>0 次会话 / 0 次调用</dd></div>
       <div><dt>创建</dt><dd>11-06</dd></div>
       <div><dt>定位</dt><dd>EVO-X2「零外发」那一档：数据不出机器</dd></div>
-      <div><dt>状态</dt><dd><span class="warn">建了没跑</span></dd></div>
+      <div><dt>状态</dt><dd><span class="bad">模型起不来 · 待换模型</span></dd></div>
     </dl>
   </section>
 
