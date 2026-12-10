@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>智能体实跑 · 摘要 · 2026-12-09 · image-gen-lab</title>
+<title>9 个 Agent 的本职任务实跑与处置 · 部署报告 R1</title>
 <meta name="description" content="Cherry 里 9 个智能体各真跑一遍的公开摘要：6 通、2 跑不通、1 个宿主换不了。明细（token 账、MCP 握手、复现命令）在本地 AI 笔记站。">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta name="color-scheme" content="light dark">
@@ -41,6 +41,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <a href="model-test.html">模型测试</a>
       <a href="deploy-report.html">部署报告</a>
       <a href="harness.html">harness 测试</a>
+      <a href="oss.html">开源项目试用</a>
       <a href="ai-notes.html">AI 笔记</a>
     </nav>
 
@@ -53,14 +54,15 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
 <main class="wrap page" id="main" tabindex="-1">
 
-  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="evo-x2.html#agent">EVO-X2 · Agent</a><span class="sep">/</span><span>智能体实跑</span></p>
-  <p class="kicker">Run / 2026-12-09 22:20 实跑 · 22:47 处置</p>
-  <h1>智能体实跑 <span class="badge ok">9 个全跑 · 6 通</span> <span class="badge bad">2 跑不通</span> <span class="badge warn">1 宿主不符</span> <span class="badge del">已处置：删 8 留 1</span></h1>
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="deploy-report.html">部署报告</a><span class="sep">/</span><span>R1 Agent 实跑与处置</span></p>
+  <p class="kicker">报告 R1 · 2026-12-09 22:20 起跑 · 22:47 处置</p>
+  <h1>9 个 Agent 的本职任务实跑与处置 <span class="badge ok">6 个返回内容</span> <span class="badge bad">2 个运行失败</span> <span class="badge warn">1 个宿主不符</span> <span class="badge del">处置后在册 3 个</span></h1>
   <p class="lede">不是查配置：<b>9 个智能体各真跑了一遍</b>——真宿主、真模型、真 MCP、与本职相关的最小任务。
   6 个通、2 个跑不通、1 个原宿主跑不了；跑不通的两个都不是配置写错，是<b>模型模板与权重本身</b>。
   跑完就按这个结果处置了：<b>只留笔记整理员，其余 8 个 22:47:23 已删</b>。</p>
 
   <div class="marker">
+    <b>这是部署报告 R1</b>　系列共四篇：本页（Agent 实跑与处置）· <a href="deploy-assist-run.html">R2 助手实跑与判定</a> · <a href="deploy-migrate-agent.html">R3 06 生图迁移验证</a> · <a href="deploy-pitfalls.html">R4 失败汇总</a>。现状清单仍在 <a href="evo-x2.html#agent">EVO-X2 04 节</a>。<br>
     <b>明细不在这里</b>　token 账、8 个 MCP 的逐个握手、复现命令、删库与回滚路径，都写在本地 AI 笔记站的
     <code>note-agent-check.html</code>（<code>D:\AI笔记\</code>）。那边是私人站，不进公开仓库；
     这一页只留能公开的结果。迁站说明见 <a href="ai-notes.html">AI 笔记</a> 页。
@@ -121,13 +123,13 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr>
             <td>任务看板巡检</td><td>pi-durable</td>
             <td><code>Qwen3.5-27B-Q4_K_M.gguf</code><span class="sub">15.6 GB</span></td>
-            <td><span class="badge warn">宿主不符</span></td><td>真宿主是 pi-durable，拿 claude-code 代跑同样撞 500；工具层另测通过</td>
+            <td><span class="badge warn">宿主不符</span></td>
+            <td><span class="badge del">删除</span></td><td>真宿主是 pi-durable，以 claude-code 代跑同样返回 500；工具层另测通过</td>
           </tr>
           <tr>
             <td>06 · 深潜</td><td>claude-code</td>
             <td class="bad"><code>DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic.Q4_K_M.gguf</code><span class="sub">5.2 GB + mmproj 0.86</span></td>
             <td><span class="badge bad">加载崩</span></td>
-            <td><span class="badge del">删除</span></td>
             <td><span class="badge del">删除</span></td><td>权重加载到 86% 退出，<code>exitCode=3221226505</code>；一个字都没机会回</td>
           </tr>
         </tbody>
@@ -153,21 +155,21 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       </div>
       <div class="panel">
         <div class="card-top"><span class="badge bad">发现乙</span><span class="meta">权重</span></div>
-        <h3>那个 9B 真起不来</h3>
+        <h3>9B 权重无法加载</h3>
         <p><code>DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic</code> 加载到 86% 时引擎直接退出，
         <code>exitCode=3221226505</code>（<code>0xC0000409</code>）。</p>
         <p class="source">这是第二次独立复现（第一次在批次三），可以定性为文件/运行时问题，不是偶发。</p>
       </div>
       <div class="panel">
         <div class="card-top"><span class="badge ok">发现丙</span><span class="meta">工具层</span></div>
-        <h3>工具比模型健康</h3>
+        <h3>工具层比模型层稳定</h3>
         <p>8 个 MCP 服务器全部握手成功、99 个工具可列，只读调用都返回真数据。模型跑不通的时候，工具那一侧没毛病。</p>
         <p class="source">结论：这一轮的问题全在模型与宿主之间，不在 MCP。</p>
       </div>
     </div>
 
     <div class="pit">
-      <h3>为什么「历史成功率」会骗人</h3>
+      <h3>「历史成功率」与实跑结论为何相反</h3>
       <p>笔记收料员历史 0 会话、任务看板历史 4 次成功，看起来前者没用过、后者很好用。实跑一遍才知道：
       <b>前者是模型根本接不住宿主</b>（所以永远不会有成功会话），<b>后者换个宿主就废</b>（成功全在它自己的 pi 宿主里）。</p>
     </div>
@@ -175,15 +177,15 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <section class="section" id="action">
     <div class="section-head">
-      <div><span class="section-num">03 / Action</span><h2>处置：删 8 留 1，已执行</h2></div>
+      <div><span class="section-num">03 / Action</span><h2>处置：删 8 留 1 → 二次精简到 3 个</h2></div>
       <p>实测的用处是能下决定。这一节是执行记录，不是建议。</p>
     </div>
 
     <dl class="kv">
-      <div><dt>在册</dt><dd><b>9 → 1</b><br><small>此前已删 2 个不算在内</small></dd></div>
-      <div><dt>删除</dt><dd><b>8 个</b><br><small>软删，行仍在库中</small></dd></div>
-      <div><dt>保留</dt><dd><b>笔记整理员</b><br><small>note-tidy · 30B</small></dd></div>
-      <div><dt>执行时间</dt><dd><b>2026-12-09 22:47:23</b><br><small>Restart Cherry 后列表才刷新</small></dd></div>
+      <div><dt>首轮（12-09 22:47）</dt><dd><b>9 → 1</b><br><small>删 8，软删可回滚</small></dd></div>
+      <div><dt>二次（12-10 01:05）</dt><dd><b>1 → 3</b><br><small>恢复 1 · 迁入 1</small></dd></div>
+      <div><dt>现在在册</dt><dd><b>3 个</b><br><small>笔记整理员 / 知识采集员 / 06 生图</small></dd></div>
+      <div><dt>执行时间</dt><dd><b>12-09 22:47 · 12-10 01:05</b><br><small>Restart Cherry 后列表才刷新</small></dd></div>
     </dl>
 
     <div class="table-wrap">
@@ -192,21 +194,48 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
         <tbody>
           <tr><td>笔记整理员</td><td><b>留</b>——唯一同时做到「有指令、真调到工具、不乱动东西」的：3 轮调 <code>notes_fix_list</code>，清单为空就没有顺手写库</td></tr>
           <tr><td>cherry · Cherry 小助手 · 产品反馈</td><td>三个内置助手指令为空，跑通也只是宿主默认；每问一句 10.8k 输入 token，基本是系统提示税</td></tr>
-          <tr><td>笔记收料员</td><td>4B 撞 Qwen3.5 模板，500，0 token 进模型——不是配置能修的</td></tr>
+          <tr><td>笔记收料员</td><td>4B 触发 Qwen3.5 模板限制，返回 500、0 token 进入模型——不是配置能修的</td></tr>
           <tr><td>任务看板巡检</td><td>真宿主是 pi-durable，没有 CLI 可另起；换 claude-code 代跑同样 500。看板数据走 MCP 直连就能查</td></tr>
           <tr><td>06 · 深潜</td><td>9B 权重两次加载到 86% 崩（<code>0xC0000409</code>），换权重之前没有可用状态</td></tr>
           <tr><td>绘画鲜蘑菇</td><td>能通，但依赖的 ComfyUI <code>8188</code> 长期离线，这一轮一张图没出；生图另有路径</td></tr>
-          <tr><td>知识采集员</td><td>能通（4 轮，2180 字指令），但与笔记整理员职能重叠，留两个就是两份维护成本</td></tr>
+          <tr><td>知识采集员</td><td><b>12-10 恢复在册</b>——首轮以「与笔记整理员职能重叠」删掉，属于误判：它实跑 4 轮、读了 <code>AGENTS.md</code> 又跑 <code>kb_status</code>，是唯一真跑通工具链的采集线</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="source">删的是 <code>agent.deleted_at</code>，与界面删除等价，可回滚：这一批的 <code>deleted_at</code> 是同一个时间戳，
-    <code>UPDATE agent SET deleted_at = NULL WHERE deleted_at = 1796827643520</code> 即可整批恢复。删除前的库备份留在本机临时目录。</p>
+    <p class="source">删的是 <code>agent.deleted_at</code>，与界面删除等价，可回滚：首轮那批的 <code>deleted_at</code> 是同一个时间戳，
+    <code>UPDATE agent SET deleted_at = NULL WHERE deleted_at = 1796827643520</code> 可整批恢复；二次处置的时间戳是 <code>1796835801130</code>。
+    删除前的库备份留在本机临时目录。</p>
+
+    <h3 class="sub-kicker" id="round2">03.1 二次处置（2026-12-10 01:05，按用户决定）</h3>
+    <p class="source">首轮之后把 14 个助手也全跑了一遍（7 能用 / 4 要修 / 3 别用），用户据此做了精简决定：
+    助手只留 3 个、Agent 恢复 1 个并迁入 1 个。<b>执行方式是改 <code>assistant.deleted_at</code> / <code>agent.deleted_at</code></b>，未做物理删除。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:170px">动作</th><th>对象</th><th>依据</th></tr></thead>
+        <tbody>
+          <tr><td><b>助手 · 保留 3</b></td><td>01 行业研报主笔、09 研报无审查、15 链接助手</td><td>三个都实测过：01 守门禁并挑出年份倒挂；09 出草稿；15 真抓回 241 KB 正文</td></tr>
+          <tr><td><b>助手 · 删 10</b></td><td>01-A、02、07、08、10、12、13、15 本机部署记录、16、Cherry 助手</td><td>按用户决定精简。其中 02/08/10 实测是能用的（02 全批核对最准、08 最快最省、10 稳定），属主动舍弃，不是质量问题</td></tr>
+          <tr><td><b>助手 · 迁出 1</b></td><td>06 生图｜Z-Image 出图</td><td>从 assistant 表迁成 agent，指令原文与 ComfyUI 绑定一并带过去；原助手行软删</td></tr>
+          <tr><td><b>Agent · 恢复 1</b></td><td>知识采集员</td><td>首轮误删，实跑 4 轮通，恢复 <code>deleted_at=NULL</code></td></tr>
+          <tr><td><b>Agent · 维持删除 7</b></td><td>绘画鲜蘑菇、Cherry 小助手、产品反馈、cherry、笔记收料员、任务看板巡检、06 · 深潜</td><td>3 个空壳、2 个跑不起来、1 个宿主不符、1 个后端离线没验成</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pit">
+      <h3>迁移 06 生图时遇到的第二个阻塞</h3>
+      <p>照原样把 <code>Qwen3.6-35B</code> 迁到 claude-code 宿主，<b>第一次就 500</b>：
+      <code>Jinja Exception: System message must be at the beginning</code>，报错位置 line 85 —— 与 Qwen3.5 系（4B / 27B）上一轮处于同一模板分支。
+      也就是说：<b>Qwen3.5、Qwen3.6 两代模型在 claude-code 宿主下都跑不了</b>，能跑的是 Gemma 与旧 Qwen3 系。
+      换成 <code>gemma-4-26B-A4B-it-heretic</code> 后重跑：<b>4 轮、166.9 s、真出图 1024×1216、单张 37.4 s</b>，
+      落在 <code>D:/存图/_AI生成/zimage/2026-12/20261210_0108_red-mushroom-centered-white/</code>，肉眼确认是白底居中红蘑菇。</p>
+    </div>
   </section>
 
   <footer>
-    智能体实跑 · 2026-12-09 · 9 跑 / 6 通 / 2 不通 / 1 宿主不符 · 处置：删 8 留 1（22:47:23 已执行）<br>
-    明细在本地 AI 笔记站 · 逐个体检记录见 <a href="evo-x2.html#agent">EVO-X2 04 节</a> · 模型实测见 <a href="exam-papers.html#cross">十二张试卷</a><br>
+    智能体实跑 · 2026-12-09 · 9 跑 / 6 通 / 2 不通 / 1 宿主不符 · 处置：首轮删 8 留 1，12-10 二次改为在册 3<br>
+    明细在本地 AI 笔记站 · 逐个体检记录见 <a href="evo-x2.html#agent">EVO-X2 04 节</a> · 模型实测见 <a href="exam-papers.html#cross">十二张试卷</a> · 助手侧判定见 AI 笔记白话版<br>
     <a href="evo-x2.html#agent">← 回 EVO-X2 · Agent 与助手</a> · <a href="index.html">回设备总览</a>
   </footer>
 

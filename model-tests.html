@@ -32,6 +32,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <a href="model-test.html">模型测试</a>
       <a href="deploy-report.html">部署报告</a>
       <a href="harness.html">harness 测试</a>
+      <a href="oss.html">开源项目试用</a>
       <a href="ai-notes.html">AI 笔记</a>
     </nav>
 
@@ -133,7 +134,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <section class="section" id="models">
     <div class="section-head">
-      <div><span class="section-num">03 / Models</span><h2>一个一个看</h2></div>
+      <div><span class="section-num">03 / Models</span><h2>逐个分析</h2></div>
       <p>每段都是这个模型自己的账：规格、分数、代价、该用在哪。</p>
     </div>
 
@@ -265,7 +266,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <section class="section" id="untested">
     <div class="section-head">
-      <div><span class="section-num">04 / Untested</span><h2>三类跑不了标准分的</h2></div>
+      <div><span class="section-num">04 / Untested</span><h2>三类无法取得标准分的对象</h2></div>
       <p>不是漏了，是这三类模型根本不产出「选择题答案」。</p>
     </div>
     <div class="table-wrap">
@@ -294,7 +295,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       </table>
     </div>
     <div class="pit">
-      <h3>别把「没测」写成「不行」</h3>
+      <h3>不能把「未测」写成「不行」</h3>
       <p>这三类在页面上只写能确认的东西。嵌入模型与扩散模型都有各自的评测方式（检索召回、补全质量），只是不是 MMLU 这一套；
       拿不到分数就留空，比硬套一个基准可信。</p>
     </div>
@@ -306,16 +307,16 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <p>都能在 02 的表和 03 的明细里对上。</p>
     </div>
     <div class="grid">
-      <div class="card"><h3>参数翻 3.4 倍，MMLU 只多 6.2 分</h3><p>27B 的 MMLU 89.5% 对 8B 的 83.3%，差 6.2 个点；单题时间 10.5 s 对 2.6 s，差 4 倍。买的是「稳」，不是「碾压」。</p></div>
-      <div class="card"><h3>MoE 用 3B 激活打平 8B dense</h3><p>30B-A3B 均分 87.7 对 8B 的 87.4，单题 2.4 s 还略快。想在 EVO-X2 塞更大知识面又不想变慢，这是唯一走法。</p></div>
-      <div class="card"><h3>4B 会判断，不会算</h3><p>ARC-C 88.0% 只差 8B 1 分，GSM8K 70.0% 却掉 20 分。判断类任务能用 4B 省时间，算数类必须换 8B 以上。</p></div>
-      <div class="card"><h3>「去审查」的代价看激进度</h3><p>30B abliterated 的 ARC-C 与 8B 持平（89.0%），均分 87.7；Gemma 26B heretic 的 ARC-C 只剩 50.0%，均分 57.7。同样是改权重，一个还能当知识模型，一个只剩风格能力。</p></div>
+      <div class="card"><h3>参数增至 3.4 倍，MMLU 仅提高 6.2 分</h3><p>27B 的 MMLU 89.5% 对 8B 的 83.3%，差 6.2 个点；单题时间 10.5 s 对 2.6 s，差 4 倍。买的是「稳」，不是「碾压」。</p></div>
+      <div class="card"><h3>MoE 以 3B 激活参数达到 8B dense 同等水平</h3><p>30B-A3B 均分 87.7 对 8B 的 87.4，单题 2.4 s 还略快。想在 EVO-X2 塞更大知识面又不想变慢，这是唯一走法。</p></div>
+      <div class="card"><h3>4B 能判断，不能计算</h3><p>ARC-C 88.0% 只差 8B 1 分，GSM8K 70.0% 却掉 20 分。判断类任务能用 4B 省时间，算数类必须换 8B 以上。</p></div>
+      <div class="card"><h3>去审查模型的代价取决于激进度</h3><p>30B abliterated 的 ARC-C 与 8B 持平（89.0%），均分 87.7；Gemma 26B heretic 的 ARC-C 只剩 50.0%，均分 57.7。同样是改权重，一个还能当知识模型，一个只剩风格能力。</p></div>
     </div>
   </section>
 
   <section class="section" id="todo">
     <div class="section-head">
-      <div><span class="section-num">06 / TODO</span><h2>还没做的</h2></div>
+      <div><span class="section-num">06 / TODO</span><h2>未完成项</h2></div>
       <p>写清楚缺什么，下次才知道补哪。</p>
     </div>
     <ul class="rule-list">

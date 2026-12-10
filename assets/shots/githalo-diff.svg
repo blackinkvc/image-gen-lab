@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="逐行暂存与并排 diff 示意图">
+  <rect width="640" height="400" fill="#161a21"/>
+  <rect x="0" y="0" width="640" height="30" fill="#1d222b"/>
+  <circle cx="15" cy="15" r="4.2" fill="#3b4354"/>
+  <circle cx="29" cy="15" r="4.2" fill="#3b4354"/>
+  <circle cx="43" cy="15" r="4.2" fill="#3b4354"/>
+  <rect x="66" y="10" width="120" height="9" rx="2" fill="#2a3140"/>
+
+  <!-- 工具条：Unstaged / Staged 分段 -->
+  <rect x="16" y="44" width="86" height="20" rx="4" fill="#22304a"/>
+  <rect x="26" y="52" width="44" height="5" rx="2" fill="#7aa2f7"/>
+  <rect x="108" y="44" width="70" height="20" rx="4" fill="#1d222b" stroke="#272d38"/>
+  <rect x="118" y="52" width="36" height="5" rx="2" fill="#39414f"/>
+
+  <!-- 文件行 -->
+  <rect x="196" y="46" width="150" height="7" rx="2" fill="#39414f"/>
+  <rect x="196" y="58" width="92" height="5" rx="2" fill="#252b36"/>
+
+  <rect x="16" y="76" width="608" height="1" fill="#272d38"/>
+
+  <!-- 并排 diff：左旧 右新 -->
+  <rect x="16" y="88" width="296" height="12" rx="2" fill="#1d222b"/>
+  <rect x="26" y="92" width="250" height="4" rx="2" fill="#2b3240"/>
+  <rect x="328" y="88" width="296" height="12" rx="2" fill="#1d222b"/>
+  <rect x="338" y="92" width="250" height="4" rx="2" fill="#2b3240"/>
+
+  <g>
+    <rect x="16" y="106" width="296" height="14" rx="2" fill="#3a2a2a" opacity=".55"/>
+    <rect x="26" y="111" width="180" height="4" rx="2" fill="#f7768e" opacity=".75"/>
+    <rect x="16" y="106" width="3" height="14" fill="#f7768e"/>
+
+    <rect x="328" y="106" width="296" height="14" rx="2" fill="#2a3a2a" opacity=".55"/>
+    <rect x="338" y="111" width="206" height="4" rx="2" fill="#9ece6a" opacity=".75"/>
+    <rect x="328" y="106" width="3" height="14" fill="#9ece6a"/>
+  </g>
+
+  <g>
+    <rect x="16" y="126" width="296" height="14" rx="2" fill="#1d222b"/>
+    <rect x="26" y="131" width="220" height="4" rx="2" fill="#2b3240"/>
+    <rect x="328" y="126" width="296" height="14" rx="2" fill="#1d222b"/>
+    <rect x="338" y="131" width="220" height="4" rx="2" fill="#2b3240"/>
+  </g>
+
+  <g>
+    <rect x="16" y="146" width="296" height="14" rx="2" fill="#1d222b"/>
+    <rect x="26" y="151" width="140" height="4" rx="2" fill="#2b3240"/>
+    <rect x="328" y="146" width="296" height="14" rx="2" fill="#2a3a2a" opacity=".55"/>
+    <rect x="338" y="151" width="176" height="4" rx="2" fill="#9ece6a" opacity=".75"/>
+    <rect x="328" y="146" width="3" height="14" fill="#9ece6a"/>
+  </g>
+
+  <g>
+    <rect x="16" y="166" width="296" height="14" rx="2" fill="#1d222b"/>
+    <rect x="26" y="171" width="196" height="4" rx="2" fill="#2b3240"/>
+    <rect x="328" y="166" width="296" height="14" rx="2" fill="#1d222b"/>
+    <rect x="338" y="171" width="160" height="4" rx="2" fill="#2b3240"/>
+  </g>
+
+  <g>
+    <rect x="16" y="186" width="296" height="14" rx="2" fill="#1d222b"/>
+    <rect x="26" y="191" width="120" height="4" rx="2" fill="#2b3240"/>
+    <rect x="328" y="186" width="296" height="14" rx="2" fill="#1d222b"/>
+    <rect x="338" y="191" width="132" height="4" rx="2" fill="#2b3240"/>
+  </g>
+
+  <g>
+    <rect x="16" y="206" width="296" height="14" rx="2" fill="#1d222b"/>
+    <rect x="26" y="211" width="168" height="4" rx="2" fill="#2b3240"/>
+    <rect x="328" y="206" width="296" height="14" rx="2" fill="#1d222b"/>
+    <rect x="338" y="211" width="168" height="4" rx="2" fill="#2b3240"/>
+  </g>
+
+  <rect x="16" y="232" width="608" height="1" fill="#272d38"/>
+
+  <!-- 底部：提交框 -->
+  <rect x="16" y="244" width="608" height="58" rx="6" fill="#1a1f27" stroke="#272d38"/>
+  <rect x="28" y="256" width="220" height="6" rx="2" fill="#2b3240"/>
+  <rect x="28" y="270" width="300" height="6" rx="2" fill="#2b3240"/>
+  <rect x="28" y="284" width="150" height="6" rx="2" fill="#2b3240"/>
+  <rect x="520" y="266" width="92" height="24" rx="5" fill="#22304a"/>
+  <rect x="536" y="276" width="60" height="5" rx="2" fill="#7aa2f7"/>
+
+  <!-- 侧栏：Worktree / Shelf 计数 -->
+  <rect x="16" y="316" width="608" height="1" fill="#272d38"/>
+  <rect x="16" y="328" width="120" height="7" rx="2" fill="#39414f"/>
+  <rect x="16" y="344" width="86" height="6" rx="2" fill="#2b3240"/>
+  <rect x="16" y="358" width="102" height="6" rx="2" fill="#2b3240"/>
+  <rect x="150" y="330" width="40" height="12" rx="6" fill="#2a3a2a"/>
+  <rect x="160" y="334" width="20" height="4" rx="2" fill="#9ece6a" opacity=".7"/>
+  <rect x="206" y="330" width="40" height="12" rx="6" fill="#22304a"/>
+  <rect x="216" y="334" width="20" height="4" rx="2" fill="#7aa2f7" opacity=".8"/>
+</svg>

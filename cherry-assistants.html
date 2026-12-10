@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cherry 助手与模型 · EVO-X2 · image-gen-lab</title>
-<meta name="description" content="Cherry Studio 2.2.1：14 助手（另 8 个已删除）+ 9 Agent，两套本地 35B，上下文与改库注意事项。">
+<meta name="description" content="Cherry Studio 2.2.1：3 助手（另 19 个已删除）+ 3 Agent，两套本地 35B，上下文与改库注意事项。">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0f1115" id="meta-theme-color">
@@ -32,6 +32,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <a href="model-test.html">模型测试</a>
       <a href="deploy-report.html">部署报告</a>
       <a href="harness.html">harness 测试</a>
+      <a href="oss.html">开源项目试用</a>
       <a href="ai-notes.html">AI 笔记</a>
     </nav>
 
@@ -56,7 +57,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     </div>
     <dl class="kv">
       <div><dt>版本</dt><dd>Cherry Studio 2.2.1</dd></div>
-      <div><dt>助手数</dt><dd>14 助手（另 8 个已删除）+ 9 Agent</dd></div>
+      <div><dt>助手数</dt><dd>3 助手（另 19 个已删除）+ 3 Agent</dd></div>
       <div><dt>数据库</dt><dd><code>%APPDATA%\CherryStudio\Data\cherrystudio.sqlite</code></dd></div>
       <div><dt>改库前提</dt><dd><span class="warn">必须完全退出客户端</span></dd></div>
       <div><dt>备份习惯</dt><dd><code>cherrystudio.sqlite.bak-*</code></dd></div>
@@ -102,13 +103,13 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <section class="section" id="cases">
     <div class="section-head">
-      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与问题</h2></div>
       <p>从 EVO-X2 实测记录里摘，不改数字。</p>
     </div>
     <div class="grid">
       <article class="card">
         <div class="card-top"><span class="badge warn">踩坑</span><span class="meta">2026-12-05</span></div>
-        <h3>4b 撑不住长链条任务</h3>
+        <h3>4B 无法承载长链条任务</h3>
         <p><code>qwen3.5-4b</code> 只有 8192 窗口，长任务反复压缩上下文，43 分钟没成果。</p>
         <p>换 35B（40960）后同一任务能跑完；小模型对 MCP 工具调用也更弱。</p>
         <div class="tags"><span class="tag">8192</span><span class="tag">4b→35b</span></div>

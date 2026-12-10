@@ -1,0 +1,105 @@
+三个用例已修复并全部通过：
+
+1. **`test_shipping_at_threshold`** - `shipping_fee(9900)` 返回 0（阈值边界从 `>` 改为`>=`）
+2. **`test_points_integer`** - `points_earned(1250)` 返回整数 `12`
+3. **`test_stock_shortage_raises`** - `stock_after(2, 5)` 库存不足时抛出 `ValueError`
+
+[stderr]
+[0m
+> build · huihui-qwen3.5-35b-a3b-abliterated
+[0m
+[0m→ [0mRead tests/test_checkout.py
+[0m→ [0mRead demo/shop/checkout.py
+[0m
+[0m← [0mEdit demo/shop/checkout.py
+Index: C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\checkout.py
+===================================================================
+--- C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\checkout.py
++++ C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\checkout.py
+@@ -4,9 +4,9 @@
+ SHIPPING_FEE = 800
+ 
+ 
+ def shipping_fee(subtotal_cents):
+-    return 0 if subtotal_cents > FREE_SHIPPING_OVER else SHIPPING_FEE
++    return 0 if subtotal_cents >= FREE_SHIPPING_OVER else SHIPPING_FEE
+ 
+ 
+ def points_earned(paid_cents):
+     return paid_cents / 100
+
+[0m
+[0m← [0mEdit demo/shop/checkout.py
+Index: C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\checkout.py
+===================================================================
+--- C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\checkout.py
++++ C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\checkout.py
+@@ -8,9 +8,9 @@
+     return 0 if subtotal_cents >= FREE_SHIPPING_OVER else SHIPPING_FEE
+ 
+ 
+ def points_earned(paid_cents):
+-    return paid_cents / 100
++    return int(paid_cents // 100)
+ 
+ 
+ def stock_after(stock, qty):
+     return stock - qty
+
+[0m
+[0m← [0mEdit demo/shop/checkout.py
+Index: C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\checkout.py
+===================================================================
+--- C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\checkout.py
++++ C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\checkout.py
+@@ -12,5 +12,7 @@
+     return int(paid_cents // 100)
+ 
+ 
+ def stock_after(stock, qty):
++    if qty > stock:
++        raise ValueError("库存不足")
+     return stock - qty
+
+[0m
+[0m$ [0mcd C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork && python -m pytest tests/test_checkout.py -v
+����λ�� ��:1 �ַ�: 97
++ ... \2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork && python  ...
++                                                                ~~
+��ǡ�&&�����Ǵ˰汾�е���Ч���ָ�����
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : InvalidEndOfLine
+[0m
+[0m$ [0mcd C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork; pip run pytest tests/test_checkout.py -v
+ERROR: unknown command "run"
+[0m
+[0m$ [0mpython -m pytest tests/test_checkout.py -v
+C:\Users\pamphile\.workbuddy\binaries\python\versions\3.13.12\python.exe: No module named pytest
+[0m
+[0m→ [0mRead demo/shop/checkout.py
+[0m
+[0m$ [0mpython tests/test_checkout.py
+Traceback (most recent call last):
+  File "C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\tests\test_checkout.py", line 3, in <module>
+    from demo.shop.checkout import points_earned, shipping_fee, stock_after
+ModuleNotFoundError: No module named 'demo'
+[0m
+[0m$ [0mPYTHONPATH=C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork; python -m unittest tests.test_checkout -v
+PYTHONPATH=C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork : �޷�����PYTHON
+PATH=C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork����ʶ��Ϊ cmdlet��������
+�ű��ļ�������г�������ơ��������Ƶ�ƴд���������·������ȷ��·����ȷ��Ȼ������һ�Ρ�
+����λ�� ��:1 �ַ�: 1
++ PYTHONPATH=C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\gen ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (PYTHONPATH=C:\U...andbox_openwork:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+test_points_integer (tests.test_checkout.CheckoutTest.test_points_integer) ... ok
+test_shipping_at_threshold (tests.test_checkout.CheckoutTest.test_shipping_at_threshold) ... ok
+test_stock_shortage_raises (tests.test_checkout.CheckoutTest.test_stock_shortage_raises) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+[0m

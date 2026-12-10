@@ -32,6 +32,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <a href="model-test.html">模型测试</a>
       <a href="deploy-report.html">部署报告</a>
       <a href="harness.html">harness 测试</a>
+      <a href="oss.html">开源项目试用</a>
       <a href="ai-notes.html">AI 笔记</a>
     </nav>
 
@@ -104,13 +105,13 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <section class="section" id="cases">
     <div class="section-head">
-      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与问题</h2></div>
       <p>这一类「同名占位」是 Agent 列表里最容易被忽略的噪音。</p>
     </div>
     <div class="grid">
       <article class="card">
         <div class="card-top"><span class="badge neutral">坑</span><span class="meta">11-06</span></div>
-        <h3>三个同名同配的 Agent 抢同一批工具</h3>
+        <h3>三个同名同配的 Agent 共用同一批工具</h3>
         <p>cherry、Cherry 小助手、产品反馈三者的模型三元组完全一致，MCP 绑定也一致（后两者）。</p>
         <p>它们合计贡献了 50 次模型调用，其中 42 次来自唯一真正用过的那个。</p>
         <p>工具列表被重复注册三次，选中哪个 Agent 变成纯看名字。</p>

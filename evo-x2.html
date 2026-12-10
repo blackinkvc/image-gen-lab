@@ -37,6 +37,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <a href="model-test.html">模型测试</a>
       <a href="deploy-report.html">部署报告</a>
       <a href="harness.html">harness 测试</a>
+      <a href="oss.html">开源项目试用</a>
       <a href="ai-notes.html">AI 笔记</a>
     </nav>
 
@@ -247,7 +248,8 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     <div class="section-head">
       <div><span class="section-num">04 / Agent</span><h2>Agent 与助手</h2></div>
       <p>Cherry 里 11 个 Agent（<b>12-09 实跑后删 8 留 1，12-10 01:05 二次处置：恢复知识采集员、06 生图从助手迁入，现在在册 3 个</b>）、22 条助手记录（<b>3 在册 + 19 已删</b>），<b>每一个都有独立详情页</b>（配置 / 能做什么 / 实测 / 坑 / 待补）。
-      两者是同一张注册表的两种形态：能落盘执行的是 agent，只对话的是助手；因为度量口径不同（<b>会话数</b> vs <b>调用数</b>），分两张表列，不合表。</p>
+      两者是同一张注册表的两种形态：能落盘执行的是 agent，只对话的是助手；因为度量口径不同（<b>会话数</b> vs <b>调用数</b>），分两张表列，不合表。
+      <b>这一节只写现状</b>——配了什么、参数多少、删没删；<b>怎么测、怎么搭、撞了哪些墙</b>在 <a href="deploy-report.html">部署报告</a>。</p>
     </div>
 
     <h3 class="sub-kicker">04.1 Agent（在册 3 个：笔记整理员 / 知识采集员 / 06 生图）</h3>
@@ -721,42 +723,42 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     <div class="grid">
       <article class="card">
         <div class="card-top"><span class="badge ok">稳</span><span class="meta">ComfyUI</span></div>
-        <h3>七套管线跑得很稳，但只能串行</h3>
+        <h3>七套管线运行稳定，但只能串行</h3>
         <p>142 行台账没有一次因引擎崩掉丢结果；代价是排队，换模型要重载。峰值 22 GB 卡在 32 GB 显存的一半多一点，余量够但不宽。</p>
       </article>
       <article class="card">
         <div class="card-top"><span class="badge accent">主力</span><span class="meta">Z-Image Turbo</span></div>
-        <h3>8 步就够用，别拿它补新角色</h3>
+        <h3>8 步足够，但无法补充新角色</h3>
         <p>常驻后 20–30 s 一张，改服饰 / 换背景 / 提清晰度都靠 i2i。纯 t2i 三个 seed 脸都不收敛 —— 这是模型边界，不是参数没调对。</p>
       </article>
       <article class="card">
         <div class="card-top"><span class="badge neutral">贵</span><span class="meta">latent 放大链</span></div>
-        <h3>唯一真正提高细节密度的路</h3>
+        <h3>唯一能提高细节密度的路径</h3>
         <p>6 分钟一张 4096×6144，值得用在交付图。但瑕疵会被一起放大，飘动布料出拖影；只适合静物和站姿。</p>
       </article>
       <article class="card">
         <div class="card-top"><span class="badge warn">慢</span><span class="meta">MiniMax H3 视频</span></div>
-        <h3>能跑，别指望批产</h3>
+        <h3>可运行，但不适合批量生产</h3>
         <p>5.17 s 样片 1668 s（≈28 分钟），约 80 s/步。短样片控制在 ≤5 s / 832×480 可以接受；长片要降帧或分段，成本超线性。</p>
       </article>
       <article class="card">
         <div class="card-top"><span class="badge ok">够用</span><span class="meta">qwen3.6-35b</span></div>
-        <h3>文本主力：3 秒出整条，长任务扛得住</h3>
+        <h3>文本主力：3 秒输出整条，可承担长任务</h3>
         <p>472 ms 首 token、3.15 s 完成中位，256k 窗口。真正的问题是它常驻吃 19 GB，会跟 ComfyUI 抢内存，跑视频前必须卸。</p>
       </article>
       <article class="card">
         <div class="card-top"><span class="badge bad">踩坑</span><span class="meta">qwen3.5-4b</span></div>
-        <h3>小模型不是「笨」，是窗口撑不住长链条</h3>
+        <h3>小模型的问题不在能力，在窗口无法承载长链条</h3>
         <p>8192 窗口跑小说下载：试域名 → 读报错 → 换域名，历史几轮就满，触发压缩、丢信息、再摸索，43 分钟没结果。换 35B（40960）才通。</p>
       </article>
       <article class="card">
         <div class="card-top"><span class="badge bad">绑错</span><span class="meta">白名单硬闸</span></div>
-        <h3>工具没错，场景错了</h3>
+        <h3>工具无误，场景不匹配</h3>
         <p>白名单只放 TMDB / OMDb / GitHub，绑给小说下载助手 → 四个小说站全部 HOST_NOT_IN_WHITELIST。绑定前先看工具的设计意图。</p>
       </article>
       <article class="card">
         <div class="card-top"><span class="badge warn">空转</span><span class="meta">zlib / aitrack</span></div>
-        <h3>装好 ≠ 激活</h3>
+        <h3>已安装不等于已启用</h3>
         <p>zlib 15 个工具全在，没 login 就搜不了书；aitrack 7 个工具配好却没绑任何助手。工具链健康，使用缺位。</p>
       </article>
     </div>

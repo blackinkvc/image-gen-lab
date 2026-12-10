@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="多仓同步看板示意图">
+  <rect width="320" height="200" fill="#161a21"/>
+  <rect x="0" y="0" width="320" height="22" fill="#1d222b"/>
+  <circle cx="11" cy="11" r="3.4" fill="#3b4354"/>
+  <circle cx="22" cy="11" r="3.4" fill="#3b4354"/>
+  <circle cx="33" cy="11" r="3.4" fill="#3b4354"/>
+  <rect x="52" y="7" width="86" height="8" rx="2" fill="#2a3140"/>
+
+  <rect x="0" y="22" width="96" height="178" fill="#1a1f27"/>
+  <line x1="96" y1="22" x2="96" y2="200" stroke="#272d38"/>
+
+  <rect x="10" y="32" width="34" height="7" rx="2" fill="#39414f"/>
+  <rect x="10" y="47" width="62" height="6" rx="2" fill="#7aa2f7" opacity=".85"/>
+  <rect x="10" y="61" width="48" height="6" rx="2" fill="#2b3240"/>
+  <rect x="10" y="75" width="56" height="6" rx="2" fill="#2b3240"/>
+  <rect x="10" y="89" width="44" height="6" rx="2" fill="#2b3240"/>
+
+  <rect x="10" y="110" width="30" height="6" rx="2" fill="#39414f"/>
+  <rect x="10" y="124" width="58" height="6" rx="2" fill="#2b3240"/>
+  <rect x="10" y="138" width="40" height="6" rx="2" fill="#2b3240"/>
+
+  <rect x="106" y="32" width="120" height="7" rx="2" fill="#39414f"/>
+  <rect x="106" y="46" width="74" height="6" rx="2" fill="#252b36"/>
+
+  <g>
+    <rect x="106" y="62" width="200" height="22" rx="4" fill="#1d222b" stroke="#272d38"/>
+    <rect x="114" y="70" width="66" height="6" rx="2" fill="#3b4354"/>
+    <rect x="278" y="68" width="20" height="9" rx="4.5" fill="#22304a"/>
+    <rect x="283" y="71" width="10" height="3" rx="1.5" fill="#7aa2f7"/>
+
+    <rect x="106" y="90" width="200" height="22" rx="4" fill="#1d222b" stroke="#272d38"/>
+    <rect x="114" y="98" width="52" height="6" rx="2" fill="#3b4354"/>
+    <rect x="278" y="96" width="20" height="9" rx="4.5" fill="#2a3a2a"/>
+
+    <rect x="106" y="118" width="200" height="22" rx="4" fill="#1d222b" stroke="#272d38"/>
+    <rect x="114" y="126" width="72" height="6" rx="2" fill="#3b4354"/>
+    <rect x="278" y="124" width="20" height="9" rx="4.5" fill="#3a2a2a"/>
+
+    <rect x="106" y="146" width="200" height="22" rx="4" fill="#1d222b" stroke="#272d38"/>
+    <rect x="114" y="154" width="44" height="6" rx="2" fill="#3b4354"/>
+  </g>
+
+  <g opacity=".9">
+    <rect x="200" y="176" width="60" height="5" rx="2" fill="#9ece6a" opacity=".55"/>
+    <rect x="266" y="176" width="28" height="5" rx="2" fill="#f7768e" opacity=".5"/>
+  </g>
+</svg>

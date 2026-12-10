@@ -1,0 +1,9 @@
+```json
+{"invoice_prefix": "SHOP-"}
+```
+
+[stderr]
+[0m
+> build · huihui-qwen3.5-35b-a3b-abliterated
+[0m
+[0m→ [0mRead data/seed.json

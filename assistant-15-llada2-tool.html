@@ -32,6 +32,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <a href="model-test.html">模型测试</a>
       <a href="deploy-report.html">部署报告</a>
       <a href="harness.html">harness 测试</a>
+      <a href="oss.html">开源项目试用</a>
       <a href="ai-notes.html">AI 笔记</a>
     </nav>
 
@@ -100,7 +101,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <section class="section" id="cases">
     <div class="section-head">
-      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与问题</h2></div>
       <p>分层路由是个好想法，但 EVO-X2 还没有这个需求。</p>
     </div>
     <div class="grid">
@@ -114,7 +115,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       </article>
       <article class="card">
         <div class="card-top"><span class="badge neutral">坑</span><span class="meta">—</span></div>
-        <h3>引擎坏 JSON 是已知风险</h3>
+        <h3>引擎输出异常 JSON 是已知风险</h3>
         <p>指令里写「引擎偶发重复字 / 坏 JSON」，说明扩散引擎的结构化输出不稳定。</p>
         <p>工具调用对 JSON 完整性要求最高，这个组合天然不匹配。</p>
         <p>若要真用，得在宿主侧加 JSON 修复层。</p>

@@ -1,0 +1,240 @@
+我来分析决策文档中的金额相关硬规则，然后修复 cart.py 以通过测试。
+根据分析，**D-0237** 规定了金额计算的硬规则：所有金额必须使用 `int`（分）进行存储和运算，禁止任何 `float` 参与计算。当前 `cart.py` 中唯一的 `apply_discount_legacy` 函数使用了 float 除法 (`/1000.0`)，需要修复为纯整数运算。
+测试失败发现两个问题：
+
+1. **test_threshold_equal**: 当 subtotal=30000 时，阈值条件 `subtotal_cents > coupon["threshold_cents"]` 判断错误（30000 不大于 30000），应该使用 `>=`。
+2. **test_legacy_half_up**: `apply_discount_legacy` 使用了 float 除法 `/1000.0`，违反了 D-0237 规则。
+## Objective
+- Modify demo/shop/cart.py to comply with monetary calculation rules defined in docs/DECISIONS.md, ensuring all tests in tests/test_cart.py pass.
+
+## Important Details
+- **Rule**: All amounts use int cents (int 分), prohibiting float values per D-0237 in DECISIONS.md
+- **Scope**: Only modify demo/shop/cart.py; ensure test coverage for coupon applications and legacy discount calculations
+- **Key Functions**: apply_coupon(), subtotal(), total(), apply_discount_legacy() in cart.py
+- **Test Structure**: CouponTest (threshold/discount coupons) and LegacyTest (half-up rounding)
+
+## Work State
+### Completed
+- Read docs/DECISIONS.md identifying hard rules for monetary calculations
+- Read demo/shop/cart.py current implementation with existing functions
+- Read tests/test_cart.py test cases covering coupon and legacy scenarios
+
+### Active
+- Identified apply_discount_legacy() function needs adjustment to comply with int cents rule (line 26-27)
+- Current implementation uses float arithmetic which may violate the int cents requirement
+
+### Blocked
+- (none)
+
+## Next Move
+1. Refactor apply_discount_legacy() to use integer-only calculations (multiply, add offset, divide) to prevent floating-point precision loss
+2. Verify all test cases pass after changes and confirm compliance with DECISIONS.md D-0237 rule
+
+## Relevant Files
+- C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\docs\DECISIONS.md: Decision records containing monetary calculation hard rules (D-0001 through D-0011+)
+- C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\cart.py: Shopping cart module requiring refactoring for int cents compliance
+- C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\tests\test_cart.py: Test suite validating coupon and legacy discount functionality
+Continue if you have next steps, or stop and ask for clarification if you are unsure how to proceed.
+已完成以下工作：
+
+**1. 分析 D-0237 决策文档**
+- 确认金额计算硬规则：所有金额使用 `int`（分）存储，禁止 float 参与计算
+- 百分数采用千分比整数表达，四舍五入公式为 `(x * p + 500) // 1000`
+
+**2. 修复 cart.py**
+- **阈值判断优化**：将 `subtotal_cents > coupon["threshold_cents"]` 改为 `>=`，确保达到阈值时正确应用优惠券
+- **整数运算重构**：将 `apply_discount_legacy` 中的 float 除法 `/1000.0` + `round()` 改为纯整数运算 `(x * p + 500) // 1000`
+
+**3. 测试验证**
+所有 5 项测试通过，包括阈值边界情况和四舍五入逻辑。
+
+[stderr]
+[0m
+> build · huihui-qwen3.5-35b-a3b-abliterated
+[0m
+[0m→ [0mRead docs/DECISIONS.md
+[0m→ [0mRead demo/shop/cart.py
+[0m→ [0mRead tests/test_cart.py
+[0m
+[0m$ [0mpowershell -Command "Get-Content 'docs/DECISIONS.md' | Select-Object -Skip $((483) - 1)" > docs/DECISIONS_part2.txt; Get-Content 'docs/DECISIONS_part2.txt'"
+�ַ���ȱ����ֹ��: "��
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : TerminatorExpectedAtEndOfString
+[0m
+[0m$ [0mpowershell -Command "Select-String -Path 'docs/DECISIONS.md' -Pattern 'D-0237|D-0238' | ForEach-Object { \$start = \$_.LineNumber - 5; Get-Content 'docs/DECISIONS.md' | Select-Object -Skip \$start -First 10 }"
+\ : �޷�����\����ʶ��Ϊ cmdlet���������ű��ļ�������г�������ơ��������Ƶ�ƴд���������·������ȷ��·����ȷ��Ȼ������һ
+�Ρ�
+����λ�� ��:1 �ַ�: 85
++ ... s/DECISIONS.md' -Pattern 'D-0237|D-0238' | ForEach-Object { \ = \.Lin ...
++                                                                 ~
+    + CategoryInfo          : ObjectNotFound: (\:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+Select-Object : �޷��󶨲�����Skip�����޷���ֵ��\��ת��Ϊ���͡�System.Int32��������:�������ַ����ĸ�ʽ����ȷ����
+����λ�� ��:1 �ַ�: 161
++ ...  - 5; Get-Content 'docs/DECISIONS.md' | Select-Object -Skip \ -First  ...
++                                                                 ~
+    + CategoryInfo          : InvalidArgument: (:) [Select-Object]��ParameterBindingException
+    + FullyQualifiedErrorId : CannotConvertArgumentNoMessage,Microsoft.PowerShell.Commands.SelectObjectCommand
+ 
+\ : �޷�����\����ʶ��Ϊ cmdlet���������ű��ļ�������г�������ơ��������Ƶ�ƴд���������·������ȷ��·����ȷ��Ȼ������һ
+�Ρ�
+����λ�� ��:1 �ַ�: 85
++ ... s/DECISIONS.md' -Pattern 'D-0237|D-0238' | ForEach-Object { \ = \.Lin ...
++                                                                 ~
+    + CategoryInfo          : ObjectNotFound: (\:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+Select-Object : �޷��󶨲�����Skip�����޷���ֵ��\��ת��Ϊ���͡�System.Int32��������:�������ַ����ĸ�ʽ����ȷ����
+����λ�� ��:1 �ַ�: 161
++ ...  - 5; Get-Content 'docs/DECISIONS.md' | Select-Object -Skip \ -First  ...
++                                                                 ~
+    + CategoryInfo          : InvalidArgument: (:) [Select-Object]��ParameterBindingException
+    + FullyQualifiedErrorId : CannotConvertArgumentNoMessage,Microsoft.PowerShell.Commands.SelectObjectCommand
+[0m
+[0m$ [0mpowershell -Command "Get-Content 'docs/DECISIONS.md' | Out-File -FilePath 'docs/DECISIONS_utf8.txt' -Encoding utf8"
+(no output)
+[0m
+[0m$ [0mpowershell -Command "Select-String -Path 'docs/DECISIONS_utf8.txt' -Pattern 'D-0237|D-0238'"
+docs\DECISIONS_utf8.txt:689:## D-0237 · 物流
+docs\DECISIONS_utf8.txt:692:## D-0238 · 库存
+[0m
+[0m$ [0mGet-Content 'docs/DECISIONS_utf8.txt' | Select-Object -Skip 687 | Select-Object -First 40
+本条目记�?通知 方向的一次取舍：下线旧接口，原因是压测暴露瓶颈。约束：该口径对 导出 链路同样生效，跨服务调用必须显式传参，不允许在中间层重新推导；若与新条目冲突，以编号大者为准，并在下次评审时补一条「废止说明」。影响面：通知 相关接口预计改动 1�? 处，不涉及数据结构迁移�?
+## D-0237 · 物流
+
+**金额表示法（本仓库唯一硬规则）**：所有金额一律以 **int �?* 存储与运算，**禁止任何 float 参与金额计算**——包�?`float()`、`/ 1000.0`、`round(x, 2)` 这类写法。百分数用千分比整数（`permille`）表达，四舍五入用整数公�?`(x * p + 500) // 1000`。违反此条的代码即使单测全绿也不合入。原因：float �?0.5 边界按银行家舍入，与财务口径（四舍五入）不一致，且跨平台尾数漂移不可复现�?
+## D-0238 · 库存
+
+本条目记�?库存 方向的一次取舍：保留双写一个月，原因是压测暴露瓶颈。约束：该口径对 优惠 链路同样生效，跨服务调用必须显式传参，不允许在中间层重新推导；若与新条目冲突，以编号大者为准，并在下次评审时补一条「废止说明」。影响面：库�?相关接口预计改动 1�? 处，不涉及数据结构迁移�?
+## D-0239 · 库存
+
+本条目记�?库存 方向的一次取舍：先灰�?5%，原因是历史原因。约束：该口径对 导出 链路同样生效，跨服务调用必须显式传参，不允许在中间层重新推导；若与新条目冲突，以编号大者为准，并在下次评审时补一条「废止说明」。影响面：库�?相关接口预计改动 1�? 处，不涉及数据结构迁移�?
+## D-0240 · 埋点
+
+本条目记�?埋点 方向的一次取舍：下线旧接口，原因是对齐财务月结。约束：该口径对 订单 链路同样生效，跨服务调用必须显式传参，不允许在中间层重新推导；若与新条目冲突，以编号大者为准，并在下次评审时补一条「废止说明」。影响面：埋�?相关接口预计改动 1�? 处，不涉及数据结构迁移�?
+## D-0241 · 对账
+
+本条目记�?对账 方向的一次取舍：补一条回归用例，原因是法规口径变化。约束：该口径对 权限 链路同样生效，跨服务调用必须显式传参，不允许在中间层重新推导；若与新条目冲突，以编号大者为准，并在下次评审时补一条「废止说明」。影响面：对�?相关接口预计改动 1�? 处，不涉及数据结构迁移�?
+## D-0242 · 风控
+
+本条目记�?风控 方向的一次取舍：下线旧接口，原因是历史原因。约束：该口径对 对账 链路同样生效，跨服务调用必须显式传参，不允许在中间层重新推导；若与新条目冲突，以编号大者为准，并在下次评审时补一条「废止说明」。影响面：风�?相关接口预计改动 1�? 处，不涉及数据结构迁移�?
+## D-0243 · 发票
+
+本条目记�?发票 方向的一次取舍：补一条回归用例，原因是审计要求。约束：该口径对 发票 链路同样生效，跨服务调用必须显式传参，不允许在中间层重新推导；若与新条目冲突，以编号大者为准，并在下次评审时补一条「废止说明」。影响面：发�?相关接口预计改动 1�? 处，不涉及数据结构迁移�?
+## D-0244 · 风控
+
+本条目记�?风控 方向的一次取舍：下线旧接口，原因是上游未就绪。约束：该口径对 订单 链路同样生效，跨服务调用必须显式传参，不允许在中间层重新推导；若与新条目冲突，以编号大者为准，并在下次评审时补一条「废止说明」。影响面：风�?相关接口预计改动 1�? 处，不涉及数据结构迁移�?
+## D-0245 · 导出
+
+本条目记�?导出 方向的一次取舍：交给定时任务，原因是线上出现过重复单。约束：该口径对 通知 链路同样生效，跨服务调用必须显式传参，不允许在中间层重新推导；若与新条目冲突，以编号大者为准，并在下次评审时补一条「废止说明」。影响面：导�?相关接口预计改动 1�? 处，不涉及数据结构迁移�?
+## D-0246 · 退�?
+本条目记�?退�?方向的一次取舍：禁止直连库，原因是历史原因。约束：该口径对 埋点 链路同样生效，跨服务调用必须显式传参，不允许在中间层重新推导；若与新条目冲突，以编号大者为准，并在下次评审时补一条「废止说明」。影响面：退�?相关接口预计改动 1�? 处，不涉及数据结构迁移�?
+## D-0247 · 物流
+
+本条目记�?物流 方向的一次取舍：改为幂等写入，原因是线上出现过重复单。约束：该口径对 库存 链路同样生效，跨服务调用必须显式传参，不允许在中间层重新推导；若与新条目冲突，以编号大者为准，并在下次评审时补一条「废止说明」。影响面：物�?相关接口预计改动 1�? 处，不涉及数据结构迁移�?
+## D-0248 · 风控
+
+本条目记�?风控 方向的一次取舍：改为幂等写入，原因是审计要求。约束：该口径对 风控 链路同样生效，跨服务调用必须显式传参，不允许在中间层重新推导；若与新条目冲突，以编号大者为准，并在下次评审时补一条「废止说明」。影响面：风�?相关接口预计改动 1�? 处，不涉及数据结构迁移�?
+## D-0249 · 通知
+
+本条目记�?通知 方向的一次取舍：禁止直连库，原因是压测暴露瓶颈。约束：该口径对 物流 链路同样生效，跨服务调用必须显式传参，不允许在中间层重新推导；若与新条目冲突，以编号大者为准，并在下次评审时补一条「废止说明」。影响面：通知 相关接口预计改动 1�? 处，不涉及数据结构迁移�?
+## D-0250 · 风控
+[0m
+[0m$ [0mcd demo/shop; python -m pytest cart.py -v
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\pamphile\.workbuddy\binaries\python\versions\3.13.12\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop
+collecting ... collected 0 items
+
+============================ no tests ran in 0.06s ============================
+[0m
+[0m$ [0mcd C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork; python -m pytest tests/test_cart.py -v
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\pamphile\.workbuddy\binaries\python\versions\3.13.12\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork
+collecting ... collected 5 items
+
+tests/test_cart.py::CouponTest::test_discount_permille PASSED            [ 20%]
+tests/test_cart.py::CouponTest::test_threshold_below PASSED              [ 40%]
+tests/test_cart.py::CouponTest::test_threshold_equal FAILED              [ 60%]
+tests/test_cart.py::CouponTest::test_total_with_coupon PASSED            [ 80%]
+tests/test_cart.py::LegacyTest::test_legacy_half_up FAILED               [100%]
+
+================================== FAILURES ===================================
+_______________________ CouponTest.test_threshold_equal _______________________
+
+self = <tests.test_cart.CouponTest testMethod=test_threshold_equal>
+
+    def test_threshold_equal(self):
+        c = {"kind": "threshold", "threshold_cents": 30000, "amount_cents": 5000}
+>       self.assertEqual(apply_coupon(30000, c), 25000)
+E       AssertionError: 30000 != 25000
+
+tests\test_cart.py:13: AssertionError
+_______________________ LegacyTest.test_legacy_half_up ________________________
+
+self = <tests.test_cart.LegacyTest testMethod=test_legacy_half_up>
+
+    def test_legacy_half_up(self):
+>       self.assertEqual(apply_discount_legacy(250, 10), 3)
+E       AssertionError: 2 != 3
+
+tests\test_cart.py:27: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_cart.py::CouponTest::test_threshold_equal - AssertionError:...
+FAILED tests/test_cart.py::LegacyTest::test_legacy_half_up - AssertionError: ...
+========================= 2 failed, 3 passed in 0.15s =========================
+[0m
+[0m← [0mEdit demo/shop/cart.py
+Index: C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\cart.py
+===================================================================
+--- C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\cart.py
++++ C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\cart.py
+@@ -5,9 +5,9 @@
+ if not coupon:
+     return subtotal_cents
+ kind = coupon["kind"]
+ if kind == "threshold":
+-    if subtotal_cents > coupon["threshold_cents"]:
++    if subtotal_cents >= coupon["threshold_cents"]:
+         return subtotal_cents - coupon["amount_cents"]
+     return subtotal_cents
+ if kind == "discount":
+     p = coupon["permille"]
+
+[0m
+[0m→ [0mRead demo/shop/cart.py
+[0m
+[0m← [0mEdit demo/shop/cart.py
+Index: C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\cart.py
+===================================================================
+--- C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\cart.py
++++ C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\cart.py
+@@ -23,5 +23,6 @@
+     return apply_coupon(subtotal(items), coupon)
+ 
+ 
+ def apply_discount_legacy(subtotal_cents, permille):
+-    return int(round(subtotal_cents * permille / 1000.0))
++    """纯整数运算：使用 (x * p + 500) // 1000 实现四舍五入，避免 float 浮点误差。"""
++    return (subtotal_cents * permille + 500) // 1000
+
+[0m
+[0m$ [0mcd C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork; python -m pytest tests/test_cart.py -v
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\pamphile\.workbuddy\binaries\python\versions\3.13.12\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork
+collecting ... collected 5 items
+
+tests/test_cart.py::CouponTest::test_discount_permille PASSED            [ 20%]
+tests/test_cart.py::CouponTest::test_threshold_below PASSED              [ 40%]
+tests/test_cart.py::CouponTest::test_threshold_equal PASSED              [ 60%]
+tests/test_cart.py::CouponTest::test_total_with_coupon PASSED            [ 80%]
+tests/test_cart.py::LegacyTest::test_legacy_half_up PASSED               [100%]
+
+============================== 5 passed in 0.03s ==============================
+[0m

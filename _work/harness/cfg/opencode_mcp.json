@@ -1,0 +1,31 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "lmstudio": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "LM Studio (记录代理)",
+      "options": {
+        "baseURL": "http://127.0.0.1:1235/v1",
+        "apiKey": "local-no-key-needed"
+      },
+      "models": {
+        "huihui-qwen3.5-35b-a3b-abliterated": {
+          "name": "qwen3.5-35b-a3b Q4_K_M",
+          "limit": { "context": 32768, "output": 4096 }
+        }
+      }
+    }
+  },
+  "model": "lmstudio/huihui-qwen3.5-35b-a3b-abliterated",
+  "mcp": {
+    "filesystem": {
+      "type": "local",
+      "command": [
+        "C:\\Users\\pamphile\\.workbuddy\\binaries\\node\\versions\\22.23.4-6\\node.exe",
+        "C:\\Users\\pamphile\\.workbuddy\\binaries\\node\\versions\\22.23.4-6\\node_modules\\@modelcontextprotocol\\server-filesystem\\dist\\index.js",
+        "C:\\Users\\pamphile\\WorkBuddy\\spaces\\2026_12_10_01-07-56\\genlab\\_work\\harness\\sandbox_openwork"
+      ],
+      "enabled": true
+    }
+  }
+}

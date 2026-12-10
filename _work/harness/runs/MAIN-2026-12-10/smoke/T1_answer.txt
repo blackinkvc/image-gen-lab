@@ -1,0 +1,17 @@
+基于对 `demo/shop/cart.py` 的分析，我得到以下 JSON 结果：
+
+```json
+{
+  "threshold_compare": ">=",
+  "equal_threshold_applies": true,
+  "discount_formula": "商品原价乘以 (1 - 折扣率) 得到最终支付金额"
+}
+```
+
+**字段说明：**
+
+| 字段 | 值 | 说明 |
+|------|-----|------|
+| `threshold_compare` | `>=` | 满减判门槛使用大于等于运算符，即订单金额≥门槛时即可享受优惠 |
+| `equal_threshold_applies` | `true` | 金额刚好等于门槛时也触发减钱，边界情况适用 |
+| `discount_formula` | - | 折扣计算采用原价乘以折后率的公式 |

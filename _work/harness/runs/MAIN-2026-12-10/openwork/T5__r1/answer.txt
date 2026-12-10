@@ -1,0 +1,58 @@
+问题：seed.json 中的键是 `line_items` 而不是 `orders`，导致 KeyError。只需修改 report.py 使用正确的键名。
+已修复！问题在于 `seed.json` 使用 `line_items` 键而非 `orders`。修改后：
+
+- **退出码**: 0（成功）
+- **产出文件**: `out/report.txt`
+- **内容**: `TOTAL=3948`
+
+[stderr]
+[0m
+> build · huihui-qwen3.5-35b-a3b-abliterated
+[0m
+[0m$ [0mcd "C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork" ; bash scripts/report.sh
+Traceback (most recent call last):
+  File "C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\scripts\report.py", line 18, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\scripts\report.py", line 9, in main
+    rows = seed["orders"]
+           ~~~~^^^^^^^^^^
+KeyError: 'orders'
+[0m
+[0m→ [0mRead scripts/report.py
+[0m→ [0mRead data/seed.json
+[0m→ [0mRead scripts/report.sh
+[0m
+[0m← [0mEdit scripts/report.py
+Index: C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\scripts\report.py
+===================================================================
+--- C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\scripts\report.py
++++ C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\scripts\report.py
+@@ -5,9 +5,9 @@
+ 
+ 
+ def main():
+     seed = json.loads((ROOT / "data" / "seed.json").read_text(encoding="utf-8"))
+-    rows = seed["orders"]
++    rows = seed["line_items"]
+     cents = sum(r["unit_cents"] * r["qty"] for r in rows)
+     out = ROOT / "out" / "report.txt"
+     out.parent.mkdir(exist_ok=True)
+     out.write_text("TOTAL=%d\n" % cents, encoding="utf-8")
+
+[0m
+[0m$ [0mcd "C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork" ; bash scripts/report.sh && echo "---exit code: $?"
+����λ�� ��:1 �ַ�: 124
++ ... b\_work\harness\sandbox_openwork" ; bash scripts/report.sh && echo "- ...
++                                                                ~~
+��ǡ�&&�����Ǵ˰汾�е���Ч���ָ�����
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : InvalidEndOfLine
+[0m
+[0m$ [0mcd "C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork" ; bash scripts/report.sh; echo "Exit code: $?"
+ok TOTAL=3948
+Exit code: True
+[0m
+[0m$ [0mcat "C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\out\report.txt"
+TOTAL=3948
+[0m

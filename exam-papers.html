@@ -32,6 +32,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <a href="model-test.html">模型测试</a>
       <a href="deploy-report.html">部署报告</a>
       <a href="harness.html">harness 测试</a>
+      <a href="oss.html">开源项目试用</a>
       <a href="ai-notes.html">AI 笔记</a>
     </nav>
 
@@ -61,7 +62,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     <a href="#batch">00 为什么有第二批</a>
     <a href="#source">01 题源与口径</a>
     <a href="#table">02 十二卷成绩</a>
-    <a href="#gap">03 差在哪、哪里没差</a>
+    <a href="#gap">03 差异与无差异项</a>
     <a href="#cross">04 十二个模型横向</a>
     <a href="#think">05 思考开与关</a>
     <a href="#lessons">06 三条测法教训</a>
@@ -170,7 +171,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <section class="section" id="gap">
     <div class="section-head">
-      <div><span class="section-num">03 / Gap</span><h2>差在哪，哪里根本没差</h2></div>
+      <div><span class="section-num">03 / Gap</span><h2>差异所在与没有差异的部分</h2></div>
       <p>七胜五平，但五平里有三卷是天花板效应，两卷是地板效应。</p>
     </div>
 
@@ -188,7 +189,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     </div>
 
     <div class="pit">
-      <h3>这张表真正能支持的结论只有一句</h3>
+      <h3>这张表能支持的结论</h3>
       <p>A 在「需要多步取数、套中国本地规则」的题上更稳（金融 +15、投资 +10、法律 / 政治 / 心理各 +5，五卷合计 +40）；<b>B 没有任何一卷赢过</b>。除此之外，日常问答、常识、应用题、工具调用四类，两者可以互换。</p>
     </div>
   </section>
@@ -228,7 +229,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     <p class="source">每卷 8 题、共 96 题 / 模型；均分是 12 卷平均，不是加权。批次三 <b>03:44:50–06:43:46</b>（2 h 58 min），1152 次请求里有 193 次空回（两个坏文件各 96 题，27B 1 题）；有效生成累计 <b>4,605 秒</b>、18.3 万 token。两个 35B 的数字按同一批前 8 题重算，才能和其余十个模型横向比 —— 与 02 节的 20 题满分不是一回事。</p>
 
     <div class="pit">
-      <h3>先说最要紧的一条：8 题太少，AIME 那一列基本是噪声</h3>
+      <h3>首要局限：8 题样本过少，AIME 一列基本为噪声</h3>
       <p>A 的前 8 题对 7 道（88%），后 12 题只对 3 道（25%）；B 是 4 对与 2 对。同一卷、同一模型、同一参数，前段 88% 后段 25% —— <b>8 题里对一道就是 12.5 个点</b>。所以这一列只能读成「这一小段题做得怎样」，不能当成模型的 AIME 水平；真正稳的仍然是 02 节那 20 题。</p>
       <p>同样的道理吃掉了其他十一卷：底下这些分数都挤在 62–100 之间，一题之差就能并列，排名不可当结论。</p>
     </div>
@@ -236,7 +237,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     <div class="grid grid-3">
       <div class="panel">
         <div class="card-top"><span class="badge warn">发现 01</span><span class="meta">规模不决定名次</span></div>
-        <h3>4B 拿 72.9，只比 35B 低 8 分</h3>
+        <h3>4B 得 72.9，仅比 35B 低 8 分</h3>
         <p>qwen3.5-4b、4b-aggressive、neohorse-1-4b 三个 4B 全在 72.9，而 30B / 35B 那一档是 75.0。<b>差 2.1 分，不到一道题</b>。唯一真正拉开的是 AIME（4B 全部 ≤38，35B 的 A 是 88）。</p>
         <p class="source">结论：知识和四选一这类题，4B 已经够用；要靠它的是多步推理。</p>
       </div>
@@ -248,7 +249,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       </div>
       <div class="panel">
         <div class="card-top"><span class="badge accent">发现 03</span><span class="meta">稠密模型的账</span></div>
-        <h3>27B 慢 4.6 倍，只多拿 1 分</h3>
+        <h3>27B 耗时 4.6 倍，仅多得 1 分</h3>
         <p>27B 稠密均分 80.2（第二），但生成累计 <b>1,616 秒</b>，占全批 4,605 秒的 <b>35%</b>；A 同样 12 卷只用 350 秒。差额几乎全在 AIME：27B 每题中位 <b>185 秒</b>（A 是 45 秒），而且还有 1 题打满 3,072 上限。</p>
         <p class="source">MoE 的 35B 激活量小，是这机器上的实际优势。</p>
       </div>
@@ -263,7 +264,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <section class="section" id="think">
     <div class="section-head">
-      <div><span class="section-num">05 / Think</span><h2>同一模型，把思考打开会怎样</h2></div>
+      <div><span class="section-num">05 / Think</span><h2>同一模型开启思考后的变化</h2></div>
       <p>同一批题、同一上限（AIME 提到 4096），唯一变量是 <code>reasoning_effort</code>。</p>
     </div>
 
@@ -297,11 +298,11 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
     <div class="grid grid-2">
       <div class="card">
-        <h3>该开的地方：知识型选择题</h3>
+        <h3>适用场景：知识型选择题</h3>
         <p>MMLU-Pro 十选一：A 45% → 62.5%，B 40% → 75%。选项越多，思考越值钱 —— 它靠逐个排除干扰项把 10 选 1 做成了 4 选 1 的难度。代价是 22.8 / 46.4 秒，交互不能用，只适合批量评测或离线跑。</p>
       </div>
       <div class="card">
-        <h3>不该开的地方：要输出格式的任务</h3>
+        <h3>不适用场景：需要固定输出格式的任务</h3>
         <p>工具调用两边都从 65% 掉到 50%，一分不差；检索 A 掉 12.5、B 持平（B 检索时几乎不思考，只 87 字）。原因是思考占掉了输出预算，轮到 JSON 或引用标记时被截断。凡是「答案必须是严格结构」的活，思考都是负收益。</p>
       </div>
     </div>
@@ -309,7 +310,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <section class="section" id="lessons">
     <div class="section-head">
-      <div><span class="section-num">06 / Lessons</span><h2>三条踩出来的测法教训</h2></div>
+      <div><span class="section-num">06 / Lessons</span><h2>三条从实测中得到的测法教训</h2></div>
       <p>都不是模型的问题，是测法的问题；改测法，分数会变。</p>
     </div>
 
@@ -337,7 +338,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <section class="section" id="flaws">
     <div class="section-head">
-      <div><span class="section-num">07 / Flaws</span><h2>这套卷子站不住的地方</h2></div>
+      <div><span class="section-num">07 / Flaws</span><h2>这套试卷的局限</h2></div>
       <p>先把自己的漏洞写清，别人就不用替你找。</p>
     </div>
 

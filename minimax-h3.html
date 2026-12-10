@@ -32,6 +32,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <a href="model-test.html">模型测试</a>
       <a href="deploy-report.html">部署报告</a>
       <a href="harness.html">harness 测试</a>
+      <a href="oss.html">开源项目试用</a>
       <a href="ai-notes.html">AI 笔记</a>
     </nav>
 
@@ -115,12 +116,12 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     </div>
     <p class="source">中间档 40 + 24 一并比过，没有改变结论：显存少 8 GB 换内存多 8 GB，两头都还在临界线上。</p>
     <div class="pit">
-      <h3>为什么「加显存」救不了</h3>
+      <h3>为什么增加显存无法解决</h3>
       <p>Windows 下 GPU 可用内存 = 专用显存 + 最多一半系统内存的共享内存，UMA 上本来就是同一个物理池。
       16 GB 系统内存在加载阶段就被吃光，显存分得再多也是从同一个池子里舀水。而且显存分配过多不会提升速度 —— 带宽固定，分配只影响「能不能放下」，不影响「跑得多快」。</p>
     </div>
 
-    <h3 class="sub-kicker">1.4 量化三条路，各自死在哪</h3>
+    <h3 class="sub-kicker">1.4　三条量化路线各自的失败点</h3>
     <div class="table-wrap">
       <table>
         <thead><tr><th>路线</th><th>做法</th><th>卡点</th><th>结局</th></tr></thead>
@@ -133,7 +134,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     </div>
     <p>三条路的组合结论：<b>AMD 上唯一理论可行的组合是「GGUF + Turbo LoRA」</b>。GGUF 省主机内存、Turbo LoRA 补速度；官方 int8 权重虽然能跑，但 43.2 GB 把显存吃满，等于放弃了并行的可能。</p>
     <div class="pit">
-      <h3>K-quant 的名字会骗人</h3>
+      <h3>K-quant 的名称与实际精度不符</h3>
       <p>DiT 隐宽 2688 不是 256 的整数倍，llama.cpp 的 K-quant 分块对不齐，标称 <code>Q4_K_M</code> 的文件实际按 <code>Q4_0</code> 存。
       挑文件只能看体积，不能看名字。文本编码器 Qwen3-VL-32B 没这个问题，K-quant 有效，可以正常压到 Q2_K。</p>
     </div>
@@ -175,7 +176,8 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     </div>
     <p>选 MoE 是拿「长文稳定性」换「CPU 速度 + 可去审查」，因为文本侧要跑在内存里、还要和 ComfyUI 抢池子，慢的模型会把整条链路的等待时间放大。
       同批还把三条本地链路的模型引用统一了：<code>cherry_batch.py</code>（提示词 / 文案）、<code>comfyui_mcp_server.py</code>（prompt 精修）、<code>novel_work.py</code>（小说生成）都指向同一个无审查 35B，避免「换个脚本换一套审查行为」。</p>
-    <p class="source">当时统一到 3.5 abliterated，后续 EVO-X2 主力已升级到 Qwen3.6 —— 代际差异见 <a href="evo-x2.html#models">EVO-X2 02 大模型</a> 与 <a href="ai-notes.html">AI 笔记</a>。</p>
+    <p class="source">当时统一到 3.5 abliterated，后续 EVO-X2 主力已升级到 Qwen3.6 —— 代际差异见 <a href="evo-x2.html#models">EVO-X2 02 大模型</a> 与 <a href="ai-notes.html">AI 笔记</a>
+ <a href="ai-notes.html">AI 笔记</a>。</p>
 
     <h3 class="sub-kicker">1.7 备选：为什么不直接换个小模型</h3>
     <div class="table-wrap">
@@ -255,7 +257,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     </div>
     <p class="source">帧数放大 2.21×，耗时放大 3.14× —— 注意力随帧数超线性增长。峰值显存 37.8 GB（84%），运行时空闲 6.8–7.9 GB。</p>
 
-    <h3 class="sub-kicker">看片总结</h3>
+    <h3 class="sub-kicker">样片结论</h3>
     <p>雨夜霓虹街道里的白蓝紫巨型机甲，镜头持续推进；中段到末帧构图连贯、结构稳定，没有明显崩坏或闪跳。
       抽帧 0 / 41 / 82 / 123 四帧对照过，机甲部件没有跳变。</p>
 
@@ -321,15 +323,15 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     <p class="source">系统内存跑完视频后剩 7–8 GB（76% 已用）。</p>
 
     <div class="pit">
-      <h3>坑 01 · LM Studio 自动重载 19 GB 的 35B</h3>
+      <h3>问题 01 · LM Studio 自动重载 19 GB 的 35B</h3>
       <p>系统内存被吃到只剩几百 MB，两次把 ComfyUI 拖崩。跑视频前必须先卸载模型并停服务，不是「关掉窗口」。</p>
     </div>
     <div class="pit">
-      <h3>坑 02 · 编码器 + 20 GB int8 DiT 超预算</h3>
+      <h3>问题 02 · 编码器 + 20 GB int8 DiT 超预算</h3>
       <p>触发 <code>cuMemMap</code> 719 与 VRAM Allocation failed，GPU 上下文损坏，后续任务全部失败 —— 只能重启进程。</p>
     </div>
     <div class="pit">
-      <h3>坑 03 · 传统模式加载 20 GB DiT 原生崩溃</h3>
+      <h3>问题 03 · 传统模式加载 20 GB DiT 原生崩溃</h3>
       <p>在 <code>.to(dtype)</code> 处崩，退出码 <code>0xC0000005</code>。和双采那次是同一个退出码，都是显存分配失败后的表现形式。</p>
     </div>
   </section>

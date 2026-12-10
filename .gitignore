@@ -7,3 +7,35 @@ content/_deploy_inbox/.index.sqlite-*
 
 # 手机端/桌面端自查截图（本地生成，不进版本库）
 .audit/
+
+# AI 笔记投料区：待收的 md 与原件的归档，都是本地中转，不进版本库
+content/_ai_notes/_drop/*.md
+content/_ai_notes/_drop/_done/
+!content/_ai_notes/_drop/README.md
+
+# WorkBuddy 会话数据（项目本地，不进版本库）
+.workbuddy/
+# harness 测试：被测仓库副本（各带自己的 .git，入库会变成嵌套仓库）
+_work/harness/sandbox*/
+# opencode 的会话库与缓存（76M，可重建）
+_work/harness/_ocdata/
+_work/harness/smoke/
+_work/harness/selftest_proxy/
+# 代理抓的完整请求体（16M+）；结构化结果 record.json 仍入库，可倒推
+_work/harness/runs/**/proxy_full.jsonl
+
+# 一次性 API 推送的中间产物（tarball 快照、staging、请求日志）
+_work/remote_snapshot/
+_work/remote_main.zip
+_work/push_stage/
+_work/push_list.json
+_work/local_tree.txt
+_work/_*.json
+_work/r_*.json
+_work/blob_test.json
+_work/builds.json
+_work/remote_root.json
+_work/remote_tree.json
+_work/harness/push_api.py
+_work/harness/push_curl.py
+_work/harness/push_one.py

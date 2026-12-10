@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>开源项目试用 · skill / MCP / 程序 · image-gen-lab</title>
+<meta name="description" content="装过、用过的开源项目，一条一个详情页：简介表（分类、功能、使用建议、点评、版本、测试时间与环境）、作者与地址、功能与试用截图、原理拆解。没测过的字段一律写破折号。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f1115" id="meta-theme-color">
+<script>
+(function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
+var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+var t=(d==='light'||d==='dark')?d:(m?'light':'dark');var h=document.documentElement;
+h.setAttribute('data-theme',t);h.setAttribute('data-theme-src',(d==='light'||d==='dark')?'manual':'auto');
+h.classList.remove('no-js');
+var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#f7f8fa':'#0f1115');})();
+</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="agent-arch.html">agent 架构</a>
+      <a href="evo-x2.html">EVO-X2</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html">部署报告</a>
+      <a href="harness.html">harness 测试</a>
+      <a href="oss.html" aria-current="page">开源项目试用</a>
+      <a href="ai-notes.html">AI 笔记</a>
+    </nav>
+
+    <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
+      <svg class="tb-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.6A5.6 5.6 0 0 1 6.4 2.6a5.6 5.6 0 1 0 7 7Z" fill="currentColor"/></svg>
+      <svg class="tb-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap page" id="main" tabindex="-1">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><span>开源项目试用</span></p>
+  <p class="kicker">Open source trials / one page per project</p>
+  <h1>开源项目试用 <span class="badge warn">1 条待测</span></h1>
+  <p class="lede">装过的 skill、接过的 MCP、跑起来的桌面程序，一条一个详情页。简介做成表，横向能比；作者和地址单列，不用翻仓库；
+  功能配截图，原理按源码模块拆。测过的填数字，没测的写破折号，先登记后补测。</p>
+
+  <div class="chips">
+    <span class="chip">三类：skill · MCP · 程序</span>
+    <span class="chip">一条 / 一页</span>
+    <span class="chip">版本 + 测试时间 + 环境</span>
+    <span class="chip">截图实测后补</span>
+    <span class="chip">原理按源码模块拆</span>
+  </div>
+
+  <div class="marker">
+    <b>口径先说清楚。</b>　每条详情页的第一块都是同一张表，字段固定：分类、功能、使用建议、点评、版本号、测试时间、测试环境。
+    版本号和许可证从发布页查，功能描述从 README 取、标明「作者自述」；<b>跑分、内存、耗时只有我在这台机器上量过才算数</b>，
+    没量到的字段写 <code>—</code>，不拿别人的数字充实测。
+  </div>
+
+  <section class="section" id="list">
+    <div class="section-head">
+      <div><span class="section-num">01 / Index</span><h2>试用目录</h2></div>
+      <p>缩略图是结构示意，不是截图；真截图进详情页。</p>
+    </div>
+
+    <div class="index-list">
+      <a class="entry shot-row" href="oss-githalo.html">
+        <span class="entry-no">01</span>
+        <span class="thumb"><img src="assets/shots/githalo-board.svg" alt="GitHalo 多仓同步看板结构示意" width="320" height="200" loading="lazy"></span>
+        <span class="entry-body">
+          <b>GitHalo <span class="badge warn">待测</span></b>
+          <span>程序 · Rust + GPUI 写的原生桌面 Git 客户端，多仓同步看板 + 一等公民 worktree。<b>v0.9.12</b> · Apache-2.0 · Windows x64 / macOS</span>
+        </span>
+        <span class="entry-arrow">→</span>
+      </a>
+    </div>
+
+    <p class="source">→ 详情页字段与口径见下方 02；测完一条补一条，不预填空页。</p>
+  </section>
+
+  <section class="section" id="anatomy">
+    <div class="section-head">
+      <div><span class="section-num">02 / Anatomy</span><h2>详情页写什么</h2></div>
+      <p>五块，顺序固定。换项目只换内容，不改骨架。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="spec">
+        <thead><tr><th>区块</th><th>内容</th><th>口径</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>01 项目简介</td>
+            <td>一张两列表：分类 / 形态 / 一句话定位 / 核心功能 / 使用建议 / 点评 / 版本号 / 语言与体量 / 许可证 / 平台 / 前置条件 / 社区数据 / 测试时间 / 测试环境 / 结论</td>
+            <td>版本、许可、体量查发布页；使用建议和点评是我的判断，写清依据；测试时间与环境没跑就写 <code>—</code></td>
+          </tr>
+          <tr>
+            <td>02 作者与地址</td>
+            <td>作者、仓库、发行版页、许可证、首次提交与最近推送、stars / forks / issues（附查询时刻）</td>
+            <td>数字必须带时间戳，社区数据一天一个样</td>
+          </tr>
+          <tr>
+            <td>03 主要功能</td>
+            <td>按能力分组的清单，一条一句「能干什么 + 为什么值得」</td>
+            <td>取自 README，标明「作者自述」；我实测确认过的另标</td>
+          </tr>
+          <tr>
+            <td>04 试用截图</td>
+            <td>实测截图 + 结构示意（没有截图时用示意占位，明确标注）</td>
+            <td>示意不能冒充截图；截图必须来自本机</td>
+          </tr>
+          <tr>
+            <td>05 原理拆解</td>
+            <td>模块表 + 数据流 + 关键设计取舍 + 待核清单</td>
+            <td>按源码目录读，读不懂的写「待核」，不猜</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="queue">
+    <div class="section-head">
+      <div><span class="section-num">03 / Queue</span><h2>排队与登记</h2></div>
+      <p>测完一个登记一个，这里是空的就是真的没排。</p>
+    </div>
+
+    <ul class="rule-list">
+      <li><b>已登记未测：</b><a href="oss-githalo.html">GitHalo v0.9.12</a> —— 装包、截图、量内存与 diff 耗时，结果直接填进详情页的 01 表与 06 表。</li>
+      <li><b>下一批：</b>还没定。skill 与 MCP 会跟着手上的活儿走，缺什么测什么，不为了凑条目去装。</li>
+    </ul>
+
+    <div class="flow">试用 / 装包  <span class="hl">──记录──&gt;</span>  版本号 + 测试环境 + 截图（assets/shots/）
+                                      │
+                                      ▼
+                        oss-&lt;slug&gt;.html  详情页（五块骨架）
+                                      │
+                                      ▼
+                        本页目录加一条 → 首页目录加一条 → push</div>
+
+    <p class="source">→ 部门与栏目关系见 <a href="harness.html">harness 测试</a>（跑同一个模型换壳）与 <a href="agent-arch.html">agent 架构</a>（skill / MCP 各在哪一层）。</p>
+  </section>
+
+  <footer>
+    设备部署记录站 · 开源项目试用 · 一条一个详情页，没测就写破折号 · 数据仓库 blackinkvc/image-gen-lab
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>
