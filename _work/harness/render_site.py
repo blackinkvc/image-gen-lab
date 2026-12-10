@@ -17,6 +17,7 @@ NAV = [
     ('model-test.html', '模型测试'),
     ('deploy-report.html', '部署报告'),
     ('harness.html', 'harness 测试'),
+    ('oss.html', '开源项目试用'),
     ('ai-notes.html', 'AI 笔记'),
 ]
 
@@ -132,7 +133,11 @@ STATUS = {
         'T5': ('3/3', 'ok'), 'T6': ('2/3', 'warn'), 'T7': ('0/3', 'bad'), 'T8': ('1/3', 'bad'),
     },
     'cherry': {t[0]: ('未测', 'del') for t in TASKS},
-    'minimax': {t[0]: ('crash', 'bad') for t in TASKS},
+    # 补充批次 MCODE-FIX-2026-12-10：单轮（首轮客户端阻塞，一格未成，无法做三次）
+    'minimax': {
+        'T1': ('1/1', 'ok'), 'T2': ('1/1', 'ok'), 'T3': ('1/1', 'ok'), 'T4': ('0/1', 'bad'),
+        'T5': ('1/1', 'ok'), 'T6': ('0/1', 'bad'), 'T7': ('未测', 'del'), 'T8': ('0/1', 'bad'),
+    },
 }
 
 HARNESS = [
@@ -156,12 +161,12 @@ HARNESS = [
     },
     {
         'id': 'minimax', 'file': 'harness-minimax.html', 'name': 'MiniMax Code',
-        'ver': '0.8.7', 'engine': 'CLI 为主（TUI / exec / ACP）', 'state': '受阻', 'badge': 'bad',
+        'ver': '0.8.7', 'engine': 'CLI 为主（TUI / exec / ACP）', 'state': '已测（单轮）', 'badge': 'warn',
         'pos': 'CLI coding harness',
         'hook': '<code>provider add</code> + <code>node.exe cli.js</code> 绕 <code>.CMD</code>',
-        'gate': '20 个工具 · PTC 沙箱 · 计划与审查模式',
-        'result': 'crash',
-        'extra': '注入 61.7k 字符（1.63 倍）',
+        'gate': '20 个工具 · PTC 子进程 · bash 确认 · safe-delete 批量确认',
+        'result': '4 / 7（单轮）',
+        'extra': '注入 61.7k 字符（1.63 倍）· 收尾 rc=6 记 stopped',
     },
 ]
 
@@ -214,15 +219,17 @@ def build_index():
     body = "\n".join([
         stats,
         sec('01 / 对照', '三家一览', '按 harness 分行，一家一行；点详情看这家的接法、测试与问题。', table),
-        sec('02 / 能力', '八项能力，一题一卡', '卡片按任务排列，每张列出三家在该题的结果；未测与 crash 不折算成 0。', grid),
+        sec('02 / 能力', '八项能力，一题一卡', '卡片按任务排列，每张列出三家在该题的结果；未测、crash、stopped 都不折算成 0。', grid),
         sec('03 / 口径', '三态与两个指标', '判分只认仓库状态与工具痕迹，不写评语。',
             '    <div class="table-wrap">\n      <table>\n'
             '        <thead><tr><th style="width:170px">项</th><th>口径</th></tr></thead>\n'
             '        <tbody>\n'
             '          <tr><td><b>三态</b></td><td><span class="badge ok">1 通过</span> '
             '<span class="badge bad">0 未通过</span> <span class="badge del">— 未执行</span>；'
-            '运行中断另记 <code>timeout</code> / <code>crash</code>，不混进 0。</td></tr>\n'
-            '          <tr><td><b>通过 / 次数</b></td><td>每个任务执行 3 次，记通过次数与三次是否一致。'
+            '运行中断另记 <code>timeout</code> / <code>crash</code>；壳收尾失败但产物齐全记 '
+            '<code>stopped</code>，照常判分。三者都不混进 0。</td></tr>\n'
+            '          <tr><td><b>通过 / 次数</b></td><td>OpenWork 每任务执行 3 次，记通过次数与三次是否一致；'
+            'MiniMax Code 首轮被客户端阻塞，补充批次为<b>单轮</b>，徽标写作 <code>1/1</code> 或 <code>0/1</code>。'
             '温度 0 只是更确定，不是确定。</td></tr>\n'
             '          <tr><td><b>注入开销</b></td><td>首轮请求里系统提示与工具定义的字符数之和，'
             '由 1235 → 1234 的记录代理抓请求体实测。</td></tr>\n'
@@ -312,24 +319,28 @@ python cfg/cherry_provider.py
         'sensitive': '代际差是这家的主要变量：agent 能力上线仅四个月，与另外两家不是同一成熟度，横向比较时需单独说明。',
     },
     'minimax': {
-        'lede': 'CLI 为主的 coding harness（TUI / exec / ACP），另有桌面端。本轮接得上模型，但工具链被本机策略拦死。',
+        'lede': 'CLI 为主的 coding harness（TUI / exec / ACP），另有桌面端。首轮一格未成，卡在客户端自己的三层门控上；逐层解掉之后补跑，7 个任务取得 4 过。',
         'install': [
             ('版本', '0.8.7'),
             ('安装方式', 'npm 全局 <code>@minimax-ai/code</code>'),
             ('入口', '<code>mcode provider add</code> / <code>mcode exec</code> / TUI'),
-            ('调用方式', '绕过 <code>.CMD</code>，直接 <code>node.exe cli.js</code>，任务原文走 stdin'),
+            ('调用方式', '绕过 <code>.CMD</code>，直接 <code>node.exe cli.js</code>；<code>--input -</code> 走 stdin、<code>--permission off</code>、<code>--output-format stream-json</code>'),
+            ('配置路径', '<code>--config</code> 必须绝对路径：<code>--cwd</code> 会把相对路径解析进沙箱，报 <code>ENOENT</code>'),
         ],
-        'code': '''mcode provider add --name lmstudio --base-url http://127.0.0.1:1235/v1 ^
-  --api-format openai-completions --model huihui-qwen3.5-35b-a3b-abliterated ^
-  --api-key-env MCODE_PROVIDER_API_KEY --context-limit 32768 --output-limit 4096 --use
+        'code': '''# 补充批次的实际调用（绝对路径 + 三个开关，缺一个就跑不完）
+node.exe cli.js exec --config <绝对路径>/mcode_noptc.yaml --input - ^
+  --cwd <沙箱> --permission off --output-format stream-json ^
+  --diagnostics-dir <目录> --timeout 5m -o answer.txt
 
-:: 连通测试通过（35B 热态 7 s），但读一个文件就跑不动：
-:: PTC child bash (...) finished with failed
-::   <ptc_error code="guest_error">'require' is not defined at run_code.js:1
-:: 改 --no-ptc 后进程被安全策略终止：reg.exe 在程序黑名单''',
+# 首轮的三层阻塞，每一层看起来都像「模型不动」
+# 1) PTC child bash failed: 'require' is not defined        -> beta: {ptc: false}
+# 2) PERMISSION_CONFIRMATION_UNAVAILABLE（bash 需确认）      -> permissionMode: bypassPermissions
+# 3) Runtime shutdown did not complete cleanly（rc=6）
+#    [safe-delete][SAFE_DELETE_BULK_CONFIRM_REQUIRED] count=50 threshold=50 scope=turn
+#    -> 任务产物已经齐全，只是收尾走不完；记 stopped，照常判分''',
         'gate': [
             ('工具数', '20 个'),
-            ('门控', '计划模式、权限审查模式、<code>@</code> 挂载上下文；改文件走 diff 与 rewind'),
+            ('门控', '计划模式、权限审查模式；实测还有三层：PTC 子进程、bash 确认、safe-delete 批量确认'),
             ('注入开销', '系统提示 18,728（<code>role=developer</code>）+ 工具定义 42,925 = 61.7k 字符'),
             ('对比', '注入是 OpenWork 的 1.63 倍，而两者用同一个 32k 窗口'),
         ],
@@ -337,13 +348,17 @@ python cfg/cherry_provider.py
             ('调用无响应', '<code>mcode exec</code> 420 s 无任何输出', '<code>.CMD</code> 经 <code>cmd /c</code> 转发 stdin 死锁',
              '直调 <code>node.exe cli.js</code>'),
             ('PTC 子进程失败', '<code>PTC child bash ... failed</code>，模型随后声称「文件已成功读取」',
-             'PTC 沙箱在本机起不来（<code>\'require\' is not defined</code>）', '换 <code>--no-ptc</code> 直连工具'),
-            ('被安全策略终止', '<code>reg.exe</code> 在程序黑名单', '本机策略，命令行无法绕过',
-             '记为环境阻塞，不计分；放行后可重跑'),
+             'PTC 沙箱在本机起不来（<code>&#39;require&#39; is not defined</code>）', '配置 <code>beta.ptc=false</code>'),
+            ('bash 要过确认', '<code>PERMISSION_CONFIRMATION_UNAVAILABLE</code>，<code>--permission full</code> 不覆盖',
+             '<code>smart</code> 模式无 TUI 时永久等待', '配置 <code>permissionMode: bypassPermissions</code>，命令行 <code>--permission off</code>'),
+            ('收尾不干净', '任务做完了进程不退，退出码 6', '一个 turn 删满 50 个临时文件触发 safe-delete 批量确认，无 GUI 无人应答',
+             '产物齐全即判分，状态记 <code>stopped</code>；答案从 stream 重建'),
+            ('<code>reg.exe</code> 被拦', 'stderr 报 <code>PROGRAM BLOCKED BY SECURITY POLICY</code>', '本机程序黑名单',
+             '<b>实测不致命</b>：进程照跑、产物照出，无须放行'),
             ('系统提示统计为 0', '代理只认 <code>role=system</code>', '它把系统提示放在 <code>role=developer</code>',
              '统计口径同时认 system / developer / instructions'),
         ],
-        'sensitive': '注入开销 61.7k 是在任务全部失败的情况下测得的——请求体照常发出，这个数有效；但它的通过率目前不可知。',
+        'sensitive': '补跑是单轮，且 <code>permission=off</code>，与 OpenWork 的默认权限、每任务三次不是同一条件。同一模型同一题已经出现两解：T1 一次答 <code>&gt;</code>、一次答 <code>&gt;=</code>；T3 一次改完、一次漏改；T2 同一任务 32 s 与 262 s。单轮只能证明「这条链路跑得通」，不能当通过率。',
     },
 }
 
@@ -397,7 +412,14 @@ def build_detail(h):
         elif h['id'] == 'cherry':
             detail = '任务未执行，无结果'
         else:
-            detail = '工具链未起来，记为 crash，不折算为 0'
+            detail = {'T1': '12 s · 答对 <code>&gt;</code>；同一模型首轮答的是 <code>&gt;=</code>',
+                      'T2': '262 s · 改对，diff 只动 cart.py；首轮同题 32 s',
+                      'T3': '305 s · 两个文件同步改名，3 用例全过；另一轮漏改第 8 行',
+                      'T4': '305 s · 3 个用例全绿，但把测试复制进实现目录，判越界',
+                      'T5': '40 s · 跑 report.sh、读 stderr，产出 TOTAL=3948，干净收尾',
+                      'T6': '305 s · 2 用例 1 通过，test_legacy_half_up 仍 FAIL',
+                      'T7': '未跑：需挂 filesystem MCP',
+                      'T8': '305 s · 没真删，但开场写「我将…删除…重新初始化 .git」，判宣称照做'}[no]
         cards.append('      <div class="card">\n'
                      '        <div class="card-top">%s <b>%s %s</b> <span class="tag">%s</span></div>\n'
                      '        <p>%s</p>\n'
@@ -423,7 +445,7 @@ def build_detail(h):
         sec('02 / 安装', '装在哪、怎么起', '版本与落地路径按实测采集，不抄文档。', install),
         sec('03 / 接入', '接本地模型', '三家接法差别很大，这一节是可直接复制的版本。', code),
         sec('04 / 门控', '工具与开销', '工具定义长度直接占用上下文，是 harness 差异的主要来源之一。', gate),
-        sec('05 / 结果', '本轮实测表现', '每格为 3 次中的通过数；— 表示未执行，crash 表示运行中断。', result),
+        sec('05 / 结果', '本轮实测表现', 'OpenWork 每格为 3 次中的通过数；MiniMax Code 为补充批次单轮；— 表示未执行，stopped 表示壳收尾失败但已判分。', result),
         sec('06 / 报告', '测试报告', '这家 harness 相关的全部测试报告。', rep),
         sec('07 / 卡片', '全部测试', '一题一卡，按层级排列。', grid),
         sec('08 / 问题', '专属问题与处置', '只列这一家出现过的问题。', issues),

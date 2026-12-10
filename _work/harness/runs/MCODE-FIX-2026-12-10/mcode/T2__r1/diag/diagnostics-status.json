@@ -1,0 +1,16 @@
+{
+  "version": "0.8.7",
+  "runId": "exec_turn_mxhrxtfz_m1dvxv",
+  "sessionId": "mvs_78fff950a1064e4284c7ff5e1848f413",
+  "turnId": "turn_mxhrxtfz_m1dvxv",
+  "modelSteps": 16,
+  "toolCalls": 17,
+  "lastActivityAt": 1796920536754,
+  "droppedOperations": 0,
+  "unfinishedOperations": [],
+  "exitCode": 0,
+  "shutdownComplete": true,
+  "recoveryReady": false,
+  "diagnosticsComplete": true,
+  "droppedEventCount": 0
+}

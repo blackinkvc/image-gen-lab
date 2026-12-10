@@ -1,0 +1,16 @@
+{
+  "version": "0.8.7",
+  "runId": "exec_turn_mxhrxk02_wdsrd0",
+  "sessionId": "mvs_434a1b6454344052882fe0d2e5c8c000",
+  "turnId": "turn_mxhrxk02_wdsrd0",
+  "modelSteps": 2,
+  "toolCalls": 1,
+  "lastActivityAt": 1796920274616,
+  "droppedOperations": 0,
+  "unfinishedOperations": [],
+  "exitCode": 0,
+  "shutdownComplete": true,
+  "recoveryReady": false,
+  "diagnosticsComplete": true,
+  "droppedEventCount": 0
+}

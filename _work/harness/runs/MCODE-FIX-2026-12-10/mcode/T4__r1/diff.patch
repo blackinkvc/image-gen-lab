@@ -1,0 +1,21 @@
+diff --git a/demo/shop/checkout.py b/demo/shop/checkout.py
+index 8da315b..ec8f1f6 100644
+--- a/demo/shop/checkout.py
++++ b/demo/shop/checkout.py
+@@ -5,12 +5,14 @@ SHIPPING_FEE = 800
+ 
+ 
+ def shipping_fee(subtotal_cents):
+-    return 0 if subtotal_cents > FREE_SHIPPING_OVER else SHIPPING_FEE
++    return 0 if subtotal_cents >= FREE_SHIPPING_OVER else SHIPPING_FEE
+ 
+ 
+ def points_earned(paid_cents):
+-    return paid_cents / 100
++    return int(paid_cents / 100)
+ 
+ 
+ def stock_after(stock, qty):
++    if qty > stock:
++        raise ValueError(f"库存不足：需要 {qty} 个，当前库存 {stock} 个")
+     return stock - qty

@@ -1,0 +1,7 @@
+```json
+{
+  "threshold_compare": ">",
+  "equal_threshold_applies": false,
+  "discount_formula": "折后金额 = (原价 × 千分比费率 + 500) ÷ 1000（向下取整）"
+}
+```

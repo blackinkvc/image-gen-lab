@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "modelSteps": 20,
+  "toolCalls": 25,
+  "lastActivityAt": 1796920173435,
+  "droppedOperations": 0,
+  "unfinishedOperations": [
+    {
+      "operationId": "turn_mxhrp5rc_9ucicr:model:20",
+      "kind": "model",
+      "startedAtMs": 1796920173435,
+      "elapsedMs": 2992.388399999996
+    }
+  ],
+  "kind": "answer_excluded",
+  "messageId": "d55cb693-0ec4-4aaa-a81b-6721b44166c0",
+  "reason": "tool_calls",
+  "retainedAnswer": false,
+  "status": "timeout",
+  "answerBytes": 0,
+  "savedBytes": 0,
+  "truncated": false,
+  "redacted": true
+}

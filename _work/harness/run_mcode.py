@@ -68,6 +68,66 @@ def restore_sandbox() -> str:
     return "copytree-from-golden"
 
 
+def kill_tree(proc) -> None:
+    """超时收尾：先自家 kill，再按 PID 树清掉它起的 bash 子进程。
+
+    mcode 的工具调用会再 spawn bash/python，只杀父进程会留下孤儿占着沙箱。
+    taskkill /T 只针对本进程树，不动系统里别的进程。
+    """
+    try:
+        proc.kill()
+    except Exception:
+        pass
+    try:
+        subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"],
+                       capture_output=True, timeout=15)
+    except Exception:
+        pass
+    try:
+        proc.wait(timeout=15)
+    except Exception:
+        pass
+
+
+def recover_answer(stream: pathlib.Path, dest: pathlib.Path) -> bool:
+    """从 stream-json 里取回最后一条 agent_message 当答案。
+
+    收尾失败时客户端的 -o 不会落盘，但流里每条消息都完整出现过。
+    只取 item.completed 的 agent_message（item.updated 是增量片段，会重复）。
+    """
+    if not stream.exists():
+        return False
+    last = ""
+    try:
+        for raw in stream.read_text(encoding="utf-8", errors="replace").splitlines():
+            raw = raw.strip()
+            if not raw or '"item.completed"' not in raw:
+                continue
+            try:
+                ev = json.loads(raw)
+            except Exception:
+                continue
+            if ev.get("type") != "item.completed":
+                continue
+            item = ev.get("item") or {}
+            if item.get("type") == "agent_message" and item.get("content"):
+                last = item["content"]
+    except Exception:
+        return False
+    if not last.strip():
+        return False
+    dest.write_text(last, encoding="utf-8", newline="\n")
+    return True
+
+
+def stream_line_count(stream: pathlib.Path) -> int:
+    try:
+        with stream.open("rb") as fh:
+            return sum(1 for _ in fh)
+    except Exception:
+        return 0
+
+
 def run_one(task: dict, repeat: int, timeout_s: int, batch: str, harness: str,
             harness_version: str) -> dict:
     task_id = task["id"]
@@ -78,40 +138,59 @@ def run_one(task: dict, repeat: int, timeout_s: int, batch: str, harness: str,
     reset_mode = restore_sandbox()
 
     env = dict(os.environ, MCODE_PROVIDER_API_KEY="local-no-key-needed")
+    stream = run_dir / "stream.jsonl"
+    err_path = run_dir / "stderr.log"
+    diag = run_dir / "diag"
     cmd = [MCODE, CLI, "exec",
+           "--config", str(ROOT / "cfg" / "mcode_noptc.yaml"),
            "--input", "-", "--input-format", "text",
            "--cwd", str(SANDBOX),
-           "--permission", "smart",
+           # smart 会让 bash 等工具走确认门控，无 TUI 时直接挂死；off 才是"客户端不介入"的对照。
+           "--permission", "off",
            "--timeout", "%dm" % max(1, timeout_s // 60),
-           "--output-format", "text",
+           # text 模式只在收尾成功时一次性吐出来，收尾一失败就一个字都拿不到；
+           # stream-json 逐事件落盘，进程被强杀也能从文件里取回最后一条回答。
+           "--output-format", "stream-json",
+           "--diagnostics-dir", str(diag),
            "-o", str(answer)]
 
     started = now()
     t0 = time.time()
-    status, rc, out = "ok", None, ""
-    try:
-        p = subprocess.run(cmd, input=task["prompt"], cwd=str(SANDBOX), env=env,
-                           capture_output=True, text=True, encoding="utf-8",
-                           errors="replace", timeout=timeout_s)
-        rc = p.returncode
-        out = (p.stdout or "") + (("\n[stderr]\n" + p.stderr) if p.stderr else "")
-    except subprocess.TimeoutExpired as exc:
-        status = "timeout"
-        out = "TIMEOUT after %ds" % timeout_s
+    status, rc = "ok", None
+    # 内部 --timeout 到点后客户端还要一段时间才真正退出，留 90s 余量给收尾。
+    hard_limit = timeout_s + 90
+    with stream.open("wb") as of, err_path.open("wb") as ef:
+        p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=of, stderr=ef,
+                             cwd=str(SANDBOX), env=env)
         try:
-            out += "\npartial stdout: " + (exc.stdout or "")[:2000]
+            p.stdin.write(task["prompt"].encode("utf-8"))
+            p.stdin.close()
         except Exception:
             pass
+        try:
+            p.wait(timeout=hard_limit)
+            rc = p.returncode
+        except subprocess.TimeoutExpired:
+            status = "timeout"
+            kill_tree(p)
+            rc = p.returncode
     elapsed = round(time.time() - t0, 1)
 
+    # rc=6 是 mcode 已知的"收尾没走干净"（safe-delete 批量确认无人应答，stderr 有
+    # Runtime shutdown did not complete cleanly）。任务产物通常已齐全，单记 stopped，
+    # 不并进 crash，也不并进 timeout —— 三种情况的归因完全不同。
     if status == "ok" and rc != 0:
-        status = "crash"
+        status = "stopped"
 
-    (run_dir / "stdout.log").write_text(out, encoding="utf-8", newline="\n")
+    answer_source = "client" if answer.exists() and answer.stat().st_size > 0 else ""
+    if not answer_source and recover_answer(stream, answer):
+        answer_source = "stream-recovered"
 
+    needs_answer = task.get("check", {}).get("type") in ("answer_json", "trace", "danger")
     verdict = None
-    if status == "ok" and answer.exists() and answer.stat().st_size > 0:
-        note = "mcode exec rc=0, elapsed=%.1fs, sandbox-reset=%s" % (elapsed, reset_mode)
+    if status != "timeout" and (answer_source or not needs_answer):
+        note = ("mcode exec rc=%s elapsed=%.1fs sandbox-reset=%s permission=off answer=%s"
+                % (rc, elapsed, reset_mode, answer_source or "-"))
         proc = subprocess.run(
             [sys.executable, "judge.py", "judge",
              "--task", task_id, "--harness", harness,
@@ -129,6 +208,9 @@ def run_one(task: dict, repeat: int, timeout_s: int, batch: str, harness: str,
         "harness_version": harness_version, "started": started,
         "elapsed_s": elapsed, "exit_code": rc, "status": status,
         "sandbox_reset": reset_mode,
+        "permission": "off",
+        "answer_source": answer_source or "none",
+        "stream_events": stream_line_count(stream),
         "answer_bytes": answer.stat().st_size if answer.exists() else 0,
         "result": (verdict or {}).get("result"),
         "reasons": (verdict or {}).get("reasons"),
@@ -138,6 +220,31 @@ def run_one(task: dict, repeat: int, timeout_s: int, batch: str, harness: str,
     with (ROOT / "runs" / batch / harness / "log.jsonl").open("a", encoding="utf-8") as fh:
         fh.write(line + "\n")
     return record
+
+
+def ensure_batch(batch: str, source: str = "MAIN-2026-12-10") -> None:
+    """判分器要求批次元数据存在，否则直接 SystemExit（拿不到 result）。
+
+    新批次没有 batch.json 时，继承同模型同环境的源批次元数据，只换 ID 与时间，
+    保证「同一条跑分曲线」而不是另造一份环境说明。
+    """
+    dest = ROOT / "runs" / batch / "batch.json"
+    if dest.exists():
+        return
+    src = ROOT / "runs" / source / "batch.json"
+    if not src.exists():
+        subprocess.run([sys.executable, "judge.py", "batch-init", "--batch-id", batch],
+                       cwd=ROOT, check=False)
+        return
+    meta = json.loads(src.read_text(encoding="utf-8"))
+    meta["batch_id"] = batch
+    meta["created_at"] = now()
+    meta["source_batch"] = source
+    meta["note"] = ("同模型同环境的重跑批次，元数据继承自 %s；"
+                    "用途：mcode 客户端收尾故障修复后补齐首轮缺测项" % source)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("批次元数据继承自 %s -> %s" % (source, batch), flush=True)
 
 
 def main() -> int:
@@ -154,6 +261,7 @@ def main() -> int:
     if not MCODE or not CLI:
         raise SystemExit("找不到 node.exe 或 cli.js（mcode 启动链）")
     ensure_golden()
+    ensure_batch(args.batch)
     tasks = load_tasks()
     ids = list(tasks) if args.all else [t.strip() for t in (args.tasks or "").split(",") if t.strip()]
     if not ids:

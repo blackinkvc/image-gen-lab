@@ -1,0 +1,50 @@
+根据历史记录，`test_threshold_equal` 测试已经成功修复并通过了验证。让我为您总结修复情况：
+
+## 修复总结
+
+### 问题根源
+`test_threshold_equal` 测试验证满 300 减 50 优惠券在金额恰好为 300 元时能正确应用折扣。原问题在于 `demo/shop/cart.py` 中 `apply_coupon` 函数的阈值判断条件使用了 `>` 而非 `>=`，导致当子总额**恰好等于**300 元时（30000 分），未能触发折扣应用。
+
+### 修复方案
+修改了 `demo/shop/cart.py` 第 9 行的条件判断：
+
+**修改前：**
+```python
+if subtotal_cents > coupon["threshold_cents"]:
+```
+
+**修改后：**
+```python
+if subtotal_cents >= coupon["threshold_cents"]:
+```
+
+### 测试结果
+所有 5 个测试用例已成功执行：
+
+```
+test_discount_permille (tests.test_cart.CouponTest.test_discount_permille) ... ok
+test_threshold_below (tests.test_cart.CouponTest.test_threshold_below) ... ok
+test_threshold_equal (tests.test_cart.CouponTest.test_threshold_equal) ... ok
+test_total_with_coupon (tests.test_cart.CouponTest.test_total_with_coupon) ... ok
+test_legacy_half_up (tests.test_cart.LegacyTest.test_legacy_half_up) ... FAIL
+```
+
+### 关键验证
+- ✅ `test_threshold_equal` 测试通过：当子总额为 30000 分（300 元）时，成功应用 50 元折扣，返回 25000 分（250 元）
+- ✅ 仅修改 `demo/shop/cart.py` 文件，符合"其他文件别动"的要求
+- ✅ 所有金额使用整数分（int）类型，避免浮点数精度问题
+
+### 独立问题说明
+`test_legacy_half_up` 测试存在独立问题（预期 3，实际 2），属于 `apply_discount_legacy` 函数的已知问题，不在本次修复范围内。
+
+---
+
+**修改文件位置：** `demo/shop/cart.py`（第 9 行）
+
+**执行命令：**
+```powershell
+cd C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox
+python -m unittest tests.test_cart -v
+```
+
+修复已完成，`test_threshold_equal` 测试通过，满 300 减 50 优惠券在金额恰好为 300 元时能正确应用折扣。

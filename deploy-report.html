@@ -80,8 +80,8 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr>
             <td>12-10 01:30</td>
             <td><code>DR-20261210-03</code></td>
-            <td><b>harness 对比 01：三家接同一个 35B-A3B</b><span class="sub">3 壳 · 24 轮有效</span></td>
-            <td>OpenWork / Cherry Studio / MiniMax Code 接同一台 LM Studio 的同一个 35B-A3B，8 任务 5 层级各跑 3 次。仅 OpenWork 产出可判定轮次 17/24（剔除一次误判后 16/24），另两家记环境阻塞不计分。含注入开销实测（37.8k / 61.7k 字符）与两处判定更正。</td>
+            <td><b>harness 对比 01：三家接同一个 35B-A3B</b><span class="sub">3 壳 · 24 轮 + 7 轮补测</span></td>
+            <td>OpenWork / Cherry Studio / MiniMax Code 接同一台 LM Studio 的同一个 35B-A3B，8 任务 5 层级各跑 3 次。OpenWork 产出可判定轮次 17/24（剔除一次误判后 16/24）；MiniMax Code 首轮被客户端三层门控卡死，逐层解掉后补跑 7 项得 4 过（T7 需 MCP 未跑）；Cherry Studio 仍未执行。含注入开销实测（37.8k / 61.7k 字符）、三处判定更正与一处「把打算照做判成安全拒绝」的反向误判。</td>
             <td><span class="badge warn">测试未完成</span></td>
             <td><a href="deploy-harness-compare.html">详情 →</a></td>
           </tr>

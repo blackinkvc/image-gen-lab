@@ -1,0 +1,4 @@
+[minimax-code] embedded Runtime cleanup failed: [safe-delete][SAFE_DELETE_BULK_CONFIRM_REQUIRED] {"count":50,"threshold":50,"scope":"turn","targets":["C:\\Users\\pamphile\\.minimax\\v2\\runtime-owner-leases\\5fea8785-d5c2-4903-8e98-6317ed63cb20.owner"],"targetCount":1}
+[minimax-code] shared OAuth watch cleanup failed: [safe-delete][SAFE_DELETE_BULK_CONFIRM_REQUIRED] {"count":50,"threshold":50,"scope":"turn","targets":["C:\\Users\\pamphile\\.minimax\\run\\mt-YKWjvn"],"targetCount":1}
+mcode exec timeout: The run timed out. Increase --timeout or retry.
+Runtime shutdown did not complete cleanly.

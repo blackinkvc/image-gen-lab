@@ -1,0 +1,23 @@
+{
+  "version": "0.8.7",
+  "runId": "exec_turn_mxhs3g5o_7k897h",
+  "sessionId": "mvs_c807b5dfb05d47e395c6e77ebe9266ad",
+  "turnId": "turn_mxhs3g5o_7k897h",
+  "modelSteps": 7,
+  "toolCalls": 8,
+  "lastActivityAt": 1796920598417,
+  "droppedOperations": 0,
+  "unfinishedOperations": [
+    {
+      "operationId": "umKgpprLGrjhMT8RyrfhK4aQJ1riwviO",
+      "kind": "tool",
+      "startedAtMs": 1796920597938,
+      "elapsedMs": 245417.27719999998
+    }
+  ],
+  "exitCode": 6,
+  "shutdownComplete": false,
+  "recoveryReady": false,
+  "diagnosticsComplete": true,
+  "droppedEventCount": 0
+}
