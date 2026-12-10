@@ -30,6 +30,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <a href="evo-x2.html">EVO-X2</a>
       <a href="macmini-m4-16g.html">Mac mini M4</a>
       <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html">部署报告</a>
       <a href="ai-notes.html" aria-current="page">AI 笔记</a>
     </nav>
 
@@ -64,14 +65,14 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     <div class="grid">
       <div class="card">
         <div class="card-top"><span class="badge accent">1</span><h3>会发布到网上</h3></div>
-        <p>这个站是 GitHub Pages，推上去就是公开的。AI 笔记里全是本机路径、模型名、跑分和踩坑记录，没必要公开。</p>
+        <p>这个站是 GitHub Pages，推上去就是公开的。AI 笔记里全是本机路径、模型名、跑分和问题记录，没必要公开。</p>
       </div>
       <div class="card">
         <div class="card-top"><span class="badge accent">2</span><h3>写得比部署勤</h3></div>
         <p>部署记录一周一两条，笔记一天好几条。混在一个仓库里，git 历史全被笔记的琐碎提交淹掉。</p>
       </div>
       <div class="card">
-        <div class="card-top"><span class="badge accent">3</span><h3>要能随手拖</h3></div>
+        <div class="card-top"><span class="badge accent">3</span><h3>需要支持拖拽导入</h3></div>
         <p>新站的核心是「拖一个 md 进去就行」。移动硬盘上的目录做投料区，比往仓库里塞文件顺手得多。</p>
       </div>
     </div>
@@ -111,6 +112,24 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
     <p class="source">落地位置：镜像脚本与定时配置还没建；建的时候按本节四条来，别把方向改成双向。
     本次先落地的实例：<code>note-agent-check</code>（智能体实跑与处置）先写在本地站，公开站这边只留 <a href="agent-check.html">摘要</a>。</p>
+  </section>
+
+  <section class="section" id="latest">
+    <div class="section-head">
+      <div><span class="section-num">04 / Latest</span><h2>最近落了哪几篇</h2></div>
+      <p>按上面四条：全文在本地，这里只留公开版或指路。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:200px">笔记</th><th style="width:110px">放在哪</th><th>内容</th></tr></thead>
+        <tbody>
+          <tr><td>助手与智能体 白话判定</td><td>本地 <code>D:\AI笔记\</code><br><small>note-ai-assistant-verdict.html</small></td><td>14 个助手 + 9 个智能体逐个讲清「本来要干什么 / 用的什么模型和量化档 / 配了什么 MCP / 实测交了什么 / 能不能用」，全部表格化。判定：助手 7 能用 · 4 要修 · 3 别用。</td></tr>
+          <tr><td>2026-12-10 精简决定</td><td>本站 <a href="agent-check.html#round2">agent-check 03.1</a></td><td>按用户决定执行：助手删 10 留 3、06 生图 从助手迁成 Agent、知识采集员恢复在册。Agent 在册 1 → 3。</td></tr>
+          <tr><td>迁 06 撞的第二堵墙</td><td>本站 <a href="agent-check.html#round2">agent-check 03.1</a></td><td>Qwen3.6 在 claude-code 宿主下同样 500（模板 line 85 拒收 system 位置），与 Qwen3.5 同因；换 Gemma-4-26B 后实跑真出图 1024×1216 / 37.4 s。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">助手侧的数字与结论来自本地那篇白话版；这里只保留能公开的部分，不写本机路径明细。</p>
   </section>
 
   <footer>

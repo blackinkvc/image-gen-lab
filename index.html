@@ -30,6 +30,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <a href="evo-x2.html">EVO-X2</a>
       <a href="macmini-m4-16g.html">Mac mini M4</a>
       <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html">部署报告</a>
       <a href="ai-notes.html">AI 笔记</a>
     </nav>
 
@@ -45,7 +46,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
   <header class="doc-head">
     <h1>设备部署记录站</h1>
     <p class="lede">两台机器上装了什么、怎么配的、跑出来怎么样、踩过哪些坑。数字是实测的，配置是抄自己机器的，结论只在这两台设备上成立。</p>
-    <p class="doc-meta">最后整理 2026-12-09　·　GitHub Pages 入口　·　事实源 <code>content/_deploy_inbox/</code></p>
+    <p class="doc-meta">最后整理 2026-12-10　·　GitHub Pages 入口　·　事实源 <code>content/_deploy_inbox/</code></p>
   </header>
 
   <section class="section" id="index">
@@ -81,8 +82,13 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
         <span class="entry-body"><b>MiniMax H3</b><span>生图 1024² 40 s · 两条视频参数通过 · 32+32 内存拆分</span></span>
         <span class="entry-arrow">→</span>
       </a>
-      <a class="entry" href="ai-notes.html">
+      <a class="entry" href="deploy-report.html">
         <span class="entry-no">07</span>
+        <span class="entry-body"><b>部署报告</b><span>本地自用 AI 工具的巡检 · 23 个 agent 与助手实跑 · 可复制的配置与 12 类失败</span></span>
+        <span class="entry-arrow">→</span>
+      </a>
+      <a class="entry" href="ai-notes.html">
+        <span class="entry-no">08</span>
         <span class="entry-body"><b>AI 笔记</b><span>本地优先（D:\AI笔记\）· 这里只作定期镜像，见 03 节约定</span></span>
         <span class="entry-arrow">→</span>
       </a>
@@ -96,7 +102,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <table>
         <thead><tr><th>组件</th><th>版本</th><th>状态</th><th>说明</th></tr></thead>
         <tbody>
-          <tr><td>Cherry Studio</td><td>2.2.1</td><td class="ok">在用</td><td>主界面，14 助手（另 8 个已删除）+ 9 Agent · <a href="cherry-assistants.html">助手与模型 →</a></td></tr>
+          <tr><td>Cherry Studio</td><td>2.2.1</td><td class="ok">在用</td><td>主界面，3 助手（另 19 已删除）+ 3 Agent · <a href="cherry-assistants.html">助手与模型 →</a></td></tr>
           <tr><td>LM Studio</td><td>0.4.28</td><td class="ok">在用</td><td>本地 35B 推理 <code>127.0.0.1:1234/v1</code></td></tr>
           <tr><td>Demonotes</td><td>改造版</td><td class="ok">在用</td><td><code>D:\GitHub\demonotes</code>，7700 / 7701</td></tr>
           <tr><td>zlib CLI</td><td>0.0.16</td><td class="warn">未登录</td><td>MCP 已装，终端 <code>zlib login</code> 后才能搜书 · <a href="mcp-zlib-library.html">详情 →</a></td></tr>
@@ -144,11 +150,11 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
   <section class="section" id="lessons">
     <h2>关键教训</h2>
     <div class="pit">
-      <h3>工具「能用」和「用对地方」是两回事</h3>
+      <h3>工具可用与用在合适场景的区别</h3>
       <p>小说下载助手绑了影视素材白名单硬闸，注定失败。绑定前先看工具的意图和边界。</p>
     </div>
     <div class="pit">
-      <h3>能握手 ≠ 能用</h3>
+      <h3>能建立连接不等于可用</h3>
       <p>8 个 MCP 全部握手成功，但 zlib 没 login、ComfyUI 8188 未确认、任务看板未信任——配置和激活是两件事。</p>
     </div>
   </section>

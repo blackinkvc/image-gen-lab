@@ -30,6 +30,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <a href="evo-x2.html">EVO-X2</a>
       <a href="macmini-m4-16g.html">Mac mini M4</a>
       <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html">部署报告</a>
       <a href="ai-notes.html">AI 笔记</a>
     </nav>
 
@@ -101,13 +102,13 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <section class="section" id="cases">
     <div class="section-head">
-      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与问题</h2></div>
       <p>这是 EVO-X2「硬闸设计」与「小模型现实」撞在一起的典型案例。</p>
     </div>
     <div class="grid">
       <article class="card">
         <div class="card-top"><span class="badge neutral">坑</span><span class="meta">12-05</span></div>
-        <h3>白名单挡站，是正确的失败</h3>
+        <h3>白名单拦截站点属预期失败</h3>
         <p>白名单 <code>defaultPolicy: deny</code>，只放行 TMDB / OMDb / GitHub 等 7 条。</p>
         <p>小说站点基本都在册外，于是下载根本发不出去。</p>
         <p>助手没有绕：它如实报「不在白名单」。这是设计生效，不是 bug。</p>
@@ -115,7 +116,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       </article>
       <article class="card">
         <div class="card-top"><span class="badge neutral">坑</span><span class="meta">12-05</span></div>
-        <h3>4B 装不下一章正文</h3>
+        <h3>4B 无法容纳一章正文</h3>
         <p>原模型 4B 上下文窗口小，一章几千字就撑满，续传逻辑连贯不上。</p>
         <p>改用 huihui-35b 之后窗口够了，但白名单仍然挡站。</p>
         <p>两堵墙要分别处理：窗口靠换模型，站点靠改白名单策略。</p>

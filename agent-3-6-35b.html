@@ -30,6 +30,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <a href="evo-x2.html">EVO-X2</a>
       <a href="macmini-m4-16g.html">Mac mini M4</a>
       <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html">部署报告</a>
       <a href="ai-notes.html">AI 笔记</a>
     </nav>
 
@@ -107,13 +108,13 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <section class="section" id="cases">
     <div class="section-head">
-      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与问题</h2></div>
       <p>两个坑，一个是模型的自我认知，一个是本地长文的边界。</p>
     </div>
     <div class="grid">
       <article class="card">
         <div class="card-top"><span class="badge neutral">坑</span><span class="meta">11-16</span></div>
-        <h3>别拿模型的自述当配置记录</h3>
+        <h3>不能以模型自述代替配置记录</h3>
         <p>它说「约 16 GB 内存」，EVO-X2 实际是 64 GB 统一内存、32 GB 显存 + 32 GB 系统内存。</p>
         <p>CPU（16 核 32 线程）与核显（8060S）+ NPU 的描述是对的 —— 说明它对硬件有模糊印象，但记不住数字。</p>
         <p>所有机型参数以 <code>evo-x2.html</code> 的硬件层为准，模型自述只能当「它以为」。</p>
@@ -121,7 +122,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       </article>
       <article class="card">
         <div class="card-top"><span class="badge neutral">坑</span><span class="meta">11-16</span></div>
-        <h3>2000 字都出不来，别说 2 万字</h3>
+        <h3>2,000 字已无法输出，20,000 字更不可能</h3>
         <p>两次 2000 字请求都是空回复，2 万字请求同样空。</p>
         <p>同一时段其他 Agent 也在报模型加载失败。4-bit 35B + 有限上下文，长文生成是硬边界。</p>
         <p>要长文，得走分段：先出大纲，再一节一节续写，每节 800 字以内。</p>

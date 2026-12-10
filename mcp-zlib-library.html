@@ -30,6 +30,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <a href="evo-x2.html">EVO-X2</a>
       <a href="macmini-m4-16g.html">Mac mini M4</a>
       <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html">部署报告</a>
       <a href="ai-notes.html">AI 笔记</a>
     </nav>
 
@@ -94,13 +95,13 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <section class="section" id="cases">
     <div class="section-head">
-      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与问题</h2></div>
       <p>这两个坑都不是 zlib 本身的问题，是「配错了搭档」。</p>
     </div>
     <div class="grid">
       <article class="card">
         <div class="card-top"><span class="badge warn">踩坑</span><span class="meta">2026-12-05</span></div>
-        <h3>4b 上下文压缩：跑了 43 分钟没成果</h3>
+        <h3>4B 上下文压缩：运行 43 分钟无结果</h3>
         <p><b>实际表现</b>：任务跑约 43 分钟，日志反复出现「已压缩上下文」，最终没下载成。</p>
         <p><b>量化</b>：<code>qwen3.5-4b</code> 当天约 60 次调用几乎全来自这一个任务，约 39 万 token 耗在反复压缩 + 重新摸索。</p>
         <p><b>根因</b>：8192 token 窗口。小说下载是长链条任务（试域名 → 读报错 → 换域名），历史消息很快撑满 → 压缩 → 丢信息 → 重新摸索 → 再撑满。</p>
@@ -110,7 +111,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
       <article class="card">
         <div class="card-top"><span class="badge warn">踩坑</span><span class="meta">2026-12-05</span></div>
-        <h3>白名单硬闸把小说站全挡死</h3>
+        <h3>白名单把小说站全部拦截</h3>
         <p><b>实际表现</b>：<code>weread.qq.com</code> / <code>novel.qq.com</code> / <code>book.novel.qq.com</code> / <code>m.webnovel.com</code> 全部 <code>HOST_NOT_IN_WHITELIST</code>。</p>
         <p><b>根因</b>：<code>whitelist.json</code> 是 <code>defaultPolicy: deny</code>，只放行 TMDB / OMDb / GitHub 共 7 条规则。它本为影视素材下载 + SSRF 防护设计。</p>
         <p><b>解法</b>：小说助手解绑白名单硬闸；要走 Z-Library 就绑 zlib（前提是先 login）。</p>

@@ -30,6 +30,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <a href="evo-x2.html">EVO-X2</a>
       <a href="macmini-m4-16g.html">Mac mini M4</a>
       <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html">部署报告</a>
       <a href="ai-notes.html">AI 笔记</a>
     </nav>
 
@@ -98,13 +99,13 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <section class="section" id="cases">
     <div class="section-head">
-      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与问题</h2></div>
       <p>框架本身是好的，问题是它跑的模型不擅长长链路。</p>
     </div>
     <div class="grid">
       <article class="card">
         <div class="card-top"><span class="badge neutral">坑</span><span class="meta">—</span></div>
-        <h3>35B 无审查模型跑多步编排容易断</h3>
+        <h3>35B 无审查模型执行多步编排容易中断</h3>
         <p>huihui-35b 在 3 次调用里还没走完一轮循环 —— 多步编排要求上下文一直拉住。</p>
         <p>对比 Agent 侧的「任务看板巡检」：同样多步，但每步只调工具不推理，跑得很稳。</p>
         <p>编排类任务更适合 claude-code 类型，而不是裸对话助手。</p>
@@ -123,7 +124,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <section class="section" id="fixed">
     <div class="section-head">
-      <div><span class="section-num">05 / Fix</span><h2>12-08 修复：从「空转」到能动手</h2></div>
+      <div><span class="section-num">05 / Fix</span><h2>12-08 修复：从无实际执行到完成一次调用</h2></div>
       <p>原来 <code>mcpMode=auto</code> 却零绑定，「自动开放」无处可开。</p>
     </div>
     <div class="grid">
@@ -136,7 +137,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       </article>
       <article class="card">
         <div class="card-top"><span class="badge neutral">坑</span><span class="meta">—</span></div>
-        <h3>这台机器上「联网搜索」是空开关</h3>
+        <h3>这台机器上「联网搜索」未生效</h3>
         <p><code>chat.web_search.default_search_keywords_provider = exa-mcp</code>、<code>fetch_urls = jina</code>，两个 provider 都没装、也没 key。</p>
         <p>所以没靠 <code>enableWebSearch</code> 解决，改绑白名单 MCP 的本地搜索实现。</p>
         <div class="tags"><span class="tag">搜索</span><span class="tag">provider</span></div>
@@ -152,7 +153,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     <div class="grid">
       <div class="empty">
         <span class="empty-mark">TODO 01</span>
-        <h3>33 个工具偏多，观察会不会挑错</h3>
+        <h3>33 个工具偏多，需观察选择准确性</h3>
         <p>如果发现该查看板却去搜网页，先解绑白名单（-11），只留 22 个。</p>
       </div>
       <div class="empty">

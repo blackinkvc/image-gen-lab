@@ -30,6 +30,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <a href="evo-x2.html">EVO-X2</a>
       <a href="macmini-m4-16g.html">Mac mini M4</a>
       <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html">部署报告</a>
       <a href="ai-notes.html">AI 笔记</a>
     </nav>
 
@@ -222,7 +223,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <section class="section" id="rules">
     <div class="section-head">
-      <div><span class="section-num">09 / Rules</span><h2>口径与踩过的坑</h2></div>
+      <div><span class="section-num">09 / Rules</span><h2>口径与已遇到的问题</h2></div>
       <p>同一张表里的数字能不能比，取决于口径写没写清。</p>
     </div>
 
@@ -242,15 +243,15 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     </div>
 
     <div class="pit">
-      <h3>UMA 上并发 = 互拖</h3>
+      <h3>UMA 上并发导致相互抢占</h3>
       <p>35B 常驻 19 GB + ComfyUI 峰值 22 GB 同时跑，系统内存被吃到只剩几百 MB，实测两次把 ComfyUI 拖崩。跑大图前先卸模型、停服务。</p>
     </div>
     <div class="pit">
-      <h3>首次加载不算稳态</h3>
+      <h3>首次加载不计入稳态</h3>
       <p>任何「含首载」的耗时都单独标出来，不混进中位数；否则同一套管线会被首载那一条拉高 3–10 倍。</p>
     </div>
     <div class="pit">
-      <h3>t2i 补不了新角色</h3>
+      <h3>t2i 无法补充新角色</h3>
       <p>Z-Image Turbo 纯 t2i 三个 seed 脸都不收敛。换脸 / 补角色必须走 i2i + denoise 0.45–0.55，别在提示词里加「same person」。</p>
     </div>
   </section>

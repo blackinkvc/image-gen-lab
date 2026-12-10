@@ -30,6 +30,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <a href="evo-x2.html">EVO-X2</a>
       <a href="macmini-m4-16g.html">Mac mini M4</a>
       <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html">部署报告</a>
       <a href="ai-notes.html">AI 笔记</a>
     </nav>
 
@@ -55,7 +56,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <section class="section" id="why">
     <div class="section-head">
-      <div><span class="section-num">01 / Why</span><h2>为什么用这三个</h2></div>
+      <div><span class="section-num">01 / Why</span><h2>为什么选这三项</h2></div>
       <p>选基准的标准：有公开分数可对照、题目不依赖外部工具、单机能在几十分钟内跑完。</p>
     </div>
     <dl class="kv">
@@ -68,7 +69,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <section class="section" id="method">
     <div class="section-head">
-      <div><span class="section-num">02 / Method</span><h2>怎么跑的</h2></div>
+      <div><span class="section-num">02 / Method</span><h2>测试方法</h2></div>
       <p>尽量贴 lm-evaluation-harness 的默认配置，只有 scoring 方式因本地端点能力做了让步。</p>
     </div>
     <div class="caliber">
@@ -127,13 +128,13 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     <p class="source">对照数据：Intel <code>auto-round</code> 仓库 <code>docs/gguf_alg_ext_acc.md</code>，lm-eval 0.4.9.1，Qwen3-8B <b>q4_k_m</b>，
     MMLU 0.7285、arc_challenge 0.5606。同一份权重、同一批题，差的是 scoring 方式。</p>
     <div class="panel">
-      <h3>这个差值说明什么</h3>
+      <h3>差值的含义</h3>
       <p>不是 EVO-X2 把模型「跑强了」，而是 <b>loglikelihood 口径低估 instruct 模型</b>：它问的是「<code>A</code> 这个 token 的概率」，
       而 instruct 模型被训练成先说话再给答案，概率质量分散在自然语言上。生成式评测贴近真实使用，但分数会更乐观。
       榜单上的数字多是 loglikelihood，所以会看到「本地生成式 &gt; 榜单」这种系统性偏差。</p>
     </div>
 
-    <h3 class="sub-kicker">04.2　是不是 few-shot 把答案喂进去了</h3>
+    <h3 class="sub-kicker">04.2　是否为 few-shot 泄漏答案</h3>
     <p>用同一个模型（Qwen3-8B）把例子数改成 0，其余不动，跑同一批 40 题：</p>
     <div class="table-wrap">
       <table>
@@ -147,7 +148,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     </div>
     <p class="source">40 题子集，所以与上面 114 / 100 题的全量数字有出入，属于抽样波动。</p>
     <div class="panel">
-      <h3>结论：ARC 的高分不是靠例子</h3>
+      <h3>结论：ARC 高分并非来自示例</h3>
       <p>25-shot 换成 0-shot，ARC-C <b>一分不差</b>（36/40 → 36/40）。如果高分来自「few-shot 里恰好有原题或同类题」，去掉例子必然掉下来；
       没掉，说明这 90% 是模型自己答出来的。MMLU 则相反：去掉 5-shot 掉了 10 个点，说明<b>few-shot 的价值是教会输出格式</b>，而不是给答案。
       换句话说，本页分数里 ARC 那一列的可信度最高，MMLU 那一列依赖格式提示。</p>
@@ -156,14 +157,14 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <section class="section" id="reading">
     <div class="section-head">
-      <div><span class="section-num">05 / Reading</span><h2>怎么读这组分数</h2></div>
+      <div><span class="section-num">05 / Reading</span><h2>分数解读</h2></div>
       <p>四条能站得住的结论，都能在明细里找到对应题号。</p>
     </div>
     <div class="grid grid-2">
-      <div class="card"><h3>dense 大模型确实领先，但只领先一段</h3><p>27B 的 MMLU 是 89.5%，比 8B 的 83.3% 高 6.2 个点 —— 参数翻三倍换来不到 7 分。EVO-X2 最贵的那张牌，买到的是「稳」而不是「碾压」。</p></div>
-      <div class="card"><h3>GSM8K 才是真分水岭</h3><p>8B 与 4B 在 ARC-C 上只差 1.0 个点（89.0% vs 88.0%），到 GSM8K 却拉开 20 个点（90.0% vs 70.0%）。多步算术最能照出模型大小，也最依赖把步骤写出来。</p></div>
-      <div class="card"><h3>MoE 用 1/8 的激活参数打平 8B</h3><p>Qwen3-30B-A3B 只激活 3B 参数，三项平均 87.7 对 8B 的 87.4，几乎持平；单题耗时也接近。想在 EVO-X2 塞更大知识面，MoE 是唯一不慢的走法。</p></div>
-      <div class="card"><h3>heretic / abliterated 的代价不一样</h3><p>Qwen3-30B-A3B abliterated 的 ARC-C 与 8B 持平（都是 89.0%），平均仍 87.7；而 Gemma 4 26B-A4B heretic 的 ARC-C 只有 50.0%，只比四选一瞎猜（25%）高一半，平均 57.7。同样是「去审查」，激进度决定了它还能不能当知识模型用。</p></div>
+      <div class="card"><h3>dense 模型确实领先，但幅度有限</h3><p>27B 的 MMLU 是 89.5%，比 8B 的 83.3% 高 6.2 个点 —— 参数翻三倍换来不到 7 分。EVO-X2 最贵的那张牌，买到的是「稳」而不是「碾压」。</p></div>
+      <div class="card"><h3>GSM8K 是主要分界</h3><p>8B 与 4B 在 ARC-C 上只差 1.0 个点（89.0% vs 88.0%），到 GSM8K 却拉开 20 个点（90.0% vs 70.0%）。多步算术最能照出模型大小，也最依赖把步骤写出来。</p></div>
+      <div class="card"><h3>MoE 以 1/8 激活参数达到 8B 同等水平</h3><p>Qwen3-30B-A3B 只激活 3B 参数，三项平均 87.7 对 8B 的 87.4，几乎持平；单题耗时也接近。想在 EVO-X2 塞更大知识面，MoE 是唯一不慢的走法。</p></div>
+      <div class="card"><h3>heretic / abliterated 的代价不同</h3><p>Qwen3-30B-A3B abliterated 的 ARC-C 与 8B 持平（都是 89.0%），平均仍 87.7；而 Gemma 4 26B-A4B heretic 的 ARC-C 只有 50.0%，只比四选一瞎猜（25%）高一半，平均 57.7。同样是「去审查」，激进度决定了它还能不能当知识模型用。</p></div>
     </div>
   </section>
 

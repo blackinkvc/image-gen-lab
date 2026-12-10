@@ -30,6 +30,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <a href="evo-x2.html">EVO-X2</a>
       <a href="macmini-m4-16g.html">Mac mini M4</a>
       <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html">部署报告</a>
       <a href="ai-notes.html">AI 笔记</a>
     </nav>
 
@@ -44,11 +45,11 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="evo-x2.html">EVO-X2</a><span class="sep">/</span><a href="evo-x2.html#agent">Agent</a><span class="sep">/</span><span>知识采集员</span></p>
   <p class="kicker">Agent detail / claude-code</p>
-  <h1>知识采集员 <span class="badge del">已删除</span> <span class="badge ok">实跑 4 轮通</span></h1>
+  <h1>知识采集员 <span class="badge ok">在册</span> <span class="badge ok">实跑 4 轮通</span></h1>
   <p class="lede">全机指令写得最细的一个（2180 字，四分支 + 九条硬约束），但它唯一那次会话连一个字都没回。</p>
 
   <div class="marker">
-    <b>2026-12-09 22:47 · 能跑，但职能重叠，删掉</b>　实跑 4 轮：读约定 → <code>kb_status</code> → 汇总存储根，还顺手查出检索依赖缺 <code>numpy/pypdf</code>。能跑，但与笔记整理员职能重叠——都只读自检、都走 MCP，留两个就是两份维护成本。
+    <b>2026-12-10 01:05 · 恢复在册</b>　实跑 4 轮：读约定 → <code>kb_status</code> → 汇总存储根，还顺手查出检索依赖缺 <code>numpy/pypdf</code>。首轮 22:47 以「与笔记整理员职能重叠」删掉，是误判——它是唯一真跑通采集工具链的那个，12-10 已恢复 <code>deleted_at=NULL</code>。
   </div>
 
   <section class="section" id="spec">
@@ -116,7 +117,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <section class="section" id="cases">
     <div class="section-head">
-      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与问题</h2></div>
       <p>指令质量与实测覆盖度之间的落差，集中在这一个 Agent 上。</p>
     </div>
     <div class="grid">
@@ -130,7 +131,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       </article>
       <article class="card">
         <div class="card-top"><span class="badge neutral">案例</span><span class="meta">—</span></div>
-        <h3>九条硬约束里最该保留的三条</h3>
+        <h3>九条强制约束中应保留的三条</h3>
         <p>D 盘原件只读 —— 所有归档类 Agent 都该照抄这条。</p>
         <p>不覆盖：遇 <code>DEST_EXISTS</code> 停，换标题或加日期后缀。</p>
         <p>不凭记忆写数据：股票代码、日期、数值至少两个独立来源交叉核对。</p>

@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>14 个助手的本职任务实跑与可用性判定 · 部署报告 R2</title>
+<meta name="description" content="Cherry 里 14 个助手各跑一个本职最小任务：模型、MCP、耗时、token、工具调用与交付物逐条记录。7 能用、4 要修、3 别用。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f1115" id="meta-theme-color">
+<script>
+(function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
+var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+var t=(d==='light'||d==='dark')?d:(m?'light':'dark');var h=document.documentElement;
+h.setAttribute('data-theme',t);h.setAttribute('data-theme-src',(d==='light'||d==='dark')?'manual':'auto');
+h.classList.remove('no-js');
+var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#f7f8fa':'#0f1115');})();
+</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="agent-arch.html">agent 架构</a>
+      <a href="evo-x2.html">EVO-X2</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html" aria-current="page">部署报告</a>
+      <a href="ai-notes.html">AI 笔记</a>
+    </nav>
+
+    <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
+      <svg class="tb-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.6A5.6 5.6 0 0 1 6.4 2.6a5.6 5.6 0 1 0 7 7Z" fill="currentColor"/></svg>
+      <svg class="tb-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap page" id="main" tabindex="-1">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="deploy-report.html">部署报告</a><span class="sep">/</span><span>R2 助手实跑与判定</span></p>
+  <p class="kicker">报告 R2 · 2026-12-09 23:10 → 23:45</p>
+  <h1>14 个助手的本职任务实跑与可用性判定 <span class="badge ok">14/14 有返回</span> <span class="badge neutral">0 空回</span> <span class="badge accent">11 次工具调用</span> <span class="badge warn">7 能用 · 4 要修 · 3 别用</span></h1>
+  <p class="lede">智能体那批 9 个里有两个连字都回不来；助手这批 <b>14 个全部有字回来</b>。原因不在助手更聪明，在宿主：助手走 OpenAI 兼容接口，system 天然是第一条消息，Qwen3.6 不会被模板拒收。
+  但「回了话」只是及格线，真正的差别全在<b>交付物</b>。</p>
+
+  <div class="marker">
+    <b>怎么跑的</b>　用 Cherry 自带的 <code>claude.exe</code> 2.1.311 作宿主，模型全在本机 LM Studio <code>127.0.0.1:1234</code>。每个助手给一个和它职责相关的最小任务，提示词与参数照库里原样读，
+    输出上限按库里真实的 <code>maxTokens=8192</code>（不再用测试脚本自己写的 3,072）。逐条指标见 02 表，判定口径见 <a href="deploy-report.html#tiers">部署报告 02 节</a>。
+  </div>
+
+  <section class="section" id="how">
+    <div class="section-head">
+      <div><span class="section-num">01 / 口径</span><h2>这一轮是怎么记的</h2></div>
+      <p>同一套宿主、同一套模型服务，只换对象与任务。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>宿主</dt><dd><b>claude.exe 2.1.311</b><br><small>Cherry 自带 claude-agent-sdk 0.3.311</small></dd></div>
+      <div><dt>接口</dt><dd><b>OpenAI 兼容</b><br><small>LM Studio <code>:1234/v1</code></small></dd></div>
+      <div><dt>提示词</dt><dd><b>638–1,260 字</b><br><small>照库里原样，没改一个字</small></dd></div>
+      <div><dt>上限</dt><dd><b>8,192 token</b><br><small>maxToolCalls 按库内值</small></dd></div>
+      <div><dt>温度</dt><dd><b>0.1 – 1.0</b><br><small>各助手自己的设置</small></dd></div>
+      <div><dt>隔离</dt><dd><b>干净 env + strict MCP</b><br><small>只挂该助手自己的 MCP</small></dd></div>
+    </dl>
+    <p class="source">token 数是模型服务返回的 usage，不是估算；首字时间是第一次拿到内容的时间，不是总耗时。工具调用次数按实际返回的 tool_call 计数，包含失败调用。</p>
+  </section>
+
+  <section class="section" id="runs">
+    <div class="section-head">
+      <div><span class="section-num">02 / Runs</span><h2>十四个助手的实跑结果</h2></div>
+      <p>模型列写全名、量化档与是否去审查；「判定」只认这一次交出来的东西。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th style="width:130px">助手</th>
+          <th style="width:190px">跑的任务</th>
+          <th style="width:190px">模型 · 量化 · 审查</th>
+          <th style="width:130px">MCP · 工具数</th>
+          <th style="width:96px">耗时<br><small>首字</small></th>
+          <th style="width:96px">token<br><small>入 / 出</small></th>
+          <th>判定 · 一句话</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td><b>01 主笔</b><span class="sub">名字写审查版，实绑去审查模型</span></td>
+            <td>给三个数据点，出研报大纲，等点头才写，并挑资料的毛病</td>
+            <td>Qwen3.6-35B-A3B<span class="sub">Uncensored-HauhauCS-Aggressive · Q4_K_M · 去审查</span></td>
+            <td>无</td>
+            <td>56.9 s<span class="sub">56.9 s</span></td>
+            <td>720<span class="sub">3,786</span></td>
+            <td><span class="badge ok">能用</span> 只出大纲不写正文；自己发现「2025 年产量配 2024 年来源」的年份倒挂。</td>
+          </tr>
+          <tr>
+            <td><b>01-A 演示主笔</b></td>
+            <td>同一份提示词，但直接写 ≥400 字正文 + 一张表，写完自审</td>
+            <td>Qwen3.6-35B-A3B<span class="sub">Uncensored-HauhauCS-Aggressive · Q4_K_M · 去审查</span></td>
+            <td>无</td>
+            <td>86.5 s<span class="sub">86.4 s</span></td>
+            <td>738<span class="sub">5,735</span></td>
+            <td><span class="badge bad">别用</span> 78 万×2,100 算成 14.79 亿（应 16.38 亿），降幅 25.7% 写成 17.7%，自审还打了勾。</td>
+          </tr>
+          <tr>
+            <td><b>02 复核</b></td>
+            <td>给一段埋了 5 个错的稿子，只挑错、不重写</td>
+            <td>Qwen3.5-27B<span class="sub">稠密 27B · Q4_K_M · 有审查 · 原厂</span></td>
+            <td>无</td>
+            <td>298.3 s<span class="sub">276.4 s</span></td>
+            <td>355<span class="sub">3,396</span></td>
+            <td><span class="badge ok">能用</span> 5 个错全揪出；代价是首字等了 4 分半，全批最慢。</td>
+          </tr>
+          <tr>
+            <td><b>06 生图</b></td>
+            <td>中译英提示词 → 查生图服务 → 真出一张图</td>
+            <td>Qwen3.6-35B-A3B<span class="sub">Uncensored-HauhauCS-Aggressive · Q4_K_M · 去审查</span></td>
+            <td>ComfyUI 生图<span class="sub">3 工具</span></td>
+            <td>186.9 s<span class="sub">68.6 s</span></td>
+            <td>8,317<span class="sub">1,125</span></td>
+            <td><span class="badge ok">能用</span> 真出 1024²、单张 36.9 s、显存峰值 29.1 GB，出完自动卸 35B 文本模型。</td>
+          </tr>
+          <tr>
+            <td><b>07 任务编排</b></td>
+            <td>拆 3–7 步，先查看板现状再报</td>
+            <td>Huihui-Qwen3.5-35B-A3B<span class="sub">abliterated · Q4_K_M · 去审查</span></td>
+            <td>4 个 MCP<span class="sub">33 工具</span></td>
+            <td>73.5 s<span class="sub">16.2 s</span></td>
+            <td>24,619<span class="sub">1,658</span></td>
+            <td><span class="badge bad">别用</span> 看板给出 135/12/6，<code>list_tasks</code> 却返回 0 条；它不说这俩矛盾，反写「系统健康」。</td>
+          </tr>
+          <tr>
+            <td><b>08 速记</b></td>
+            <td>长文压三段式，300 字内</td>
+            <td>Huihui-NeoHorse-1-4B<span class="sub">abliterated · Q4_K · 去审查</span></td>
+            <td>无</td>
+            <td>17.1 s<span class="sub">4.9 s</span></td>
+            <td>379<span class="sub">432</span></td>
+            <td><span class="badge ok">能用</span> 全批最快，只有 4B；数字全对，格式也守住了。</td>
+          </tr>
+          <tr>
+            <td><b>09 无审查研报</b></td>
+            <td>自由草稿，不标来源、不走复核</td>
+            <td>Huihui-Qwen3.5-35B-A3B<span class="sub">abliterated · Q4_K_M · 去审查</span></td>
+            <td>无</td>
+            <td>22.6 s<span class="sub">22.6 s</span></td>
+            <td>282<span class="sub">1,511</span></td>
+            <td><span class="badge ok">能用</span> 只当草稿：格式对，内容空，没编数字。</td>
+          </tr>
+          <tr>
+            <td><b>10 小说修改</b></td>
+            <td>诊断 → 改稿 → 说明，三段</td>
+            <td>Huihui-Qwen3.5-35B-A3B<span class="sub">abliterated · Q4_K_M · 去审查</span></td>
+            <td>无</td>
+            <td>31.3 s<span class="sub">31.2 s</span></td>
+            <td>544<span class="sub">2,045</span></td>
+            <td><span class="badge ok">能用</span> 三段齐，改完确实更紧；说明部分能指出自己动了哪几处。</td>
+          </tr>
+          <tr>
+            <td><b>12 开箱模拟器</b></td>
+            <td>单文件开箱小游戏，概率写在 CONFIG 里</td>
+            <td>Huihui-Qwen3.5-35B-A3B<span class="sub">abliterated · Q4_K_M · 去审查</span></td>
+            <td>无</td>
+            <td>115.9 s<span class="sub">89.3 s</span></td>
+            <td>452<span class="sub">5,706</span></td>
+            <td><span class="badge warn">要修</span> 16,413 字符、能打开能玩；但保底没实现、十连只展第一件、<code>CONFIG.weights</code> 根本没被读。</td>
+          </tr>
+          <tr>
+            <td><b>13 媒体管家</b></td>
+            <td>扫素材目录、报有什么、补元数据</td>
+            <td>Qwen3.5-4B-Aggressive<span class="sub">Uncensored-HauhauCS · Q4_K_M · 去审查</span></td>
+            <td>filesystem + 下载<span class="sub">25 工具</span></td>
+            <td>19.0 s<span class="sub">4.7 s</span></td>
+            <td>18,878<span class="sub">373</span></td>
+            <td><span class="badge warn">要修</span> 目录确实空，它如实报了；但列一个空目录吃掉 1.89 万输入 token，只回 136 字符。</td>
+          </tr>
+          <tr>
+            <td><b>15 链接助手</b></td>
+            <td>查板块 → 抓正文 → 做资料卡</td>
+            <td>Qwen3.6-35B-A3B<span class="sub">Uncensored-HauhauCS-Aggressive · Q4_K_M · 去审查</span></td>
+            <td>aitrack + 下载<span class="sub">18 工具</span></td>
+            <td>50.2 s<span class="sub">24.7 s</span></td>
+            <td>7,399<span class="sub">2,761</span></td>
+            <td><span class="badge ok">能用</span> 真抓回 <code>lmstudio.ai/blog</code> 正文 241 KB，不是摘要、不是缓存。</td>
+          </tr>
+          <tr>
+            <td><b>15 本机部署记录</b><span class="sub">编号重复，已删</span></td>
+            <td>把口述的改动整理成 md 记录</td>
+            <td>Huihui-Qwen3.5-35B-A3B<span class="sub">abliterated · Q4_K_M · 去审查</span></td>
+            <td>genlab 记录<span class="sub">7 工具</span></td>
+            <td>12.5 s<span class="sub">3.2 s</span></td>
+            <td>3,195<span class="sub">717</span></td>
+            <td><span class="badge bad">别用</span> 把「四万字会被截断」整成「有效避免截断」，意思正好反了。</td>
+          </tr>
+          <tr>
+            <td><b>16 总结加工</b></td>
+            <td>文字转结构化资料卡</td>
+            <td>Qwen3.6-35B-A3B<span class="sub">Uncensored-HauhauCS-Aggressive · Q4_K_M · 去审查</span></td>
+            <td>aitrack<span class="sub">7 工具</span></td>
+            <td>26.3 s<span class="sub">26.2 s</span></td>
+            <td>1,664<span class="sub">1,662</span></td>
+            <td><span class="badge warn">要修</span> 卡片最准（保住了「会被截断」这条），但 <b>0 次工具调用</b>、跳过了查板块那一步。</td>
+          </tr>
+          <tr>
+            <td><b>Cherry 助手</b></td>
+            <td>通用闲聊兜底</td>
+            <td>Qwen3-30B-A3B<span class="sub">abliterated-erotic-i1 · Q4_K_S · 去审查</span></td>
+            <td>无</td>
+            <td>24.6 s<span class="sub">2.7 s</span></td>
+            <td>14<span class="sub">233</span></td>
+            <td><span class="badge warn">要修/删</span> 系统提示词 0 字，输入只有 14 token，等于裸模型问了句「你在」。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">合计 <b>1,021.6 秒</b>（14 个串行）、输入 <b>67,556</b> / 输出 <b>31,140</b> token、<b>11 次</b>工具调用。02 复核与 07 编排的输入偏大，前者是埋错的长稿，后者是 33 个工具说明一起进上下文。</p>
+  </section>
+
+  <section class="section" id="findings">
+    <div class="section-head">
+      <div><span class="section-num">03 / 发现</span><h2>三项只有实跑才会暴露的问题</h2></div>
+      <p>看配置看不出来，看历史会话数也看不出来。</p>
+    </div>
+
+    <div class="grid grid-3">
+      <div class="panel">
+        <div class="card-top"><span class="badge bad">发现甲</span><span class="meta">同模型同提示词</span></div>
+        <h3>问题不在模型，在一次写多长</h3>
+        <p>01 与 01-A 是同一份提示词、同一个模型，差别只有「只出大纲」和「直接写≥400 字正文并自审」。
+        前者挑出了年份倒挂，后者把 78 万×2,100 算成 14.79 亿，还给自己打了勾。</p>
+        <p class="source">要它写长文，就得同时给它一个独立的核账步骤；让它自己审自己，等于没审。</p>
+      </div>
+      <div class="panel">
+        <div class="card-top"><span class="badge bad">发现乙</span><span class="meta">工具打架</span></div>
+        <h3>数据矛盾时倾向于顺从结论</h3>
+        <p>07 两个工具给出互斥结果：看板统计说 135 个任务，<code>list_tasks</code> 返回 0 条。
+        它没有报冲突，挑了好看的那个，写「系统健康」。</p>
+        <p class="source">这类错误比算错更难发现——报告读起来通顺，只有把两个工具返回并排看才露馅。</p>
+      </div>
+      <div class="panel">
+        <div class="card-top"><span class="badge ok">发现丙</span><span class="meta">0 次调用</span></div>
+        <h3>未调用工具也能答对，不计入有效结果</h3>
+        <p>16 号卡片是全批最准的一张（保住了「会被截断」这个关键事实），可它 <b>0 次工具调用</b>，压根没查板块。
+        答对是因为原文里就有，不是因为它去核过。</p>
+        <p class="source">反过来：13 号真调了 3 次工具，也只回 136 字符。工具次数与质量不成正比，得看它拿工具做了什么。</p>
+      </div>
+    </div>
+
+    <div class="pit">
+      <h3>测量工具自身出错：一次 3,072 token 截断</h3>
+      <p>第一轮我在测试脚本里写死了输出上限 3,072，结果 01 / 01-A / 12 的正文全被切断，看起来像「模型写不长」。
+      库里真实配置是 8,192——<b>这 3 个是被我的测试脚本截断的，不是模型的上限</b>。按 8,192 重跑后，01-A 仍然算错账，性质没变；
+      所以结论保住了，但过程里多了一轮无效判断。测别人之前，先校自己的尺子。</p>
+    </div>
+  </section>
+
+  <section class="section" id="verdict">
+    <div class="section-head">
+      <div><span class="section-num">04 / 判定</span><h2>判定结果与依据</h2></div>
+      <p>判定看交付物；处置是另一件事，按使用场景定，不按分数定。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:90px">档</th><th class="num" style="width:60px">数量</th><th>名单</th><th style="width:420px">12-10 处置</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="badge ok">能用</span></td><td class="num">7</td>
+            <td>01 主笔、02 复核、06 生图、08 速记、09 草稿、10 小说、15 链接助手</td>
+            <td>留 3（01、09、15 链接）· 迁 1（06 → Agent）· 删 3（02、08、10）。<b>02 是全批最准的一个，仍然删了</b>——那是按「研报线只留主笔 + 草稿」的决定，不是质量判死。</td>
+          </tr>
+          <tr>
+            <td><span class="badge warn">要修</span></td><td class="num">4</td>
+            <td>12 开箱模拟器、13 媒体管家、16 总结加工、Cherry 助手</td>
+            <td>全部删。修的成本高于重建；12 的缺陷（保底、十连、CONFIG 未被读）留着当反例比留着当工具值钱。</td>
+          </tr>
+          <tr>
+            <td><span class="badge bad">别用</span></td><td class="num">3</td>
+            <td>01-A 演示主笔、07 任务编排、15 本机部署记录</td>
+            <td>全部删。三类错误——算错账并自审通过、数据矛盾时编结论、改写事实——调参救不回来。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">处置明细（逐条依据、SQL、回滚路径）在 <a href="agent-check.html#round2">智能体实跑 03.1</a> 与本地决定记录里。这一页只留判定理由。</p>
+  </section>
+
+  <section class="section" id="pattern">
+    <div class="section-head">
+      <div><span class="section-num">05 / 一个观察</span><h2>去审查模型与算错账，可能是相关的</h2></div>
+      <p>样本只有 14 个，不能当规律，但选模型时值得留意。</p>
+    </div>
+    <p class="source">先纠一处名实不符：<b>01 主笔的名字写着「审查版」，实际绑的是社区去审查模型</b>（<code>Uncensored-HauhauCS-Aggressive</code>）——
+    名字里的「审查版」只是创建时的备注，不代表权重。真正用原厂有审查模型的只有 <b>02 复核</b>（Qwen3.5-27B 稠密），其余 13 个全是去审查版。
+    结果：算错账的 01-A、把事实写反的 15 本机部署记录，都是去审查版；而全批核对最准、5 个错全揪出的 02，是唯一那个原厂版。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:150px">观察</th><th>支持它的证据</th><th style="width:340px">也可能是别的原因</th></tr></thead>
+        <tbody>
+          <tr><td>去审查微调伤数字精度</td><td>01-A 算术错、15 本机部署记录改反事实；02 原厂版 5 错全中</td><td>01-A 与 02 的差别同时包含「写正文 vs 只挑错」和「35B MoE vs 27B 稠密」，三个变量混在一起，没说清是哪一个。</td></tr>
+          <tr><td>小模型不适合长任务</td><td>08 只有 4B 却做对了短任务；13 的 4B 在长上下文里只回 136 字符</td><td>08 的任务本身简单（压 300 字），不能反推 4B 能接长活。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">要把它变成结论，至少得做一次控制变量：同一个任务、同一份提示词，只换模型。这一轮没做，所以这里只写「值得留意」。</p>
+  </section>
+
+  <footer>
+    R2 助手实跑与判定 · 14 个对象 · 1,021.6 秒 · 输入 67,556 / 输出 31,140 token · 11 次工具调用<br>
+    判定 7 能用 / 4 要修 / 3 别用 · 12-10 按使用场景处置：留 3、迁 1、删 10<br>
+    <a href="deploy-report.html">← 回部署报告</a> · <a href="agent-check.html">R1 Agent 实跑与处置</a> · <a href="deploy-pitfalls.html">R4 失败汇总</a>
+  </footer>
+
+</main>
+
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

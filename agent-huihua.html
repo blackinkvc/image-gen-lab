@@ -30,6 +30,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <a href="evo-x2.html">EVO-X2</a>
       <a href="macmini-m4-16g.html">Mac mini M4</a>
       <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html">部署报告</a>
       <a href="ai-notes.html">AI 笔记</a>
     </nav>
 
@@ -105,7 +106,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <section class="section" id="cases">
     <div class="section-head">
-      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与问题</h2></div>
       <p>这条链路是 EVO-X2 生图最值钱的部分，坑也具体。</p>
     </div>
     <div class="grid">
@@ -127,7 +128,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       </article>
       <article class="card">
         <div class="card-top"><span class="badge neutral">坑</span><span class="meta">11-04</span></div>
-        <h3>生图 Agent 也会跑去读项目</h3>
+        <h3>生图 Agent 也会读取项目文件</h3>
         <p>第一次会话「你看下这个项目是干什么的」，它按 coding agent 的方式解析目录、列角色档案、猜用途。</p>
         <p>795 字指令里没有「只做生图」的限定，所以 claude-code 的通用能力把话题带走了。</p>
         <p>要它守边界，得在指令里加一条「非生图请求先问要不要转交」。</p>

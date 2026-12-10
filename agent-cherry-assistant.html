@@ -30,6 +30,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <a href="evo-x2.html">EVO-X2</a>
       <a href="macmini-m4-16g.html">Mac mini M4</a>
       <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html">部署报告</a>
       <a href="ai-notes.html">AI 笔记</a>
     </nav>
 
@@ -109,13 +110,13 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <section class="section" id="cases">
     <div class="section-head">
-      <div><span class="section-num">04 / Cases</span><h2>相关案例与坑</h2></div>
+      <div><span class="section-num">04 / Cases</span><h2>相关案例与问题</h2></div>
       <p>通用助手挂项目专用工具，问题在配置而不在模型。</p>
     </div>
     <div class="grid">
       <article class="card">
         <div class="card-top"><span class="badge neutral">坑</span><span class="meta">11-04 → 11-06</span></div>
-        <h3>通用助手背着两个项目队列</h3>
+        <h3>通用助手同时绑定两个项目队列</h3>
         <p>KnowledgeHub（16 工具）+ 玄枢号队列（13 工具）合计 29 个工具，全塞进一个「通用助手」的上下文。</p>
         <p>工具列表越长，小模型的工具选择越容易崩 —— 而这个助手 90% 的对话根本不需要任何工具。</p>
         <p>对比：14 联网调研只挂 2 个（KnowledgeHub + 白名单），27 次调用没出现工具错选。</p>
@@ -123,7 +124,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       </article>
       <article class="card">
         <div class="card-top"><span class="badge neutral">坑</span><span class="meta">11-06</span></div>
-        <h3>「没加载模型」和「网关 500」是两件事</h3>
+        <h3>「未加载模型」与「网关 500」是两个不同问题</h3>
         <p>400 No models loaded 是 LM Studio 侧没加载权重；500 是推理网关崩了。</p>
         <p>两种错误在同一个会话里交替出现，说明当时 EVO-X2 模型被反复加载/卸载 —— 与 ComfyUI 抢 UMA 的那段时期吻合。</p>
         <p>排查顺序应是先看 LM Studio 加载状态，再看网关端口，最后才怀疑 Agent 配置。</p>
