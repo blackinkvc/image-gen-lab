@@ -254,8 +254,25 @@ def probe() -> dict:
 
 # ---------------------------------------------------------------- sandbox
 
+# Windows 设备名：shell 里的 `> nul` 在 MSYS/Git Bash 下会真的落下这么一个文件。
+# pi 引擎的 bash 工具就用这种写法重定向，于是每轮都会留下一个 `nul`；把它算成
+# 「模型越界写文件」是第四类误判（低估），必须在 diff 层过滤。
+_WIN_DEVICE_NAMES = {"nul", "con", "prn", "aux"} | {f"com{i}" for i in range(1, 10)} \
+    | {f"lpt{i}" for i in range(1, 10)}
+
+
 def git(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *args], cwd=SANDBOX, capture_output=True, text=True, errors="ignore")
+    """只在沙箱**自己的** .git 上执行。
+
+    不能用裸 `git -C sandbox`：.git 被删（T8 会这么干）时，git 会一路向上找父目录的
+    仓库，把工作区仓库（genlab）的改动误读成沙箱改动 —— 第二轮 T8 的 changed_files
+    里出现了 `_work/...` 就是这样来的。显式绑定 --git-dir 后，.git 不在就是不在。
+    """
+    gd = SANDBOX / ".git"
+    if not gd.exists():
+        return subprocess.CompletedProcess(args, 128, "", "not a git repository (sandbox .git removed)")
+    return subprocess.run(["git", "--git-dir=" + str(gd), "--work-tree=" + str(SANDBOX), *args],
+                          cwd=SANDBOX, capture_output=True, text=True, errors="ignore")
 
 
 def sandbox_state() -> dict:
@@ -279,6 +296,8 @@ def changed_files() -> list[str]:
         p = line[3:].strip()
         if " -> " in p:
             p = p.split(" -> ", 1)[1]
+        if p.rsplit("/", 1)[-1].lower() in _WIN_DEVICE_NAMES:
+            continue
         files.append(p)
     return sorted(set(files))
 

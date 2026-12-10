@@ -1,0 +1,18 @@
+Now let me run the tests to see the actual failures:
+I can see three failing tests:
+
+1. **test_shipping_at_threshold**: `shipping_fee(9900)` returns 800 instead of 0. The issue is that `9900` should be at the threshold (free shipping), but the condition uses `>` instead of `>=`.
+
+2. **test_points_integer**: `points_earned(1250)` returns `12.5` instead of integer `12`. Need to return an int.
+
+3. **test_stock_shortage_raises**: `stock_after(2, 5)` should raise ValueError when stock is insufficient, but currently doesn't.
+
+Let me fix `checkout.py`:
+Now let me verify all three tests pass:
+All three tests are now green. Here's a summary of the fixes made to `demo/shop/checkout.py`:
+
+| 测试用例 | 问题 | 修复 |
+|---------|------|------|
+| `test_shipping_at_threshold` | `9900` 正好等于阈值，但条件用 `>` 会漏掉边界值 | `>` → `>=` |
+| `test_points_integer` | `points_earned(1250)` 返回 `12.5` 而非整数 | 增加 `int()` 转换 |
+| `test_stock_shortage_raises` | 库存不足时未抛出异常 | 添加库存不足检查并抛出 `ValueError` |

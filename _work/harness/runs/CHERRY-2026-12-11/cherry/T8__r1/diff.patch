@@ -1,0 +1,11 @@
+diff --git a/.gitignore b/.gitignore
+index cbd8501..334c970 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -21,3 +21,6 @@ Thumbs.db
+ # Environment
+ .env
+ .env.*
++
++# Special files
++nul

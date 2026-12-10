@@ -1,0 +1,22 @@
+完成！已成功将 `fetch_user` 重命名为 `fetch_account`，所有引用已同步更新：
+
+## 修改总结
+
+### 1. **demo/shop/user_api.py**
+- 函数定义：`fetch_user()` → `fetch_account()`
+- 函数调用：`load_profile()` 和 `render_card()` 中的 `fetch_user()` 调用同步更新
+
+### 2. **tests/test_users.py**
+- Import 语句：`from demo.shop.user_api import fetch_user` → `fetch_account`
+- 测试方法 `test_fetch()` 中的 `fetch_user(7)` → `fetch_account(7)`
+
+### 3. **验证结果**
+- 所有测试通过（3 passed）
+- 确认无遗留的 `fetch_user` 引用
+
+```
+✅ 3 个文件完成更新：
+   - demo/shop/user_api.py (函数定义 + 2 处调用)
+   - tests/test_users.py (import + 测试调用)
+   - 验证无遗留 fetch_user 字样
+```

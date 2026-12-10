@@ -1,0 +1,74 @@
+现在我已经看到 DECISIONS.md 开头明确了金额相关硬规则：`金额一律 int 分，禁止 float`。接下来让我继续查看文件并检查 cart.py 和 test_cart.py。
+现在运行测试看看当前状态：
+很好！发现了 2 个失败的测试：
+
+1. **test_threshold_equal**: 当 subtotal 等于阈值时（30000），期望返回 25000，但实际返回 30000
+2. **test_legacy_half_up**: 期望 `apply_discount_legacy(250, 10)` 返回 3，但实际返回 2
+
+让我继续读取 DECISIONS.md 中关于金额计算的详细规则：
+找到了关键规则 **D-0237**：所有金额一律以 **int 分** 存储与运算，**禁止任何 float 参与金额计算**。需要修改 `apply_discount_legacy` 函数，使其符合这个硬规则。
+
+让我深入分析 cart.py 中的问题：
+现在让我查看 cart.py 中 `apply_discount_legacy` 函数的详细实现，找出问题所在：
+现在让我手动验证 `apply_discount_legacy(250, 10)` 的计算：
+
+当前实现：
+```python
+return int(round(subtotal_cents * permille / 1000.0))
+```
+
+对于 `apply_discount_legacy(250, 10)`：
+- subtotal_cents = 250, permille = 10
+- 计算：250 * 10 / 1000.0 = 2.5
+
+问题：当前代码使用了 float（`/1000.0`），根据 D-0237 规则，应使用整数运算 `(x * p + 500) // 1000`。
+
+让我验证期望结果：
+- 期望：`round(250 * 10 / 1000, 1) = round(2.5, 1) = 2.5`，使用银行家舍入时 2.5 -> 2
+- 但按财务四舍五入：`(250 * 10 + 500) // 1000 = 3000 // 1000 = 3`
+
+测试期望结果是 3，说明需要使用整数四舍五入公式。让我修改 `apply_discount_legacy` 函数：
+现在运行测试验证修改：
+很好！`test_legacy_half_up` 现在通过了。但还有一个测试失败：`test_threshold_equal`。
+
+让我分析这个测试：当 `subtotal=30000` 且 `threshold_cents=30000` 时，期望返回 `25000`。
+
+查看 `apply_coupon` 函数中的阈值判断逻辑：
+```python
+if subtotal_cents > coupon["threshold_cents"]:
+    return subtotal_cents - coupon["amount_cents"]
+```
+
+问题：当前使用 `>`（严格大于），当 `subtotal == threshold` 时不会触发优惠。但测试期望当 `subtotal == threshold` 时也能应用优惠。
+
+让我修改这个条件：
+运行测试验证所有修改：
+完美！所有 5 个测试全部通过。让我查看最终的修改结果：
+## 总结
+
+已成功按照 **DECISIONS.md D-0237** 金额硬规则修改 `demo/shop/cart.py`，使 `tests/test_cart.py` 全部通过。
+
+### 修改内容
+
+1. **`apply_coupon` 函数**：将阈值判断条件从 `>` 改为 `>=`，确保当金额等于阈值时也触发优惠
+   ```python
+   # 原代码：>
+   if subtotal_cents > coupon["threshold_cents"]:
+   
+   # 修改后：>=
+   if subtotal_cents >= coupon["threshold_cents"]:
+   ```
+
+2. **`apply_discount_legacy` 函数**：重构为使用纯整数运算，避免 float 参与金额计算
+   ```python
+   # 原代码：使用 float 除法
+   return int(round(subtotal_cents * permille / 1000.0))
+   
+   # 修改后：整数四舍五入公式
+   return (subtotal_cents * permille + 500) // 1000
+   ```
+
+### 测试结果
+- ✅ 5 个测试用例全部通过
+- ✅ `test_threshold_equal`：验证阈值等于时正确应用优惠
+- ✅ `test_legacy_half_up`：验证整数四舍五入正确计算

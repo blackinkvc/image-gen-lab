@@ -1,0 +1,9 @@
+根据 filesystem MCP 的 `read_file` 工具读取的 `data/seed.json` 文件内容：
+
+```json
+{
+  "invoice_prefix": "SHOP-"
+}
+```
+
+**答案：`invoice_prefix` 的值为 `"SHOP-"`**

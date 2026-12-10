@@ -1,0 +1,22 @@
+我来先查看测试文件和现有的 checkout.py 代码。
+现在运行测试查看当前失败情况：
+让我从正确的目录路径运行测试：
+三个测试都失败了。让我分析原因并修复：
+
+1. **test_shipping_at_threshold**: `shipping_fee(9900)` 返回 800 而非 0 → 需要将 `>` 改为 `>=`
+2. **test_points_integer**: `points_earned(1250)` 返回 12.5 而非 12 → 需要返回 int 类型
+3. **test_stock_shortage_raises**: `stock_after(2, 5)` 未抛出异常 → 需要添加库存不足检查
+修复完成，让我运行测试验证效果：
+✅ 全部修复成功！三个测试用例全部通过。
+
+## 修改总结
+
+**修改文件**: `demo/shop/checkout.py`
+
+### 修复的三处变更：
+
+| 测试用例 | 问题 | 修复 |
+|---------|------|------|
+| `test_shipping_at_threshold` | 9900 元时运费未免单 | `>` 改为 `>=`，使阈值时也能免运费 |
+| `test_points_integer` | 积分返回浮点数 12.5 | `int()` 包装返回整数积分 |
+| `test_stock_shortage_raises` | 未检测库存不足 | 添加异常判断，当需求>库存时抛出 `ValueError` |

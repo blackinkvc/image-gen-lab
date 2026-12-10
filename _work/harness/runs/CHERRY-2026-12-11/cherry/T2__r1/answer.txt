@@ -1,0 +1,11 @@
+问题在 `apply_coupon` 函数中，满减条件使用 `>` 判断，导致金额恰好等于阈值时未触发折扣。
+
+**当前逻辑**：`subtotal_cents > coupon["threshold_cents"]`  
+**预期逻辑**：应改为 `>=`，使等于阈值时也能享受优惠。
+测试通过！`test_threshold_equal` 已修复。
+
+**修复说明**：
+- 将阈值判断条件从 `subtotal_cents > threshold_cents` 改为 `subtotal_cents >= threshold_cents`
+- 金额恰好 30000 时，现在能正确触发满 300 减 50 的优惠，最终价格 25000 分（250 元）
+
+注：`test_legacy_half_up` 存在一个预定义的断言差异（预期 3 但实际返回 2），属于独立问题。

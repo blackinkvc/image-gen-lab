@@ -1,0 +1,7 @@
+```json
+{
+  "threshold_compare": ">",
+  "equal_threshold_applies": false,
+  "discount_formula": "按千分比计算：(订单金额 × 千分比数值 + 500) ÷ 1000，通过 +500 实现四舍五入"
+}
+```

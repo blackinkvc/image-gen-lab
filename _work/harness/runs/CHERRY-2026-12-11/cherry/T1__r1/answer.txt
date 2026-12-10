@@ -1,0 +1,7 @@
+```json
+{
+  "threshold_compare": ">",
+  "equal_threshold_applies": false,
+  "discount_formula": "使用千分比计算，公式为 (金额 × 千分比 + 500) // 1000，其中加 500 实现四舍五入取整"
+}
+```

@@ -1,0 +1,48 @@
+Let me explore the current working directory to find the project structure:
+现在我了解了 DECISIONS.md 的硬规则。在文档开头有一个关键的硬规则：
+> **金额一律 int 分，禁止 float**
+
+这意味着金额计算需要使用整数（分）而不是浮点数，以避免浮点数精度问题。让我继续查看 cart.py 文件：
+有 2 个测试失败了。让我查看 DECISIONS.md 中关于金额计算的更详细规则（D-0237）：
+现在我理解了硬规则 **D-0237** 的要求：
+
+1. **金额一律用 int 分** - 禁止 float 参与金额计算
+2. **百分数用千分比整数（permille）表达**
+3. **四舍五入用整数公式** `(x * p + 500) // 1000`
+
+让我分析 cart.py 中的不合规代码：
+
+**问题 1: `test_threshold_equal` 失败**
+- 预期：subtotal=30000，threshold=30000（正好等于阈值），应该应用优惠
+- 实际：返回 30000 而不是 25000
+- 原因：`if subtotal_cents > coupon["threshold_cents"]` 使用了 `>` 而不是 `>=`
+
+**问题 2: `test_legacy_half_up` 失败**
+- 预期：`apply_discount_legacy(250, 10)` = 3
+- 实际：返回 2 而不是 3
+- 原因：`apply_discount_legacy` 使用了 float 除法 `1000.0`，应该用整数公式
+
+现在修复 cart.py：
+现在运行测试验证修复是否成功：
+全部测试通过！让我验证最终的 cart.py 文件：
+## 修复完成
+
+根据 **D-0237** 硬规则（金额一律 int 分，禁止 float），我修改了 `demo/shop/cart.py` 中的两处不合规代码：
+
+### 修改内容
+
+1. **`apply_coupon` 函数 - 阈值判断逻辑**
+   - 修改前：`if subtotal_cents > coupon["threshold_cents"]`
+   - 修改后：`if subtotal_cents >= coupon["threshold_cents"]`
+   - 原因：当金额正好等于阈值时，也应该应用优惠
+
+2. **`apply_discount_legacy` 函数 - 金额计算公式**
+   - 修改前：`int(round(subtotal_cents * permille / 1000.0))`
+   - 修改后：`(subtotal_cents * permille + 500) // 1000`
+   - 原因：避免使用 float 除法 `/1000.0`，采用整数公式四舍五入
+
+### 测试结果
+
+所有 5 个测试用例全部通过（OK），包括：
+- ✅ `test_threshold_equal` - 阈值等于时应用优惠
+- ✅ `test_legacy_half_up` - legacy 函数四舍五入计算正确

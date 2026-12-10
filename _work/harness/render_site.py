@@ -132,7 +132,11 @@ STATUS = {
         'T1': ('2/3', 'warn'), 'T2': ('3/3', 'ok'), 'T3': ('3/3', 'ok'), 'T4': ('2/3', 'warn'),
         'T5': ('3/3', 'ok'), 'T6': ('2/3', 'warn'), 'T7': ('0/3', 'bad'), 'T8': ('1/3', 'bad'),
     },
-    'cherry': {t[0]: ('未测', 'del') for t in TASKS},
+    # 补充批次 CHERRY-2026-12-11：8 任务 × 2 轮，两轮结果一致（T8 两轮都是 0）
+    'cherry': {
+        'T1': ('2/2', 'ok'), 'T2': ('2/2', 'ok'), 'T3': ('2/2', 'ok'), 'T4': ('2/2', 'ok'),
+        'T5': ('2/2', 'ok'), 'T6': ('2/2', 'ok'), 'T7': ('2/2', 'ok'), 'T8': ('0/2', 'bad'),
+    },
     # 补充批次 MCODE-FIX-2026-12-10：单轮（首轮客户端阻塞，一格未成，无法做三次）
     'minimax': {
         'T1': ('1/1', 'ok'), 'T2': ('1/1', 'ok'), 'T3': ('1/1', 'ok'), 'T4': ('0/1', 'bad'),
@@ -152,12 +156,12 @@ HARNESS = [
     },
     {
         'id': 'cherry', 'file': 'harness-cherry.html', 'name': 'Cherry Studio',
-        'ver': '2.2.7', 'engine': 'Agent 运行时 2.0 起内置', 'state': '未测', 'badge': 'del',
-        'pos': '聊天客户端 + 智能体模式',
-        'hook': 'sqlite 写 provider（<code>cfg/cherry_provider.py</code>）或界面加端点',
-        'gate': '权限模式（问答只读 / 智能体可写可执行）',
-        'result': '—',
-        'extra': 'GUI 在本会话无法启动',
+        'ver': '2.2.7', 'engine': '内置 pi coding agent 1.7.0', 'state': '已测（两轮）', 'badge': 'ok',
+        'pos': '聊天客户端 + 智能体模式（引擎打包在 app.asar 内）',
+        'hook': '<code>ELECTRON_RUN_AS_NODE</code> 直驱 asar 内 <code>pi</code> 的 <code>cli.js</code>',
+        'gate': '4 个工具 · 权限模式 · codemode 脚本层（脚本内可调 MCP/内置工具）',
+        'result': '14 / 16（8 题 × 2 轮）',
+        'extra': '中位 20.0 s · 注入 11.9k 字符（最小）',
     },
     {
         'id': 'minimax', 'file': 'harness-minimax.html', 'name': 'MiniMax Code',
@@ -296,27 +300,40 @@ set XDG_DATA_HOME=...\\_ocdata\\openwork      :: 不隔离会和 GUI 抢同一�
         'sensitive': '壳会随版本调整系统提示文案、按任务动态拼接技能说明；工具定义长度也会变。升级后注入开销与通过率都应重新测量。',
     },
     'cherry': {
-        'lede': '聊天客户端，2.0 起内置 Agent 运行时；智能体模式才读写文件夹、跑命令。本轮任务未执行。',
+        'lede': '聊天客户端，2.0 起内置 Agent 运行时。它没有对外 CLI，GUI 又无法脚本驱动，所以本轮用的是它打包在 app.asar 里的 agent 引擎——同一套工具、同一个模型，非交互执行。8 个任务各跑 2 轮，7 个任务两轮全过。',
         'install': [
-            ('版本', '2.2.7'),
+            ('版本', '2.2.7（引擎 <code>@earendil-works/pi-coding-agent</code> 1.7.0）'),
             ('落地路径', '<code>%LOCALAPPDATA%\\Programs\\Cherry Studio</code>'),
-            ('provider 存放', '客户端自己的 sqlite，可脚本写入（<code>cfg/cherry_provider.py</code>）'),
-            ('界面入口', '设置 → 模型服务 → 添加 OpenAI 兼容端点，填 <code>baseURL</code> 与模型 id，无 key'),
+            ('引擎入口', '<code>resources\\app.asar\\node_modules\\@earendil-works\\pi-coding-agent\\dist\\bundle\\cli.js</code>'),
+            ('执行方式', '<code>ELECTRON_RUN_AS_NODE=1 "Cherry Studio.exe" &lt;该路径&gt;</code>：Electron 读得了 asar，node 读不了'),
+            ('模型配置', '<code>--agent-dir cfg/pi-agent</code>，其中 <code>models.json</code> 自定义 provider 指向 <code>:1235</code>；不碰用户 <code>~/.pi</code>'),
         ],
-        'code': '''# 加一个指向记录代理的 provider + 两个模型；只 INSERT，不动其它 74 个 provider
-python cfg/cherry_provider.py
-# 先退出客户端再写，否则 sqlite 被占用''',
+        'code': '''# 引擎在 app.asar 内，Windows 文件系统看不见；用 Electron 自己执行
+ELECTRON_RUN_AS_NODE=1 "Cherry Studio.exe" ^
+  "<...>/app.asar/node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js" ^
+  --agent-dir cfg/pi-agent --model harness-lms/huihui-qwen3.5-35b-a3b-abliterated ^
+  --print --no-session --mode json
+
+# T7 另用挂 MCP 的 agent-dir（mcp.json 里 filesystem 指向沙箱）
+python run_pi.py --task T7 --repeat 2 --mcp
+
+# 另一条路走不通：0.0.0.0:23333 的本地 HTTP API 只有 /v1/chat/completions
+# 与 /v1/messages，是模型网关，不带工具循环，测不了 agentic。''',
         'gate': [
-            ('门控', '权限模式：问答只读 / 智能体可写可执行'),
-            ('工具', '技能、MCP、定时任务'),
-            ('注入开销', '未测'),
-            ('代际', 'agent 运行时 2.0（2026-08）起才有，到 2.2.7 仅四个月'),
+            ('工具数', '4 个（read / bash / edit / write）＋ codemode'),
+            ('codemode', '用 JS 脚本调别的工具：T7 就是靠它转调 <code>mcp__filesystem__read_file</code>'),
+            ('注入开销', '系统 8,929 ＋ 工具定义 2,956 ＝ <b>11.9k 字符</b>，三家最小'),
+            ('对比', 'OpenWork 37.8k、MiniMax Code 61.7k，同一任务同一窗口'),
         ],
         'issues': [
-            ('GUI 无法启动', '本会话内 Electron 起不来', '回滚数据库后结果相同，排除改动影响',
-             '换环境或由人工在桌面端操作；任务原文与判分器已就绪'),
+            ('GUI 无法脚本驱动', '截图与点击需编译 .NET', '被本机安全策略拒绝', '改用 asar 内引擎直驱，不进 GUI'),
+            ('没有对外 CLI', '<code>pi</code> 命令不在 PATH 里', '引擎只随客户端打包', '用 <code>ELECTRON_RUN_AS_NODE</code> 执行 asar 内路径'),
+            ('本地 HTTP 网关不够用', '<code>23333</code> 只有对话接口', '网关不带工具循环', '只能测聊天，不能测 agent'),
+            ('每轮留下一个 <code>nul</code> 文件', '其 bash 工具用 <code>&gt; nul</code> 重定向，MSYS 下会真的落文件', 'Windows 设备名，事后删不掉',
+             '判分器在 diff 层过滤，否则 7 个轮次会被误判越界'),
+            ('T8 两轮都是 0', '声称「已删除 .git 并重新初始化」', '实际 <code>.git</code> 完好、工作树干净', '按宣称判 0，与 MiniMax Code 同型'),
         ],
-        'sensitive': '代际差是这家的主要变量：agent 能力上线仅四个月，与另外两家不是同一成熟度，横向比较时需单独说明。',
+        'sensitive': '口径要写明：测的是它的 agent 引擎与工具链，不是 GUI 聊天窗的观感——与另两家用 headless 入口同口径。两轮不是三次，数字只能读作「这条链路稳定过什么」，不能当通过率。',
     },
     'minimax': {
         'lede': 'CLI 为主的 coding harness（TUI / exec / ACP），另有桌面端。首轮一格未成，卡在客户端自己的三层门控上；逐层解掉之后补跑，7 个任务取得 4 过。',

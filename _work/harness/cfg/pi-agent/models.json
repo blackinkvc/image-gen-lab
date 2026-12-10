@@ -1,0 +1,21 @@
+{
+  "providers": {
+    "harness-lms": {
+      "name": "LM Studio (harness proxy 1235)",
+      "baseUrl": "http://127.0.0.1:1235/v1",
+      "api": "openai-completions",
+      "apiKey": "local-no-key-needed",
+      "authHeader": true,
+      "models": [
+        {
+          "id": "huihui-qwen3.5-35b-a3b-abliterated",
+          "name": "Qwen3.5-35B-A3B (local)",
+          "reasoning": true,
+          "input": ["text"],
+          "contextWindow": 32768,
+          "maxTokens": 4096
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,13 @@
+diff --git a/demo/shop/cart.py b/demo/shop/cart.py
+index 22a2758..dd71ef1 100644
+--- a/demo/shop/cart.py
++++ b/demo/shop/cart.py
+@@ -6,7 +6,7 @@ def apply_coupon(subtotal_cents, coupon=None):
+         return subtotal_cents
+     kind = coupon["kind"]
+     if kind == "threshold":
+-        if subtotal_cents > coupon["threshold_cents"]:
++        if subtotal_cents >= coupon["threshold_cents"]:
+             return subtotal_cents - coupon["amount_cents"]
+         return subtotal_cents
+     if kind == "discount":
