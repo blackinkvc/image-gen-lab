@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>06 生图：由助手改为 Agent 的可行性验证 · 部署报告 R3</title>
+<title>06 生图：由助手改为 Agent 的可行性验证 · 部署报告 DR-20261210-01</title>
 <meta name="description" content="把一个助手迁成 Agent 的真实过程：字段映射、Qwen3.6 在 claude-code 宿主下的 500、换 Gemma 后的实跑出图数据、复现步骤。">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta name="color-scheme" content="light dark">
@@ -31,6 +31,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <a href="macmini-m4-16g.html">Mac mini M4</a>
       <a href="model-test.html">模型测试</a>
       <a href="deploy-report.html" aria-current="page">部署报告</a>
+      <a href="harness.html">harness 测试</a>
       <a href="ai-notes.html">AI 笔记</a>
     </nav>
 
@@ -43,8 +44,8 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
 <main class="wrap page" id="main" tabindex="-1">
 
-  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="deploy-report.html">部署报告</a><span class="sep">/</span><span>R3 06 生图迁移验证</span></p>
-  <p class="kicker">报告 R3 · 2026-12-10 00:55 改库 → 01:08 实跑出图</p>
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="deploy-report.html">部署报告</a><span class="sep">/</span><span>DR-20261210-01 06 生图迁移验证</span></p>
+  <p class="kicker">报告 DR-20261210-01 · 2026-12-10 00:55 改库 → 01:08 实跑出图</p>
   <h1>06 生图：由助手改为 Agent 的可行性验证 <span class="badge accent">1 个对象</span> <span class="badge bad">1 处阻塞</span> <span class="badge ok">换模型后实际出图</span></h1>
   <p class="lede">决定是把「06 生图」从助手挪成 Agent。挪的时候发现：<b>照原模型搬过去，它根本跑不起来</b>。
   这一页记迁移过程、卡住的原因、换模型后的实跑数据与复现步骤——以后要搬别的助手，按这页的顺序走能省一遍。</p>
@@ -68,7 +69,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
         </tbody>
       </table>
     </div>
-    <p class="source">迁移是按使用场景做的决定，不是因为助手形态跑得差——同一个 Qwen3.6 在助手形态下 3 轮跑得好好的（见 <a href="deploy-assist-run.html">R2</a>）。</p>
+    <p class="source">迁移是按使用场景做的决定，不是因为助手形态跑得差——同一个 Qwen3.6 在助手形态下 3 轮跑得好好的（见 <a href="deploy-assist-run.html">DR-20261209-02</a>）。</p>
   </section>
 
   <section class="section" id="map">
@@ -129,15 +130,15 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <table>
         <thead><tr><th style="width:260px">模型</th><th style="width:110px">结果</th><th>证据</th><th style="width:150px">来源</th></tr></thead>
         <tbody>
-          <tr><td>Qwen3.5-4B（原厂）</td><td><span class="badge bad">500</span></td><td>同一条模板报错，line 85</td><td>R1 · 笔记收料员</td></tr>
-          <tr><td>Qwen3.5-27B（原厂）</td><td><span class="badge bad">500</span></td><td>同一条模板报错；工具层另测可通</td><td>R1 · 任务看板巡检代跑</td></tr>
-          <tr><td>Qwen3.6-35B-A3B（去审查）</td><td><span class="badge bad">500</span></td><td>本轮新增：首次迁移即触发同一条报错</td><td>R3 · 本页</td></tr>
-          <tr><td>Qwen3-30B-A3B（去审查）</td><td><span class="badge ok">通</span></td><td>3 轮工具调用，跑通自检</td><td>R1 · 笔记整理员 / 知识采集员</td></tr>
-          <tr><td>Gemma-4-26B-A4B（去审查）</td><td><span class="badge ok">通</span></td><td>查后端 + 报错误码；本轮真出图</td><td>R1 · 绘画鲜蘑菇 / R3</td></tr>
+          <tr><td>Qwen3.5-4B（原厂）</td><td><span class="badge bad">500</span></td><td>同一条模板报错，line 85</td><td>DR-20261209-01 · 笔记收料员</td></tr>
+          <tr><td>Qwen3.5-27B（原厂）</td><td><span class="badge bad">500</span></td><td>同一条模板报错；工具层另测可通</td><td>DR-20261209-01 · 任务看板巡检代跑</td></tr>
+          <tr><td>Qwen3.6-35B-A3B（去审查）</td><td><span class="badge bad">500</span></td><td>本轮新增：首次迁移即触发同一条报错</td><td>DR-20261210-01 · 本页</td></tr>
+          <tr><td>Qwen3-30B-A3B（去审查）</td><td><span class="badge ok">通</span></td><td>3 轮工具调用，跑通自检</td><td>DR-20261209-01 · 笔记整理员 / 知识采集员</td></tr>
+          <tr><td>Gemma-4-26B-A4B（去审查）</td><td><span class="badge ok">通</span></td><td>查后端 + 报错误码；本轮真出图</td><td>DR-20261209-01 · 绘画鲜蘑菇 / DR-20261210-01</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="source">「来源」列的 R1–R4 是部署报告编号（见 <a href="deploy-report.html#ledger">入口页台账</a>）。只列真跑过的五个，没跑的模型不写「应该能」，避免把推测当结论。已知的边界：宿主升级或换运行时，这张表可能整体失效，得重测。</p>
+    <p class="source">「来源」列的 DR-20261209-01–DR-20261210-02 是部署报告编号（见 <a href="deploy-report.html#ledger">入口页台账</a>）。只列真跑过的五个，没跑的模型不写「应该能」，避免把推测当结论。已知的边界：宿主升级或换运行时，这张表可能整体失效，得重测。</p>
   </section>
 
   <section class="section" id="run">
@@ -206,9 +207,9 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
   </section>
 
   <footer>
-    R3 06 生图迁移验证 · 2026-12-10 00:55 改库 / 01:08 实跑出图 · Qwen3.6 → Gemma-4-26B · 4 轮 / 166.9 秒 / 1024×1216<br>
-    原助手行软删可回滚 · 详情页 <a href="assistant-06-imageprompt.html">06 生图</a> · 处置记录 <a href="agent-check.html#round2">R1 03.1</a><br>
-    <a href="deploy-report.html">← 回部署报告</a> · <a href="deploy-assist-run.html">R2 助手实跑与判定</a> · <a href="deploy-pitfalls.html">R4 失败汇总</a>
+    DR-20261210-01 06 生图迁移验证 · 2026-12-10 00:55 改库 / 01:08 实跑出图 · Qwen3.6 → Gemma-4-26B · 4 轮 / 166.9 秒 / 1024×1216<br>
+    原助手行软删可回滚 · 详情页 <a href="assistant-06-imageprompt.html">06 生图</a> · 处置记录 <a href="agent-check.html#round2">DR-20261209-01 03.1</a><br>
+    <a href="deploy-report.html">← 回部署报告</a> · <a href="deploy-assist-run.html">DR-20261209-02 助手实跑与判定</a> · <a href="deploy-pitfalls.html">DR-20261210-02 失败汇总</a>
   </footer>
 
 </main>

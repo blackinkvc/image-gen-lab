@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>部署巡检的 12 类失败：现象、根因与判定方法 · 部署报告 R4</title>
+<title>部署巡检的 12 类失败：现象、根因与判定方法 · 部署报告 DR-20261210-02</title>
 <meta name="description" content="本地 AI 工具部署巡检中实际出现的 12 个问题：模型模板与宿主不匹配、隔离未做彻底、库与测量本身出错。每条给症状、根因、判断方法与规避方式。">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta name="color-scheme" content="light dark">
@@ -31,6 +31,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <a href="macmini-m4-16g.html">Mac mini M4</a>
       <a href="model-test.html">模型测试</a>
       <a href="deploy-report.html" aria-current="page">部署报告</a>
+      <a href="harness.html">harness 测试</a>
       <a href="ai-notes.html">AI 笔记</a>
     </nav>
 
@@ -43,8 +44,8 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
 <main class="wrap page" id="main" tabindex="-1">
 
-  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="deploy-report.html">部署报告</a><span class="sep">/</span><span>R4 失败汇总</span></p>
-  <p class="kicker">报告 R4 · 12 条，全部有报错原文或 usage 证据</p>
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="deploy-report.html">部署报告</a><span class="sep">/</span><span>DR-20261210-02 失败汇总</span></p>
+  <p class="kicker">报告 DR-20261210-02 · 12 条，全部有报错原文或 usage 证据</p>
   <h1>部署巡检的 12 类失败：现象、根因与判定方法 <span class="badge accent">12 条</span> <span class="badge neutral">3 类</span> <span class="badge ok">每条均有证据</span></h1>
   <p class="lede">只记实际出现过、可复现、有证据的。分三类：<b>模型与宿主不匹配</b>、<b>隔离与权限没做干净</b>、<b>库与测量本身出错</b>。
   每条给：症状 → 根因 → 怎么一眼判断 → 怎么避。<b>00 节先交代被测对象、机器、软件版本与证据口径</b>，不熟悉背景的先读那一节。最后加一节「巡检本身也会错」，那是我自己判错的一次。</p>
@@ -62,7 +63,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
     <p><b>「巡检」指什么</b>：把已经装在本机的 agent 与助手，按它自己的本职工作给一个最小任务，用<b>真宿主、真模型、真 MCP</b> 跑一遍，再看它有没有真干活、账对不对得上。不是读配置文件判断「应该能跑」——那一步在 12-09 白天已经做过，结论是几乎全部「看起来没问题」，而真跑之后 23 个对象里有 8 个不能用。</p>
 
-    <p>本页是四篇部署报告里的第四篇：<a href="agent-check.html">R1</a> 记 9 个 agent、<a href="deploy-assist-run.html">R2</a> 记 14 个助手、<a href="deploy-migrate-agent.html">R3</a> 记一次迁移，各写自己的过程；这一篇不重复那些数据，只把三轮里出现的失败摘出来归因。</p>
+    <p>本页是台账里的第四份：<a href="agent-check.html">DR-20261209-01</a> 记 9 个 agent、<a href="deploy-assist-run.html">DR-20261209-02</a> 记 14 个助手、<a href="deploy-migrate-agent.html">DR-20261210-01</a> 记一次迁移，各写自己的过程；这一篇不重复那些数据，只把三轮里出现的失败摘出来归因。</p>
 
     <div class="table-wrap">
       <table>
@@ -306,9 +307,9 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
   </section>
 
   <footer>
-    R4 部署巡检的 12 类失败 · 12 条 · 模型与宿主 4 / 隔离与权限 4 / 库与测量 4 · 另加一次自检复盘与七条可抄配置<br>
+    DR-20261210-02 部署巡检的 12 类失败 · 12 条 · 模型与宿主 4 / 隔离与权限 4 / 库与测量 4 · 另加一次自检复盘与七条可抄配置<br>
     全站只收录有报错原文或 usage 证据的案例，推测不入选<br>
-    <a href="deploy-report.html">← 回部署报告</a> · <a href="deploy-assist-run.html">R2 助手实跑与判定</a> · <a href="deploy-migrate-agent.html">R3 06 生图迁移验证</a> · <a href="agent-check.html">R1 Agent 实跑与处置</a>
+    <a href="deploy-report.html">← 回部署报告</a> · <a href="deploy-assist-run.html">DR-20261209-02 助手实跑与判定</a> · <a href="deploy-migrate-agent.html">DR-20261210-01 06 生图迁移验证</a> · <a href="agent-check.html">DR-20261209-01 Agent 实跑与处置</a>
   </footer>
 
 </main>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>14 个助手的本职任务实跑与可用性判定 · 部署报告 R2</title>
+<title>14 个助手的本职任务实跑与可用性判定 · 部署报告 DR-20261209-02</title>
 <meta name="description" content="Cherry 里 14 个助手各跑一个本职最小任务：模型、MCP、耗时、token、工具调用与交付物逐条记录。7 能用、4 要修、3 别用。">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta name="color-scheme" content="light dark">
@@ -31,6 +31,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <a href="macmini-m4-16g.html">Mac mini M4</a>
       <a href="model-test.html">模型测试</a>
       <a href="deploy-report.html" aria-current="page">部署报告</a>
+      <a href="harness.html">harness 测试</a>
       <a href="ai-notes.html">AI 笔记</a>
     </nav>
 
@@ -43,8 +44,8 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
 <main class="wrap page" id="main" tabindex="-1">
 
-  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="deploy-report.html">部署报告</a><span class="sep">/</span><span>R2 助手实跑与判定</span></p>
-  <p class="kicker">报告 R2 · 2026-12-09 23:10 → 23:45</p>
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="deploy-report.html">部署报告</a><span class="sep">/</span><span>DR-20261209-02 助手实跑与判定</span></p>
+  <p class="kicker">报告 DR-20261209-02 · 2026-12-09 23:10 → 23:45</p>
   <h1>14 个助手的本职任务实跑与可用性判定 <span class="badge ok">14/14 有返回</span> <span class="badge neutral">0 空回</span> <span class="badge accent">11 次工具调用</span> <span class="badge warn">7 能用 · 4 要修 · 3 别用</span></h1>
   <p class="lede">智能体那批 9 个里有两个连字都回不来；助手这批 <b>14 个全部有字回来</b>。原因不在助手更聪明，在宿主：助手走 OpenAI 兼容接口，system 天然是第一条消息，Qwen3.6 不会被模板拒收。
   但「回了话」只是及格线，真正的差别全在<b>交付物</b>。</p>
@@ -309,9 +310,9 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
   </section>
 
   <footer>
-    R2 助手实跑与判定 · 14 个对象 · 1,021.6 秒 · 输入 67,556 / 输出 31,140 token · 11 次工具调用<br>
+    DR-20261209-02 助手实跑与判定 · 14 个对象 · 1,021.6 秒 · 输入 67,556 / 输出 31,140 token · 11 次工具调用<br>
     判定 7 能用 / 4 要修 / 3 别用 · 12-10 按使用场景处置：留 3、迁 1、删 10<br>
-    <a href="deploy-report.html">← 回部署报告</a> · <a href="agent-check.html">R1 Agent 实跑与处置</a> · <a href="deploy-pitfalls.html">R4 失败汇总</a>
+    <a href="deploy-report.html">← 回部署报告</a> · <a href="agent-check.html">DR-20261209-01 Agent 实跑与处置</a> · <a href="deploy-pitfalls.html">DR-20261210-02 失败汇总</a>
   </footer>
 
 </main>
