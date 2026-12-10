@@ -155,14 +155,15 @@ def main():
 
     page = rs.shell(
         'harness 对比测试：三家接同一个 35B-A3B · 部署报告 DR-20261210-03',
-        'OpenWork / Cherry Studio / MiniMax Code 接同一个本地模型，8 个任务 5 个层级各跑 3 次；'
+        'OpenWork / Cherry Studio / MiniMax Code 接同一个本地模型，跑同一批 8 个任务、同一套判分；'
         '记录环境版本、注入开销、逐任务结果、两处判定更正与方法局限。',
         '<a href="index.html">首页</a><span class="sep">/</span>'
         '<a href="deploy-report.html">部署报告</a><span class="sep">/</span><span>DR-20261210-03</span>',
         'harness 对比测试 <span class="badge accent">DR-20261210-03</span> '
-        '<span class="badge neutral">测试未完成</span> <span class="badge ok">1 家产出分数</span>',
-        '同一份权重、同一批任务、同一套判分，仅 OpenWork 一家产出了可判定的轮次：17 / 24（剔除一次误判后 16 / 24）。'
-        '另外两家没有取得分数——不是模型能力不足，而是壳在这台机器上无法启动或无法完成任务。',
+        '<span class="badge neutral">T7 缺测 · 轮次不足</span> <span class="badge ok">3 家 47 轮</span>',
+        '同一份权重、同一批任务、同一套判分，三家都产出了可判定的轮次：OpenWork 17 / 24（剔除一次误判后 16 / 24）、'
+        'MiniMax Code 4 / 7（单轮）、Cherry Studio 14 / 16（两轮）。首轮把后两家记作「没有分数」，'
+        '是壳侧阻塞加一次误判的产物；解除后按同一判分器补跑。',
         body, footer, 'deploy-report.html')
 
     with open(DST, 'w', encoding='utf-8', newline='\r\n') as f:

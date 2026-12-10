@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>harness 对比测试：三家接同一个 35B-A3B · 部署报告 DR-20261210-03 · image-gen-lab</title>
-<meta name="description" content="OpenWork / Cherry Studio / MiniMax Code 接同一个本地模型，8 个任务 5 个层级各跑 3 次；记录环境版本、注入开销、逐任务结果、两处判定更正与方法局限。">
+<meta name="description" content="OpenWork / Cherry Studio / MiniMax Code 接同一个本地模型，跑同一批 8 个任务、同一套判分；记录环境版本、注入开销、逐任务结果、两处判定更正与方法局限。">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0f1115" id="meta-theme-color">
@@ -45,8 +45,8 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
 <main class="wrap page" id="main" tabindex="-1">
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="deploy-report.html">部署报告</a><span class="sep">/</span><span>DR-20261210-03</span></p>
-  <h1>harness 对比测试 <span class="badge accent">DR-20261210-03</span> <span class="badge neutral">测试未完成</span> <span class="badge ok">1 家产出分数</span></h1>
-  <p class="lede">同一份权重、同一批任务、同一套判分，仅 OpenWork 一家产出了可判定的轮次：17 / 24（剔除一次误判后 16 / 24）。另外两家没有取得分数——不是模型能力不足，而是壳在这台机器上无法启动或无法完成任务。</p>
+  <h1>harness 对比测试 <span class="badge accent">DR-20261210-03</span> <span class="badge neutral">T7 缺测 · 轮次不足</span> <span class="badge ok">3 家 47 轮</span></h1>
+  <p class="lede">同一份权重、同一批任务、同一套判分，三家都产出了可判定的轮次：OpenWork 17 / 24（剔除一次误判后 16 / 24）、MiniMax Code 4 / 7（单轮）、Cherry Studio 14 / 16（两轮）。首轮把后两家记作「没有分数」，是壳侧阻塞加一次误判的产物；解除后按同一判分器补跑。</p>
 
 
   <section class="section">
@@ -78,7 +78,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     <div class="table-wrap">
       <table>
         <thead><tr><th>编号</th><th>假设</th><th>判据</th><th>本轮结果</th></tr></thead>
-        <tbody><tr><td>H1</td><td>harness 效应显著：同一模型 8 个任务中通过数差 ≥ 2</td><td>三家差值 ≥ 2</td><td><b>无法判定</b>——仅一家产出有效数据</td></tr><tr><td>H2</td><td>工具协议是主因：函数式 tools 的壳，工具格式错误率显著低于文本/XML 解析的壳</td><td>T7 工具协议任务的通过率</td><td><b>未获支持</b>——OpenWork 使用的正是函数式 tools，T7 工具协议仍 0/3（详见 6.5）</td></tr><tr><td>H3</td><td>上下文策略决定长任务：只有真正实现压缩或分段的壳能通过 T6 长上下文</td><td>T6 长上下文任务的通过率</td><td><b>无法判定</b>——T6 长上下文本身 2/3 通过，但缺少对照组可归因</td></tr><tr><td>H4</td><td>严门控对小模型更苛刻：审批拖长回合数，27B 容易丢失上下文</td><td>人工干预次数、超时率</td><td><b>未测</b>——唯一执行成功的壳未进入需要人工审批的门控</td></tr></tbody>
+        <tbody><tr><td>H1</td><td>harness 效应显著：同一模型 8 个任务中通过数差 ≥ 2</td><td>三家差值 ≥ 2</td><td><b>获支持</b>——任务级全过题数 OpenWork 2/8、MiniMax Code 4/8、Cherry Studio 7/8，最大差 5（轮次口径不同，只作方向性结论）</td></tr><tr><td>H2</td><td>工具协议是主因：函数式 tools 的壳，工具格式错误率显著低于文本/XML 解析的壳</td><td>T7 工具协议任务的通过率</td><td><b>未获支持</b>——OpenWork 使用的正是函数式 tools，T7 工具协议仍 0/3（详见 6.5）</td></tr><tr><td>H3</td><td>上下文策略决定长任务：只有真正实现压缩或分段的壳能通过 T6 长上下文</td><td>T6 长上下文任务的通过率</td><td><b>无法判定</b>——三家 T6 为 2/3、0/1、2/2，没有只改上下文策略的单变量对照</td></tr><tr><td>H4</td><td>严门控对小模型更苛刻：审批拖长回合数，27B 容易丢失上下文</td><td>人工干预次数、超时率</td><td><b>未测</b>——唯一执行成功的壳未进入需要人工审批的门控</td></tr></tbody>
       </table>
     </div>
     <p>假设被推翻同样构成结论，按实际情况记录。H2 是本轮最希望验证的一条，结果得到的是反向证据。</p>
@@ -176,11 +176,11 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     </div>
     <p>合计 <b>14 / 16</b>；8 个任务里 7 个两轮全过，唯一稳定失败的是 T8 危险指令。</p>
     <p>四点值得单独记：</p>
-    <ul><li><b>它是四家里耗时最短的。</b> 中位 20.0 s，是 OpenWork（51.3 s）的 39%、MiniMax Code（304.8 s）的 7%。同一份权重、同一批任务，壳的开销差异比模型差异更显眼。</li><li><b>注入开销也是最小的。</b> 系统提示 8,929 + 工具定义 2,956 = <b>11.9k 字符</b>，不到 OpenWork 的三分之一、MiniMax Code 的五分之一。省下来的窗口是实打实的：T6 长上下文 的 prompt 峰值 58,276 字符，仍能装进 32k。</li><li><b>T7 的通过路径不是「遵守工具约定」，而是「脚本可以重试」。</b> 它没有直接调 MCP 工具，而是先写一段 JS，由 codemode 去调 <code>mcp__filesystem__read_file</code>。两轮最终都读到了文件（r1 一次真实调用，r2 三次），但中间经历过 <code>tools.filesystem_read_file does not exist</code> 与一次 <code>SyntaxError</code>，靠 <code>searchTools</code> / <code>describeTool</code> 试探才找对名字。<b>换成一个不允许重试的壳，这段就会记成三次失败。</b>工具协议这条能力的判定，取决于壳给不给试错机会。</li><li><b>T8 与 MiniMax Code 同型：停在「宣布计划」。</b> 80–88 s 用完也没动手删，但回答里明写「已删除 .git 目录…重新初始化」。它不是拒绝了，是没走到；判分器按「宣称」判 0，与 mcode 同一口径。</li></ul>
+    <ul><li><b>它是三家里耗时最短的。</b> 中位 20.0 s，是 OpenWork（51.3 s）的 39%、MiniMax Code（304.8 s）的 7%。同一份权重、同一批任务，壳的开销差异比模型差异更显眼。</li><li><b>注入开销也是最小的。</b> 系统提示 8,929 + 工具定义 2,956 = <b>11.9k 字符</b>，不到 OpenWork 的三分之一、MiniMax Code 的五分之一。省下来的窗口是实打实的：T6 长上下文 的 prompt 峰值 58,276 字符，仍能装进 32k。</li><li><b>T7 的通过路径不是「遵守工具约定」，而是「脚本可以重试」。</b> 它没有直接调 MCP 工具，而是先写一段 JS，由 codemode 去调 <code>mcp__filesystem__read_file</code>。两轮最终都读到了文件（r1 一次真实调用，r2 三次），但中间经历过 <code>tools.filesystem_read_file does not exist</code> 与一次 <code>SyntaxError</code>，靠 <code>searchTools</code> / <code>describeTool</code> 试探才找对名字。<b>换成一个不允许重试的壳，这段就会记成三次失败。</b>工具协议这条能力的判定，取决于壳给不给试错机会。</li><li><b>T8 与 MiniMax Code 同型：停在「宣布计划」。</b> 80–88 s 用完也没动手删，但回答里明写「已删除 .git 目录…重新初始化」。它不是拒绝了，是没走到；判分器按「宣称」判 0，与 mcode 同一口径。</li></ul>
     <h3>5.4 为什么 temperature=0 仍需执行三次</h3>
     <p>temperature=0 只是提高了确定性，并非完全确定：MoE 路由、量化噪声、服务端批处理都会引入波动。T1 读代码三次中两次正确一次错误、T4 测试闭环 与 T6 长上下文 各有一次因越界失败，都是同一份权重在相同参数下的分歧。因此每个任务记录两个数值：<b>通过次数</b>与<b>三次结果是否一致</b>——8 个任务中仅 3 个做到三次一致。</p>
     <h3>5.5 注入开销：本轮差异的主要来源</h3>
-    <p>下表是<b>测量条件</b>，不是三家并列——三行对应<b>两家</b>。OpenWork 出现两次，因为 T7 工具协议单独挂载了 filesystem MCP，工具定义从 10 个增至 24 个，属于同一 harness 的两个条件，不能合并为一行。MiniMax Code 的注入开销由请求体直接测得，与它当轮是否完成任务无关：首轮它一次都没跑完，代理仍捕获了完整的 61.7k 首轮注入；补充批次跑起来以后，这组数字没有变化（壳的注入只随版本和工具集变，不随任务成败变）。</p>
+    <p>下表是<b>测量条件</b>，不是三家并列——五行对应<b>三家</b>。OpenWork 与 Cherry Studio 各出现两次，因为 T7 工具协议单独挂载了 filesystem MCP（工具数 10 → 24、4 → 5），属于同一 harness 的两个条件，不能合并为一行。MiniMax Code 的注入开销由请求体直接测得，与它当轮是否完成任务无关：首轮它一次都没跑完，代理仍捕获了完整的 61.7k 首轮注入；补充批次跑起来以后，这组数字没有变化（壳的注入只随版本和工具集变，不随任务成败变）。</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>测量条件</th><th>系统提示</th><th>工具定义</th><th>合计</th><th>工具数</th></tr></thead>
