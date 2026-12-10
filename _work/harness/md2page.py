@@ -140,7 +140,11 @@ def main():
             pre = inner                   # 抬头信息，直接铺在正文开头
             continue
         if num == '00':
-            continue                      # 结论已在导语里，不重复
+            # 首段已作为页面导语，其余内容照常渲染（原先整节跳过，导致结论区的表格与建议全部丢失）
+            rest = [b for b in inner if '同一份权重、同一批任务、同一套判分' not in b]
+            if rest:
+                blocks.append(rs.sec('00 / —', title, '', '\n'.join(rest)))
+            continue
         blocks.append(rs.sec('%s / —' % num if num else '—', title, '', '\n'.join(inner)))
     body = '\n'.join(pre) + '\n' + '\n'.join(blocks)
 
