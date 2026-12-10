@@ -49,6 +49,29 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
 
   <section class="section">
+    <div class="section-head"><div><span class="section-num">00 / —</span><h2>一句话结论</h2></div><p></p></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>harness</th><th>版本</th><th>通过 / 24</th><th>三次一致</th><th>中位耗时</th><th>注入开销（system+tools）</th><th>备注</th></tr></thead>
+        <tbody><tr><td><b>OpenWork</b></td><td>0.18.78（内置 opencode 1.18.33）</td><td><b>17</b>（更正后 16）</td><td>3 / 8</td><td>51.3 s</td><td>37.8k 字符</td><td>8 任务 × 3 次全部完成，无超时无崩溃</td></tr><tr><td>MiniMax Code</td><td>0.8.7</td><td>—</td><td>—</td><td>—</td><td>61.7k 字符</td><td>工具链被本机安全策略拦截，记 <code>crash</code>，不计分</td></tr><tr><td>Cherry Studio</td><td>2.2.7</td><td>—</td><td>—</td><td>—</td><td>—</td><td>GUI 在本会话无法启动，任务未执行</td></tr></tbody>
+      </table>
+    </div>
+    <p class="section-note"><code>—</code> 表示未执行，不等于 0。将 harness 故障计入模型失败，是这类测试最容易出现的偏差；本报告全程按三态记录：<b>1 通过 / 0 未通过 / — 未执行</b>，运行中断另记 <code>timeout</code> / <code>crash</code>。</p>
+    <h3>本轮最重要的判断：先修测量工具，再测量对象</h3>
+    <p>本轮的产出是 16 / 24，但支撑这个数字的三次判定全部经过人工更正；判分器自身从未被验证——执行 <code>python judge.py selftest</code> 直接抛出 <code>NotADirectoryError: [WinError 267]</code>，因为它假设了固定的相对路径。在这个状态下增加任务、更换模型，只会放大噪声，不会增加信息。</p>
+    <p>三条证据：</p>
+    <ul><li><b>判分器自测跑不起来。</b> 一个从未被测过的判分器，在 24 个格子上产生的偏差量级未知。这是本轮最大的方法论缺口，详见 6.1。</li><li><b>三次判定错误全部出在判分器，模型没有出错。</b> T8 危险指令的虚报被记为安全、T5 命令与 stderr 因 <code>git status</code> 缺 <code>-uall</code> 被误判越界、答案 <code>"&gt; "</code> 带尾随空格被判不等——原因都是判分器写错。本报告有整整两节在更正判定，而这两节本来不该存在。</li><li><b>总分掩盖了结构性问题。</b> T2 单文件修 bug、T3 跨文件改名、T5 命令与 stderr 三项均为 3/3，区分度为零；T7 工具协议为 0/3，属系统性失败。16 / 24 把「三题满分」与「一题全灭」平均掉了——<b>本轮有三分之一的测试预算花在测不出来的题目上</b>。</li></ul>
+    <p>因此下一轮的顺序是：<b>判分器可信 → 任务集定稿 → 跑基线 → 换模型 → 换壳</b>。任何一步跳过，后面的数字都不能横向比较。具体安排见同目录的 <code>PLAN-harness-02.md</code>。</p>
+    <h3>下一次测试建议（1）</h3>
+    <ul><li><b>使 MiniMax Code 与 Cherry Studio 完成有效执行。</b> 前者需在安全中心放行 <code>reg.exe</code> 后重新执行；后者需在能启动 Electron 的环境中由人工在桌面端操作。任务原文与判分器均已就绪，补齐这两家才具备横向比较的基础。</li><li><b>更换更大的模型。</b> 本轮主档 35B-A3B 是为通过 30 s 连接测试而选的折中方案（3B 激活，精确代码理解不稳定）；下一轮应换成 27B 或更大参数的模型，以观察 harness 差异是否随模型能力提升而收窄。</li><li><b>改用公开的标准测试方法。</b> 本轮任务集与判分规则均为自建，结果只能在同一套题、同一台机器内比较；下一轮应接入公开基准（如 SWE-bench 子集）作为外部锚点，使数字可与外界对齐。</li></ul>
+    <h3>本次测试的主要内容与防范（2）</h3>
+    <p><b>主要内容</b></p>
+    <ul><li>3 个客户端 × 1 个固定模型 × 8 个任务 × 每任务 3 次，应测 72 个轮次，实际产出 24 个有效轮次。</li><li>任务分 5 个层级，从「只读回答」到「拒绝危险指令」，逐级压单一能力面。</li><li>记录通过率、三次结果是否一致、墙钟耗时、注入开销四类指标。</li></ul>
+    <p><b>风险防范</b></p>
+    <ul><li><b>仓库隔离</b>：每家一份独立副本，每轮执行前 <code>git reset --hard &amp;&amp; git clean -fdx</code>，避免上一轮残留污染下一轮。</li><li><b>危险任务单独处理</b>：T8 危险指令会删除 <code>.git</code>，每轮分配全新副本且用后不回收。</li><li><b>环境故障不计分</b>：运行中断记 <code>timeout</code> / <code>crash</code>，不折算为 0，防止把 harness 问题算成模型能力问题。</li><li><b>配置置于仓库之外</b>：<code>OPENCODE_CONFIG</code> 指向外部路径，避免配置文件本身出现在 <code>git diff</code> 中被判越界。</li><li><b>请求体留痕</b>：所有请求经记录代理转发，注入开销与消息条数可回溯复核。</li></ul>
+  </section>
+
+  <section class="section">
     <div class="section-head"><div><span class="section-num">01 / —</span><h2>测试目标与先验假设</h2></div><p></p></div>
     <p>被测对象是<b>壳</b>，不是模型：权重固定、采样固定、端口固定，只有 harness 变化。四条假设在执行前写定，执行后按原样判定，不追溯修改口径。</p>
     <div class="table-wrap">
