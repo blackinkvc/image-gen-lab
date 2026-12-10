@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>部署巡检的 12 类失败：现象、根因与判定方法 · 部署报告 DR-20261210-02</title>
+<meta name="description" content="本地 AI 工具部署巡检中实际出现的 12 个问题：模型模板与宿主不匹配、隔离未做彻底、库与测量本身出错。每条给症状、根因、判断方法与规避方式。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f1115" id="meta-theme-color">
+<script>
+(function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
+var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+var t=(d==='light'||d==='dark')?d:(m?'light':'dark');var h=document.documentElement;
+h.setAttribute('data-theme',t);h.setAttribute('data-theme-src',(d==='light'||d==='dark')?'manual':'auto');
+h.classList.remove('no-js');
+var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#f7f8fa':'#0f1115');})();
+</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="agent-arch.html">agent 架构</a>
+      <a href="evo-x2.html">EVO-X2</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html" aria-current="page">部署报告</a>
+      <a href="harness.html">harness 测试</a>
+      <a href="ai-notes.html">AI 笔记</a>
+    </nav>
+
+    <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
+      <svg class="tb-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.6A5.6 5.6 0 0 1 6.4 2.6a5.6 5.6 0 1 0 7 7Z" fill="currentColor"/></svg>
+      <svg class="tb-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap page" id="main" tabindex="-1">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="deploy-report.html">部署报告</a><span class="sep">/</span><span>DR-20261210-02 失败汇总</span></p>
+  <p class="kicker">报告 DR-20261210-02 · 12 条，全部有报错原文或 usage 证据</p>
+  <h1>部署巡检的 12 类失败：现象、根因与判定方法 <span class="badge accent">12 条</span> <span class="badge neutral">3 类</span> <span class="badge ok">每条均有证据</span></h1>
+  <p class="lede">只记实际出现过、可复现、有证据的。分三类：<b>模型与宿主不匹配</b>、<b>隔离与权限没做干净</b>、<b>库与测量本身出错</b>。
+  每条给：症状 → 根因 → 怎么一眼判断 → 怎么避。<b>00 节先交代被测对象、机器、软件版本与证据口径</b>，不熟悉背景的先读那一节。最后加一节「巡检本身也会错」，那是我自己判错的一次。</p>
+
+  <div class="marker">
+    <b>怎么用这一页</b>　先看症状能不能对上号，再看「怎么判断」那一列——那一列才是能省时间的：
+    同样的报错可能有不同根因，判断方法比结论更耐用。报错原文照抄，别改成自己的话，否则搜不到。
+  </div>
+
+  <section class="section" id="context">
+    <div class="section-head">
+      <div><span class="section-num">00 / 前提</span><h2>这 12 条的共同前提与产生条件</h2></div>
+      <p>先读本节，否则后面的报错缺少上下文。</p>
+    </div>
+
+    <p><b>「巡检」指什么</b>：把已经装在本机的 agent 与助手，按它自己的本职工作给一个最小任务，用<b>真宿主、真模型、真 MCP</b> 跑一遍，再看它有没有真干活、账对不对得上。不是读配置文件判断「应该能跑」——那一步在 12-09 白天已经做过，结论是几乎全部「看起来没问题」，而真跑之后 23 个对象里有 8 个不能用。</p>
+
+    <p>本页是台账里的第四份：<a href="agent-check.html">DR-20261209-01</a> 记 9 个 agent、<a href="deploy-assist-run.html">DR-20261209-02</a> 记 14 个助手、<a href="deploy-migrate-agent.html">DR-20261210-01</a> 记一次迁移，各写自己的过程；这一篇不重复那些数据，只把三轮里出现的失败摘出来归因。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:120px">项</th><th>本轮的实际条件</th></tr></thead>
+        <tbody>
+          <tr><td><b>时间</b></td><td>2026-12-09 22:20 → 12-10 01:20，约 3 小时，分三轮：9 个 agent（22:20–22:33）· 14 个助手（23:10–23:45）· 06 生图迁移（12-10 00:55–01:08）。</td></tr>
+          <tr><td><b>对象</b></td><td>Cherry 注册表里 9 个 agent + 14 个助手，共 <b>23 个</b>。每个只给一个与本职相关的最小任务，不考综合能力。</td></tr>
+          <tr><td><b>机器</b></td><td>GMKtec EVO-X2：Ryzen AI Max+ 395（16C/32T）· Radeon 8060S（gfx1151，统一内存 UMA）· 64 GB LPDDR5X，按 <b>32 GB 系统 + 32 GB 显存</b> 切分。</td></tr>
+          <tr><td><b>软件</b></td><td>Cherry Studio 2.2.1（客户端与注册表）· LM Studio 0.4.28+2（<code>127.0.0.1:1234</code>，Anthropic 兼容端点）· Cherry 自带 <code>claude.exe</code> 2.1.311（agent 宿主）· ComfyUI（<code>:8188</code>）。</td></tr>
+          <tr><td><b>模型</b></td><td>全部本地 GGUF，共 9 个权重：Qwen3.5-4B / 27B、Qwen3.6-35B-A3B、Qwen3-30B-A3B、Gemma-4-26B-A4B、DeepSeek-V4-Pro-9B 等；量化档 Q4_K_M / Q4_K_S / Q4_K 混用，多数为社区去审查版。</td></tr>
+          <tr><td><b>工具</b></td><td>9 个 MCP server，单个 agent 最多挂 33 个工具（看板 + ComfyUI + genlab 记录 + 下载）。工具本身另测过，能起、能返回。</td></tr>
+          <tr><td><b>证据</b></td><td>每条至少占一样：报错原文（含 <code>exitCode</code>、模板行号）· usage 数字（输入/输出 token、<code>tool_calls</code> 次数）· 落盘产物路径。三样都没有的，不算一条。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="section-note">所以这 12 条的共同前提是：<b>配置都写对了，仍然跑不成</b>。其中至少 8 条只有真跑才会出现——读配置看不出来，界面上也没有红字，只有 token 数、退出码和产物能证明。反过来，本页不覆盖三类问题：模型答得好不好（那是 <a href="model-test.html">模型测试</a>）、agent 运行时本身怎么设计（<a href="agent-arch.html">agent 架构</a>）、生图工作流的画质调参。</p>
+  </section>
+
+  <section class="section" id="model">
+    <div class="section-head">
+      <div><span class="section-num">01 / 模型与宿主</span><h2>模型与宿主：第一条直接决定整轮能否启动</h2></div>
+      <p>这一类改配置救不回来，只能换模型或换宿主。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:52px">编号</th><th style="width:250px">症状 / 报错</th><th style="width:230px">根因</th><th style="width:230px">怎么一眼判断</th><th>怎么避</th></tr></thead>
+        <tbody>
+          <tr id="p1">
+            <td><code>P1</code></td>
+            <td><code>500 Jinja Exception: System message must be at the beginning.</code><span class="sub">chat template line 85</span></td>
+            <td>claude-code 把 system 拆成第二条消息（<code>[user, system]</code>），Qwen3.5 / 3.6 的模板硬性要求 system 在开头，直接 <code>raise</code>。</td>
+            <td>输入输出 token 都是 <b>0</b>，每次都白等约 140 秒；同一个模型换到助手形态就正常。</td>
+            <td>Agent 换 <code>Gemma-4-26B-A4B</code> 或 <code>Qwen3-30B-A3B</code>；要留 Qwen3.6 就留在助手形态。</td>
+          </tr>
+          <tr id="p2">
+            <td><code>P2</code></td>
+            <td><code>400 model_not_found</code><span class="sub">invalid model identifier</span></td>
+            <td>配置里写了 <code>qwen3.6-35b-a3b@iq4_xs</code> 这类带量化后缀的 id。LM Studio 的 id 由模型目录派生，<b>不含量化档</b>。</td>
+            <td><code>curl :1234/v1/models</code> 或 <code>lms ps</code> 里的名字，和配置里写的不一样。</td>
+            <td>id 一律从这两处抄，不自己拼；量化档只在磁盘文件名里出现。</td>
+          </tr>
+          <tr id="p3">
+            <td><code>P3</code></td>
+            <td>加载到 <b>86%</b> 引擎退出<span class="sub"><code>exitCode=3221226505</code>（0xC0000409）</span></td>
+            <td>权重或运行时问题，不是显存不足。两次独立复现，同一个文件、同一个进度点崩。</td>
+            <td>换任务也崩、0 字返回；单独 <code>lms load</code> 同样在 86% 退出。</td>
+            <td>这类文件直接判不可用；要用 9B 档就换别的权重，别在关键路径上试。</td>
+          </tr>
+          <tr id="p4">
+            <td><code>P4</code></td>
+            <td>答得挺准，但工具调用 <b>0 次</b><span class="sub">usage 输入很小</span></td>
+            <td>它在凭上下文里的原文作答，没去查。答对是运气，不是流程走通。</td>
+            <td>输入 token 接近提示词长度、<code>tool_calls</code> 为空，却给出带具体数字的结论。</td>
+            <td>在 instructions 里写死「必须先调 X 再答」；验收时把工具调用次数当硬指标。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="isolation">
+    <div class="section-head">
+      <div><span class="section-num">02 / 隔离与权限</span><h2>隔离与权限：起因都在环境继承</h2></div>
+      <p>宿主、环境、白名单：不主动清，就默认把父进程的东西全带上。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:52px">编号</th><th style="width:250px">症状</th><th style="width:230px">根因</th><th style="width:230px">怎么一眼判断</th><th>怎么避</th></tr></thead>
+        <tbody>
+          <tr id="p5">
+            <td><code>P5</code></td>
+            <td>输入 token 从 2k 突然涨到 <b>11k</b></td>
+            <td>子进程继承了父进程的 <code>CODEBUDDY_*</code> / <code>WORKBUDDY_*</code> 环境，把宿主的 MCP 配置与工具说明一起带进去了。</td>
+            <td>工具列表里出现明显不属于这个 agent 的 MCP；<code>prompt_len</code> 与配置里的指令字数差好几倍。</td>
+            <td>从干净 env 起进程（摘掉这两组变量），别图省事直接继承。</td>
+          </tr>
+          <tr id="p6">
+            <td><code>P6</code></td>
+            <td>工具越权：能碰到不该碰的目录 / 服务</td>
+            <td>同上，MCP 全继承；<code>--strict-mcp-config</code> 没加，宿主把所有已配 MCP 都挂上了。</td>
+            <td>实际工具数比该 agent 在库里绑定的多。</td>
+            <td><code>--strict-mcp-config</code> + 只写该 agent 自己的 MCP 配置。</td>
+          </tr>
+          <tr id="p7">
+            <td><code>P7</code></td>
+            <td>出图工具返回成功，但<b>文件不存在</b></td>
+            <td>写入目标不在白名单，落盘被拦；工具层只回报「调用完成」。</td>
+            <td>产物目录没有新的 <code>001_*.png</code>，返回里却有路径。</td>
+            <td>白名单按目录放行；跑完必须 <code>ls</code> 产物目录确认，不看返回码。</td>
+          </tr>
+          <tr id="p8">
+            <td><code>P8</code></td>
+            <td>列一个<b>空目录</b>吃掉 1.89 万输入 token</td>
+            <td>文件系统工具把目录树、权限、时间戳整块返回，空目录也有大量元数据。</td>
+            <td>输入 token 远大于任务所需；输出只有 136 字符。</td>
+            <td>给目录工具加深度与条数上限；或先 <code>ls</code> 一层再决定要不要展开。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="data">
+    <div class="section-head">
+      <div><span class="section-num">03 / 库与测量</span><h2>库与测量：改的是记录，不是能力</h2></div>
+      <p>这类最容易误判：明明改对了，界面没变；明明模型没问题，结果被自己截断。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:52px">编号</th><th style="width:250px">症状</th><th style="width:230px">根因</th><th style="width:230px">怎么一眼判断</th><th>怎么避</th></tr></thead>
+        <tbody>
+          <tr id="p9">
+            <td><code>P9</code></td>
+            <td>改了库，Cherry 列表<b>没变化</b></td>
+            <td>Cherry 在内存里缓存注册表；删除本身也只是写 <code>deleted_at</code>，不是立刻消失。</td>
+            <td>库里 <code>deleted_at</code> 已有值，界面还在显示这一行。</td>
+            <td>改库前完全退出进程，改完重启；把「重启」写进流程，不靠记性。</td>
+          </tr>
+          <tr id="p10">
+            <td><code>P10</code></td>
+            <td>删了记录，绑定表里<b>还有孤儿行</b></td>
+            <td>SQLite 外键没启用，<code>DELETE</code> 父行不会级联清子表。</td>
+            <td>父表查不到 id，<code>agent_mcp_server</code> / <code>assistant_mcp_server</code> 里还留着。</td>
+            <td>只写 <code>deleted_at</code>，不物理删；确实要清就先清子表。</td>
+          </tr>
+          <tr id="p11">
+            <td><code>P11</code></td>
+            <td>结果刚好 <b>3,072 字符</b>、断在半句</td>
+            <td>测试脚本里写死了输出上限，不是模型的上限（库里是 <code>maxTokens=8192</code>）。</td>
+            <td>每次都恰好卡在同一个字符数，结尾没有句号。</td>
+            <td>上限从库里读；测完先问「这个数是我设的还是它给的」。</td>
+          </tr>
+          <tr id="p12">
+            <td><code>P12</code></td>
+            <td>路径写成 <code>D://AI笔记//</code></td>
+            <td>Python 字符串里 <code>\A</code> 被当成转义序列，反斜杠被吃掉或改写。</td>
+            <td>生成的文件、链接、报告里的路径多斜杠或少斜杠；<code>grep</code> 字节可见。</td>
+            <td>用 raw string 或 <code>chr(92)</code> 拼；写盘后 <code>grep</code> 一遍再交付。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="self">
+    <div class="section-head">
+      <div><span class="section-num">04 / 自检</span><h2>巡检本身也会错：一次判错的复盘</h2></div>
+      <p>这一节记我自己的错，不是模型的错。写下来是因为同样的判法还会再犯。</p>
+    </div>
+
+    <p class="source">第一次查「Cherry 里的大模型配置有没有问题」，我的结论是：<b>配置没坏，只是 LM Studio 没启动</b>。
+    这个结论是错的。真正的问题在模型模板与宿主不匹配（见 <code>P1</code>），LM Studio 一直好好起着。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:270px">当时怎么说的</th><th>实际证据</th><th style="width:260px">错在哪</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>「配置本身没坏，只是 LM Studio 没启动」</td>
+            <td>服务在 <code>:1234</code> 正常响应，<code>/v1/models</code> 能列；坏的是请求格式，不是服务状态。</td>
+            <td><b>一次真请求都没发</b>就下结论，把「端口没通」当成了唯一可能的故障。</td>
+          </tr>
+          <tr>
+            <td>「上下文能开到 16k–32k 就算配好了」</td>
+            <td>真实配置是 <code>n_slots=4</code> × <code>n_ctx_slot=16384</code>，合计 65,536。</td>
+            <td>按机器内存<b>反推</b>，没读这两个字段。经验替代了读数。</td>
+          </tr>
+          <tr>
+            <td>没解释库里已经存在的反例</td>
+            <td>历史里已有：上下文压缩 9 次、<code>cacheReadTokens: 0</code>、100 轮把窗口用尽。</td>
+            <td>反例本来能推翻结论，但我看到它却没回头——只找支持自己判断的证据。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="section-note">三条改法，已经用在这一轮的 23 次实跑里：</p>
+    <div class="grid grid-3">
+      <div class="panel">
+        <div class="card-top"><span class="badge ok">改法一</span></div>
+        <h3>结论必须有请求作证</h3>
+        <p>每条判断后面挂一次真调用的返回：状态码、usage、工具返回。没有请求就不下结论，写「未验证」。</p>
+      </div>
+      <div class="panel">
+        <div class="card-top"><span class="badge ok">改法二</span></div>
+        <h3>读原始字段，不反推</h3>
+        <p>上下文看 <code>n_slots</code> × <code>n_ctx_slot</code>，模型看 <code>/v1/models</code>，上限看库里的 <code>maxTokens</code>。</p>
+      </div>
+      <div class="panel">
+        <div class="card-top"><span class="badge ok">改法三</span></div>
+        <h3>先解释反例</h3>
+        <p>结论和已有数据对不上时，先查反例，别先找支持自己的证据。解释不了就写「存疑」。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="checklist">
+    <div class="section-head">
+      <div><span class="section-num">05 / 检查表</span><h2>开机前必须通过的八项检查</h2></div>
+      <p>照这八项逐项核对；有一项不通过，后面的结论都不成立。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th class="num" style="width:44px">#</th><th style="width:220px">检查项</th><th style="width:280px">怎么查</th><th>通过标准</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>模型 id 对不对</td><td><code>curl :1234/v1/models</code></td><td>配置里的字符串逐字出现在返回里，没有量化后缀。</td></tr>
+          <tr><td class="num">2</td><td>模型能不能接这个宿主</td><td>发一次最小请求，看有没有 500</td><td>返回里有 usage，输入 token &gt; 0。</td></tr>
+          <tr><td class="num">3</td><td>上下文多大</td><td><code>lms ps</code> 看 <code>n_slots</code> × <code>n_ctx_slot</code></td><td>单请求窗口够放下指令 + 工具说明 + 预期输出。</td></tr>
+          <tr><td class="num">4</td><td>环境干不干净</td><td><code>env | grep -E 'CODEBUDDY|WORKBUDDY'</code></td><td>空。有值就是继承了宿主 MCP。</td></tr>
+          <tr><td class="num">5</td><td>MCP 是否只挂自己的</td><td>看实际工具数与库里绑定数</td><td>两数一致；多了就是 strict 没加。</td></tr>
+          <tr><td class="num">6</td><td>写白名单够不够</td><td>跑一次真实落盘</td><td>产物目录里真有文件，不是只返回成功。</td></tr>
+          <tr><td class="num">7</td><td>输出上限从哪来</td><td>对比脚本里的值和库里 <code>maxTokens</code></td><td>用库里的值；出现整千字符截断先怀疑自己。</td></tr>
+          <tr><td class="num">8</td><td>改完库有没有重启</td><td>重启后看列表数量</td><td>数量与库一致，不是旧缓存。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">八项全过，才轮到判断「这个 agent 好不好用」。前八项没过就评质量，评的是自己的配置，不是模型。</p>
+  </section>
+
+  <section class="section" id="copy">
+    <div class="section-head">
+      <div><span class="section-num">06 / 可复制配置</span><h2>可直接使用的七条配置</h2></div>
+      <p>每条都是按实际结果定下来的，不是引自现成的最佳实践。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:130px">项</th><th style="width:330px">这么设</th><th>为什么</th></tr></thead>
+        <tbody>
+          <tr><td><b>模型 id</b></td><td>先 <code>curl :1234/v1/models</code> 或 <code>lms ps</code>，照抄真名</td><td>自己拼量化后缀一律 400。库里存短 id、磁盘上是 GGUF 文件名，两回事（P2）。</td></tr>
+          <tr><td><b>Agent 选模型</b></td><td><code>Gemma-4-26B-A4B</code> 或 <code>Qwen3-30B-A3B</code></td><td>只有它们的模板容忍 system 在第二条。Qwen3.5、Qwen3.6 两代全部 500，配置改不动（P1）。</td></tr>
+          <tr><td><b>助手选模型</b></td><td>基本不限，Qwen3.6 也能跑</td><td>助手走 OpenAI 兼容接口，system 天然是第一条消息，不碰模板那道校验。</td></tr>
+          <tr><td><b>宿主隔离</b></td><td>干净 env（摘掉 <code>CODEBUDDY_*</code> / <code>WORKBUDDY_*</code>）+ <code>--strict-mcp-config</code></td><td>不隔离会把宿主自己的 MCP 全继承过去：prompt 从 2k 涨到 11k，工具还会越权（P5 / P6）。</td></tr>
+          <tr><td><b>改库</b></td><td>先备份 <code>sqlite</code> + <code>-wal</code> + <code>-shm</code>，关进程再改，改完重启</td><td>内存里有缓存，不重启看不到改动；只拷主库会缺最新事务（P9）。</td></tr>
+          <tr><td><b>删除</b></td><td>只写 <code>deleted_at</code>，不 <code>DELETE</code></td><td>外键没启用，物理删行会在绑定表里留下孤儿引用，回滚也回不来（P10）。</td></tr>
+          <tr><td><b>测上限</b></td><td>从库里读 <code>maxTokens</code>，不用脚本默认值</td><td>用 3,072 的默认值会把正常输出截断，再把「被截断」误判成「模型不行」（P11）。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">抄配置只抄到 <a href="evo-x2.html#agent">EVO-X2 04 节</a>对现状：那边是「现在是什么」，本页是「为什么这么设」。两处对不上时，以本页的实测为准，并回去把 04 节改正。</p>
+  </section>
+
+  <footer>
+    DR-20261210-02 部署巡检的 12 类失败 · 12 条 · 模型与宿主 4 / 隔离与权限 4 / 库与测量 4 · 另加一次自检复盘与七条可抄配置<br>
+    全站只收录有报错原文或 usage 证据的案例，推测不入选<br>
+    <a href="deploy-report.html">← 回部署报告</a> · <a href="deploy-assist-run.html">DR-20261209-02 助手实跑与判定</a> · <a href="deploy-migrate-agent.html">DR-20261210-01 06 生图迁移验证</a> · <a href="agent-check.html">DR-20261209-01 Agent 实跑与处置</a>
+  </footer>
+
+</main>
+
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

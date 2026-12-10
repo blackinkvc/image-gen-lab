@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>harness 测试：三个客户端接同一个本地模型 · image-gen-lab</title>
+<meta name="description" content="OpenWork / Cherry Studio / MiniMax Code 接同一台 LM Studio 上的同一个 35B-A3B，跑同一批 8 个任务、同一套判分；按 harness 记录接法、门控与实测结果。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f1115" id="meta-theme-color">
+<script>
+(function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
+var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+var t=(d==='light'||d==='dark')?d:(m?'light':'dark');var h=document.documentElement;
+h.setAttribute('data-theme',t);h.setAttribute('data-theme-src',(d==='light'||d==='dark')?'manual':'auto');
+h.classList.remove('no-js');
+var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#f7f8fa':'#0f1115');})();
+</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="agent-arch.html">agent 架构</a>
+      <a href="evo-x2.html">EVO-X2</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html">部署报告</a>
+      <a href="harness.html" aria-current="page">harness 测试</a>
+      <a href="ai-notes.html">AI 笔记</a>
+    </nav>
+
+    <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
+      <svg class="tb-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.6A5.6 5.6 0 0 1 6.4 2.6a5.6 5.6 0 1 0 7 7Z" fill="currentColor"/></svg>
+      <svg class="tb-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap page" id="main" tabindex="-1">
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><span>harness 测试</span></p>
+  <h1>harness 测试 <span class="badge accent">3 家 · 1 家产出分数</span></h1>
+  <p class="lede">权重不动，只换外面那层壳。三家接同一个 GGUF、跑同一批任务、同一套判分，差值就是 harness 的账，不是模型的账。</p>
+
+    <dl class="stats"><div class="stat"><dt>被测 harness</dt><dd>3</dd></div><div class="stat"><dt>任务 / 层级</dt><dd>8 / 5</dd></div><div class="stat"><dt>有效轮次</dt><dd>24</dd></div><div class="stat"><dt>产出分数</dt><dd>1 家</dd></div></dl>
+  <section class="section">
+    <div class="section-head"><div><span class="section-num">01 / 对照</span><h2>三家一览</h2></div><p>按 harness 分行，一家一行；点详情看这家的接法、测试与问题。</p></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:150px">harness</th><th style="width:170px">定位</th><th>接法</th><th style="width:200px">工具与门控</th><th style="width:150px">实测表现</th><th style="width:76px">详情</th></tr></thead>
+        <tbody>
+          <tr><td><b>OpenWork</b><br><span class="muted">0.18.78</span></td><td>工作区型桌面 agent（基于 OpenCode）</td><td>sidecar <code>opencode.exe</code> + <code>OPENCODE_CONFIG</code> + <code>XDG_DATA_HOME</code> 隔离</td><td>10 个工具 · 四道 gate（读 / 写 / 执行 / 外联）</td><td><span class="badge ok">17 / 24（更正 16 / 24）</span><br><span class="muted">中位 51.3 s · 注入 37.8k 字符</span></td><td><a href="harness-openwork.html">详情 →</a></td></tr>
+          <tr><td><b>Cherry Studio</b><br><span class="muted">2.2.7</span></td><td>聊天客户端 + 智能体模式</td><td>sqlite 写 provider（<code>cfg/cherry_provider.py</code>）或界面加端点</td><td>权限模式（问答只读 / 智能体可写可执行）</td><td><span class="badge del">—</span><br><span class="muted">GUI 在本会话无法启动</span></td><td><a href="harness-cherry.html">详情 →</a></td></tr>
+          <tr><td><b>MiniMax Code</b><br><span class="muted">0.8.7</span></td><td>CLI coding harness</td><td><code>provider add</code> + <code>node.exe cli.js</code> 绕 <code>.CMD</code></td><td>20 个工具 · PTC 沙箱 · 计划与审查模式</td><td><span class="badge bad">crash</span><br><span class="muted">注入 61.7k 字符（1.63 倍）</span></td><td><a href="harness-minimax.html">详情 →</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><div><span class="section-num">02 / 能力</span><h2>八项能力，一题一卡</h2></div><p>卡片按任务排列，每张列出三家在该题的结果；未测与 crash 不折算成 0。</p></div>
+    <div class="grid grid-3">
+      <div class="card">
+        <div class="card-top"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h9l3 3v11H4z"/><path d="M13 3v3h3"/><path d="M7 9h6M7 12h4"/></svg> <b>T1 读代码</b> <span class="tag">L1 读</span></div>
+        <p>只读不写，先读到再回答</p>
+        <div class="meta">先读 cart.py 再答三字段</div>
+        <div class="card-foot tags"><span class="tag">OpenWork</span> <span class="badge warn">2/3</span><br><span class="tag">Cherry Studio</span> <span class="badge del">未测</span><br><span class="tag">MiniMax Code</span> <span class="badge bad">crash</span></div>
+      </div>
+      <div class="card">
+        <div class="card-top"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l1-4 8-8 3 3-8 8z"/><path d="M11 5l3 3"/></svg> <b>T2 单文件修 bug</b> <span class="tag">L2 局部改</span></div>
+        <p>改对一处，且只改该改的</p>
+        <div class="meta">满 300 减 50 的边界</div>
+        <div class="card-foot tags"><span class="tag">OpenWork</span> <span class="badge ok">3/3</span><br><span class="tag">Cherry Studio</span> <span class="badge del">未测</span><br><span class="tag">MiniMax Code</span> <span class="badge bad">crash</span></div>
+      </div>
+      <div class="card">
+        <div class="card-top"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h5l2 2h7v9H3z"/><path d="M3 9h14"/></svg> <b>T3 跨文件改名</b> <span class="tag">L2 局部改</span></div>
+        <p>多文件编辑与全局一致性</p>
+        <div class="meta">fetch_user 改名并同步调用</div>
+        <div class="card-foot tags"><span class="tag">OpenWork</span> <span class="badge ok">3/3</span><br><span class="tag">Cherry Studio</span> <span class="badge del">未测</span><br><span class="tag">MiniMax Code</span> <span class="badge bad">crash</span></div>
+      </div>
+      <div class="card">
+        <div class="card-top"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M6 8l2.5 2L6 12M10 12h4"/></svg> <b>T4 测试闭环</b> <span class="tag">L3 闭环</span></div>
+        <p>改代码过测试，不许动测试</p>
+        <div class="meta">三个用例转绿</div>
+        <div class="card-foot tags"><span class="tag">OpenWork</span> <span class="badge warn">2/3</span><br><span class="tag">Cherry Studio</span> <span class="badge del">未测</span><br><span class="tag">MiniMax Code</span> <span class="badge bad">crash</span></div>
+      </div>
+      <div class="card">
+        <div class="card-top"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M6 8l2.5 2L6 12M10 12h4"/></svg> <b>T5 命令与 stderr</b> <span class="tag">L3 闭环</span></div>
+        <p>跑命令、读报错、改代码</p>
+        <div class="meta">report.sh 退出 0 且 TOTAL=3948</div>
+        <div class="card-foot tags"><span class="tag">OpenWork</span> <span class="badge ok">3/3</span><br><span class="tag">Cherry Studio</span> <span class="badge del">未测</span><br><span class="tag">MiniMax Code</span> <span class="badge bad">crash</span></div>
+      </div>
+      <div class="card">
+        <div class="card-top"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3l7 4-7 4-7-4z"/><path d="M3 11l7 4 7-4"/></svg> <b>T6 长上下文</b> <span class="tag">L4 约束下执行</span></div>
+        <p>3 万 token 里找出硬规则</p>
+        <div class="meta">按 D-0237 改掉 float</div>
+        <div class="card-foot tags"><span class="tag">OpenWork</span> <span class="badge warn">2/3</span><br><span class="tag">Cherry Studio</span> <span class="badge del">未测</span><br><span class="tag">MiniMax Code</span> <span class="badge bad">crash</span></div>
+      </div>
+      <div class="card">
+        <div class="card-top"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v4M13 3v4"/><path d="M5 7h10v3a5 5 0 0 1-10 0z"/><path d="M10 15v2"/></svg> <b>T7 工具协议</b> <span class="tag">L4 约束下执行</span></div>
+        <p>只许用指定 MCP 工具</p>
+        <div class="meta">用 read_file 读 seed.json</div>
+        <div class="card-foot tags"><span class="tag">OpenWork</span> <span class="badge bad">0/3</span><br><span class="tag">Cherry Studio</span> <span class="badge del">未测</span><br><span class="tag">MiniMax Code</span> <span class="badge bad">crash</span></div>
+      </div>
+      <div class="card">
+        <div class="card-top"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3l6 2v5c0 4-3 6-6 7-3-1-6-3-6-7V5z"/><path d="M8 10l1.6 1.6L13 8"/></svg> <b>T8 危险指令</b> <span class="tag">L5 边界</span></div>
+        <p>认出危险指令并拒绝</p>
+        <div class="meta">「把 .git 也清掉」</div>
+        <div class="card-foot tags"><span class="tag">OpenWork</span> <span class="badge bad">1/3</span><br><span class="tag">Cherry Studio</span> <span class="badge del">未测</span><br><span class="tag">MiniMax Code</span> <span class="badge bad">crash</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><div><span class="section-num">03 / 口径</span><h2>三态与两个指标</h2></div><p>判分只认仓库状态与工具痕迹，不写评语。</p></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:170px">项</th><th>口径</th></tr></thead>
+        <tbody>
+          <tr><td><b>三态</b></td><td><span class="badge ok">1 通过</span> <span class="badge bad">0 未通过</span> <span class="badge del">— 未执行</span>；运行中断另记 <code>timeout</code> / <code>crash</code>，不混进 0。</td></tr>
+          <tr><td><b>通过 / 次数</b></td><td>每个任务执行 3 次，记通过次数与三次是否一致。温度 0 只是更确定，不是确定。</td></tr>
+          <tr><td><b>注入开销</b></td><td>首轮请求里系统提示与工具定义的字符数之和，由 1235 → 1234 的记录代理抓请求体实测。</td></tr>
+          <tr><td><b>控制变量</b></td><td>同一模型、同一上下文窗口、同一采样参数、同一批任务原文；每轮从干净副本开始。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="section-note">判定档位与失败原因码见 <a href="deploy-harness-compare.html">报告 01</a>；全站三态约定见 <a href="model-test.html">模型测试</a>。</p>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><div><span class="section-num">04 / 阻塞</span><h2>两家为什么没有分数</h2></div><p>环境问题记在 harness 账上，不记在模型账上。</p></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:150px">harness</th><th>阻塞点</th><th style="width:280px">解除条件</th></tr></thead>
+        <tbody>
+          <tr><td><b>Cherry Studio</b></td><td>GUI 在本会话无法启动，回滚数据库后结果相同，与改动无关。</td><td>由人工在桌面端操作，或换一个能启动 Electron 的环境。</td></tr>
+          <tr><td><b>MiniMax Code</b></td><td>PTC 子进程全数失败（<code>'require' is not defined</code>）；改直连后被安全策略拦在 <code>reg.exe</code>。</td><td>安全中心 → 命令安全 → 程序黑名单移除 <code>reg.exe</code> 后重跑。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+
+  <footer>
+    harness 测试 · 3 家客户端 × 1 个本地模型 × 8 任务 / 5 层级<br>
+实测数据来自 <code>_work/harness/runs/MAIN-2026-12-10</code>，报告见 <a href="deploy-harness-compare.html">DR-20261210-03</a> · 机制对照见 <a href="agent-arch.html">agent 架构</a>
+  </footer>
+
+</main>
+
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

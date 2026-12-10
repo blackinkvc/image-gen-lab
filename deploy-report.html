@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>部署报告：本地 AI 工具的巡检记录 · image-gen-lab</title>
+<meta name="description" content="本地自用 AI 工具的巡检台账：每次装完或处置完存一份报告，这里只登记时间、简介和结论，点详情才打开全文。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f1115" id="meta-theme-color">
+<script>
+(function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
+var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+var t=(d==='light'||d==='dark')?d:(m?'light':'dark');var h=document.documentElement;
+h.setAttribute('data-theme',t);h.setAttribute('data-theme-src',(d==='light'||d==='dark')?'manual':'auto');
+h.classList.remove('no-js');
+var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#f7f8fa':'#0f1115');})();
+</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="agent-arch.html">agent 架构</a>
+      <a href="evo-x2.html">EVO-X2</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html" aria-current="page">部署报告</a>
+      <a href="harness.html">harness 测试</a>
+      <a href="ai-notes.html">AI 笔记</a>
+    </nav>
+
+    <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
+      <svg class="tb-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.6A5.6 5.6 0 0 1 6.4 2.6a5.6 5.6 0 1 0 7 7Z" fill="currentColor"/></svg>
+      <svg class="tb-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap page" id="main" tabindex="-1">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><span>部署报告</span></p>
+  <p class="kicker">Deploy Report / 台账 · 最近入库 2026-12-10 01:20</p>
+  <h1>部署报告：本地 AI 工具的巡检记录 <span class="badge accent">5 份</span> <span class="badge neutral">26 个对象实跑</span></h1>
+  <p class="lede">每次装完、改完、处置完，把这一次的巡检存成一份报告登记在下面。这一页只负责<b>登记</b>——时间、一句简介、结论；<b>点详情才打开那份报告全文</b>。</p>
+
+  <section class="section" id="what">
+    <div class="section-head">
+      <div><span class="section-num">00 / 定位</span><h2>页面定位与边界</h2></div>
+      <p>和三件容易混的事划清界线。</p>
+    </div>
+    <p><a href="model-test.html">模型测试</a>是正经的系统性测评：同一套 12 卷 96 题、统一评分，能横向比强弱——它比的是<b>模型</b>；本页比的是<b>配置</b>，同一套工具真跑起来能不能干活、能不能复用。harness 对比测试（三个客户端接同一个本地模型）同样是一次巡检，按同一套台账登记，结论按壳汇总在 <a href="harness.html">harness 测试</a>，机制对照见 <a href="agent-arch.html">agent 架构</a>。</p>
+    <p><a href="evo-x2.html#agent">EVO-X2 04 节</a>给的是<b>结果</b>：现在配了哪些 agent 与助手、参数是什么、删了没有；本页给的是<b>过程</b>：怎么搭起来、怎么测、遇到过哪些失败。</p>
+    <p class="source">所以它值两件事：<b>配置可直接复制</b>、<b>失败案例可对照</b>。结论只在这两台设备上成立，单次结果也不代表成功率。</p>
+  </section>
+
+  <section class="section" id="ledger">
+    <div class="section-head">
+      <div><span class="section-num">01 / 台账</span><h2>报告登记</h2></div>
+      <p>按入库时间倒序，一行一份，不合并。<b>档案号 = DR-日期-当日序号</b>（DR = Deploy Report），按跑完时间先后排；同日多份按序号递增，页面改动不重新编号。旧编号 R1–R4 已按此规则换算。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th style="width:110px">时间</th>
+          <th style="width:150px">档案号</th>
+          <th style="width:230px">报告</th>
+          <th>简介</th>
+          <th style="width:150px">结论</th>
+          <th style="width:66px">详情</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td>12-10 01:30</td>
+            <td><code>DR-20261210-03</code></td>
+            <td><b>harness 对比 01：三家接同一个 35B-A3B</b><span class="sub">3 壳 · 24 轮有效</span></td>
+            <td>OpenWork / Cherry Studio / MiniMax Code 接同一台 LM Studio 的同一个 35B-A3B，8 任务 5 层级各跑 3 次。仅 OpenWork 产出可判定轮次 17/24（剔除一次误判后 16/24），另两家记环境阻塞不计分。含注入开销实测（37.8k / 61.7k 字符）与两处判定更正。</td>
+            <td><span class="badge warn">测试未完成</span></td>
+            <td><a href="deploy-harness-compare.html">详情 →</a></td>
+          </tr>
+          <tr>
+            <td>12-10 01:20</td>
+            <td><code>DR-20261210-02</code></td>
+            <td><b>部署巡检的 12 类失败</b><span class="sub">12 条 · 3 类</span></td>
+            <td>这一轮实际出现的问题，按<b>模型与宿主 / 隔离与权限 / 库与测量</b>分三类。每条给症状、根因、一眼怎么判断、怎么避；另附 8 项开机检查表，和一次「巡检本身判错」的复盘。</td>
+            <td><span class="badge neutral">汇总</span></td>
+            <td><a href="deploy-pitfalls.html">详情 →</a></td>
+          </tr>
+          <tr>
+            <td>12-10 01:08</td>
+            <td><code>DR-20261210-01</code></td>
+            <td><b>06 生图：由助手改为 Agent</b><span class="sub">1 个对象 · 1 处阻塞</span></td>
+            <td>把 06 生图从助手搬成 Agent。照原模型 Qwen3.6 搬过去一启动就 500（模板拒收 system 位置），换 Gemma-4-26B 后 4 轮、166.9 秒、真出 1024×1216。含 8 行字段映射与 9 步复现。</td>
+            <td><span class="badge ok">跑通</span></td>
+            <td><a href="deploy-migrate-agent.html">详情 →</a></td>
+          </tr>
+          <tr>
+            <td>12-09 23:45</td>
+            <td><code>DR-20261209-02</code></td>
+            <td><b>14 个助手的本职任务实跑</b><span class="sub">14 个 · 1,021.6 秒</span></td>
+            <td>14 个助手各跑一个本职最小任务：14/14 有返回、0 空回、11 次工具调用。按交付物判：7 能用、4 要修、3 别用；每个都记了模型量化档、MCP 工具数、首字与 token。</td>
+            <td><span class="badge warn">7 能用 · 4 要修 · 3 别用</span></td>
+            <td><a href="deploy-assist-run.html">详情 →</a></td>
+          </tr>
+          <tr>
+            <td>12-09 22:47</td>
+            <td><code>DR-20261209-01</code></td>
+            <td><b>9 个 Agent 的本职任务实跑与处置</b><span class="sub">9 个 · 处置后在册 3</span></td>
+            <td>9 个 agent 用真宿主真跑：6 通、2 跑不通、1 宿主不符；两个跑不通的是模型模板与权重问题，不是配置写错。当晚删 8 留 1，12-10 恢复知识采集员、迁入 06 生图。</td>
+            <td><span class="badge neutral">在册 3</span></td>
+            <td><a href="agent-check.html">详情 →</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="source">以后加报告：<b>新文件 + 这里加一行</b>，不把旧报告改写成新的一页。时间取报告跑完的时间，不取写页面的时间；
+    简介只写三样——跑了什么、结论是什么、下一步动哪里，细节全放详情页。判定列只填「能用 / 要修 / 别用 / 跑不通」，不填形容词。
+    每份报告的跑法一致：抄真配置 → 起真宿主 → 给本职最小任务 → 看账不只看字，四步少一步结论就不算数。</p>
+  </section>
+
+  <section class="section" id="tiers">
+    <div class="section-head">
+      <div><span class="section-num">02 / 判定</span><h2>「结论」列的读法</h2></div>
+      <p>四档之间不是程度差别，是「能不能救」的差别。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:110px">档</th><th>定义</th><th style="width:300px">这批里的例子</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge ok">能用</span></td><td>交付物直接可用；或者它自己把错误报出来了，没伪造路径、没编成功。</td><td>08 速记 17 秒压完三段、数字全对；15 链接助手真抓回 241 KB 正文。</td></tr>
+          <tr><td><span class="badge warn">要修</span></td><td>能跑，但有结构性问题：补接线、改提示词、换小模型能救，不涉及模型的世界知识。</td><td>12 开箱游戏能玩，但保底没接上、十连只展第一件、CONFIG 没被读。</td></tr>
+          <tr><td><span class="badge bad">别用</span></td><td>错误救不回来：算错账还自审通过、数据矛盾时编结论、把事实改反。</td><td>01-A 78 万×2,100 算成 14.79 亿；07 在工具打架时写「系统健康」。</td></tr>
+          <tr><td><span class="badge del">跑不通</span></td><td>0 字返回或加载即崩。先解决模型与宿主，不讨论质量。</td><td>笔记收料员模板拒收 500；06·深潜加载到 86% 退出。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    部署报告台账 · 5 份 · 最近入库 2026-12-10 01:30 · 累计 26 个对象实跑<br>
+    报告全文在详情页；方法与 12 类失败见 <a href="deploy-pitfalls.html">DR-20261210-02</a> · 现状清单见 <a href="evo-x2.html#agent">EVO-X2 04 节</a><br>
+    <a href="index.html">← 回设备总览</a>
+  </footer>
+
+</main>
+
+  <script src="assets/site.js" defer></script>
+</body>
+</html>
