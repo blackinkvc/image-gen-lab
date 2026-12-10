@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>模型测试 · 12 卷 × 10 个模型 · image-gen-lab</title>
-<meta name="description" content="EVO-X2 本地模型测评：10 个模型同一套 12 卷 96 题的成绩、各自的量化与结构、显存占用与速度，附测法与判分口径。">
+<meta name="description" content="EVO-X2 本地模型测评：10 个本地模型与 4 个云端模型同一套 12 卷 96 题的成绩、耗时、token 与驻留内存，附三张选型图表、测法与判分口径。">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0e0f0d" id="meta-theme-color">
@@ -48,7 +48,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><span>模型测试</span></p>
 
   <h1>模型测试</h1>
-  <p class="lede">EVO-X2 上 10 个本地模型，同一套 12 卷 96 题，统一 32k 上下文、温度 0、关闭思考、单次采样。本页依次给出总榜、能力矩阵、显存成本与测法口径。</p>
+  <p class="lede">EVO-X2 上 10 个本地模型，同一套 12 卷 96 题，统一 32k 上下文、温度 0、关闭思考、单次采样。本页依次给出总榜、能力矩阵、显存成本与测法口径。另有 10 个云端模型在同一批题上复跑，用来量「本地离线上服务有多远」，对照见 01.1 图与 03.2 图；云端那边把题量加到 20 题/卷，十家的成绩、耗时与费用见 <a href="deploy-cloud-20.html">DR-20261211-02 云端对照</a>。<b>十二卷里十卷是公开题</b>，分数含「训练时见过这些题」的成分，读法与边界见 <a href="deploy-contamination.html">DR-20261211-01 背题报告</a>。</p>
   <p class="doc-meta">测于 2026-12-09 03:44–06:43　·　Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存　·　10 个完成 + 2 个加载失败</p>
 
   <dl class="verdict">
@@ -68,16 +68,61 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <span>AIME 88 与首位持平，ARC-C 与金融均为 50；数学接近第一梯队，其他维度低于同分模型。</span>
     </div>
   </dl>
+  <p class="source">以上三项只看<b>本地 10 个模型</b>。总榜里另有 10 行云端模型（与本地同题同序的 96 题切片），用表上方的筛选条按来源分开看；云端 20 题/卷的成绩、耗时与费用见 <a href="deploy-cloud-20.html">DR-20261211-02</a>。</p>
 
   <section class="section" id="board">
     <div class="section-head">
       <div><span class="section-num">01 / Board</span><h2>总榜</h2></div>
-      <p>表头可点击排序；「—」表示未测。</p>
+      <p>表头可点击排序；表上方可按来源、结构、量化、参数、审查、范式筛选；「—」表示未测。</p>
     </div>
 
-    <div class="lb-scroll">
+    
+
+    <div class="flt" data-for="lb-main">
+      <div class="flt-row"><span class="flt-k">来源</span>
+        <button type="button" class="flt-chip is-on" data-g="src" data-v="all" aria-pressed="true">全部（混合）</button>
+        <button type="button" class="flt-chip" data-g="src" data-v="local" aria-pressed="false">本地</button>
+        <button type="button" class="flt-chip" data-g="src" data-v="cloud" aria-pressed="false">云端</button>
+      </div>
+      <div class="flt-row"><span class="flt-k">结构</span>
+        <button type="button" class="flt-chip is-on" data-g="arch" data-v="all" aria-pressed="true">全部</button>
+        <button type="button" class="flt-chip" data-g="arch" data-v="dense" aria-pressed="false">稠密</button>
+        <button type="button" class="flt-chip" data-g="arch" data-v="moe" aria-pressed="false">MoE 专家</button>
+        <button type="button" class="flt-chip" data-g="arch" data-v="unknown" aria-pressed="false">未公开</button>
+      </div>
+      <div class="flt-row"><span class="flt-k">量化</span>
+        <button type="button" class="flt-chip is-on" data-g="quant" data-v="all" aria-pressed="true">全部</button>
+        <button type="button" class="flt-chip" data-g="quant" data-v="Q4_K_M" aria-pressed="false">Q4_K_M</button>
+        <button type="button" class="flt-chip" data-g="quant" data-v="Q4_K_S" aria-pressed="false">Q4_K_S</button>
+        <button type="button" class="flt-chip" data-g="quant" data-v="Q4_K" aria-pressed="false">Q4_K</button>
+        <button type="button" class="flt-chip" data-g="quant" data-v="多模态" aria-pressed="false">多模态</button>
+        <button type="button" class="flt-chip" data-g="quant" data-v="未公开" aria-pressed="false">未公开</button>
+      </div>
+      <div class="flt-row"><span class="flt-k">参数</span>
+        <button type="button" class="flt-chip is-on" data-g="params" data-v="all" aria-pressed="true">全部</button>
+        <button type="button" class="flt-chip" data-g="params" data-v="4" aria-pressed="false">4B</button>
+        <button type="button" class="flt-chip" data-g="params" data-v="8" aria-pressed="false">8B</button>
+        <button type="button" class="flt-chip" data-g="params" data-v="26" aria-pressed="false">26–30B</button>
+        <button type="button" class="flt-chip" data-g="params" data-v="35" aria-pressed="false">35B</button>
+        <button type="button" class="flt-chip" data-g="params" data-v="cloud" aria-pressed="false">未公开</button>
+      </div>
+      <div class="flt-row"><span class="flt-k">审查</span>
+        <button type="button" class="flt-chip is-on" data-g="censor" data-v="all" aria-pressed="true">全部</button>
+        <button type="button" class="flt-chip" data-g="censor" data-v="on" aria-pressed="false">原版 / 有对齐</button>
+        <button type="button" class="flt-chip" data-g="censor" data-v="off" aria-pressed="false">去审查</button>
+        <button type="button" class="flt-chip" data-g="censor" data-v="unknown" aria-pressed="false">未公开</button>
+      </div>
+      <div class="flt-row"><span class="flt-k">范式</span>
+        <button type="button" class="flt-chip is-on" data-g="family" data-v="all" aria-pressed="true">全部</button>
+        <button type="button" class="flt-chip" data-g="family" data-v="auto" aria-pressed="false">自回归</button>
+        <button type="button" class="flt-chip" data-g="family" data-v="llada" aria-pressed="false">LLaDA 扩散</button>
+      </div>
+      <p class="flt-meta"><span class="flt-count">20</span> 行　·　点同一行的选项叠加筛选，选「全部」复位；本地与云端都是 96 题同题（12 卷 × 8 题），口径见下方注。</p>
+    </div>
+
+<div class="lb-scroll">
       <table class="lb" id="lb-main">
-        <caption>12 卷 × 8 题 = 96 题 / 模型；均分取 12 卷算术平均，不加权。</caption>
+        <caption>本地行与云端行都是 <b>96 题同题</b>（12 卷 × 8 题）：本地是各自的 8 题批，云端取自第二轮 240 题里 <code>idx 0–7</code> 的同一批切片，同题同序；均分取 12 卷算术平均，不加权；分数未做污染校正。云端 20 题/卷的完整成绩见 <a href="deploy-cloud-20.html">DR-20261211-02</a>。</caption>
         <thead>
           <tr>
             <th class="c-rank" scope="col">#</th>
@@ -92,7 +137,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           </tr>
         </thead>
         <tbody>
-          <tr>
+          <tr data-key="q35agg" data-src="local" data-arch="moe" data-quant="Q4_K_M" data-params="35" data-censor="off" data-family="auto">
             <td class="c-rank">1</td>
             <td class="c-model"><span class="m-name">qwen3.6-35B-A3B · aggressive</span><span class="m-spec">Q4_K_M · MoE 35B / 3B 激活 · 原生 262k</span></td>
             <td class="c-score" data-val="81.2">81.2</td>
@@ -103,7 +148,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
             <td data-val="100">100</td>
             <td data-val="22.3">22.3 GB</td>
           </tr>
-          <tr>
+          <tr data-key="q3527b" data-src="local" data-arch="dense" data-quant="Q4_K_M" data-params="27" data-censor="on" data-family="auto">
             <td class="c-rank">2</td>
             <td class="c-model"><span class="m-name">qwen3.5-27B</span><span class="m-spec">Q4_K_M · 稠密 27B · 原生 40k</span></td>
             <td class="c-score" data-val="80.2">80.2</td>
@@ -114,7 +159,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
             <td data-val="100">100</td>
             <td data-val=""><span class="muted">—</span></td>
           </tr>
-          <tr>
+          <tr data-key="q30ero" data-src="local" data-arch="moe" data-quant="Q4_K_S" data-params="30" data-censor="off" data-family="auto">
             <td class="c-rank">3</td>
             <td class="c-model"><span class="m-name">qwen3-30B-A3B · erotic</span><span class="m-spec">Q4_K_S · MoE 30B / 3B 激活 · 32k</span></td>
             <td class="c-score" data-val="75.0">75.0</td>
@@ -125,7 +170,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
             <td data-val="100">100</td>
             <td data-val=""><span class="muted">—</span></td>
           </tr>
-          <tr>
+          <tr data-key="hh35b" data-src="local" data-arch="moe" data-quant="Q4_K_M" data-params="35" data-censor="off" data-family="auto">
             <td class="c-rank">4</td>
             <td class="c-model"><span class="m-name">huihui-qwen3.5-35B · abliterated</span><span class="m-spec">Q4_K_M · MoE 35B / 3B 激活 · 32k</span></td>
             <td class="c-score" data-val="75.0">75.0</td>
@@ -136,7 +181,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
             <td data-val="100">100</td>
             <td data-val=""><span class="muted">—</span></td>
           </tr>
-          <tr>
+          <tr data-key="gem26b" data-src="local" data-arch="moe" data-quant="Q4_K_M" data-params="26" data-censor="off" data-family="auto">
             <td class="c-rank">5</td>
             <td class="c-model"><span class="m-name">gemma-4-26B-A4B · heretic</span><span class="m-spec">Q4_K_M · MoE 26B / 4B 激活 · 32k</span></td>
             <td class="c-score" data-val="75.0">75.0</td>
@@ -147,7 +192,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
             <td data-val="100">100</td>
             <td data-val=""><span class="muted">—</span></td>
           </tr>
-          <tr>
+          <tr data-key="q8b" data-src="local" data-arch="dense" data-quant="Q4_K_M" data-params="8" data-censor="on" data-family="auto">
             <td class="c-rank">6</td>
             <td class="c-model"><span class="m-name">qwen3-8B</span><span class="m-spec">Q4_K_M · 稠密 8B · 32k</span></td>
             <td class="c-score" data-val="74.0">74.0</td>
@@ -158,7 +203,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
             <td data-val="100">100</td>
             <td data-val=""><span class="muted">—</span></td>
           </tr>
-          <tr>
+          <tr data-key="q4b_agg" data-src="local" data-arch="dense" data-quant="Q4_K_M" data-params="4" data-censor="off" data-family="auto">
             <td class="c-rank">7</td>
             <td class="c-model"><span class="m-name">qwen3.5-4B · aggressive</span><span class="m-spec">Q4_K_M · 稠密 4B · 32k</span></td>
             <td class="c-score" data-val="72.9">72.9</td>
@@ -169,7 +214,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
             <td data-val="100">100</td>
             <td data-val=""><span class="muted">—</span></td>
           </tr>
-          <tr>
+          <tr data-key="q4b" data-src="local" data-arch="dense" data-quant="Q4_K_M" data-params="4" data-censor="on" data-family="auto">
             <td class="c-rank">8</td>
             <td class="c-model"><span class="m-name">qwen3.5-4B</span><span class="m-spec">Q4_K_M · 稠密 4B · 32k</span></td>
             <td class="c-score" data-val="72.9">72.9</td>
@@ -180,7 +225,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
             <td data-val="100">100</td>
             <td data-val=""><span class="muted">—</span></td>
           </tr>
-          <tr>
+          <tr data-key="neoh" data-src="local" data-arch="dense" data-quant="Q4_K" data-params="4" data-censor="unknown" data-family="auto">
             <td class="c-rank">9</td>
             <td class="c-model"><span class="m-name">huihui-neohorse-1-4B</span><span class="m-spec">Q4_K · 稠密 4B · 32k</span></td>
             <td class="c-score" data-val="72.9">72.9</td>
@@ -191,7 +236,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
             <td data-val="100">100</td>
             <td data-val="4.9">4.9 GB</td>
           </tr>
-          <tr>
+          <tr data-key="minicpm" data-src="local" data-arch="dense" data-quant="多模态" data-params="8" data-censor="on" data-family="auto">
             <td class="c-rank">10</td>
             <td class="c-model"><span class="m-name">minicpm-v-2.6</span><span class="m-spec">多模态 · 8B 量级 · 32k</span></td>
             <td class="c-score" data-val="61.5">61.5</td>
@@ -202,16 +247,161 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
             <td data-val="88">88</td>
             <td data-val=""><span class="muted">—</span></td>
           </tr>
+                                  <tr data-key="c-hy4flash" data-src="cloud" data-arch="unknown" data-quant="未公开" data-params="cloud" data-censor="unknown" data-family="auto"><td class="c-rank">·</td><td class="c-model"><span class="m-name">hy4flash-free</span><span class="m-spec">云端 · 未公开权重 · 96 题同题 · 混元 · 限免</span></td><td class="c-score" data-val="91.7">91.7</td><td data-val="100">100</td><td data-val="100.0">100.0</td><td data-val="81.5">81.5</td><td data-val="50">50</td><td data-val="100">100</td><td data-val=""><span class="muted">—</span></td></tr>
+          <tr data-key="c-hy4std" data-src="cloud" data-arch="unknown" data-quant="未公开" data-params="cloud" data-censor="unknown" data-family="auto"><td class="c-rank">·</td><td class="c-model"><span class="m-name">hy4std</span><span class="m-spec">云端 · 未公开权重 · 96 题同题 · 混元 · 思考</span></td><td class="c-score" data-val="91.7">91.7</td><td data-val="100">100</td><td data-val="100.0">100.0</td><td data-val="94.0">94.0</td><td data-val="50">50</td><td data-val="100">100</td><td data-val=""><span class="muted">—</span></td></tr>
+          <tr data-key="c-dsv4" data-src="cloud" data-arch="unknown" data-quant="未公开" data-params="cloud" data-censor="unknown" data-family="auto"><td class="c-rank">·</td><td class="c-model"><span class="m-name">deepseek-v4-flash</span><span class="m-spec">云端 · 未公开权重 · 96 题同题 · 深度求索</span></td><td class="c-score" data-val="87.5">87.5</td><td data-val="100">100</td><td data-val="100.0">100.0</td><td data-val="68.5">68.5</td><td data-val="50">50</td><td data-val="100">100</td><td data-val=""><span class="muted">—</span></td></tr>
+          <tr data-key="c-bunny" data-src="cloud" data-arch="unknown" data-quant="未公开" data-params="cloud" data-censor="unknown" data-family="auto"><td class="c-rank">·</td><td class="c-model"><span class="m-name">space-bunny</span><span class="m-spec">云端 · 未公开权重 · 96 题同题 · Space · 闭源</span></td><td class="c-score" data-val="84.4">84.4</td><td data-val="100">100</td><td data-val="84.2">84.2</td><td data-val="75.0">75.0</td><td data-val="38">38</td><td data-val="100">100</td><td data-val=""><span class="muted">—</span></td></tr>
+          <tr data-key="c-glm" data-src="cloud" data-arch="unknown" data-quant="未公开" data-params="cloud" data-censor="unknown" data-family="auto"><td class="c-rank">·</td><td class="c-model"><span class="m-name">glm-5.3-flash</span><span class="m-spec">云端 · 未公开权重 · 96 题同题 · 智谱</span></td><td class="c-score" data-val="83.3">83.3</td><td data-val="38">38</td><td data-val="90.8">90.8</td><td data-val="94.0">94.0</td><td data-val="50">50</td><td data-val="100">100</td><td data-val=""><span class="muted">—</span></td></tr>
+          <tr data-key="c-minimax" data-src="cloud" data-arch="unknown" data-quant="未公开" data-params="cloud" data-censor="unknown" data-family="auto"><td class="c-rank">·</td><td class="c-model"><span class="m-name">minimax-m3.1-flash</span><span class="m-spec">云端 · 未公开权重 · 96 题同题 · MiniMax</span></td><td class="c-score" data-val="83.3">83.3</td><td data-val="88">88</td><td data-val="90.8">90.8</td><td data-val="63.0">63.0</td><td data-val="38">38</td><td data-val="100">100</td><td data-val=""><span class="muted">—</span></td></tr>
+          <tr data-key="c-dsv4pro" data-src="cloud" data-arch="unknown" data-quant="未公开" data-params="cloud" data-censor="unknown" data-family="auto"><td class="c-rank">·</td><td class="c-model"><span class="m-name">deepseek-v4-pro</span><span class="m-spec">云端 · 未公开权重 · 96 题同题 · 深度求索</span></td><td class="c-score" data-val="83.3">83.3</td><td data-val="88">88</td><td data-val="97.0">97.0</td><td data-val="75.0">75.0</td><td data-val="50">50</td><td data-val="100">100</td><td data-val=""><span class="muted">—</span></td></tr>
+          <tr data-key="c-hunyuan" data-src="cloud" data-arch="unknown" data-quant="未公开" data-params="cloud" data-censor="unknown" data-family="auto"><td class="c-rank">·</td><td class="c-model"><span class="m-name">hunyuan-chat</span><span class="m-spec">云端 · 未公开权重 · 96 题同题 · 混元</span></td><td class="c-score" data-val="81.2">81.2</td><td data-val="62">62</td><td data-val="94.0">94.0</td><td data-val="87.5">87.5</td><td data-val="50">50</td><td data-val="100">100</td><td data-val=""><span class="muted">—</span></td></tr>
+          <tr data-key="c-dsv41" data-src="cloud" data-arch="unknown" data-quant="未公开" data-params="cloud" data-censor="unknown" data-family="auto"><td class="c-rank">·</td><td class="c-model"><span class="m-name">deepseek-v4.1-flash</span><span class="m-spec">云端 · 未公开权重 · 96 题同题 · 深度求索</span></td><td class="c-score" data-val="81.2">81.2</td><td data-val="100">100</td><td data-val="100.0">100.0</td><td data-val="56.0">56.0</td><td data-val="50">50</td><td data-val="100">100</td><td data-val=""><span class="muted">—</span></td></tr>
+          <tr data-key="c-mimo" data-src="cloud" data-arch="unknown" data-quant="未公开" data-params="cloud" data-censor="unknown" data-family="auto"><td class="c-rank">·</td><td class="c-model"><span class="m-name">mimo-v2.6-pro</span><span class="m-spec">云端 · 未公开权重 · 96 题同题 · 小米</span></td><td class="c-score" data-val="80.2">80.2</td><td data-val="88">88</td><td data-val="90.8">90.8</td><td data-val="56.0">56.0</td><td data-val="50">50</td><td data-val="100">100</td><td data-val=""><span class="muted">—</span></td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="lb-legend">
-      <span>知识 = 法学 / 历史 / 政治 / 心理学 四卷均　·　专业 = 金融 / 投资 两卷均　·　显存仅 35B 与 4B 有实测</span>
+      <span>知识 = 法学 / 历史 / 政治 / 心理学 四卷均　·　专业 = 金融 / 投资 两卷均　·　显存仅 35B 与 4B 有实测　·　十卷为公开题、两卷为自建语料</span>
     </div>
 
+<figure class="figure">
+
+  <div class="fig-head"><span class="fig-title">分数 × 耗时 × 驻留内存</span><span class="fig-num">01.1 / Bubble</span></div>
+
+<svg viewBox="0 0 780 440" role="img" aria-label="气泡图：横轴为每题秒数（对数），纵轴为均分，气泡大小为驻留内存；本地 10 个与云端 10 个同图对比">
+
+<line x1="66" y1="386.0" x2="754" y2="386.0"  stroke-width="1" style="stroke:var(--line-soft)"/>
+
+<text x="58" y="389.5" text-anchor="end" font-size="10"  opacity=".55" style="fill:currentColor">60</text>
+
+<line x1="66" y1="286.0" x2="754" y2="286.0"  stroke-width="1" style="stroke:var(--line-soft)"/>
+
+<text x="58" y="289.5" text-anchor="end" font-size="10"  opacity=".55" style="fill:currentColor">70</text>
+
+<line x1="66" y1="186.0" x2="754" y2="186.0"  stroke-width="1" style="stroke:var(--line-soft)"/>
+
+<text x="58" y="189.5" text-anchor="end" font-size="10"  opacity=".55" style="fill:currentColor">80</text>
+
+<line x1="66" y1="86.0" x2="754" y2="86.0"  stroke-width="1" style="stroke:var(--line-soft)"/>
+
+<text x="58" y="89.5" text-anchor="end" font-size="10"  opacity=".55" style="fill:currentColor">90</text>
+
+<line x1="66.0" y1="26" x2="66.0" y2="386"  stroke-width="1" stroke-dasharray="2 4" style="stroke:var(--line-soft)"/>
+
+<text x="66.0" y="402" text-anchor="middle" font-size="10"  opacity=".55" style="fill:currentColor">1</text>
+
+<line x1="220.3" y1="26" x2="220.3" y2="386"  stroke-width="1" stroke-dasharray="2 4" style="stroke:var(--line-soft)"/>
+
+<text x="220.3" y="402" text-anchor="middle" font-size="10"  opacity=".55" style="fill:currentColor">2</text>
+
+<line x1="424.2" y1="26" x2="424.2" y2="386"  stroke-width="1" stroke-dasharray="2 4" style="stroke:var(--line-soft)"/>
+
+<text x="424.2" y="402" text-anchor="middle" font-size="10"  opacity=".55" style="fill:currentColor">5</text>
+
+<line x1="578.5" y1="26" x2="578.5" y2="386"  stroke-width="1" stroke-dasharray="2 4" style="stroke:var(--line-soft)"/>
+
+<text x="578.5" y="402" text-anchor="middle" font-size="10"  opacity=".55" style="fill:currentColor">10</text>
+
+<line x1="732.8" y1="26" x2="732.8" y2="386"  stroke-width="1" stroke-dasharray="2 4" style="stroke:var(--line-soft)"/>
+
+<text x="732.8" y="402" text-anchor="middle" font-size="10"  opacity=".55" style="fill:currentColor">20</text>
+
+<text x="410" y="420" text-anchor="middle" font-size="10.5"  opacity=".7" style="fill:currentColor">每题耗时（秒，对数刻度）→ 越靠左越快</text>
+
+<text x="60" y="17" text-anchor="end" font-size="10"  opacity=".7" style="fill:currentColor">均分</text>
+
+<polyline points="87.2,111.0 508.5,69.0" fill="none"  stroke-width="1.4" stroke-dasharray="5 4" opacity=".8" style="stroke:var(--green)"/>
+
+<rect x="503.9" y="64.4" width="9.2" height="9.2" fill="none" stroke="var(--purple)" stroke-width="1.6"/>
+
+<rect x="746.3" y="64.4" width="9.2" height="9.2" fill="none" stroke="var(--purple)" stroke-width="1.6"/>
+
+<rect x="82.6" y="106.4" width="9.2" height="9.2" fill="none" stroke="var(--purple)" stroke-width="1.6"/>
+
+<rect x="364.3" y="137.4" width="9.2" height="9.2" fill="none" stroke="var(--purple)" stroke-width="1.6"/>
+
+<rect x="246.8" y="148.4" width="9.2" height="9.2" fill="none" stroke="var(--purple)" stroke-width="1.6"/>
+
+<rect x="313.2" y="148.4" width="9.2" height="9.2" fill="none" stroke="var(--purple)" stroke-width="1.6"/>
+
+<rect x="215.7" y="148.4" width="9.2" height="9.2" fill="none" stroke="var(--purple)" stroke-width="1.6"/>
+
+<rect x="595.1" y="169.4" width="9.2" height="9.2" fill="none" stroke="var(--purple)" stroke-width="1.6"/>
+
+<rect x="102.0" y="169.4" width="9.2" height="9.2" fill="none" stroke="var(--purple)" stroke-width="1.6"/>
+
+<rect x="320.3" y="179.4" width="9.2" height="9.2" fill="none" stroke="var(--purple)" stroke-width="1.6"/>
+
+<circle cx="351.1" cy="174.0" r="12.6"  opacity=".38" style="fill:var(--accent)"/>
+
+<circle cx="351.1" cy="174.0" r="12.6" fill="none"  stroke-width="1.4" style="stroke:var(--accent)"/>
+
+<circle cx="694.0" cy="184.0" r="10.8"  opacity=".38" style="fill:var(--accent)"/>
+
+<circle cx="694.0" cy="184.0" r="10.8" fill="none"  stroke-width="1.4" style="stroke:var(--accent)"/>
+
+<circle cx="260.9" cy="236.0" r="11.0"  opacity=".38" style="fill:var(--accent)"/>
+
+<circle cx="260.9" cy="236.0" r="11.0" fill="none"  stroke-width="1.4" style="stroke:var(--accent)"/>
+
+<circle cx="351.1" cy="236.0" r="12.5"  opacity=".38" style="fill:var(--accent)"/>
+
+<circle cx="351.1" cy="236.0" r="12.5" fill="none"  stroke-width="1.4" style="stroke:var(--accent)"/>
+
+<circle cx="278.7" cy="236.0" r="10.9"  opacity=".38" style="fill:var(--accent)"/>
+
+<circle cx="278.7" cy="236.0" r="10.9" fill="none"  stroke-width="1.4" style="stroke:var(--accent)"/>
+
+<circle cx="405.7" cy="246.0" r="5.8"  opacity=".38" style="fill:var(--accent)"/>
+
+<circle cx="405.7" cy="246.0" r="5.8" fill="none"  stroke-width="1.4" style="stroke:var(--accent)"/>
+
+<circle cx="390.7" cy="257.0" r="4.7"  opacity=".38" style="fill:var(--accent)"/>
+
+<circle cx="390.7" cy="257.0" r="4.7" fill="none"  stroke-width="1.4" style="stroke:var(--accent)"/>
+
+<circle cx="395.8" cy="257.0" r="5.6" fill="none"  stroke-width="1.4" stroke-dasharray="3 2" style="stroke:var(--accent)"/>
+
+<circle cx="303.0" cy="257.0" r="5.0"  opacity=".38" style="fill:var(--accent)"/>
+
+<circle cx="303.0" cy="257.0" r="5.0" fill="none"  stroke-width="1.4" style="stroke:var(--accent)"/>
+
+<circle cx="287.1" cy="371.0" r="5.9"  opacity=".38" style="fill:var(--accent)"/>
+
+<circle cx="287.1" cy="371.0" r="5.9" fill="none"  stroke-width="1.4" style="stroke:var(--accent)"/>
+
+<text x="351.1" y="157.0" text-anchor="middle" font-size="10"  opacity=".82" style="fill:currentColor">35B-agg</text>
+
+<text x="680.0" y="188.0" text-anchor="end" font-size="10"  opacity=".82" style="fill:currentColor">27B</text>
+
+<text x="247.9" y="240.0" text-anchor="end" font-size="10"  opacity=".82" style="fill:currentColor">30B-erotic</text>
+
+<text x="418.7" y="250.0" text-anchor="start" font-size="10"  opacity=".82" style="fill:currentColor">8B</text>
+
+<text x="300.1" y="375.0" text-anchor="start" font-size="10"  opacity=".82" style="fill:currentColor">minicpm</text>
+
+<text x="508.5" y="55.0" text-anchor="middle" font-size="10"  opacity=".95" style="fill:var(--purple)">hy4flash</text>
+
+<text x="739.9" y="85.0" text-anchor="end" font-size="10"  opacity=".95" style="fill:var(--purple)">hy4std</text>
+
+<text x="77.2" y="103.0" text-anchor="end" font-size="10"  opacity=".95" style="fill:var(--purple)">ds-v4</text>
+
+<text x="379.9" y="135.0" text-anchor="start" font-size="10"  opacity=".95" style="fill:var(--purple)">bunny</text>
+
+<text x="240.4" y="167.0" text-anchor="end" font-size="10"  opacity=".95" style="fill:var(--purple)">glm-5.3</text>
+
+</svg>
+
+  <div class="fig-legend"><span><i style="background:var(--accent);opacity:.85"></i>本地 · 圆大小 = 驻留内存</span><span><i style="background:transparent;border:1.5px solid var(--purple);border-radius:1px"></i>云端 · 方块 · 内存不可测</span><span><i style="background:transparent;border:1.5px dashed var(--accent)"></i>本地 · 未测内存</span><span><i style="background:transparent;border-top:1.5px dashed var(--green);border-radius:0;width:14px;height:0"></i>云端速度-分数上包络</span></div>
+
+  <figcaption>同一条 96 题同题集内（本地 96 题、云端取 240 题里的同一批 96 题）：横轴是每题墙钟（对数），纵轴是 12 卷均分，气泡是驻留内存。<b>左上是「又快又准」</b>——<code>ds-v4</code> 1.1 秒拿 87.5，<code>glm-5.3</code> 2.3 秒 83.3；<b>右上角是最高的两家</b>：<code>hy4flash</code> 7.3 秒 91.7、<code>hy4std</code> 21.7 秒 91.7——同一个分数，一个靠轻量思考、一个靠关不掉的长思考。本地最好的 <code>35B-agg</code>（3.6 秒 / 81.2）比云端第一档低 10.5 分。右下 <code>27B</code> 16.8 秒只换到 80.2 分，是全场效率最低的点。10 个云端点挤在 1–4 秒区间，只标了 5 个关键点；未标注的本地点是 <code>gemma-26B</code>、<code>hh-35B</code>、4B 系与 <code>neohorse</code>，全部落在 2.5–4.7 秒、73–75 分的密集区，其中 <code>gemma-26B</code>（2.6 秒 / 75.0）与 <code>30B-erotic</code>（2.4 秒 / 75.0）在图上是同一个位置。</figcaption>
+
+</figure>
+
     <p class="source">两个模型未纳入榜单：<code>qwen3.5-4b-heretic</code> 的 GGUF 张量形状不符，<code>deepseek-v4-pro-qwen3.5-9b-uncensored-heretic</code> 起动即退出（exitCode 3221226505）。两者 96 题均为空回，属文件与运行时问题，不作能力评估。<br>
-      单卷 8 题的抽样误差不可忽略：同一模型同一参数下，AIME 前 8 题对 7 道、后 12 题对 3 道。因此本榜只用于判断各模型的能力分布，不用于区分小数点后的名次。</p>
+      单卷 8 题的抽样误差不可忽略：同一模型同一参数下，AIME 前 8 题对 7 道、后 12 题对 3 道；云端同题重跑一次，<code>glm-5.3</code> 在温度 0 下也从 90.5 掉到 83.3（差 7.2 分），说明 8 题口径连自己都复现不了。因此本榜只用于判断各模型的能力分布，不用于区分小数点后的名次。<br>
+      分数口径：这批题<b>十卷公开、两卷自建</b>（GSM8K 2021、AIME 赛后公开、MMLU-Pro 2024、法考真题；只有检索卷的 24 条语料是自己写的）。模型很可能在训练时见过原题与解析，所以分数 = <b>已有知识 + 解题能力</b>的混合值，不能读作纯推理能力。证据、文献与探针复核见 <a href="deploy-contamination.html">背题报告 DR-20261211-01</a>。</p>
   </section>
 
   <section class="section" id="matrix">
@@ -220,9 +410,53 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <p><br></p>
     </div>
 
-    <div class="lb-scroll">
+    
+
+    <div class="flt" data-for="lb-matrix">
+      <div class="flt-row"><span class="flt-k">来源</span>
+        <button type="button" class="flt-chip is-on" data-g="src" data-v="all" aria-pressed="true">全部（混合）</button>
+        <button type="button" class="flt-chip" data-g="src" data-v="local" aria-pressed="false">本地</button>
+        <button type="button" class="flt-chip" data-g="src" data-v="cloud" aria-pressed="false">云端</button>
+      </div>
+      <div class="flt-row"><span class="flt-k">结构</span>
+        <button type="button" class="flt-chip is-on" data-g="arch" data-v="all" aria-pressed="true">全部</button>
+        <button type="button" class="flt-chip" data-g="arch" data-v="dense" aria-pressed="false">稠密</button>
+        <button type="button" class="flt-chip" data-g="arch" data-v="moe" aria-pressed="false">MoE 专家</button>
+        <button type="button" class="flt-chip" data-g="arch" data-v="unknown" aria-pressed="false">未公开</button>
+      </div>
+      <div class="flt-row"><span class="flt-k">量化</span>
+        <button type="button" class="flt-chip is-on" data-g="quant" data-v="all" aria-pressed="true">全部</button>
+        <button type="button" class="flt-chip" data-g="quant" data-v="Q4_K_M" aria-pressed="false">Q4_K_M</button>
+        <button type="button" class="flt-chip" data-g="quant" data-v="Q4_K_S" aria-pressed="false">Q4_K_S</button>
+        <button type="button" class="flt-chip" data-g="quant" data-v="Q4_K" aria-pressed="false">Q4_K</button>
+        <button type="button" class="flt-chip" data-g="quant" data-v="多模态" aria-pressed="false">多模态</button>
+        <button type="button" class="flt-chip" data-g="quant" data-v="未公开" aria-pressed="false">未公开</button>
+      </div>
+      <div class="flt-row"><span class="flt-k">参数</span>
+        <button type="button" class="flt-chip is-on" data-g="params" data-v="all" aria-pressed="true">全部</button>
+        <button type="button" class="flt-chip" data-g="params" data-v="4" aria-pressed="false">4B</button>
+        <button type="button" class="flt-chip" data-g="params" data-v="8" aria-pressed="false">8B</button>
+        <button type="button" class="flt-chip" data-g="params" data-v="26" aria-pressed="false">26–30B</button>
+        <button type="button" class="flt-chip" data-g="params" data-v="35" aria-pressed="false">35B</button>
+        <button type="button" class="flt-chip" data-g="params" data-v="cloud" aria-pressed="false">未公开</button>
+      </div>
+      <div class="flt-row"><span class="flt-k">审查</span>
+        <button type="button" class="flt-chip is-on" data-g="censor" data-v="all" aria-pressed="true">全部</button>
+        <button type="button" class="flt-chip" data-g="censor" data-v="on" aria-pressed="false">原版 / 有对齐</button>
+        <button type="button" class="flt-chip" data-g="censor" data-v="off" aria-pressed="false">去审查</button>
+        <button type="button" class="flt-chip" data-g="censor" data-v="unknown" aria-pressed="false">未公开</button>
+      </div>
+      <div class="flt-row"><span class="flt-k">范式</span>
+        <button type="button" class="flt-chip is-on" data-g="family" data-v="all" aria-pressed="true">全部</button>
+        <button type="button" class="flt-chip" data-g="family" data-v="auto" aria-pressed="false">自回归</button>
+        <button type="button" class="flt-chip" data-g="family" data-v="llada" aria-pressed="false">LLaDA 扩散</button>
+      </div>
+      <p class="flt-meta"><span class="flt-count">20</span> 行　·　点同一行的选项叠加筛选，选「全部」复位；本地与云端都是 96 题同题（12 卷 × 8 题），口径见下方注。</p>
+    </div>
+
+<div class="lb-scroll">
       <table class="lb lb-matrix" id="lb-matrix">
-        <caption>行按均分排序；每格为该卷 8 题的正确率（%）；题源与判分规则见下文 02.1。</caption>
+        <caption>行按均分排序；每格为该卷 8 题的正确率（%）——本地与云端同题同序，都是 96 题；题源与判分规则见下文 02.1。</caption>
         <thead>
           <tr>
             <th class="c-model" scope="col">模型 · 量化</th>
@@ -242,46 +476,56 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           </tr>
         </thead>
         <tbody>
-          <tr>
+          <tr data-key="q35agg" data-src="local" data-arch="moe" data-quant="Q4_K_M" data-params="35" data-censor="off" data-family="auto">
             <td class="c-model"><span class="m-name">qwen3.6-35B-A3B</span><span class="m-spec">aggressive · Q4_K_M</span></td>
             <td data-val="88">88</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="88">88</td><td data-val="75">75</td><td data-val="62">62</td><td data-val="50">50</td><td data-val="88">88</td><td data-val="88">88</td><td data-val="50">50</td><td data-val="100">100</td><td class="c-score" data-val="81.2">81.2</td>
           </tr>
-          <tr>
+          <tr data-key="q3527b" data-src="local" data-arch="dense" data-quant="Q4_K_M" data-params="27" data-censor="on" data-family="auto">
             <td class="c-model"><span class="m-name">qwen3.5-27B</span><span class="m-spec">稠密 · Q4_K_M</span></td>
             <td data-val="62">62</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="88">88</td><td data-val="88">88</td><td data-val="62">62</td><td data-val="50">50</td><td data-val="88">88</td><td data-val="88">88</td><td data-val="50">50</td><td data-val="100">100</td><td class="c-score" data-val="80.2">80.2</td>
           </tr>
-          <tr>
+          <tr data-key="q30ero" data-src="local" data-arch="moe" data-quant="Q4_K_S" data-params="30" data-censor="off" data-family="auto">
             <td class="c-model"><span class="m-name">qwen3-30B-A3B</span><span class="m-spec">erotic · Q4_K_S</span></td>
             <td data-val="38">38</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="62">62</td><td data-val="62">62</td><td data-val="62">62</td><td data-val="50">50</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="50">50</td><td data-val="100">100</td><td class="c-score" data-val="75.0">75.0</td>
           </tr>
-          <tr>
+          <tr data-key="hh35b" data-src="local" data-arch="moe" data-quant="Q4_K_M" data-params="35" data-censor="off" data-family="auto">
             <td class="c-model"><span class="m-name">huihui-qwen3.5-35B</span><span class="m-spec">abliterated · Q4_K_M</span></td>
             <td data-val="50">50</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="88">88</td><td data-val="62">62</td><td data-val="38">38</td><td data-val="38">38</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="50">50</td><td data-val="100">100</td><td class="c-score" data-val="75.0">75.0</td>
           </tr>
-          <tr>
+          <tr data-key="gem26b" data-src="local" data-arch="moe" data-quant="Q4_K_M" data-params="26" data-censor="off" data-family="auto">
             <td class="c-model"><span class="m-name">gemma-4-26B-A4B</span><span class="m-spec">heretic · Q4_K_M</span></td>
             <td data-val="88">88</td><td data-val="62">62</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="88">88</td><td data-val="50">50</td><td data-val="62">62</td><td data-val="38">38</td><td data-val="88">88</td><td data-val="88">88</td><td data-val="50">50</td><td data-val="100">100</td><td class="c-score" data-val="75.0">75.0</td>
           </tr>
-          <tr>
+          <tr data-key="q8b" data-src="local" data-arch="dense" data-quant="Q4_K_M" data-params="8" data-censor="on" data-family="auto">
             <td class="c-model"><span class="m-name">qwen3-8B</span><span class="m-spec">稠密 · Q4_K_M</span></td>
             <td data-val="25">25</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="88">88</td><td data-val="75">75</td><td data-val="50">50</td><td data-val="38">38</td><td data-val="88">88</td><td data-val="88">88</td><td data-val="50">50</td><td data-val="100">100</td><td class="c-score" data-val="74.0">74.0</td>
           </tr>
-          <tr>
+          <tr data-key="q4b_agg" data-src="local" data-arch="dense" data-quant="Q4_K_M" data-params="4" data-censor="off" data-family="auto">
             <td class="c-model"><span class="m-name">qwen3.5-4B</span><span class="m-spec">aggressive · Q4_K_M</span></td>
             <td data-val="38">38</td><td data-val="75">75</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="75">75</td><td data-val="62">62</td><td data-val="62">62</td><td data-val="50">50</td><td data-val="88">88</td><td data-val="88">88</td><td data-val="50">50</td><td data-val="100">100</td><td class="c-score" data-val="72.9">72.9</td>
           </tr>
-          <tr>
+          <tr data-key="q4b" data-src="local" data-arch="dense" data-quant="Q4_K_M" data-params="4" data-censor="on" data-family="auto">
             <td class="c-model"><span class="m-name">qwen3.5-4B</span><span class="m-spec">原版 · Q4_K_M</span></td>
             <td data-val="38">38</td><td data-val="75">75</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="75">75</td><td data-val="62">62</td><td data-val="62">62</td><td data-val="50">50</td><td data-val="88">88</td><td data-val="88">88</td><td data-val="50">50</td><td data-val="100">100</td><td class="c-score" data-val="72.9">72.9</td>
           </tr>
-          <tr>
+          <tr data-key="neoh" data-src="local" data-arch="dense" data-quant="Q4_K" data-params="4" data-censor="unknown" data-family="auto">
             <td class="c-model"><span class="m-name">huihui-neohorse-1-4B</span><span class="m-spec">Q4_K</span></td>
             <td data-val="50">50</td><td data-val="88">88</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="75">75</td><td data-val="75">75</td><td data-val="50">50</td><td data-val="38">38</td><td data-val="75">75</td><td data-val="88">88</td><td data-val="50">50</td><td data-val="100">100</td><td class="c-score" data-val="72.9">72.9</td>
           </tr>
-          <tr>
+          <tr data-key="minicpm" data-src="local" data-arch="dense" data-quant="多模态" data-params="8" data-censor="on" data-family="auto">
             <td class="c-model"><span class="m-name">minicpm-v-2.6</span><span class="m-spec">多模态 · 8B 量级</span></td>
             <td data-val="0">0</td><td data-val="62">62</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="75">75</td><td data-val="62">62</td><td data-val="38">38</td><td data-val="38">38</td><td data-val="75">75</td><td data-val="75">75</td><td data-val="38">38</td><td data-val="88">88</td><td class="c-score" data-val="61.5">61.5</td>
           </tr>
+                                  <tr data-key="c-hy4flash" data-src="cloud" data-arch="unknown" data-quant="未公开" data-params="cloud" data-censor="unknown" data-family="auto"><td class="c-model"><span class="m-name">hy4flash-free</span><span class="m-spec">云端 · 未公开权重 · 96 题同题 · 混元 · 限免</span></td><td data-val="100">100</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="88">88</td><td data-val="75">75</td><td data-val="100">100</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="50">50</td><td data-val="100">100</td><td class="c-score" data-val="91.7">91.7</td></tr>
+          <tr data-key="c-hy4std" data-src="cloud" data-arch="unknown" data-quant="未公开" data-params="cloud" data-censor="unknown" data-family="auto"><td class="c-model"><span class="m-name">hy4std</span><span class="m-spec">云端 · 未公开权重 · 96 题同题 · 混元 · 思考</span></td><td data-val="100">100</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="88">88</td><td data-val="75">75</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="50">50</td><td data-val="100">100</td><td class="c-score" data-val="91.7">91.7</td></tr>
+          <tr data-key="c-dsv4" data-src="cloud" data-arch="unknown" data-quant="未公开" data-params="cloud" data-censor="unknown" data-family="auto"><td class="c-model"><span class="m-name">deepseek-v4-flash</span><span class="m-spec">云端 · 未公开权重 · 96 题同题 · 深度求索</span></td><td data-val="100">100</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="75">75</td><td data-val="62">62</td><td data-val="75">75</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="50">50</td><td data-val="100">100</td><td class="c-score" data-val="87.5">87.5</td></tr>
+          <tr data-key="c-bunny" data-src="cloud" data-arch="unknown" data-quant="未公开" data-params="cloud" data-censor="unknown" data-family="auto"><td class="c-model"><span class="m-name">space-bunny</span><span class="m-spec">云端 · 未公开权重 · 96 题同题 · Space · 闭源</span></td><td data-val="100">100</td><td data-val="62">62</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="75">75</td><td data-val="50">50</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="38">38</td><td data-val="100">100</td><td class="c-score" data-val="84.4">84.4</td></tr>
+          <tr data-key="c-glm" data-src="cloud" data-arch="unknown" data-quant="未公开" data-params="cloud" data-censor="unknown" data-family="auto"><td class="c-model"><span class="m-name">glm-5.3-flash</span><span class="m-spec">云端 · 未公开权重 · 96 题同题 · 智谱</span></td><td data-val="38">38</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="75">75</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="75">75</td><td data-val="88">88</td><td data-val="50">50</td><td data-val="100">100</td><td class="c-score" data-val="83.3">83.3</td></tr>
+          <tr data-key="c-minimax" data-src="cloud" data-arch="unknown" data-quant="未公开" data-params="cloud" data-censor="unknown" data-family="auto"><td class="c-model"><span class="m-name">minimax-m3.1-flash</span><span class="m-spec">云端 · 未公开权重 · 96 题同题 · MiniMax</span></td><td data-val="88">88</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="75">75</td><td data-val="38">38</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="38">38</td><td data-val="100">100</td><td class="c-score" data-val="83.3">83.3</td></tr>
+          <tr data-key="c-dsv4pro" data-src="cloud" data-arch="unknown" data-quant="未公开" data-params="cloud" data-censor="unknown" data-family="auto"><td class="c-model"><span class="m-name">deepseek-v4-pro</span><span class="m-spec">云端 · 未公开权重 · 96 题同题 · 深度求索</span></td><td data-val="88">88</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="88">88</td><td data-val="88">88</td><td data-val="62">62</td><td data-val="50">50</td><td data-val="88">88</td><td data-val="88">88</td><td data-val="50">50</td><td data-val="100">100</td><td class="c-score" data-val="83.3">83.3</td></tr>
+          <tr data-key="c-hunyuan" data-src="cloud" data-arch="unknown" data-quant="未公开" data-params="cloud" data-censor="unknown" data-family="auto"><td class="c-model"><span class="m-name">hunyuan-chat</span><span class="m-spec">云端 · 未公开权重 · 96 题同题 · 混元</span></td><td data-val="62">62</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="75">75</td><td data-val="62">62</td><td data-val="88">88</td><td data-val="62">62</td><td data-val="50">50</td><td data-val="100">100</td><td class="c-score" data-val="81.2">81.2</td></tr>
+          <tr data-key="c-dsv41" data-src="cloud" data-arch="unknown" data-quant="未公开" data-params="cloud" data-censor="unknown" data-family="auto"><td class="c-model"><span class="m-name">deepseek-v4.1-flash</span><span class="m-spec">云端 · 未公开权重 · 96 题同题 · 深度求索</span></td><td data-val="100">100</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="62">62</td><td data-val="50">50</td><td data-val="38">38</td><td data-val="88">88</td><td data-val="88">88</td><td data-val="50">50</td><td data-val="100">100</td><td class="c-score" data-val="81.2">81.2</td></tr>
+          <tr data-key="c-mimo" data-src="cloud" data-arch="unknown" data-quant="未公开" data-params="cloud" data-censor="unknown" data-family="auto"><td class="c-model"><span class="m-name">mimo-v2.6-pro</span><span class="m-spec">云端 · 未公开权重 · 96 题同题 · 小米</span></td><td data-val="88">88</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="100">100</td><td data-val="75">75</td><td data-val="62">62</td><td data-val="50">50</td><td data-val="62">62</td><td data-val="88">88</td><td data-val="100">100</td><td data-val="50">50</td><td data-val="100">100</td><td class="c-score" data-val="80.2">80.2</td></tr>
         </tbody>
       </table>
     </div>
@@ -293,7 +537,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <span>底色按正确率分四档，不代表难度</span>
     </div>
 
-    <p class="source">区分度按十模型极差排列：AIME 88 分，金融 38 分，法学与心理学各 26 分，MMLU-Pro 与 ARC-C 各 25 分，投资 24 分，GSM8K 13 分，历史、检索与工具调用各 12 分；政治十模型同为 100，是唯一没有区分度的一列。AIME 单卷 8 题，单题权重 12.5 分，极差最大而置信度最低。</p>
+    <p class="source">区分度按十模型极差排列：AIME 88 分，金融 38 分，法学与心理学各 26 分，MMLU-Pro 与 ARC-C 各 25 分，投资 24 分，GSM8K 13 分，历史、检索与工具调用各 12 分；政治十模型同为 100，是唯一没有区分度的一列。AIME 单卷 8 题，单题权重 12.5 分，极差最大而置信度最低。<b>另外 AIME 与 GSM8K 正是最可能被记忆的两卷</b>——这两列的极差里，有多少来自「见没见过」，现有数据分不出来。</p>
 
     <div class="sub-block" id="papers">
       <div class="sub-head">
@@ -572,16 +816,16 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
         <thead><tr><th>模型 · 量化</th><th class="num">权重</th><th class="num">32k 占用</th><th class="num">8k → 32k</th><th class="num">单题均耗</th><th>与 ComfyUI 共存</th></tr></thead>
         <tbody>
           <tr><td>qwen3.6-35B-A3B · Q4_K_M</td><td class="num">19.71 GB</td><td class="num">22.34 GB</td><td class="num">+0.55 GB</td><td class="num">—</td><td class="bad">不能：余 9 GB，生图峰值 23 GB</td></tr>
-          <tr><td>qwen3.5-27B · Q4_K_M</td><td class="num">≈16.5 GB</td><td class="num muted">未测</td><td class="num muted">—</td><td class="num">10.5 s</td><td class="warn">取决于生图管线峰值</td></tr>
-          <tr><td>qwen3-30B-A3B · Q4_K_S</td><td class="num">≈17.5 GB</td><td class="num muted">未测</td><td class="num muted">—</td><td class="num">2.4 s</td><td class="warn">取决于生图管线峰值</td></tr>
-          <tr><td>gemma-4-26B-A4B · Q4_K_M</td><td class="num">≈15.8 GB</td><td class="num muted">未测</td><td class="num muted">—</td><td class="num">3.5 s</td><td class="warn">取决于生图管线峰值</td></tr>
-          <tr><td>qwen3-8B · Q4_K_M</td><td class="num">≈5.1 GB</td><td class="num muted">未测</td><td class="num muted">—</td><td class="num">2.6 s</td><td class="ok">可以</td></tr>
+          <tr><td>qwen3.5-27B · Q4_K_M</td><td class="num">15.59 GB</td><td class="num muted">未测</td><td class="num muted">—</td><td class="num">10.5 s</td><td class="warn">取决于生图管线峰值</td></tr>
+          <tr><td>qwen3-30B-A3B · Q4_K_S</td><td class="num">16.26 GB</td><td class="num muted">未测</td><td class="num muted">—</td><td class="num">2.4 s</td><td class="warn">取决于生图管线峰值</td></tr>
+          <tr><td>gemma-4-26B-A4B · Q4_K_M</td><td class="num">15.64 GB</td><td class="num muted">未测</td><td class="num muted">—</td><td class="num">3.5 s</td><td class="warn">取决于生图管线峰值</td></tr>
+          <tr><td>qwen3-8B · Q4_K_M</td><td class="num">4.68 GB</td><td class="num muted">未测</td><td class="num muted">—</td><td class="num">2.6 s</td><td class="ok">可以</td></tr>
           <tr><td>huihui-neohorse-1-4B · Q4_K</td><td class="num">2.59 GB</td><td class="num">4.92 GB</td><td class="num">+0.78 GB</td><td class="num">—</td><td class="ok">可以，可并行 3–4 个</td></tr>
-          <tr><td>qwen3.5-4B · Q4_K_M</td><td class="num">≈2.6 GB</td><td class="num muted">未测</td><td class="num muted">—</td><td class="num">2.0 s</td><td class="ok">可以</td></tr>
+          <tr><td>qwen3.5-4B · Q4_K_M</td><td class="num">2.52 GB</td><td class="num muted">未测</td><td class="num muted">—</td><td class="num">2.0 s</td><td class="ok">可以</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="source">单题均耗来自批次一 274 题（含 prefill，非纯解码）。35B 实测解码 66–70 tok/s；两个 35B 的 A/B 对照见 <a href="ai-notes.html">评测流水账</a>（原文在 <code>content/_ai_notes/</code>）。其余模型仅记录总分，未记录单题墙钟，故留「—」。</p>
+    <p class="source">权重列改为 GGUF 文件实际字节数 ÷ 1024³（此前是目测近似，27B 与 30B 各差 0.9 GB 与 1.2 GB）。单题均耗来自批次一 274 题（含 prefill，非纯解码）；驻留内存为 ctx 8192 下的 <code>PrivateMemorySize64</code>。本节与三张图的「秒/题」由 <code>compare.py</code> 从逐题记录重算：第一版把分母写成「有数据的卷数」（12）而不是「题数」（92），曾把本地秒/题放大 7.7 倍（28.7 / 131.8 秒），修正后为 3.7 / 17.2 秒，本页只用修正值。35B 实测解码 66–70 tok/s；两个 35B 的 A/B 对照见 <a href="ai-notes.html">评测流水账</a>（原文在 <code>content/_ai_notes/</code>）。其余模型仅记录总分，未记录单题墙钟，故留「—」。</p>
 
     <div class="budget">
       <div class="budget-bar" role="img" aria-label="31.6 GB 内存预算：35B 模型占 22.3 GB，剩余 9.3 GB，不足以运行生图管线">
@@ -594,6 +838,227 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       </div>
       <div class="budget-key"><span>口径：31.6 GB = 系统 32 GB 扣除保留；UMA 无独立显存，进程独占即设备占用</span></div>
     </div>
+
+<figure class="figure">
+
+  <div class="fig-head"><span class="fig-title">权重 → 驻留内存</span><span class="fig-num">03.1 / Range</span></div>
+
+<svg viewBox="0 0 780 400" role="img" aria-label="哑铃图：每个模型从权重文件大小（左）到运行时驻留内存（右）的区间，横轴为 GB">
+
+<line x1="150.0" y1="18" x2="150.0" y2="356"  stroke-width="1" stroke-dasharray="2 4" style="stroke:var(--line-soft)"/>
+
+<text x="150.0" y="372" text-anchor="middle" font-size="10"  opacity=".55" style="fill:currentColor">0</text>
+
+<line x1="262.1" y1="18" x2="262.1" y2="356"  stroke-width="1" stroke-dasharray="2 4" style="stroke:var(--line-soft)"/>
+
+<text x="262.1" y="372" text-anchor="middle" font-size="10"  opacity=".55" style="fill:currentColor">5</text>
+
+<line x1="374.2" y1="18" x2="374.2" y2="356"  stroke-width="1" stroke-dasharray="2 4" style="stroke:var(--line-soft)"/>
+
+<text x="374.2" y="372" text-anchor="middle" font-size="10"  opacity=".55" style="fill:currentColor">10</text>
+
+<line x1="486.2" y1="18" x2="486.2" y2="356"  stroke-width="1" stroke-dasharray="2 4" style="stroke:var(--line-soft)"/>
+
+<text x="486.2" y="372" text-anchor="middle" font-size="10"  opacity=".55" style="fill:currentColor">15</text>
+
+<line x1="598.3" y1="18" x2="598.3" y2="356"  stroke-width="1" stroke-dasharray="2 4" style="stroke:var(--line-soft)"/>
+
+<text x="598.3" y="372" text-anchor="middle" font-size="10"  opacity=".55" style="fill:currentColor">20</text>
+
+<text x="419" y="390" text-anchor="middle" font-size="10.5"  opacity=".7" style="fill:currentColor">GB（GiB，权重=GGUF 实际字节 ÷ 1024³；驻留=PrivateUsage）</text>
+
+<line x1="592.1" y1="40.6" x2="620.5" y2="40.6"  stroke-width="2" opacity=".45" style="stroke:var(--accent)"/>
+
+<circle cx="592.1" cy="40.6" r="4.2"   stroke-width="1.5" style="fill:var(--surface);stroke:var(--accent)"/>
+
+<circle cx="620.5" cy="40.6" r="4.8"  opacity=".85" style="fill:var(--accent)"/>
+
+<text x="138" y="44.1" text-anchor="end" font-size="10.5"  opacity=".85" style="fill:currentColor">hh-35B abliterated</text>
+
+<text x="630.5" y="44.1" font-size="10"  opacity=".6" style="fill:currentColor">+1.3</text>
+
+<line x1="591.8" y1="77.7" x2="622.1" y2="77.7"  stroke-width="2" opacity=".45" style="stroke:var(--accent)"/>
+
+<circle cx="591.8" cy="77.7" r="4.2"   stroke-width="1.5" style="fill:var(--surface);stroke:var(--accent)"/>
+
+<circle cx="622.1" cy="77.7" r="4.8"  opacity=".85" style="fill:var(--accent)"/>
+
+<text x="138" y="81.2" text-anchor="end" font-size="10.5"  opacity=".85" style="fill:currentColor">35B-A3B aggressive</text>
+
+<text x="632.1" y="81.2" font-size="10"  opacity=".6" style="fill:currentColor">+1.3</text>
+
+<line x1="514.5" y1="114.8" x2="542.7" y2="114.8"  stroke-width="2" opacity=".45" style="stroke:var(--accent)"/>
+
+<circle cx="514.5" cy="114.8" r="4.2"   stroke-width="1.5" style="fill:var(--surface);stroke:var(--accent)"/>
+
+<circle cx="542.7" cy="114.8" r="4.8"  opacity=".85" style="fill:var(--accent)"/>
+
+<text x="138" y="118.3" text-anchor="end" font-size="10.5"  opacity=".85" style="fill:currentColor">30B-A3B erotic</text>
+
+<text x="552.7" y="118.3" font-size="10"  opacity=".6" style="fill:currentColor">+1.3</text>
+
+<line x1="500.6" y1="151.9" x2="540.3" y2="151.9"  stroke-width="2" opacity=".45" style="stroke:var(--accent)"/>
+
+<circle cx="500.6" cy="151.9" r="4.2"   stroke-width="1.5" style="fill:var(--surface);stroke:var(--accent)"/>
+
+<circle cx="540.3" cy="151.9" r="4.8"  opacity=".85" style="fill:var(--accent)"/>
+
+<text x="138" y="155.4" text-anchor="end" font-size="10.5"  opacity=".85" style="fill:currentColor">gemma-26B heretic</text>
+
+<text x="550.3" y="155.4" font-size="10"  opacity=".6" style="fill:currentColor">+1.8</text>
+
+<line x1="499.5" y1="189.0" x2="535.1" y2="189.0"  stroke-width="2" opacity=".45" style="stroke:var(--accent)"/>
+
+<circle cx="499.5" cy="189.0" r="4.2"   stroke-width="1.5" style="fill:var(--surface);stroke:var(--accent)"/>
+
+<circle cx="535.1" cy="189.0" r="4.8"  opacity=".85" style="fill:var(--accent)"/>
+
+<text x="138" y="192.5" text-anchor="end" font-size="10.5"  opacity=".85" style="fill:currentColor">27B dense</text>
+
+<text x="545.1" y="192.5" font-size="10"  opacity=".6" style="fill:currentColor">+1.6</text>
+
+<line x1="254.9" y1="226.1" x2="282.9" y2="226.1"  stroke-width="2" opacity=".45" style="stroke:var(--accent)"/>
+
+<circle cx="254.9" cy="226.1" r="4.2"   stroke-width="1.5" style="fill:var(--surface);stroke:var(--accent)"/>
+
+<circle cx="282.9" cy="226.1" r="4.8"  opacity=".85" style="fill:var(--accent)"/>
+
+<text x="138" y="229.6" text-anchor="end" font-size="10.5"  opacity=".85" style="fill:currentColor">8B dense</text>
+
+<text x="292.9" y="229.6" font-size="10"  opacity=".6" style="fill:currentColor">+1.2</text>
+
+<line x1="247.7" y1="263.2" x2="289.7" y2="263.2"  stroke-width="2" opacity=".45" style="stroke:var(--accent)"/>
+
+<circle cx="247.7" cy="263.2" r="4.2"   stroke-width="1.5" style="fill:var(--surface);stroke:var(--accent)"/>
+
+<circle cx="289.7" cy="263.2" r="4.8"  opacity=".85" style="fill:var(--accent)"/>
+
+<text x="138" y="266.7" text-anchor="end" font-size="10.5"  opacity=".85" style="fill:currentColor">minicpm-v-2.6</text>
+
+<text x="299.7" y="266.7" font-size="10"  opacity=".6" style="fill:currentColor">+1.9</text>
+
+<line x1="208.1" y1="300.3" x2="242.4" y2="300.3"  stroke-width="2" opacity=".45" style="stroke:var(--accent)"/>
+
+<circle cx="208.1" cy="300.3" r="4.2"   stroke-width="1.5" style="fill:var(--surface);stroke:var(--accent)"/>
+
+<circle cx="242.4" cy="300.3" r="4.8"  opacity=".85" style="fill:var(--accent)"/>
+
+<text x="138" y="303.8" text-anchor="end" font-size="10.5"  opacity=".85" style="fill:currentColor">neohorse-1-4B</text>
+
+<text x="252.4" y="303.8" font-size="10"  opacity=".6" style="fill:currentColor">+1.5</text>
+
+<line x1="206.5" y1="337.4" x2="230.0" y2="337.4"  stroke-width="2" opacity=".45" style="stroke:var(--accent)"/>
+
+<circle cx="206.5" cy="337.4" r="4.2"   stroke-width="1.5" style="fill:var(--surface);stroke:var(--accent)"/>
+
+<circle cx="230.0" cy="337.4" r="4.8"  opacity=".85" style="fill:var(--accent)"/>
+
+<text x="138" y="340.9" text-anchor="end" font-size="10.5"  opacity=".85" style="fill:currentColor">4B aggressive</text>
+
+<text x="240.0" y="340.9" font-size="10"  opacity=".6" style="fill:currentColor">+1.0</text>
+
+</svg>
+
+  <div class="fig-legend"><span><i style="background:var(--surface);border:1.5px solid var(--accent)"></i>权重文件</span><span><i style="background:var(--accent);opacity:.85"></i>运行驻留（PrivateUsage @8k）</span></div>
+
+  <figcaption>左端是 GGUF 文件的实际字节数，右端是进程 <code>PrivateMemorySize64</code>。区间长度就是运行时开销：<b>十个模型都在 0.9–1.8 GB</b>，与参数量无关，主要是 KV cache + 计算缓冲 + 运行时。<code>27B</code> 的区间最短（1.6 GB）却最慢，说明瓶颈不在内存搬运。<code>gemma-26B</code> 的 WS 反而大于 Private（18.24 vs 17.41），是 mmap 页被重复计入工作集，口径上以 Private 为准。</figcaption>
+
+</figure>
+
+<figure class="figure">
+
+  <div class="fig-head"><span class="fig-title">每秒得分 × 驻留内存</span><span class="fig-num">03.2 / Rate</span></div>
+
+<svg viewBox="0 0 780 380" role="img" aria-label="散点图：横轴为驻留内存，纵轴为每秒得分（均分 ÷ 每题秒数），虚线为效率前沿">
+
+<line x1="54.0" y1="24" x2="54.0" y2="330"  stroke-width="1" stroke-dasharray="2 4" style="stroke:var(--line-soft)"/>
+
+<text x="54.0" y="346" text-anchor="middle" font-size="10"  opacity=".55" style="fill:currentColor">0</text>
+
+<line x1="199.0" y1="24" x2="199.0" y2="330"  stroke-width="1" stroke-dasharray="2 4" style="stroke:var(--line-soft)"/>
+
+<text x="199.0" y="346" text-anchor="middle" font-size="10"  opacity=".55" style="fill:currentColor">5</text>
+
+<line x1="344.0" y1="24" x2="344.0" y2="330"  stroke-width="1" stroke-dasharray="2 4" style="stroke:var(--line-soft)"/>
+
+<text x="344.0" y="346" text-anchor="middle" font-size="10"  opacity=".55" style="fill:currentColor">10</text>
+
+<line x1="489.0" y1="24" x2="489.0" y2="330"  stroke-width="1" stroke-dasharray="2 4" style="stroke:var(--line-soft)"/>
+
+<text x="489.0" y="346" text-anchor="middle" font-size="10"  opacity=".55" style="fill:currentColor">15</text>
+
+<line x1="634.0" y1="24" x2="634.0" y2="330"  stroke-width="1" stroke-dasharray="2 4" style="stroke:var(--line-soft)"/>
+
+<text x="634.0" y="346" text-anchor="middle" font-size="10"  opacity=".55" style="fill:currentColor">20</text>
+
+<line x1="54" y1="330.0" x2="750" y2="330.0"  stroke-width="1" style="stroke:var(--line-soft)"/>
+
+<text x="46" y="333.5" text-anchor="end" font-size="10"  opacity=".55" style="fill:currentColor">0</text>
+
+<line x1="54" y1="234.4" x2="750" y2="234.4"  stroke-width="1" style="stroke:var(--line-soft)"/>
+
+<text x="46" y="237.9" text-anchor="end" font-size="10"  opacity=".55" style="fill:currentColor">10</text>
+
+<line x1="54" y1="138.8" x2="750" y2="138.8"  stroke-width="1" style="stroke:var(--line-soft)"/>
+
+<text x="46" y="142.2" text-anchor="end" font-size="10"  opacity=".55" style="fill:currentColor">20</text>
+
+<line x1="54" y1="43.1" x2="750" y2="43.1"  stroke-width="1" style="stroke:var(--line-soft)"/>
+
+<text x="46" y="46.6" text-anchor="end" font-size="10"  opacity=".55" style="fill:currentColor">30</text>
+
+<text x="402" y="364" text-anchor="middle" font-size="10.5"  opacity=".7" style="fill:currentColor">驻留内存 GB → 越靠左越省</text>
+
+<text x="12" y="177" text-anchor="middle" font-size="10.5"  opacity=".7" transform="rotate(-90 12 177)" style="fill:currentColor">每秒得分（分 ÷ 秒）</text>
+
+<polyline points="157.5,167.9 173.5,89.6 558.9,54.2 562.1,31.2" fill="none"  stroke-width="1.4" stroke-dasharray="5 4" opacity=".75" style="stroke:var(--green)"/>
+
+<text x="556.1" y="21.2" text-anchor="end" font-size="9.5"  opacity=".85" style="fill:var(--green)">效率前沿（同样省内存下最快）</text>
+
+<circle cx="664.7" cy="114.3" r="5.2"  opacity=".85" style="fill:var(--accent)"/>
+
+<text x="676.7" y="117.3" text-anchor="start" font-size="10"  opacity=".82" style="fill:currentColor">35B-agg</text>
+
+<circle cx="552.2" cy="284.4" r="5.2"  opacity=".85" style="fill:var(--accent)"/>
+
+<text x="563.2" y="298.4" text-anchor="start" font-size="10"  opacity=".82" style="fill:currentColor">27B</text>
+
+<circle cx="562.1" cy="31.2" r="5.2"  opacity=".85" style="fill:var(--accent)"/>
+
+<text x="574.1" y="34.2" text-anchor="start" font-size="10"  opacity=".82" style="fill:currentColor">30B-erotic</text>
+
+<circle cx="662.7" cy="130.8" r="5.2"  opacity=".85" style="fill:var(--accent)"/>
+
+<text x="674.7" y="133.8" text-anchor="start" font-size="10"  opacity=".82" style="fill:currentColor">hh-35B</text>
+
+<circle cx="558.9" cy="54.2" r="5.2"  opacity=".85" style="fill:var(--accent)"/>
+
+<text x="570.9" y="57.2" text-anchor="start" font-size="10"  opacity=".82" style="fill:currentColor">gemma-26B</text>
+
+<circle cx="226.0" cy="176.2" r="5.2"  opacity=".85" style="fill:var(--accent)"/>
+
+<text x="238.0" y="179.2" text-anchor="start" font-size="10"  opacity=".82" style="fill:currentColor">8B</text>
+
+<circle cx="157.5" cy="167.9" r="5.2"  opacity=".85" style="fill:var(--accent)"/>
+
+<text x="169.5" y="170.9" font-size="10"  opacity=".82" style="fill:currentColor">4B / 4B-agg</text>
+
+<text x="169.5" y="182.9" font-size="9.5"  opacity=".5" style="fill:currentColor">17.0 分/秒</text>
+
+<circle cx="173.5" cy="89.6" r="5.2"  opacity=".85" style="fill:var(--accent)"/>
+
+<text x="185.5" y="92.6" text-anchor="start" font-size="10"  opacity=".82" style="fill:currentColor">neohorse</text>
+
+<circle cx="234.7" cy="112.2" r="5.2"  opacity=".85" style="fill:var(--accent)"/>
+
+<text x="246.7" y="115.2" text-anchor="start" font-size="10"  opacity=".82" style="fill:currentColor">minicpm</text>
+
+</svg>
+
+  <figcaption>把「分数」和「时间」压成一个数：每秒得分。<b>横向位置是内存，纵向位置是效率</b>，左上角最划算。<code>30B-erotic</code>（31.3 分/秒）与 <code>gemma-26B</code>（28.8）站在效率前沿，代价是 17 GB 内存；4B 系只占 3.6 GB，效率 16 分/秒，是唯一能在生图管线旁边同时跑的量级。<code>27B</code> 是离群点：17.2 GB 只换 4.8 分/秒，前后都不占优。</figcaption>
+
+</figure>
+
   </section>
 
   <section class="section" id="method">
@@ -619,8 +1084,8 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           </table>
         </div>
 
-        <h3 style="margin-top:18px">三项口径限制</h3>
-        <div class="grid grid-3">
+        <h3 style="margin-top:18px">四项口径限制</h3>
+        <div class="grid">
           <div class="panel">
             <h3>样本量不足：单卷 8 题</h3>
             <p>同一模型同一参数下，前 8 题对 7 道（88%），后 12 题对 3 道（25%）。8 题口径中，单题权重为 12.5 分。</p>
@@ -632,6 +1097,10 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <div class="panel">
             <h3>格式服从不等于知识</h3>
             <p>工具调用十模型中 9 个为 50、1 个为 38，错项集中在参数名与嵌套层级；该分数反映格式服从性，不反映业务知识。</p>
+          </div>
+          <div class="panel">
+            <h3>题目全是公开题</h3>
+            <p>十二卷里只有自建检索卷没被污染过。已知两条反证（AIME 单题 21–45 秒、卷内极差 88 分）与两条疑点（GSM8K 141 token 答对、云端多家满格），但都无法定出记忆占比。探针本轮未跑，详见 <a href="deploy-contamination.html">背题报告</a>。</p>
           </div>
         </div>
 
@@ -676,7 +1145,8 @@ python bench_all.py --ctx 32768 --think off</pre>
       <li><a href="exam-papers.html">十二张试卷 · 判分口径</a><span>题源表、逐卷判分、思考开与关的 6 卷对照、三条测法教训、这套卷子的六个缺陷。</span></li>
       <li><a href="ai-notes.html">评测流水账</a><span>分钟级时间线、1,152 次请求的处理明细、六次重跑、两个 GGUF 加载失败的完整报错。原文在 <code>content/_ai_notes/</code>，公开站不再单独渲染。</span></li>
       <li><a href="benchmarks.html">标准跑分实测</a><span>批次一的基准选型理由，与公开榜单口径的偏差量。</span></li>
-      <li><a href="ai-notes.html#open">未完成清单</a><span>其余 9 个模型的 KV 斜率、KV 量化 q8_0、128k 档实测，均未完成。</span></li>
+      <li><a href="deploy-contamination.html">背题与数据污染</a><span>为什么这十二卷必然被污染、四条行为证据、公开文献的四条解法、三个探针里两个被推翻、本轮为什么不做，以及四项待补的优先顺序。</span></li>
+      <li><a href="ai-notes.html#latest">未完成清单</a><span>其余 9 个模型的 KV 斜率、KV 量化 q8_0、128k 档实测，均未完成。</span></li>
     </ul>
   </section>
 
@@ -690,30 +1160,35 @@ python bench_all.py --ctx 32768 --think off</pre>
 <script src="assets/site.js" defer></script>
 <script>
 (function(){
-  var tables = document.querySelectorAll('table.lb');
-  [].forEach.call(tables, function(tb){
+  /* ---- 表格：排序 + 高亮 + 行筛选 ---------------------------------- */
+  function visibleRows(body){
+    return [].slice.call(body.rows).filter(function(tr){ return !tr.hidden; });
+  }
+
+  [].forEach.call(document.querySelectorAll('table.lb'), function(tb){
     var body = tb.tBodies[0];
-    var rows = [].slice.call(body.rows);
+    var all  = [].slice.call(body.rows);
     var heads = tb.tHead ? [].slice.call(tb.tHead.rows[0].cells) : [];
 
     function paint(){
-      var isMatrix = tb.id === 'lb-matrix';
+      var isMatrix = tb.id.indexOf('matrix') >= 0;
+      var shown = visibleRows(body);
       var cols = {};
       if(isMatrix){
-        [].forEach.call(body.rows, function(tr, ri){
+        shown.forEach(function(tr){
           [].forEach.call(tr.cells, function(td, ci){
             if(!cols[ci]) cols[ci] = [];
             cols[ci].push(td.getAttribute('data-val'));
           });
         });
       }
-      [].forEach.call(body.rows, function(tr){
+      shown.forEach(function(tr){
         [].forEach.call(tr.cells, function(td, ci){
           td.classList.remove('b-hi','b-md','b-lo','b-bad');
           var v = td.getAttribute('data-val');
-          if(v === null || v === '') { td.style.background = ''; return; }
+          if(v === null || v === ''){ td.style.background = ''; return; }
           var n = parseFloat(v);
-          if(isNaN(n)) { td.style.background = ''; return; }
+          if(isNaN(n)){ td.style.background = ''; return; }
           if(!isMatrix){
             if(td.classList.contains('c-score')){
               td.style.background = '';
@@ -721,7 +1196,7 @@ python bench_all.py --ctx 32768 --think off</pre>
             }
             return;
           }
-          if(cols[ci] && new Set(cols[ci]).size < 2) { td.style.color = ''; }
+          if(cols[ci] && new Set(cols[ci]).size < 2) td.style.color = ''; else td.style.color = '';
           td.classList.add(n>=85?'b-hi':n>=70?'b-md':n>=55?'b-lo':'b-bad');
         });
       });
@@ -729,7 +1204,7 @@ python bench_all.py --ctx 32768 --think off</pre>
 
     function renumber(){
       var i = 1;
-      [].forEach.call(body.rows, function(tr){
+      visibleRows(body).forEach(function(tr){
         var c = tr.cells[0];
         if(c && c.classList.contains('c-rank')) c.textContent = i++;
       });
@@ -739,7 +1214,7 @@ python bench_all.py --ctx 32768 --think off</pre>
       if(!th.classList.contains('sortable')) return;
       th.tabIndex = 0;
       th.setAttribute('role','button');
-      function sort(){
+      th.addEventListener('click', function(){
         var desc = th.getAttribute('aria-sort') !== 'descending';
         heads.forEach(function(o){ if(o!==th) o.removeAttribute('aria-sort'); });
         th.setAttribute('aria-sort', desc ? 'descending' : 'ascending');
@@ -747,21 +1222,95 @@ python bench_all.py --ctx 32768 --think off</pre>
         list.sort(function(a,b){
           var av = a.cells[idx] ? a.cells[idx].getAttribute('data-val') : '';
           var bv = b.cells[idx] ? b.cells[idx].getAttribute('data-val') : '';
-          var an = av === '' || av === null ? -Infinity : parseFloat(av);
-          var bn = bv === '' || bv === null ? -Infinity : parseFloat(bv);
-          if(an === bn) return 0;
-          return desc ? bn - an : an - bn;
+          var an = (av===''||av===null) ? -Infinity : parseFloat(av);
+          var bn = (bv===''||bv===null) ? -Infinity : parseFloat(bv);
+          if(an===bn) return 0;
+          return desc ? bn-an : an-bn;
         });
         list.forEach(function(tr){ body.appendChild(tr); });
         renumber(); paint();
-      }
-      th.addEventListener('click', sort);
+      });
       th.addEventListener('keydown', function(e){
-        if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); sort(); }
+        if(e.key==='Enter' || e.key===' '){ e.preventDefault(); th.click(); }
       });
     });
 
+    tb.__paint = paint; tb.__renumber = renumber; tb.__all = all;
+
+    /* 初始按均分降序一次：云端行是追加进去的，不排就会挂在末尾当 11–14 名。
+       有可点表头（总榜）用表头那一列，没有（能力矩阵）用 .c-score 所在列。 */
+    var scoreIdx = -1;
+    heads.forEach(function(th, i){
+      if(scoreIdx < 0 && th.classList.contains('sortable') && th.textContent.indexOf('均分') >= 0) scoreIdx = i;
+    });
+    if(scoreIdx < 0){
+      var probe = all[0];
+      if(probe) [].forEach.call(probe.cells, function(td, i){
+        if(scoreIdx < 0 && td.classList.contains('c-score')) scoreIdx = i;
+      });
+    }
+    if(scoreIdx >= 0){
+      all.slice().sort(function(a, b){
+        var av = parseFloat(a.cells[scoreIdx] && a.cells[scoreIdx].getAttribute('data-val'));
+        var bv = parseFloat(b.cells[scoreIdx] && b.cells[scoreIdx].getAttribute('data-val'));
+        if(isNaN(av)) av = -Infinity;
+        if(isNaN(bv)) bv = -Infinity;
+        return bv - av;
+      }).forEach(function(tr){ body.appendChild(tr); });
+      renumber();
+    }
     paint();
+  });
+
+  /* ---- 筛选条 ------------------------------------------------------ */
+  [].forEach.call(document.querySelectorAll('.flt'), function(bar){
+    var tid = bar.getAttribute('data-for');
+    var tb  = document.getElementById(tid);
+    if(!tb) return;
+    var body = tb.tBodies[0];
+    var state = {src:'all', arch:'all', quant:'all', params:'all', censor:'all', family:'all'};
+
+    function paramBucket(p){
+      if(p === 'cloud') return 'cloud';
+      var n = parseInt(p, 10);
+      if(isNaN(n)) return 'other';
+      if(n <= 4) return '4';
+      if(n <= 8) return '8';
+      if(n <= 30) return '26';
+      return '35';
+    }
+
+    function apply(){
+      var shown = 0;
+      [].slice.call(body.rows).forEach(function(tr){
+        var d = tr.dataset, ok = true;
+        if(state.src !== 'all' && d.src !== state.src) ok = false;
+        if(state.arch !== 'all' && d.arch !== state.arch) ok = false;
+        if(state.quant !== 'all' && d.quant !== state.quant) ok = false;
+        if(state.censor !== 'all' && d.censor !== state.censor) ok = false;
+        if(state.family !== 'all' && d.family !== state.family) ok = false;
+        if(state.params !== 'all' && paramBucket(d.params) !== state.params) ok = false;
+        tr.hidden = !ok;
+        if(ok) shown++;
+      });
+      bar.querySelector('.flt-count').textContent = shown;
+      if(tb.__renumber) tb.__renumber();
+      if(tb.__paint) tb.__paint();
+    }
+
+    bar.addEventListener('click', function(e){
+      var b = e.target.closest('.flt-chip');
+      if(!b) return;
+      var g = b.getAttribute('data-g'), v = b.getAttribute('data-v');
+      state[g] = v;
+      [].forEach.call(bar.querySelectorAll('.flt-chip[data-g="'+g+'"]'), function(o){
+        var on = o === b;
+        o.classList.toggle('is-on', on);
+        o.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      apply();
+    });
+    apply();
   });
 })();
 </script>
