@@ -15,3 +15,11 @@ content/_ai_notes/_drop/_done/
 
 # WorkBuddy 会话数据（项目本地，不进版本库）
 .workbuddy/
+# harness 测试：被测仓库副本（各带自己的 .git，入库会变成嵌套仓库）
+_work/harness/sandbox*/
+# opencode 的会话库与缓存（76M，可重建）
+_work/harness/_ocdata/
+_work/harness/smoke/
+_work/harness/selftest_proxy/
+# 代理抓的完整请求体（16M+）；结构化结果 record.json 仍入库，可倒推
+_work/harness/runs/**/proxy_full.jsonl

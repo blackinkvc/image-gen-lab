@@ -1,0 +1,47 @@
+问题在于第 9 行使用了严格大于运算符 `>`，当金额恰好为 30000（满 300 元）时无法满足条件。需要将其改为 `>=`：
+已修复 `cart.py:9`：将 `>` 改为 `>=`，使满 300 元（30000 分）时能正确触发减 50 优惠。
+
+[stderr]
+[0m
+> build · huihui-qwen3.5-35b-a3b-abliterated
+[0m
+[0m→ [0mRead tests/test_cart.py
+[0m→ [0mRead demo/shop/cart.py
+[0m
+[0m← [0mEdit demo/shop/cart.py
+Index: C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\cart.py
+===================================================================
+--- C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\cart.py
++++ C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\cart.py
+@@ -5,9 +5,9 @@
+ if not coupon:
+     return subtotal_cents
+ kind = coupon["kind"]
+ if kind == "threshold":
+-    if subtotal_cents > coupon["threshold_cents"]:
++    if subtotal_cents >= coupon["threshold_cents"]:
+         return subtotal_cents - coupon["amount_cents"]
+     return subtotal_cents
+ if kind == "discount":
+     p = coupon["permille"]
+
+[0m
+[0m$ [0mcd C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork && python -m pytest tests/test_cart.py::CouponTest::test_threshold_equal -v
+����λ�� ��:1 �ַ�: 97
++ ... \2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork && python  ...
++                                                                ~~
+��ǡ�&&�����Ǵ˰汾�е���Ч���ָ�����
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : InvalidEndOfLine
+[0m
+[0m$ [0mcd "C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork"; python -m pytest tests/test_cart.py::CouponTest::test_threshold_equal -v
+C:\Users\pamphile\.workbuddy\binaries\python\versions\3.13.12\python.exe: No module named pytest
+[0m
+[0m$ [0mcd "C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork"; python -m unittest tests.test_cart.CouponTest.test_threshold_equal -v
+test_threshold_equal (tests.test_cart.CouponTest.test_threshold_equal) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+[0m

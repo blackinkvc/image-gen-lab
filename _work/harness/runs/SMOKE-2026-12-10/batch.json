@@ -1,0 +1,104 @@
+{
+  "schema": "harness-run-v1/batch",
+  "batch_id": "SMOKE-2026-12-10",
+  "created_at": "2026-12-10T01:28:20+08:00",
+  "model": {
+    "id": "qwen3.5-27b",
+    "quant": "Q4_K_M",
+    "ctx": 32768,
+    "temperature": 0.0,
+    "top_p": 0.95,
+    "thinking": "off",
+    "endpoint": "http://127.0.0.1:1234/v1"
+  },
+  "backend": {
+    "name": "LM Studio",
+    "info": {
+      "name": "LM Studio",
+      "version": null,
+      "endpoint": "http://127.0.0.1:1234/v1",
+      "reachable": true,
+      "model_count": 16
+    }
+  },
+  "controls": {
+    "concurrency": 1,
+    "mcp": [
+      "filesystem"
+    ],
+    "network": "off",
+    "sandbox_reset": "git reset --hard && git clean -fdx"
+  },
+  "operator": {
+    "tool": "WorkBuddy",
+    "version": "5.12.3",
+    "driving_model": "DeepSeek-V4.1-Flash",
+    "mcp_used": [],
+    "note": "被测 harness 由本测试台驱动；判分与记录由 judge.py 生成"
+  },
+  "taskset": {
+    "path": "tasks/tasks.json",
+    "sha256_16": "1477de723331130a",
+    "task_count": 8
+  },
+  "env": {
+    "probed_at": "2026-12-10T01:28:21+08:00",
+    "machine": {
+      "hostname": "EVO-X2",
+      "os": "Windows-11-10.0.26200-SP0",
+      "arch": "AMD64",
+      "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S          ",
+      "cpu_count": 32,
+      "ram_gb": 31.6,
+      "gpu": [
+        "USB Mobile Monitor Virtual Display",
+        "AMD Radeon(TM) 8060S Graphics",
+        "GameViewer Virtual Display Adapter"
+      ]
+    },
+    "runtime": {
+      "python": "3.13.14",
+      "tz": "中国标准时间",
+      "utc_offset": "+0800",
+      "cwd": "C:\\Users\\pamphile\\WorkBuddy\\spaces\\2026_12_10_01-07-56\\genlab\\_work\\harness"
+    },
+    "software_installed": {
+      "cherry": {
+        "found": true,
+        "dir": "C:\\Users\\pamphile\\AppData\\Local\\Programs\\Cherry Studio",
+        "version": "2.2.7"
+      },
+      "openwork": {
+        "found": false,
+        "dir": null,
+        "version": null
+      },
+      "minimax_code": {
+        "found": false,
+        "dir": null,
+        "version": null
+      },
+      "workbuddy": {
+        "found": true,
+        "dir": "C:\\Users\\pamphile\\AppData\\Local\\Programs\\WorkBuddy",
+        "version": "5.12.3"
+      },
+      "lmstudio": {
+        "found": true,
+        "dir": "C:\\Users\\pamphile\\AppData\\Local\\Programs\\LM Studio",
+        "version": "0.4.28+2"
+      }
+    },
+    "backend": {
+      "name": "LM Studio",
+      "version": null,
+      "endpoint": "http://127.0.0.1:1234/v1",
+      "reachable": true,
+      "model_count": 16
+    }
+  },
+  "sandbox": {
+    "commit": "c00c340",
+    "dirty": false
+  }
+}

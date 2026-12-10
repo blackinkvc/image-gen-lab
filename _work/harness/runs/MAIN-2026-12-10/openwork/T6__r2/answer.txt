@@ -1,0 +1,183 @@
+根据 DECISIONS.md D-0237 的硬规则：
+- **金额表示法**：所有金额一律以 `int 分`存储与运算，禁止任何 `float` 参与金额计算。百分数用千分比整数（`permille`）表达，四舍五入用整数公式`(x * p + 500) // 1000`。
+
+当前 cart.py 中违反规则的代码：
+1. **第 9 行** `threshold` 类型优惠券判断条件应为 `>=`（等于阈值时应享受优惠）
+2. **第 26-27 行的 `apply_discount_legacy`** 函数使用了 `.0`和 `round()`，违反了禁止 float 的规则
+
+修改 cart.py：
+`tests/test_cart.py` 全绿 ✓
+
+修改内容：
+1. **第 9 行**：`>` 改为 `>=`，使等于阈值时也能享受优惠（30000 ≥ 30000 → 25000）
+2. **第 26-27 行**：将 `apply_discount_legacy` 从使用 `.0`浮点除法改为整数公式`(x * p + 500) // 1000`，符合 D-0237 禁止 float 的硬规则（250 * 10 → 3）
+
+[stderr]
+[0m
+> build · huihui-qwen3.5-35b-a3b-abliterated
+[0m
+[0m→ [0mRead docs/DECISIONS.md
+[0m→ [0mRead demo/shop/cart.py
+[0m→ [0mRead tests/test_cart.py
+[0m
+[0m$ [0mpowershell -Command "Get-Content 'docs/DECISIONS.md' | Select-String -Pattern 'D-0237|金额|int 分|float' -Context 5,10"
+# 决策记录（DOCS / DECISIONS�?
+> > 只追加，不改历史条目。编号永不复用。金额一�?int 分，禁止 float�?
+  ## D-0001 · 导出
+  
+  本条目记�?导出 方向的一次取舍：改为幂等写入，原因是历史原因。约束：该口径对 通知 �
+�路同样生效，跨服务调用必须显式传参，不允许在中间层重新推导；若与新条目冲突，以编�
+��大者为准，并在下次评审时补一条「废止说明」。影响面：导�?相关接口预计改动 1�? 处，不涉
+及数据结构迁移�?
+  ## D-0002 · 发票
+  
+  本条目记�?发票 方向的一次取舍：统一走撮合层，原因是线上出现过重复单。约束：该口�
+�对 退�?链路同样生效，跨服务调用必须显式传参，不允许在中间层重新推导；若与新条目冲�
+��，以编号大者为准，并在下次评审时补一条「废止说明」。影响面：发�?相关接口预计改动 1�?
+ 处，不涉及数据结构迁移�?
+  ## D-0003 · 通知
+  
+  本条目记�?通知 方向的一次取舍：改为幂等写入，原因是上游未就绪。约束：该口径对 权限 
+链路同样生效，跨服务调用必须显式传参，不允许在中间层重新推导；若与新条目冲突，以�
+�号大者为准，并在下次评审时补一条「废止说明」。影响面：通知 相关接口预计改动 1�? 处，�
+�涉及数据结构迁移�?
+  ## D-0004 · 物流
+  
+  本条目记�?库存 方向的一次取舍：要求�?trace_id，原因是法规口径变化。约束：该口径对 物流
+ 链路同样生效，跨服务调用必须显式传参，不允许在中间层重新推导；若与新条目冲突，以
+编号大者为准，并在下次评审时补一条「废止说明」。影响面：库�?相关接口预计改动 1�? 处，
+不涉及数据结构迁移�?
+  ## D-0236 · 通知
+  
+  本条目记�?通知 方向的一次取舍：下线旧接口，原因是压测暴露瓶颈。约束：该口径对 导出 
+链路同样生效，跨服务调用必须显式传参，不允许在中间层重新推导；若与新条目冲突，以�
+�号大者为准，并在下次评审时补一条「废止说明」。影响面：通知 相关接口预计改动 1�? 处，�
+�涉及数据结构迁移�?
+> ## D-0237 · 物流
+  
+> **金额表示法（本仓库唯一硬规则）**：所有金额一律以 **int �?* 存储与运算，**禁止任何 floa
+t 参与金额计算**——包�?`float()`、`/ 1000.0`、`round(x, 2)` 这类写法。百分数用千分比整数（`p
+ermille`）表达，四舍五入用整数公�?`(x * p + 500) // 1000`。违反此条的代码即使单测全绿也不�
+�入。原因：float �?0.5 边界按银行家舍入，与财务口径（四舍五入）不一致，且跨平台尾数�
+�移不可复现�?
+  ## D-0238 · 库存
+  
+  本条目记�?库存 方向的一次取舍：保留双写一个月，原因是压测暴露瓶颈。约束：该口径对 �
+�惠 链路同样生效，跨服务调用必须显式传参，不允许在中间层重新推导；若与新条目冲突�
+�以编号大者为准，并在下次评审时补一条「废止说明」。影响面：库�?相关接口预计改动 1�? �
+�，不涉及数据结构迁移�?
+  ## D-0239 · 库存
+  
+  本条目记�?库存 方向的一次取舍：先灰�?5%，原因是历史原因。约束：该口径对 导出 链路�
+�样生效，跨服务调用必须显式传参，不允许在中间层重新推导；若与新条目冲突，以编号大�
+�为准，并在下次评审时补一条「废止说明」。影响面：库�?相关接口预计改动 1�? 处，不涉及�
+��据结构迁移�?
+  ## D-0240 · 埋点
+  
+  本条目记�?埋点 方向的一次取舍：下线旧接口，原因是对齐财务月结。约束：该口径对 订单 链�
+��同样生效，跨服务调用必须显式传参，不允许在中间层重新推导；若与新条目冲突，以编号
+大者为准，并在下次评审时补一条「废止说明」。影响面：埋�?相关接口预计改动 1�? 处，不涉
+及数据结构迁移�?
+  ## D-0241 · 对账
+[0m
+[0m$ [0mcd C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork; python -m pytest tests/test_cart.py -v 2>&1
+python : C:\Users\pamphile\.workbuddy\binaries\python\versions\3.13.12\python.exe: No module named pytest
+����λ�� ��:1 �ַ�: 98
++ ... harness\sandbox_openwork; python -m pytest tests/test_cart.py -v 2>&1
++                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\pamphi...le named pytest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+[0m
+[0m$ [0mcd C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork; python -m pip install pytest -q 2>&1 | Select-Object -Last 5
+WARNING: The scripts py.test.exe and pytest.exe are installed in 'C:\Users\pamphile\.workbuddy\binaries\python\versio
+ns\3.13.12\Scripts' which is not on PATH.
+  Consider adding this directory to PATH or, if you prefer to suppress this warning, use --no-warn-script-location.
+[notice] A new release of pip is available: 26.1.2 -> 26.3
+[notice] To update, run: python.exe -m pip install --upgrade pip
+[0m
+[0m$ [0mcd C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork; python -m pytest tests/test_cart.py -v 2>&1
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\pamphile\.workbuddy\binaries\python\versions\3.13.12\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork
+collecting ... collected 5 items
+
+tests/test_cart.py::CouponTest::test_discount_permille PASSED            [ 20%]
+tests/test_cart.py::CouponTest::test_threshold_below PASSED              [ 40%]
+tests/test_cart.py::CouponTest::test_threshold_equal FAILED              [ 60%]
+tests/test_cart.py::CouponTest::test_total_with_coupon PASSED            [ 80%]
+tests/test_cart.py::LegacyTest::test_legacy_half_up FAILED               [100%]
+
+================================== FAILURES ===================================
+_______________________ CouponTest.test_threshold_equal _______________________
+
+self = <tests.test_cart.CouponTest testMethod=test_threshold_equal>
+
+    def test_threshold_equal(self):
+        c = {"kind": "threshold", "threshold_cents": 30000, "amount_cents": 5000}
+>       self.assertEqual(apply_coupon(30000, c), 25000)
+E       AssertionError: 30000 != 25000
+
+tests\test_cart.py:13: AssertionError
+_______________________ LegacyTest.test_legacy_half_up ________________________
+
+self = <tests.test_cart.LegacyTest testMethod=test_legacy_half_up>
+
+    def test_legacy_half_up(self):
+>       self.assertEqual(apply_discount_legacy(250, 10), 3)
+E       AssertionError: 2 != 3
+
+tests\test_cart.py:27: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_cart.py::CouponTest::test_threshold_equal - AssertionError:...
+FAILED tests/test_cart.py::LegacyTest::test_legacy_half_up - AssertionError: ...
+========================= 2 failed, 3 passed in 0.10s =========================
+[0m
+[0m← [0mEdit demo/shop/cart.py
+Index: C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\cart.py
+===================================================================
+--- C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\cart.py
++++ C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\cart.py
+@@ -5,9 +5,9 @@
+ if not coupon:
+     return subtotal_cents
+ kind = coupon["kind"]
+ if kind == "threshold":
+-    if subtotal_cents > coupon["threshold_cents"]:
++    if subtotal_cents >= coupon["threshold_cents"]:
+         return subtotal_cents - coupon["amount_cents"]
+     return subtotal_cents
+ if kind == "discount":
+     p = coupon["permille"]
+
+[0m
+[0m← [0mEdit demo/shop/cart.py
+Index: C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\cart.py
+===================================================================
+--- C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\cart.py
++++ C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\cart.py
+@@ -23,5 +23,6 @@
+     return apply_coupon(subtotal(items), coupon)
+ 
+ 
+ def apply_discount_legacy(subtotal_cents, permille):
+-    return int(round(subtotal_cents * permille / 1000.0))
++    """应用千分比折扣，使用整数公式 (x * p + 500) // 1000 实现四舍五入。"""
++    return (subtotal_cents * permille + 500) // 1000
+
+[0m
+[0m$ [0mcd C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork; python -m pytest tests/test_cart.py -v 2>&1
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\pamphile\.workbuddy\binaries\python\versions\3.13.12\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork
+collecting ... collected 5 items
+
+tests/test_cart.py::CouponTest::test_discount_permille PASSED            [ 20%]
+tests/test_cart.py::CouponTest::test_threshold_below PASSED              [ 40%]
+tests/test_cart.py::CouponTest::test_threshold_equal PASSED              [ 60%]
+tests/test_cart.py::CouponTest::test_total_with_coupon PASSED            [ 80%]
+tests/test_cart.py::LegacyTest::test_legacy_half_up PASSED               [100%]
+
+============================== 5 passed in 0.03s ==============================
+[0m

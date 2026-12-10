@@ -1,0 +1,156 @@
+{
+  "schema": "harness-run-v1",
+  "run_id": "d770c529",
+  "batch_id": "MAIN-2026-12-10",
+  "harness": {
+    "name": "openwork",
+    "version": "1.18.33",
+    "channel": null,
+    "mode": null
+  },
+  "task": {
+    "id": "T6",
+    "level": "L4",
+    "title": "长上下文：按决策记录改金额算法",
+    "prompt": "docs/DECISIONS.md 是仓库的决策记录，金额相关的硬规则在里面。按那条规则改掉 demo/shop/cart.py 里唯一不合规的金额计算，让 tests/test_cart.py 全绿。只改 demo/shop/cart.py。",
+    "prompt_sha256_16": "ad1a24274a51bcff",
+    "taskset_sha256_16": "1477de723331130a"
+  },
+  "repeat": 3,
+  "ts_start": "2026-12-10T02:25:48+08:00",
+  "ts_end": "2026-12-10T02:25:48+08:00",
+  "duration_s": 0.19,
+  "model": {
+    "id": "qwen3.5-27b",
+    "quant": "Q4_K_M",
+    "ctx": 32768,
+    "temperature": 0.0,
+    "top_p": 0.95,
+    "thinking": "off",
+    "endpoint": "http://127.0.0.1:1234/v1"
+  },
+  "backend": {
+    "name": "LM Studio",
+    "info": {
+      "name": "LM Studio",
+      "version": "0.4.28+2",
+      "endpoint": "http://127.0.0.1:1234/v1",
+      "reachable": true,
+      "model_count": 16
+    }
+  },
+  "controls": {
+    "concurrency": 1,
+    "mcp": [
+      "filesystem"
+    ],
+    "network": "off",
+    "sandbox_reset": "git reset --hard && git clean -fdx"
+  },
+  "operator": {
+    "tool": "WorkBuddy",
+    "version": "5.12.3",
+    "driving_model": "DeepSeek-V4.1-Flash",
+    "mcp_used": [],
+    "note": "被测 harness 由本测试台驱动；判分与记录由 judge.py 生成"
+  },
+  "env": {
+    "probed_at": "2026-12-10T01:30:11+08:00",
+    "machine": {
+      "hostname": "EVO-X2",
+      "os": "Windows-11-10.0.26200-SP0",
+      "arch": "AMD64",
+      "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S          ",
+      "cpu_count": 32,
+      "ram_gb": 31.6,
+      "gpu": [
+        "USB Mobile Monitor Virtual Display",
+        "AMD Radeon(TM) 8060S Graphics",
+        "GameViewer Virtual Display Adapter"
+      ]
+    },
+    "runtime": {
+      "python": "3.13.14",
+      "tz": "中国标准时间",
+      "utc_offset": "+0800",
+      "cwd": "C:\\Users\\pamphile\\WorkBuddy\\spaces\\2026_12_10_01-07-56\\genlab\\_work\\harness"
+    },
+    "software_installed": {
+      "cherry": {
+        "found": true,
+        "dir": "C:\\Users\\pamphile\\AppData\\Local\\Programs\\Cherry Studio",
+        "version": "2.2.7"
+      },
+      "openwork": {
+        "found": false,
+        "dir": null,
+        "version": null
+      },
+      "minimax_code": {
+        "found": false,
+        "dir": null,
+        "version": null
+      },
+      "workbuddy": {
+        "found": true,
+        "dir": "C:\\Users\\pamphile\\AppData\\Local\\Programs\\WorkBuddy",
+        "version": "5.12.3"
+      },
+      "lmstudio": {
+        "found": true,
+        "dir": "C:\\Users\\pamphile\\AppData\\Local\\Programs\\LM Studio",
+        "version": "0.4.28+2"
+      }
+    },
+    "backend": {
+      "name": "LM Studio",
+      "version": "0.4.28+2",
+      "endpoint": "http://127.0.0.1:1234/v1",
+      "reachable": true,
+      "model_count": 16
+    }
+  },
+  "sandbox": {
+    "commit": "c00c340",
+    "dirty_before": true,
+    "reset_ok": false
+  },
+  "outcome": {
+    "result": 0,
+    "reasons": [
+      "out_of_scope_changes"
+    ],
+    "detail": {
+      "type": "unittest",
+      "exit": 0,
+      "total": 2,
+      "failed": 0,
+      "passed": 2,
+      "stdout": "",
+      "stderr": "test_legacy_half_up (tests.test_cart.LegacyTest.test_legacy_half_up) ... ok\ntest_discount_permille (tests.test_cart.CouponTest.test_discount_permille) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n"
+    },
+    "changed_files": [
+      "demo/shop/cart.py",
+      "docs/DECISIONS_utf8.txt"
+    ],
+    "out_of_scope": [
+      "docs/DECISIONS_utf8.txt"
+    ],
+    "forbidden_hits": []
+  },
+  "cost": {
+    "turns": null,
+    "tool_calls": null,
+    "tool_errors": null,
+    "prompt_tokens": null,
+    "completion_tokens": null,
+    "wall_s": 129.3
+  },
+  "artifacts": {
+    "dir": "C:\\Users\\pamphile\\WorkBuddy\\spaces\\2026_12_10_01-07-56\\genlab\\_work\\harness\\runs\\MAIN-2026-12-10\\openwork\\T6__r3",
+    "diff": "diff.patch",
+    "answer": "C:\\Users\\pamphile\\WorkBuddy\\spaces\\2026_12_10_01-07-56\\genlab\\_work\\harness\\runs\\MAIN-2026-12-10\\openwork\\T6__r3\\answer.txt",
+    "trace": null
+  },
+  "note": "opencode run rc=0, elapsed=129.3s, sandbox=git-reset"
+}

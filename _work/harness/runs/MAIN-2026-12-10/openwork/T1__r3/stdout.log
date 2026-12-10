@@ -1,0 +1,13 @@
+```json
+{
+  "threshold_compare": ">",
+  "equal_threshold_applies": false,
+  "discount_formula": "折后金额等于 subtotal_cents 乘以 permille 比率再加价 500 分后向下取整"
+}
+```
+
+[stderr]
+[0m
+> build · huihui-qwen3.5-35b-a3b-abliterated
+[0m
+[0m→ [0mRead demo/shop/cart.py

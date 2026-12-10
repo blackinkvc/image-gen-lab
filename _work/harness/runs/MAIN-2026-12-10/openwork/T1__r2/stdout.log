@@ -1,0 +1,13 @@
+```json
+{
+  "threshold_compare": ">",
+  "equal_threshold_applies": false,
+  "discount_formula": "原金额乘以千分比后再加 500，最后除以 1000 并向下取整"
+}
+```
+
+[stderr]
+[0m
+> build · huihui-qwen3.5-35b-a3b-abliterated
+[0m
+[0m→ [0mRead demo/shop/cart.py
