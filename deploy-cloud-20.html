@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同一套 12 卷题搬到云端：20 题/卷对照 · DR-20261211-02 · image-gen-lab</title>
+<meta name="description" content="同一套 12 卷题搬到云端重跑：6 家云端模型 20 题/卷的成绩、耗时、token 与积分，与本地 10 个模型的对照，含三处勘误与一处网关不可测登记。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f1115" id="meta-theme-color">
+<script>
+(function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
+var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+var t=(d==='light'||d==='dark')?d:(m?'light':'dark');var h=document.documentElement;
+h.setAttribute('data-theme',t);h.setAttribute('data-theme-src',(d==='light'||d==='dark')?'manual':'auto');
+h.classList.remove('no-js');
+var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#f7f8fa':'#0f1115');})();
+</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="agent-arch.html">agent 架构</a>
+      <a href="evo-x2.html">EVO-X2</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html" aria-current="page">部署报告</a>
+      <a href="harness.html">harness 测试</a>
+      <a href="oss.html">开源项目试用</a>
+      <a href="ai-notes.html">AI 笔记</a>
+    </nav>
+
+    <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
+      <svg class="tb-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.6A5.6 5.6 0 0 1 6.4 2.6a5.6 5.6 0 1 0 7 7Z" fill="currentColor"/></svg>
+      <svg class="tb-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap page" id="main" tabindex="-1">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="deploy-report.html">部署报告</a><span class="sep">/</span><span>DR-20261211-02 云端对照</span></p>
+  <p class="kicker">报告 DR-20261211-02 · 结论：云端头部比本地 35B 高 10 分；真正的差别在速度与成本</p>
+  <h1>同一套题搬到云端跑：20 题/卷对照 <span class="badge accent">10 家云端 · 2,400 题</span> <span class="badge neutral">本地 10 个模型</span> <span class="badge ok">全部跑完</span></h1>
+  <p class="lede">本地那套 12 卷题，原样搬到 WorkBuddy 的免密钥网关，用同一份 prompt、同一个判分函数重跑一遍，只把每卷题量从 8 题加到题库上限的 20 题。这一页记三样东西：<b>分数</b>、<b>时间</b>、<b>钱</b>——因为「本地离云端差多远」这个问题，分数只回答了一半。</p>
+    <p>2026-12-11 02:50 起跑。与第一轮同题同序，只把每卷题量从 8 题加到题库上限的 20 题（12 卷 × 20 = 240 题/家），并要求记录<b>耗时、输入/输出 token、以及实际扣减的积分</b>。</p>
+    <ul class="rule-list">
+      <li>脚本：<code>run_cloud.mjs</code>（同一 SDK、同一套 prompt、温度 0、按卷上限）；<code>idx</code> 与本地批完全对齐</li>
+      <li>采集：<code>results/cloud-n20-*.jsonl</code>（3 个进程并行，按 tag 分文件避免交错写坏）</li>
+      <li>判分：<code>report20.py</code>（判分函数与 <code>bench_cloud.py</code> 同一份）</li>
+      <li>成本：<code>cost.py</code>（优先用网关返回的 <code>credit</code>，老记录用标定系数推算）</li>
+    </ul>
+
+  <section class="section" id="sec-0">
+    <div class="section-head">
+      <div><span class="section-num">00 / 进度</span><h2>先说进度：10 / 10 跑完，2,400 题</h2></div>
+    </div>
+    <p>网关 <code>models.list()</code> 里有 15 个 id，右栏勾得到、能实际作答的是 11 家；其中 <code>hy4-preview-x</code> 复核后不可测（§8），所以分母是 <b>10</b>。这 10 家全部跑到 240/240，共 <b>2,400 题</b>。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>批次</th>
+          <th>模型</th>
+          <th>状态</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>A</td><td><code>glm-5.3-flash</code></td><td>✅ 240/240，21.8 分钟</td></tr>
+          <tr><td>A</td><td><code>deepseek-v4-flash</code></td><td>✅ 240/240，6.4 分钟</td></tr>
+          <tr><td>B</td><td><code>deepseek-v4.1-flash</code></td><td>✅ 240/240</td></tr>
+          <tr><td>B</td><td><code>space-bunny</code></td><td>✅ 240/240（5 题 502 后补跑补上）</td></tr>
+          <tr><td>D</td><td><code>minimax-m3.1-flash</code></td><td>✅ 240/240，11.6 分钟</td></tr>
+          <tr><td>G</td><td><code>mimo-v2.6-pro</code></td><td>✅ 240/240，13.7 分钟</td></tr>
+          <tr><td>G</td><td><code>hunyuan-chat</code></td><td>✅ 240/240</td></tr>
+          <tr><td>G</td><td><code>hy4flash-free</code></td><td>✅ 240/240（11 题 502 后补跑，最后一题重试 3 次才成功）</td></tr>
+          <tr><td>G</td><td><code>deepseek-v4-pro</code></td><td>✅ 240/240</td></tr>
+          <tr><td>E</td><td><code>hy4std</code></td><td>✅ 240/240，重排队列后 55.3 分钟跑完 AIME 段</td></tr>
+          <tr><td>—</td><td><code>hy4-preview-x</code></td><td>❌ 不可测：网关对任何参数都回 <code>request_invalid_parameter</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>题量从 8 题/卷加到 20 题/卷后，一共补了 1,440 道题（第一轮已跑 4 家 × 96 题）。中途有 19 道题被网关 502 打断，重新跑一遍 <code>run_cloud.mjs</code> 就补齐了——跨 tag 去重按 <code>model|suite|idx</code> 判断，重跑不会重复计费，也不会漏。</p>
+    <p><code>hy4std</code> 关不掉思考，AIME 卷单题写满 16384 token 才算完，是整批的时间瓶颈——但这个「瓶颈」只发生在 AIME 一卷上，见 §9.1：它跑法律卷只要 3–25 秒/题。队列因此重排成「先 11 卷、AIME 留最后」，否则前 10 小时全被 AIME 占住。</p>
+    <p><code>hy4-preview-x</code> 的判定过程见 §8——换了四组参数、连同名的 <code>hy4-preview</code> 一起试，全部在第一个 token 之前就被网关拒掉，而同一次探测里 <code>hy4std</code>、<code>hunyuan-chat</code> 正常，所以不是调用方式的问题。</p>
+  </section>
+
+  <section class="section" id="sec-1">
+    <div class="section-head">
+      <div><span class="section-num">01 / 成绩</span><h2>十家最终成绩（20 题/卷，共 240 题，无缺题）</h2></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>模型</th>
+          <th>AIME</th>
+          <th>法律</th>
+          <th>历史</th>
+          <th>政治</th>
+          <th>心理</th>
+          <th>金融</th>
+          <th>投资</th>
+          <th>MMLU</th>
+          <th>GSM8K</th>
+          <th>ARC</th>
+          <th>工具</th>
+          <th>检索</th>
+          <th>均分</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>hy4flash-free</td><td>18/20</td><td>19/20</td><td>19/20</td><td>19/20</td><td>20/20</td><td>18/20</td><td>17/20</td><td>17/20</td><td>19/20</td><td>19/20</td><td>13/20</td><td>20/20</td><td><b>90.8</b></td></tr>
+          <tr><td>hy4std</td><td>13/20</td><td>19/20</td><td>19/20</td><td>19/20</td><td>20/20</td><td>19/20</td><td>18/20</td><td>13/20</td><td>19/20</td><td>19/20</td><td>13/20</td><td>20/20</td><td><b>87.9</b></td></tr>
+          <tr><td>deepseek-v4-flash</td><td>18/20</td><td>18/20</td><td>19/20</td><td>17/20</td><td>17/20</td><td>15/20</td><td>16/20</td><td>15/20</td><td>19/20</td><td>19/20</td><td>13/20</td><td>20/20</td><td><b>85.8</b></td></tr>
+          <tr><td>glm-5.3-flash</td><td>10/20</td><td>18/20</td><td>19/20</td><td>17/20</td><td>16/20</td><td>18/20</td><td>19/20</td><td>18/20</td><td>18/20</td><td>18/20</td><td>13/20</td><td>20/20</td><td><b>85.0</b></td></tr>
+          <tr><td>hunyuan-chat</td><td>9/20</td><td>19/20</td><td>19/20</td><td>19/20</td><td>18/20</td><td>19/20</td><td>17/20</td><td>12/20</td><td>19/20</td><td>16/20</td><td>13/20</td><td>20/20</td><td><b>83.3</b></td></tr>
+          <tr><td>deepseek-v4-pro</td><td>11/20</td><td>19/20</td><td>18/20</td><td>18/20</td><td>19/20</td><td>17/20</td><td>16/20</td><td>11/20</td><td>19/20</td><td>18/20</td><td>13/20</td><td>20/20</td><td><b>82.9</b></td></tr>
+          <tr><td>deepseek-v4.1-flash</td><td>17/20</td><td>18/20</td><td>19/20</td><td>17/20</td><td>17/20</td><td>14/20</td><td>14/20</td><td>11/20</td><td>19/20</td><td>18/20</td><td>13/20</td><td>20/20</td><td><b>82.1</b></td></tr>
+          <tr><td>space-bunny</td><td>18/20</td><td>12/20</td><td>16/20</td><td>18/20</td><td>17/20</td><td>13/20</td><td>18/20</td><td>15/20</td><td>19/20</td><td>18/20</td><td>12/20</td><td>20/20</td><td><b>81.7</b></td></tr>
+          <tr><td>minimax-m3.1-flash</td><td>15/20</td><td>14/20</td><td>18/20</td><td>17/20</td><td>16/20</td><td>12/20</td><td>16/20</td><td>16/20</td><td>19/20</td><td>19/20</td><td>12/20</td><td>20/20</td><td><b>80.8</b></td></tr>
+          <tr><td>mimo-v2.6-pro</td><td>10/20</td><td>17/20</td><td>19/20</td><td>19/20</td><td>18/20</td><td>14/20</td><td>12/20</td><td>12/20</td><td>19/20</td><td>19/20</td><td>13/20</td><td>19/20</td><td><b>79.6</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>十家都是 240 题足量，没有一家需要按 19 题折算，所以这张表可以直接横读。前十名差 11.2 分，但<b>这 11 分几乎全来自 AIME 一卷</b>：AIME 极差 9/20 → 18/20（45 个百分点），而法律、历史、政治、心理、GSM8K、ARC 六卷十家全挤在 16–20 之间，区分度接近零。</p>
+    <p>三个反直觉的地方：</p>
+    <ul class="rule-list">
+      <li><b><code>deepseek-v4-pro</code> 打不过自己的 flash</b>：82.9 &lt; 85.8，AIME 11 vs 18、MMLU 11 vs 15，只在心理卷 19 &gt; 17 领先。它的单价是 flash 的 2.2 倍（0.55 元 vs 0.245 元）。「pro」这个名字在这一套题上不成立。</li>
+      <li><b>免费的那个排第一</b>：<code>hy4flash-free</code> 90.8，是唯一心理卷 20/20 的一家。但它是限免（x0.00，至 2026-12-31），且输出 239,553 token——每题近千 token，是 <code>glm</code> 的 4 倍，说明它也在关不掉的思考里花预算。</li>
+      <li><b><code>hy4std</code> 的第二名是打了折的</b>：AIME 13/20 里有 6 题是思考耗尽预算、正文为空判 0（§9）。按实际作答 13/14 = 92.9%，若预算够，它的总分大概率与 <code>hy4flash-free</code> 并列。</li>
+    </ul>
+    <p>两个模型的形状值得单独说：</p>
+    <ul class="rule-list">
+      <li><code>minimax-m3.1-flash</code>：强项弱项都集中。GSM8K 19、ARC 19、历史 18、AIME 15 不弱，但<b>法律 14、金融 12</b> 是十家里最低的。它对指令遵守没问题，是知识面窄。</li>
+      <li><code>mimo-v2.6-pro</code>：反过来——<b>政治 19、心理 18、ARC 19 都在第一梯队</b>，但 <b>AIME 10 与 <code>glm</code> 并列最低、MMLU 12、投资 12</b>。两家的强项区几乎不重叠，平均下来一个 80.8、一个 79.6，这个数字掩盖了它们完全是两种模型。</li>
+    </ul>
+    <p><code>mimo</code> 的检索卷 19/20 要说清：<code>search#12</code> 提交的正文是一个未完成的工具调用（<code>{"tool":"web_search","query":"植树科技园 高新技术企业 租金减免"}</code>），没有结论。按判分规则计错，但这个错的性质是「没把循环走完」，不是「查错了答错了」。它和 §10 那种判分器误判要分开看。</p>
+  </section>
+
+  <section class="section" id="sec-2">
+    <div class="section-head">
+      <div><span class="section-num">02 / 时间与钱</span><h2>时间与钱（实测，按花费排序）</h2></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>模型</th>
+          <th>秒/题</th>
+          <th>输入 tok</th>
+          <th>输出 tok</th>
+          <th>其中思考</th>
+          <th>积分</th>
+          <th>元（月付口径）</th>
+          <th>元（加量包）</th>
+          <th>积分/千输出</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>hy4std</td><td>25.7</td><td>44,536</td><td>364,818</td><td>353,202</td><td>136.08</td><td><b>3.37</b></td><td>6.80</td><td>0.373</td></tr>
+          <tr><td>deepseek-v4-pro</td><td>2.1</td><td>33,625</td><td>36,529</td><td>0</td><td>22.21</td><td><b>0.55</b></td><td>1.11</td><td>0.60</td></tr>
+          <tr><td>minimax-m3.1-flash</td><td>4.8</td><td>82,546</td><td>110,109</td><td>40,688</td><td>17.39</td><td><b>0.43</b></td><td>0.87</td><td>0.158</td></tr>
+          <tr><td>mimo-v2.6-pro</td><td>3.4</td><td>38,365</td><td>45,666</td><td>0</td><td>13.54</td><td><b>0.34</b></td><td>0.68</td><td>0.296</td></tr>
+          <tr><td>space-bunny</td><td>5.9</td><td>56,228</td><td>127,329</td><td>2,990</td><td>10.47</td><td><b>0.26</b></td><td>0.52</td><td>0.082</td></tr>
+          <tr><td>deepseek-v4-flash</td><td>1.5</td><td>25,028</td><td>54,281</td><td>0</td><td>9.89</td><td><b>0.25</b></td><td>0.50</td><td>0.182</td></tr>
+          <tr><td>deepseek-v4.1-flash</td><td>1.5</td><td>25,028</td><td>54,135</td><td>0</td><td>7.60</td><td><b>0.19</b></td><td>0.38</td><td>0.140</td></tr>
+          <tr><td>glm-5.3-flash</td><td>5.4</td><td>27,106</td><td>59,295</td><td>0</td><td>4.35</td><td><b>0.11</b></td><td>0.22</td><td>0.073</td></tr>
+          <tr><td>hunyuan-chat</td><td>11.5</td><td>40,675</td><td>85,104</td><td>0</td><td>1.61</td><td><b>0.04</b></td><td>0.08</td><td>0.019</td></tr>
+          <tr><td>hy4flash-free</td><td>9.3</td><td>40,333</td><td>239,553</td><td>163,618</td><td>0</td><td><b>0.00</b></td><td>0.00</td><td>0（限免）</td></tr>
+          <tr><td><b>合计</b></td><td>—</td><td>—</td><td>1,177,357</td><td>560,498</td><td><b>223.14</b></td><td><b>5.52</b></td><td>11.16</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><b>结论：钱依然不是约束，2,400 题一共 5.52 元，但分布极不均匀。</b> <code>hy4std</code> 一家吃掉 136 积分（占 61%）、3.37 元，是 <code>glm</code> 的 <b>31 倍</b>；前四家（<code>hy4std</code>、<code>deepseek-v4-pro</code>、<code>minimax</code>、<code>mimo</code>）合计 189 积分、85% 的花费。</p>
+    <p>两种「贵」的性质完全不同，拆开看：</p>
+    <ul class="rule-list">
+      <li><b><code>hy4std</code> 贵在量</b>：输出 364,818 token，其中 <b>353,202 是思考</b>（97%）。它不是单价高，是每题都要自言自语一大段，而且关不掉。它的积分/千输出是 0.373，只比 <code>mimo</code> 高一点，但输出量是别人的 3–7 倍。</li>
+      <li><b><code>deepseek-v4-pro</code> 贵在价</b>：输出 36,529 token，比 <code>deepseek-v4-flash</code>（54,281）还少，积分却是 2.2 倍——积分/千输出 0.60，是 flash 的 3.3 倍。它把成本花在单价上，而分数还低 2.9 分（§1）。</li>
+    </ul>
+    <p><code>minimax</code> 是单价不低、量也不低：输入 82.5k / 输出 110.1k 都是十家里最高之一，其中 40,688 是 reasoning。分卷看更直白——法律卷输出 402 tok/题，其中 <b>398 是思考</b>；政治卷 310 里 307 是思考。它把预算花在「先自言自语再回答」，而这个自言自语对多选几乎没帮助（政治 17/20、心理 16/20，与不思考的 <code>glm</code> 持平）。</p>
+    <p><code>hy4flash-free</code> 看起来免费，但输出 239,553 token 是十家第二多（每题近千），同样关不掉思考。<b>限免结束（2026-12-31）后，它会从「第一名 + 零元」变成「第一名 + 第二贵」</b>——这是选型时最该记住的一条。</p>
+    <p>积分口径说明： - 网关每次响应在 <code>usage.credit</code> 里直接给出实际扣减（0.01 精度截断），这是唯一可信的账。 - 老记录没存这个字段，用标定实测的「输入/输出单价」反推：每个模型各做两次探针（一次长输入短输出、一次短输入长输出），解出 <code>积分 = a×输出tok + b×输入tok</code>。实测系数（积分/千 token）：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>模型</th>
+          <th>输出</th>
+          <th>输入</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>mimo-v2.6-pro</td><td>0.2097</td><td>0.1069</td></tr>
+          <tr><td>deepseek-v4-flash</td><td>0.1588</td><td>0.0509</td></tr>
+          <tr><td>minimax-m3.1-flash</td><td>0.1378</td><td>0.0358</td></tr>
+          <tr><td>deepseek-v4.1-flash</td><td>0.1386</td><td>0.0039</td></tr>
+          <tr><td>space-bunny</td><td>0.0752</td><td>0.0160</td></tr>
+          <tr><td>glm-5.3-flash</td><td>0.0644</td><td>0.0194</td></tr>
+          <tr><td>hunyuan-chat</td><td>0.0210</td><td>0.0038</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="rule-list">
+      <li>人民币按两个公开口径给：标准版月付 99 元 / 4,000 积分 = 0.02475 元/积分；加量包 50 元 / 1,000 积分 = 0.05 元/积分。<b>官方没有公开 token→积分的公式，这两个数只是把你实际扣的积分换成钱</b>，不是账单。</li>
+      <li><code>hy4flash-free</code> 倍率 <code>x0.00</code>（限时免费至 2026-12-31），实测 <code>credit</code> 恒为 0，这一段是真免费。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="sec-3">
+    <div class="section-head">
+      <div><span class="section-num">03 / 名次翻转</span><h2>20 题把名次翻了：这是这批最重要的发现</h2></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>模型</th>
+          <th>本轮前 8 题</th>
+          <th>本轮 20 题</th>
+          <th>变化</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>glm-5.3-flash</td><td>83.3</td><td><b>85.0</b></td><td>+1.7</td></tr>
+          <tr><td>deepseek-v4-flash</td><td>87.5</td><td><b>85.8</b></td><td>−1.7</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>上一轮独立跑的 8 题批里，<code>glm</code> 是 90.5、<code>deepseek-v4-flash</code> 是 83.8，<code>glm</code> 高 6.7 分，看上去是明显的档次差；补到 20 题，两家变成 <b>85.0 vs 85.8，差 0.8 分，在误差内并列</b>。</p>
+    <p><b>注意这两组 8 题数字不能互换</b>：表里是本轮 240 题中的前 8 题切片，正文里的 90.5/83.8 是上一轮单独跑的 8 题批。同一批题、同一温度 0，<code>glm</code> 两次跑出 90.5 和 83.3，<b>差 7.2 分</b>；<code>deepseek</code> 是 83.8 和 87.5，差 3.7 分。云端接口在温度 0 下仍有非确定性（路由、批大小、思考模式截断都不可控），这让「8 题单卷 ±7 分抖动」从推测变成实测——<b>8 题口径的分数连自己都复现不了</b>。</p>
+    <p>分卷看更明显——8 题口径的偏差方向完全随机：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>卷</th>
+          <th>glm 8→20</th>
+          <th>deepseek 8→20</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>AIME</td><td>3/8 → 10/20（+12.5 分）</td><td>8/8 → 18/20（−10 分）</td></tr>
+          <tr><td>政治</td><td>8/8 → 17/20（−15 分）</td><td>8/8 → 17/20（−15 分）</td></tr>
+          <tr><td>投资</td><td>8/8 → 19/20（−5 分）</td><td>5/8 → 16/20（+17.5 分）</td></tr>
+          <tr><td>工具</td><td>4/8 → 13/20（+15 分）</td><td>4/8 → 13/20（+15 分）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>所以上一轮那张 8 题总榜的<b>名次不可用</b>，只能用来看「谁大概在哪一档」。这是第二轮的直接理由，不是补数据好看。</p>
+    <p>十家跑完后，第一轮那 4 家的位置变化如下——<b>两家次序互换，一家掉了 5.5 分</b>：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>模型</th>
+          <th>8 题批（第一轮）</th>
+          <th>20 题批（本轮）</th>
+          <th>变化</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>hy4flash-free</td><td>92.7</td><td><b>90.8</b></td><td>−1.9（仍第 1）</td></tr>
+          <tr><td>glm-5.3-flash</td><td>90.5</td><td><b>85.0</b></td><td>−5.5（第 2 → 第 4）</td></tr>
+          <tr><td>deepseek-v4-flash</td><td>83.8</td><td><b>85.8</b></td><td>+2.0（第 3 → 第 3，但反超 glm）</td></tr>
+          <tr><td>hunyuan-chat</td><td>81.8</td><td><b>83.3</b></td><td>+1.5（仍第 4 档次）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>按 8 题批看，<code>glm</code> 比 <code>deepseek-v4-flash</code> 高 6.7 分，是「明显高一档」；按 20 题看，<code>glm</code> 反而低 0.8 分。<b>同一批题、同一温度，多跑 12 题就把结论反过来。</b></p>
+  </section>
+
+  <section class="section" id="sec-4">
+    <div class="section-head">
+      <div><span class="section-num">04 / 背题补充</span><h2>对背题结论的补充</h2></div>
+    </div>
+    <p>1. <b>AIME 是 8→20 波动最大的一卷，也是唯一有区分度的一卷</b>：glm 从 3/8 升到 10/20，deepseek-v4-flash 从 8/8 降到 18/20。十家跑完看，AIME 落在 9/20–18/20（45 个百分点），而法律、历史、政治、心理、GSM8K、ARC 六卷全挤在 16–20 之间。所以「AIME 满格」不是背题证据，是 8 题抽样的运气——这条现在可以当成定论。 2. <b>工具卷在 20 题下依然是零区分度，而且是十家全零</b>：<code>glm</code>、<code>deepseek-v4-flash</code>、<code>deepseek-v4.1-flash</code>、<code>hunyuan</code>、<code>hy4std</code>、<code>hy4flash</code>、<code>mimo</code>、<code>ds-v4-pro</code> 八家都是 13/20，<code>space-bunny</code>、<code>minimax</code> 是 12/20。十家极差 1 题（5 分）。这不是「8 题巧合」，是<b>题面结构决定</b>：只要求函数名 + 必填参数匹配，能吐 JSON 的模型就都能拿分。<b>这一卷不测模型，应从总分里剔除或加权降到最低。</b> 3. <b>检索卷在十家 200 次里只错 1 次</b>（<code>mimo</code> 的 <code>search#12</code>，正文是未完成的工具调用，见 §1）。其余 9 家全 20/20。自建语料确实没被污染，但也说明它太简单：只要模型肯调工具，关键词必中。它测的是「肯不肯查」，不测检索质量。 4. <b>背题风险的实际影响面被这轮压缩了</b>：8 题口径下四家 AIME 同时满格，像是「见过就都会」；20 题口径下同一批题变成 9–18/20，说明那四家的满格主要是抽样。真正需要担心背题的只剩「公开基准本身被训练过」这一层，它对所有模型同时成立，不构成模型间比较的偏差——所以本轮<b>不再做造题/换题</b>，改为在页面上标明「分数未做污染校正」。</p>
+  </section>
+
+  <section class="section" id="sec-5">
+    <div class="section-head">
+      <div><span class="section-num">05 / 收尾</span><h2>这一批的收尾状态</h2></div>
+    </div>
+    <p>跑完了，没有「等 X 跑完」的悬项。</p>
+    <ul class="rule-list">
+      <li><b>数据</b>：10 家 × 240 题 = 2,400 条有效记录，0 缺题；<code>report20.json</code> / <code>cost.json</code> 是本轮最终数。19 道 502 是补跑补齐的，不是靠折算。</li>
+      <li><b>不可测</b>：<code>hy4-preview-x</code> 单独登记（§8），不占分母、不占位。</li>
+      <li><b>本地 240 题</b>：按 §11 不启动，本轮口径固定为「本地 8 题/卷、云端 20 题/卷，比较只用 96 题同题集」。</li>
+      <li><b>站点</b>：<code>deploy-cloud-20.html</code> 由 <code>md2page_cloud.py</code> 从本文件生成，改完这边重跑脚本即可；<code>model-test.html</code> 的云端行是 96 题同题切片（10 家），与本地同题同序。</li>
+      <li><b>下一轮值得做的三件</b>：① <code>hy4flash-free</code> 限免 2026-12-31 到期前复测一次，确认「零元第一」变成「第二贵第一」后的性价比；② 改造工具卷（现在十家 12–13/20，等于白送 5 分方差），要么换成多步工具链，要么从总分里剔除；③ 如果要对外引用名次，AIME 再加到 40 题——它是唯一能拉开差距的卷，20 题仍只有 5 分的单题权重。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="sec-6">
+    <div class="section-head">
+      <div><span class="section-num">06 / 勘误·耗时</span><h2>一处必须说明的错误：秒/题曾经被放大 7.7 倍</h2></div>
+    </div>
+    <p><code>compare.py</code> 第一版把题数统计写错了。<code>summarize()</code> 里算「每题秒数」时，分母应该是有作答的<b>题数</b>（92），实际写成了有数据的<b>卷数</b>（12）：</p>
+    <pre class="cmd"><code># 错
+cnt = sum(1 for v in per.values() if v)
+# 对
+cnt = sum(v[1] for v in per.values() if v)</code></pre>
+    <p>后果是 <code>sec / cnt</code> 把 92 题的总耗时除以 12，所有「秒/题」被放大 92 ÷ 12 ≈ 7.7 倍。第一版算出的本地 <code>qwen3.6-35B</code> 是 <b>28.7 秒/题</b>、<code>qwen3.5-27B</code> 是 <b>131.8 秒/题</b>；修正后是 <b>3.7 秒</b>和 <b>17.2 秒</b>。两个数字都能和真值对上：3.7 × 7.67 ≈ 28.4，17.2 × 7.67 ≈ 131.9，差的 0.3 是四舍五入。</p>
+    <p>这个错不报错、不抛异常，只安静地给出一个「看起来很像真的」数字——28 秒/题对 35B 在核显上跑，甚至比真值更有说服力。它是在和本地 <code>results2</code> 的逐题 <code>sec</code> 对不上时才被发现的：92 题实测总耗时 340 秒，除以 92 是 3.7，除以 12 才是 28.7。</p>
+    <p><b>本文档、<code>compare_cloud_local.json</code>、<code>model-test.html</code> 里的耗时全部是修正后的数字。</b> 受影响的只有「秒/题」这一列，正确率不受影响——分母错的是题数统计，不是判分。</p>
+  </section>
+
+  <section class="section" id="sec-7">
+    <div class="section-head">
+      <div><span class="section-num">07 / 三张图</span><h2>三张图：口径与为什么用这三种</h2></div>
+    </div>
+    <p>都写进了 <code>model-test.html</code>（01.1 气泡、03.1 哑铃、03.2 效率散点），数据由 <code>make_charts.py</code> 从 <code>compare_cloud_local.json</code>、GGUF 文件实际字节、<code>mem2.jsonl</code> 直接算出，没有手填的数。云端从 4 家扩到 10 家后，气泡图上的云端方块变成 10 个，只标 5 个关键点（1–4 秒区间挤了 7 个）。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>图</th>
+          <th>横轴</th>
+          <th>纵轴</th>
+          <th>第三维</th>
+          <th>回答什么问题</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>01.1 气泡</td><td>每题秒数（对数）</td><td>12 卷均分</td><td>气泡面积 = 驻留内存</td><td>谁又快又准；本地离云端差多远</td></tr>
+          <tr><td>03.1 哑铃</td><td>权重文件 → 运行驻留</td><td>模型</td><td>线段长度 = 运行开销</td><td>内存账单里，权重占多少、运行时占多少</td></tr>
+          <tr><td>03.2 散点</td><td>驻留内存</td><td>均分 ÷ 秒（每秒得分）</td><td>效率前沿</td><td>撇开「准不准」，单位时间能换多少分</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>选型依据是常见做法：<b>三变量关系用气泡图</b>（bubble chart，第三维靠面积而不是再加一根轴）；<b>同一对象两个时点的差用哑铃图</b>（dumbbell / range plot，比两根并排柱子更容易读出「差多少」）；<b>两变量找边界用散点加 Pareto 前沿</b>（多目标选型里的标准画法）。没用堆叠柱：它适合「部分与整体」，而这里的权重与运行时开销不是同一个总量。</p>
+    <p>口径三处必须写在图边上，否则会被读错：</p>
+    <p>1. <b>96 题同题集</b>：本地 96 题，云端取 240 题里 idx 0–7 的同一批 96 题。第一轮曾因 <code>hy4flash-free</code> 缺 4 题退到 92 题，第二轮 10 家跑满后交集恢复为 96 题，不必再折算。 2. <b>权重是文件字节数 ÷ 1024³</b>，不是「参数量 × 位宽」的估算。旧的 03 表里 27B 写 ≈16.5、30B 写 ≈17.5、8B 写 ≈5.1，都与文件实际大小差 0.4–1.2 GB，本轮一并改成实测值。 3. <b>驻留内存是 <code>PrivateMemorySize64</code></b>，ctx 8192，不是 <code>tasklist</code> 的 WS。UMA 架构下 GGUF 走 mmap，WS 只计被触碰的页（35B 的 WS 是 13.98 而 Private 是 21.06），拿 WS 当显存会低估 7 GB。</p>
+  </section>
+
+  <section class="section" id="sec-8">
+    <div class="section-head">
+      <div><span class="section-num">08 / 不可测</span><h2><code>hy4-preview-x</code> 登记为不可测</h2></div>
+    </div>
+    <p>同一个探测脚本换了四组参数，全部在第一个 token 之前失败，错误码一致：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>尝试</th>
+          <th>参数</th>
+          <th>结果</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>A</td><td><code>stream:true</code>，<code>max_tokens:512</code>，无 <code>stream_options</code></td><td><code>request_invalid_parameter</code></td></tr>
+          <tr><td>B</td><td><code>max_tokens:64</code>（最短）</td><td><code>request_invalid_parameter</code></td></tr>
+          <tr><td>C</td><td>加 <code>reasoning_effort:"high"</code></td><td><code>request_invalid_parameter</code></td></tr>
+          <tr><td>D</td><td>去掉 system，只发 <code>hi</code></td><td><code>request_invalid_parameter</code></td></tr>
+          <tr><td>E</td><td>同族 id <code>hy4-preview</code></td><td><code>request_invalid_parameter</code></td></tr>
+          <tr><td>对照</td><td><code>hy4std</code> / <code>hunyuan-chat</code> 同脚本同参数</td><td>OK</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>对照组正常，说明 SDK、端点和鉴权都没问题，是网关侧没有给这两个 id 放行。<code>models.list()</code> 里能看到它们，但调用被拦——<b>能列出来不等于能用</b>。不再重试，也不做「跳过参数硬跑」，因为拿不到回答的任何模型都不能进榜。</p>
+  </section>
+
+  <section class="section" id="sec-9">
+    <div class="section-head">
+      <div><span class="section-num">09 / hy4std</span><h2><code>hy4std</code> 的 AIME 卷测不出真本事</h2></div>
+    </div>
+    <p>20 题跑完，AIME 卷的情况比第一轮更清楚：<b>6 题写满 16384 token 才停、正文一个字都没吐出来</b>，按判分规则计 0 分；另有 1 题也是 <code>length</code>，虽然吐了 1,524 字但仍判错。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>口径</th>
+          <th>计法</th>
+          <th>分数</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>按 20 题满卷</td><td>13 / 20</td><td><b>65%</b></td></tr>
+          <tr><td>按实际作答</td><td>13 / 14 有正文的题</td><td><b>92.9%</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>也就是说，<code>hy4std</code> 的 AIME 分数里<b>约 28 个百分点是「预算不够」而不是「不会做」</b>。这个偏差只影响它一个模型（其余九家 16384 都够用），所以在跨模型表里必须单列说明，不能直接和 <code>glm</code> 的 10/20 并列比较。</p>
+    <p>更该看的是这 6 道空卷的代价：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>项</th>
+          <th>6 道空卷</th>
+          <th>占该卷比例</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>耗时</td><td>1,343 秒（22.4 分钟）</td><td>AIME 段 3,081 秒的 <b>44%</b></td></tr>
+          <tr><td>积分</td><td>34.8</td><td>AIME 段 65.9 的 <b>53%</b></td></tr>
+          <tr><td>得分</td><td>0</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><b>三分之一的分、一半的时间、一半的钱，换来 6 个 0 分。</b> 这不是模型不会，是「思考与正文共用 max_tokens」这条网关约束在 AIME 上的直接后果：预算被思考吃干净，JSON 都没机会生成。</p>
+    <p>顺带一个可用的结论：<code>hy4std</code> 的 AIME 有 12 题是短思考就收尾的（<code>stop</code>），中位 129 秒、每题 3.3 积分；而写满的 7 题每题 5.8 积分。<b>如果网关能像别家一样把 max_tokens 提到 32768，它这卷大概率能到 17–18/20</b>，总分也随之进第一梯队。现在这个 87.9 是它的下限，不是上限。</p>
+  </section>
+
+  <section class="section" id="sec-9-1">
+    <div class="section-head">
+      <div><span class="section-num">09.1 / 耗时误估</span><h2>时间：我在这一个模型上估错了两次</h2></div>
+    </div>
+    <p>第一次估「74 秒/题、92 题约 2 小时」，依据是第一轮 8 题批——那批里 AIME 的短回答掩盖了真实开销。AIME 段一开，中位变成 139 秒，于是第二次估「240 题 6–7 小时」。</p>
+    <p><b>第二次也错了，错的方向相反</b>：把 AIME 的速率外推到全部 12 卷。跑完之后实测是这样：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>卷</th>
+          <th>题数</th>
+          <th>总耗时</th>
+          <th>秒/题（中位）</th>
+          <th>积分</th>
+          <th>积分/题</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>AIME</td><td>20</td><td>3,081 秒 = <b>51.3 分钟</b></td><td>129</td><td>65.9</td><td>3.3</td></tr>
+          <tr><td>其余 11 卷</td><td>220</td><td>3,086 秒 = <b>51.4 分钟</b></td><td>5</td><td>70.2</td><td>0.3</td></tr>
+          <tr><td>合计</td><td>240</td><td>6,167 秒 = <b>102.8 分钟</b></td><td>—</td><td>136.1</td><td>0.57</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><b>20 道 AIME 用的时间，等于另外 220 道题的总和</b>；积分也几乎对半（65.9 vs 70.2）。所以真实耗时是 1 小时 43 分钟，既不是 2 小时也不是 6–7 小时——但「AIME 是瓶颈」这个判断是对的，只是瓶颈的形态不是「整批都慢」，而是「12 卷里有 1 卷占了一半预算」。</p>
+    <p>发现这点后把队列重排成「先 11 卷、AIME 留最后」（<code>run_cloud.mjs</code> 加了 <code>SUITES</code> 环境变量控制卷顺序，跨 tag 去重仍然生效，重排不会重复计费），否则前 10 小时全被 AIME 占住，其余 11 卷的结果要等到最后才出。</p>
+    <p>两次估错的共同点：<b>拿一小撮题的平均秒数外推整批</b>。题目难度分布不是均匀的，平均秒数在跨卷时没有意义——这和 §3 那个「8 题口径分数不可用」是同一个坑，只不过这次坑在时间轴上。第三次我没再估，等它跑完直接读表。</p>
+  </section>
+
+  <section class="section" id="sec-10">
+    <div class="section-head">
+      <div><span class="section-num">10 / 判分器误判</span><h2>判分器第 6 次误判：破折号字形被判成答错</h2></div>
+    </div>
+    <p>检索卷本来会出现两个「错」，<code>minimax</code> 和 <code>space-bunny</code> 各错一题，而且是<b>同一题</b>（<code>search#15</code>，青阳县限行时间）。两家给出的答案都是：</p>
+    <p class="caliber">7:30—9:00、17:30—19:00</p>
+    <p>标准答案是 <code>7:30-9:00 17:30-19:00</code>。<b>语义完全正确，只差破折号字形</b>——模型写的是 em dash（<code>—</code> U+2014），题库写的是 ASCII 连字符（<code>-</code>）。</p>
+    <p>判分流程是 <code>norm()</code> 归一化后做子串匹配，而 <code>norm()</code> 只折叠空白与中英文标点，<b>不折叠破折号</b>：</p>
+    <pre class="cmd"><code># 改前
+def norm(s):
+    return re.sub(r"[\s,，。；;：:\"'\$\u00a5]", "", str(s)).lower()
+
+# 改后：先把区间连接符统一成 '-'
+DASHES = "\u2010\u2011\u2012\u2013\u2014\u2015\u2212\uff0d\u30fc~\uff5e"
+def norm(s): return re.sub(r"[\s,，。；;：:、\"'\$\u00a5]", "", _flat_dash(str(s))).lower()</code></pre>
+    <p>于是 gold 拆出的片段 <code>730-900</code> 在答案里找不到（答案里是 <code>730—900</code>），两题判错。</p>
+    <p>这是这批的<b>第 6 次判分器被推翻</b>（前五次：固定路径崩溃、T8 虚报、<code>git status</code> 缺 <code>-uall</code>、<code>nul</code> 设备名假越界、沙箱 <code>.git</code> 向上查找）。它们的共同点不是「判分逻辑写错」，而是<b>「等价」这件事被默认掉了</b>：路径等价、空白等价、字形等价。每一次都表现为「模型答对了但拿 0 分」，而且不报错。</p>
+    <p>修完重算的连带影响已核过：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>口径</th>
+          <th>改前</th>
+          <th>改后</th>
+        </tr></thead>
+        <tbody>
+          <tr><td><code>minimax</code> 检索卷</td><td>19/20</td><td><b>20/20</b></td></tr>
+          <tr><td><code>space-bunny</code> 检索卷</td><td>19/20</td><td><b>20/20</b></td></tr>
+          <tr><td><code>minimax</code> 均分</td><td>80.4</td><td><b>80.8</b></td></tr>
+          <tr><td><code>space-bunny</code> 均分</td><td>80.0</td><td><b>80.4</b></td></tr>
+          <tr><td>其余三家</td><td>不变</td><td>不变</td></tr>
+          <tr><td>本地 10 模型（96 题）</td><td>—</td><td><b>全部不变</b>（逐家核对过，只有这一题受影响）</td></tr>
+          <tr><td>第一轮云端 8 题批（4 家）</td><td>—</td><td><b>全部不变</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>也就是说这个错只动了 2 个格子，但它动的方式很危险：如果这题恰好落在两个模型的分界上，就会变成「minimax 比 space-bunny 强」或反之的假结论。<b>判分器的「等价」必须显式枚举，不能依赖默认字符串行为。</b></p>
+  </section>
+
+  <section class="section" id="sec-11">
+    <div class="section-head">
+      <div><span class="section-num">11 / 本地补测</span><h2>本地 9 个模型的 240 题：决定暂不启动</h2></div>
+    </div>
+    <p>云端 10 家跑完之后，下一步本来是「本地也补齐 20 题/卷」，让 10 个本地模型和云端在同一题量上对齐。<b>这一轮不启动</b>，原因是这笔开销换不到新结论。</p>
+    <p><b>三个理由</b></p>
+    <p>1. <b>对照已经成立，只是分子不同。</b> 现在页面上的「本地 vs 云端」用的是 <b>96 题同题集</b>：本地 96 题，云端取 240 题里 idx 0–7 的同一批 96 题，同题同序。云端 10 家现在都是满卷，这个交集第一次做到无损。补到 240 题不会让本地与云端的可比性变好，只会让每个模型的分数再抖一次。 2. <b>补齐会改掉全部历史数字。</b> 本地 10 个模型的分数是 8 题口径出的，页面上三张图、总榜、能力矩阵、<code>compare_cloud_local.json</code> 全部挂在这套数上。换成 20 题，是重出一版榜，不是修一个格子——按这批已经踩过的三个坑（秒/题放大、破折号误判、耗时估错），重出一版必须重做一遍交叉核对。 3. <b>占 GPU 三到五小时，而且现在没人看。</b> 本地跑批要把 ComfyUI 挤掉、机器空转几小时，产出的差异在题目噪声之内。</p>
+    <p><b>所以这一轮的口径固定为：本地 8 题/卷（96 题），云端 20 题/卷（240 题），两边比较只用 96 题同题集。</b> 页面上每一行都标了来源与题量，混排时按自己那行的口径读。</p>
+    <p><b>什么情况下应该启动它</b></p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>触发条件</th>
+          <th>为什么那时值得跑</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>云端某家出现反常分数（比如某卷全错或全对）</td><td>需要确认是不是 8 题抽样造成的，20 题能把单题权重从 12.5 分压到 5 分</td></tr>
+          <tr><td>要把结论写进对外可引用的榜单</td><td>8 题/卷的单卷极差被证到 ±7 分（见 §3），对外引用需要更小的抽样误差</td></tr>
+          <tr><td>本地换硬件或换量化档，要重测</td><td>反正要重跑，一次跑满 20 题不额外花时间比例</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><b>顺带一条：这批已经证明 8 题口径的名次不可用</b>（§3，<code>glm</code> 从 90.5 掉到 85.0、<code>deepseek-v4-flash</code> 从 83.8 升到 85.8）。本地榜也是 8 题口径，同样受这个约束——所以「本地谁第一」这种结论，在补测之前只能说「在 8 题抽样下第一」。同样地，页面混排表里云端那 10 行的分数也是 96 题切片（各家的 20 题成绩见 §1），两张表不要交叉引用名次。</p>
+  </section>
+
+  <footer>
+    云端对照批 · DR-20261211-02 · 2026-12-11 04:56 整理<br>
+    相关：<a href="model-test.html">模型测试</a>（本地十家与三张图） · <a href="deploy-contamination.html">DR-20261211-01</a>（背题） · <a href="deploy-report.html">报告台账</a><br>
+    <a href="index.html">← 回设备总览</a>
+  </footer>
+
+</main>
+
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

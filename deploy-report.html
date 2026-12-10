@@ -46,8 +46,8 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 <main class="wrap page" id="main" tabindex="-1">
 
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><span>部署报告</span></p>
-  <p class="kicker">Deploy Report / 台账 · 最近入库 2026-12-10 01:20</p>
-  <h1>部署报告：本地 AI 工具的巡检记录 <span class="badge accent">5 份</span> <span class="badge neutral">26 个对象实跑</span></h1>
+  <p class="kicker">Deploy Report / 台账 · 最近入库 2026-12-11 04:56</p>
+  <h1>部署报告：本地 AI 工具的巡检记录 <span class="badge accent">7 份</span> <span class="badge neutral">26 个对象实跑</span></h1>
   <p class="lede">每次装完、改完、处置完，把这一次的巡检存成一份报告登记在下面。这一页只负责<b>登记</b>——时间、一句简介、结论；<b>点详情才打开那份报告全文</b>。</p>
 
   <section class="section" id="what">
@@ -77,6 +77,22 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <th style="width:66px">详情</th>
         </tr></thead>
         <tbody>
+          <tr>
+            <td>12-11 04:56</td>
+            <td><code>DR-20261211-02</code></td>
+            <td><b>同一套 12 卷题搬到云端：20 题/卷对照</b><span class="sub">10 家云端 · 全满卷 · 2,400 题</span></td>
+            <td>10 家全部跑满 240 题，共 2,400 题、5.52 元。第一名是限免的 <code>hy4flash-free</code>（90.8），<code>hy4std</code> 87.9 但 AIME 有 6 题思考耗尽预算判 0（实际作答 92.9%），<code>deepseek-v4-flash</code> 85.8、<code>glm</code> 85.0 最划算（0.11 元）；<b><code>deepseek-v4-pro</code> 82.9 反而低于自家 flash</b>，单价 2.2 倍。工具卷十家全挤在 12–13/20，零区分度。三处勘误：秒/题放大 7.7 倍、破折号致误判两题、hy4std 耗时估错两次；<code>hy4-preview-x</code> 登记不可测。</td>
+            <td><span class="badge ok">完成 · 10/10 · 2,400 题</span></td>
+            <td><a href="deploy-cloud-20.html">详情 →</a></td>
+          </tr>
+          <tr>
+            <td>12-11 03:10</td>
+            <td><code>DR-20261211-01</code></td>
+            <td><b>背题：这套公开题测到了什么</b><span class="sub">12 卷 · 10 本地 + 4 云端</span></td>
+            <td>十二卷里十卷是公开题（GSM8K 2021 带解法、AIME 赛后公开、MMLU-Pro 2024、法考真题），只有自建检索卷没被污染过。记了四条行为证据（两条反证：AIME 单题 21–45 秒、卷内 88 分极差；两条疑点：GSM8K 141 token 答对、云端多家满格）、公开文献的四条解法，以及原先三个探针里被自己推翻的两个。<b>本轮决定不做</b>，改为在各页标出读法限制，并给出三条触发条件与四项待补的优先顺序。</td>
+            <td><span class="badge warn">未闭环 · 探针未跑</span></td>
+            <td><a href="deploy-contamination.html">详情 →</a></td>
+          </tr>
           <tr>
             <td>12-10 01:30</td>
             <td><code>DR-20261210-03</code></td>
@@ -145,7 +161,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
   </section>
 
   <footer>
-    部署报告台账 · 5 份 · 最近入库 2026-12-10 01:30 · 累计 26 个对象实跑<br>
+    部署报告台账 · 7 份 · 最近入库 2026-12-11 04:56 · 累计 26 个对象实跑<br>
     报告全文在详情页；方法与 12 类失败见 <a href="deploy-pitfalls.html">DR-20261210-02</a> · 现状清单见 <a href="evo-x2.html#agent">EVO-X2 04 节</a><br>
     <a href="index.html">← 回设备总览</a>
   </footer>

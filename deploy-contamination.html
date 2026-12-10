@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>背题：这套公开题测到了什么 · DR-20261211-01 · image-gen-lab</title>
+<meta name="description" content="十二卷题的题源全部是公开题，模型很可能在训练时见过。这页记录污染风险的证据、公开文献里的四条解法、我原先提的三个探针为什么两个不成立，以及为什么这一轮决定暂不做。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f1115" id="meta-theme-color">
+<script>
+(function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
+var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+var t=(d==='light'||d==='dark')?d:(m?'light':'dark');var h=document.documentElement;
+h.setAttribute('data-theme',t);h.setAttribute('data-theme-src',(d==='light'||d==='dark')?'manual':'auto');
+h.classList.remove('no-js');
+var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#f7f8fa':'#0f1115');})();
+</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="agent-arch.html">agent 架构</a>
+      <a href="evo-x2.html">EVO-X2</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html" aria-current="page">部署报告</a>
+      <a href="harness.html">harness 测试</a>
+      <a href="oss.html">开源项目试用</a>
+      <a href="ai-notes.html">AI 笔记</a>
+    </nav>
+
+    <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
+      <svg class="tb-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.6A5.6 5.6 0 0 1 6.4 2.6a5.6 5.6 0 1 0 7 7Z" fill="currentColor"/></svg>
+      <svg class="tb-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap page" id="main" tabindex="-1">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="deploy-report.html">部署报告</a><span class="sep">/</span><span>DR-20261211-01 背题</span></p>
+  <p class="kicker">报告 DR-20261211-01 · 结论：污染存在，本轮不消除，只用文字标出</p>
+  <h1>背题：这套公开题测到了什么，没测到什么 <span class="badge accent">12 卷</span> <span class="badge neutral">10 个本地 + 4 个云端</span> <span class="badge warn">探针未跑</span></h1>
+  <p class="lede">十二卷题里，<b>十卷是公开题、两卷有自建语料</b>。2026 年的模型只要训练语料覆盖到发布时间，这些题连同解析就在权重里。这一页不打算给分数打折，也不打算假装已经校正——它只做一件事：<b>把每个分数带着它的已知缺陷一起写清楚</b>，并说明为什么这一轮决定<b>暂不做</b>污染探针。</p>
+
+  <div class="marker">
+    <b>先看这一句再往下</b>　本榜分数 = <b>已有知识</b> + <b>解题能力</b> 的混合值，<b>不能读作「纯推理能力」</b>。
+    跨模型横向比有效的前提是各家训练截止时间相近；跨代比较（2024 年的模型 vs 2026 年的模型）里，老模型在新题上吃亏、新模型在旧题上占便宜，两者会互相抵消一部分，但抵不干净。
+  </div>
+
+  <section class="section" id="context">
+    <div class="section-head">
+      <div><span class="section-num">00 / 前提</span><h2>题源与公开时间：为什么必然有污染</h2></div>
+      <p>不是「可能有」，是题的结构决定的。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th style="width:150px">卷</th>
+          <th style="width:120px">题源</th>
+          <th style="width:110px">公开时间</th>
+          <th>为什么会被记住</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>AIME</td><td>AIME 真题</td><td>2026-02 赛后</td><td>答案与完整解析由 AoPS 与各家社区同步公开，题面极短、答案是一个整数，记忆成本最低。</td></tr>
+          <tr><td>GSM8K</td><td>OpenAI GSM8K</td><td>2021-10</td><td>原始数据集<b>自带分步解法</b>，不是只有答案。这是最容易被整套背下来的一卷。</td></tr>
+          <tr><td>MMLU-Pro</td><td>TIGER-Lab</td><td>2024-06</td><td>由 MMLU 扩写而来，十选项，公开可下载，被几乎所有评测框架内置。</td></tr>
+          <tr><td>ARC-C</td><td>AI2 ARC</td><td>2018</td><td>八年前的题，早就是各家训练集的一部分。</td></tr>
+          <tr><td>法学 / 历史 / 政治</td><td>C-Eval</td><td>2023-05</td><td>来自法考、公考、考研的<b>历年真题</b>，本身在网上就带答案流传。</td></tr>
+          <tr><td>心理学</td><td>CMMLU</td><td>2023-06</td><td>同上，中文选择题，公开带答案。</td></tr>
+          <tr><td>金融 / 投资</td><td>FinEval</td><td>2023-06</td><td>从业资格考试题库，本身就是「背了就能过」的题型。</td></tr>
+          <tr><td>工具调用</td><td>xLAM + glaive</td><td>2024</td><td>公开的函数调用数据集，训练时被大量使用，题型与训练数据同分布。</td></tr>
+          <tr><td>检索</td><td><b>自建</b></td><td>2026-12</td><td>24 条虚构语料（云杉 S3 终端、青阳县政策、蓝湾基金），<b>从未上网</b>。唯一没有污染风险的一卷。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="source">结论：<b>十卷可被记忆，两卷不会</b>（检索卷自建语料、工具卷虽是公开数据但判分只看格式服从）。所以这份榜的头部差距，很大一部分可能来自「谁见过这些题」，而不是「谁更会推理」。</p>
+
+    <p class="section-note">还有一层更麻烦的：<b>无法知道每个模型的训练截止时间</b>。本地这几个社区微调版的基座是 2025–2026 年的 Qwen / Gemma，微调者不会公布语料窗口；云端四家更不会。没有这个日期，「它有没有见过 AIME 2026」这个问题就没有确定答案——只能靠行为去推断。</p>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="section-head">
+      <div><span class="section-num">01 / 证据</span><h2>从已有数据里能看出的四个现象</h2></div>
+      <p>两个指向「真在解题」，两个指向「记忆可疑」。都不足以定罪。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th style="width:190px">现象</th>
+          <th style="width:120px">读数</th>
+          <th>怎么读</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td><b>反证一</b>　本地第一名跑 AIME</td>
+            <td>单题 <b>21–45 秒</b><br>推理 1,400–3,000 token</td>
+            <td>这是真解出来的形状。背答案的模型不需要写两三千 token 才吐一个整数，它会在几十个 token 内报数。这一条把「整套题都靠背」直接否掉了。</td>
+          </tr>
+          <tr>
+            <td><b>反证二</b>　本地十模型 AIME 极差 88 分</td>
+            <td>最好 7/8<br>最差 0/8</td>
+            <td>同一批题、同一套参数，从 0 到 7。如果是纯记忆，同代同规模的模型应该一起会或一起不会，不该出现这么整齐的梯度。</td>
+          </tr>
+          <tr>
+            <td><b>疑点一</b>　GSM8K 有题 2.2 秒答对</td>
+            <td>141 token</td>
+            <td>题面是四则运算流水账。这个成本区间「算出来」和「想起来」无法区分——141 token 够写两三步，也够直接报数。</td>
+          </tr>
+          <tr>
+            <td><b>疑点二</b>　云端四家的天花板</td>
+            <td>AIME 8/8 · 7/8 · 8/8<br>法律 / 历史 / 心理 8/8</td>
+            <td>四个不同厂商的模型，在短答案整数题和中文选择题上同时满格，而在需要长推理的卷上却掉下来。这更像「见过的题都答对」，而不是「能力刚好这么齐」。<br>补到 20 题/卷后这条<b>部分被推翻</b>：十家跑满 20 题后 AIME 落在 9/20–18/20（此前四家是 10 · 15 · 17 · 18），满格主要是 8 题的抽样，不是「见过就都答对」。见 <a href="deploy-cloud-20.html#sec-3">DR-20261211-02 §3</a>。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="source">四条放在一起的读法：<b>这批分数不是纯记忆，但含记忆成分，且成分比例无法从行为上定出</b>。要让「比例」有数字，只能另造题或另立探针——这正是下面几节在讨论的事。</p>
+  </section>
+
+  <section class="section" id="literature">
+    <div class="section-head">
+      <div><span class="section-num">02 / 文献</span><h2>社区与学界实际在用的四条路</h2></div>
+      <p>查了公开文献，只说有数字支撑的那几条。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th style="width:150px">路线</th>
+          <th style="width:250px">做法</th>
+          <th>代价与限制</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td><b>换题</b><br><span class="sub">最主流</span></td>
+            <td>用<b>晚于模型截止时间</b>、并且部分不公开的题。LiveBench 每月替换约 1/6 题目，新题延迟一个月公开、约 1/6 始终私有；LiveCodeBench 按<b>发布日期</b>切分；MathArena 直接用 AIME 2025、HMMT 2025-11、每月更新的 ArXivMath。</td>
+            <td>关键不在「新」，在「新到模型没见过」。代价是题目会过期，榜要持续维护，不能拿一次结果吃半年。</td>
+          </tr>
+          <tr>
+            <td><b>私有题集</b><br><span class="sub">唯一干净</span></td>
+            <td>自己出 30–40 题，<b>永不上网</b>，只公布分数不公布题面。</td>
+            <td>公开静态题（GSM8K 2021、AIME、MMLU-Pro、法考真题）不存在「洗干净」的可能。私有题是唯一从结构上切断污染的路，代价是要自己出题、自己校准难度，且不能用来和公开榜对比。</td>
+          </tr>
+          <tr>
+            <td><b>改写题面</b></td>
+            <td>Clean-Eval / MMLU-CF 的路子：让模型把题改成语义等价、表层不同的版本，再人工抽检。</td>
+            <td>改写会顺带改变难度，必须人工校。不人工校就等于换了一套更难的题，降分说明不了污染。</td>
+          </tr>
+          <tr>
+            <td><b>灰盒似然</b></td>
+            <td>Min-K%++、PPL 比值、AECA 一类的成员推断：看模型对题面的困惑度是否显著低于同类文本。</td>
+            <td>需要<b>题面侧</b>的逐 token 概率。本机端点实测：<code>/v1/chat/completions</code> 只回生成侧 logprob，<code>/v1/completions</code> 的 <code>echo:true</code> 回显的 <code>tokens</code> 为空 —— <b>这条路用现有端点做不了</b>，要另起 transformers 加载权重，属另一批活。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="margin-top:18px">两个值得记住的数字</h3>
+    <div class="grid grid-3">
+      <div class="panel">
+        <h3>GSM1k：掉 13 分 vs 掉 1–2 分</h3>
+        <p>Scale AI 用功能等价的新题复测，Mistral / Phi 系列最多掉 <b>13 分</b>，前沿闭源只掉 <b>1–2 分</b>（与抽样噪声同量级）。且「掉多少」与模型大小无关，与「它能背出原题的概率」正相关（Spearman r²=0.32）。</p>
+      </div>
+      <div class="panel">
+        <h3>GSM-Symbolic：一半的降分不显著</h3>
+        <p>2026 年 EMNLP 的复评用混合效应模型重算，20 个开源模型里只有<b>一半</b>的降分达到显著；同时发现原数据集的整数分布存在系统性偏移（K-S p&lt;0.001）。直接比较两个版本的均分会把难度差读成污染。</p>
+      </div>
+      <div class="panel">
+        <h3>GEM 2026 综述：没有可靠方法</h3>
+        <p>55 篇文献的系统综述结论：<b>没有一种检测方法在各污染层级、各访问权限下都可靠</b>；污染导致的分数通胀估计在 <b>6%–40%</b>；指令微调阶段是持续盲区。所以「污染校正后的真分数」这个概念本身就不成立。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="probes">
+    <div class="section-head">
+      <div><span class="section-num">03 / 复核</span><h2>我原先提的三个探针，两个站不住</h2></div>
+      <p>写完方案回头查文献，自己推翻自己两条。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th style="width:130px">原探针</th>
+          <th style="width:110px">判定</th>
+          <th>原因</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td>① 选项洗牌<br><span class="sub">打乱选项看分数掉不掉</span></td>
+            <td><span class="badge warn">降级</span></td>
+            <td>混淆变量是 <b>permutation bias</b>，与污染无关。2026 年一项覆盖 26 种 harness 配置 × 3,679 题的研究表明，模型之间的名次差异本身就是「配置脆弱题」制造出来的，单次洗牌就能翻转排名。更要紧的是：如果模型背的是<b>内容</b>，洗牌后照样答对，它只能抓「背字母」这种低级捷径。</td>
+          </tr>
+          <tr>
+            <td>② 掐掉推理过程<br><span class="sub">只让给答案</span></td>
+            <td><span class="badge bad">废弃</span></td>
+            <td>推论方向反了。删 CoT 首先打掉的是<b>真推理</b>（本地第一名 AIME 要 1,400–3,000 token 才对，就是反证）；而只背答案的模型不推理也能答。掉分与否都不构成证据。且选择题卷本来就只许输出字母，没有「掐」这个对照。</td>
+          </tr>
+          <tr>
+            <td>③ 换数字重算<br><span class="sub">改常数，正确答案随之变</span></td>
+            <td><span class="badge ok">保留改造</span></td>
+            <td>方向正确（与 GSM-Symbolic / GSM1k 同路），但 8 题/卷下 <b>1 题 = 12.5 分</b>，噪声会淹没信号。要改用 20 题/卷、配对设计，并且改造成<b>答案粘住率</b>：把题干改到「正确答案变了」，看模型是否仍输出<b>原来那个答案</b>。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="pit"><b>「答案粘住率」为什么比「掉多少分」更有用</b>　一个脆弱但诚实的模型，改数字后会给出一个新的、随机的错答；一个背过题的模型，会<b>系统性地</b>吐回旧答案。前者是能力问题，后者是记忆的指纹。这是黑盒条件下最接近直接证据的测法，而且 GSM8K 的答案可以用脚本自动重算，不需要人工造题。</p>
+
+    <h3 style="margin-top:18px">统计纪律（真要做时的硬要求）</h3>
+    <ul class="rule-list">
+      <li><b>题量</b>　探针必须跑满 20 题/卷，不能用总榜的 8 题口径。8 题时单题 12.5 分，差一题就被读成「掉的趋势」。</li>
+      <li><b>设计</b>　同题两版配对比较，用 McNemar 精确检验，置信区间用 bootstrap。不配对就不能控制题目难度差。</li>
+      <li><b>表述</b>　报告里出现的任何「差 1 题」一律不作为结论。上面那篇 GSM-Symbolic 复评，一半的结论就是被这一步推翻的。</li>
+      <li><b>产出</b>　不产出「污染校正后的真分数」。只产出每个数字配一张污染卡：跑了哪些探针、结果如何、哪些结论不能下。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="decision">
+    <div class="section-head">
+      <div><span class="section-num">04 / 决定</span><h2>这一轮不做，以及什么条件下值得做</h2></div>
+      <p>不是因为做不了，是因为做了也不能把这一批分数变成「干净分数」。</p>
+    </div>
+
+    <p>三条理由，按重要程度排：</p>
+    <ul class="rule-list">
+      <li><b>最干净的那条路与这一批数据互斥</b>　私有题集和「晚于截止时间的新题」都要重新造题、重新跑，产出的是一份<b>新的榜</b>，不能用来修旧榜。既然旧榜修不干净，先把它标清楚，比造一份新榜更划算。</li>
+      <li><b>剩下的探针只能给出「方向」，给不出「比例」</b>　答案粘住率能指出「这家像背过」，给不出「虚高了 8 分还是 15 分」。用户拿到的仍然是一个需要解释的数字，而不是一个可直接用的数字。</li>
+      <li><b>当前结论对这个误差不敏感</b>　现有比较是「云端 vs 本地」「本地谁最划算」，两组都在同一批题上，污染只会让所有人一起虚高，不会系统性偏袒某一方。真正会被污染扭曲的是<b>跨代比较</b>，而这一批里没有跨代比较。</li>
+    </ul>
+
+    <p class="section-note">所以这一轮的处理是：<b>在不改题、不重跑的前提下，把所有会受影响的读法标出来</b>（见下一节与各页的注脚），把探针列为「未完成」，等出现下面任一条件再动：① 要拿这份榜做跨代结论（老模型 vs 新模型）；② 要对外公布分数；③ 要花大钱跑满卷或买 API，需要先确认分数值不值得。三条都不到，就先不烧这个时间。</p>
+  </section>
+
+  <section class="section" id="reading">
+    <div class="section-head">
+      <div><span class="section-num">05 / 读法</span><h2>现在这份榜该怎么读</h2></div>
+      <p>三句能直接用的，和三条不能说的。</p>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <h3 class="ok">可以这么说</h3>
+        <ul class="rule-list">
+          <li>「同一批题、同一套参数下，A 比 B 多对 N 题」——<b>相对</b>比较成立，因为两边吃到同样的污染红利。</li>
+          <li>「本地 35B-A3B 用 3.7 秒/题拿到 83 分，27B 用 17.2 秒拿到 81 分」——<b>效率</b>比较基本不受污染影响，秒和 token 是操作系统的计数器。</li>
+          <li>「检索卷 8/8 全员满分」——这一卷<b>确实</b>没被污染过（自建语料），但它同时也没有区分度，两件事要一起说。</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3 class="bad">不能这么说</h3>
+        <ul class="rule-list">
+          <li>「这个模型推理能力 92 分」——只能说「在这套公开题上得 92 分」，其中含多少记忆无法分离。</li>
+          <li>「2026 年的模型比 2024 年的强 15 分」——跨代比较里，新模型在旧题上占便宜、老模型在新题上吃亏，方向相反但抵不干净。</li>
+          <li>「它答对了 AIME，所以会做没见过的竞赛题」——正是这条推论最脆弱。</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="caliber">污染卡（这一批的固定附注）：12 卷中 10 卷为公开题、2 卷为自建；探针 0 个已跑；已知反证 2 条（AIME 长推理、AIME 卷内 88 分极差）；已知疑点 2 条（GSM8K 141 token 答对、云端多家满格）。本批不提供污染校正值。</p>
+  </section>
+
+  <section class="section" id="todo">
+    <div class="section-head">
+      <div><span class="section-num">06 / 待补</span><h2>如果以后要补，按这个顺序</h2></div>
+      <p>成本从低到高，第一项不需要 GPU 也不需要钱。</p>
+    </div>
+
+    <ul class="record-list">
+      <li><a href="model-test.html">① GSM8K 答案粘住率</a><span>20 题 × 2 版（原题 / 改数字），本地 10 个模型共 400 次推理。脚本可自动重算 gold，纯本地、不花钱，约半小时。产出「粘住率」与配对检验结果。</span></li>
+      <li><a href="exam-papers.html">② 私有 30 题</a><span>自己出题、永不上网，只公布分数。用来做「干净对照」，看公开题上的分数虚高多少。出题与校准难度是本项的主要成本。</span></li>
+      <li><a href="benchmarks.html">③ 新题重测</a><span>用晚于截止时间的题（LiveBench / MathArena 那类持续更新的题源）重跑头部模型，产出的是一份新榜，不与本榜合并。</span></li>
+      <li><a href="ai-notes.html#latest">④ 灰盒似然</a><span>另起 transformers 加载权重，取题面侧逐 token 概率做 Min-K%++。现有 LM Studio 端点不支持，需要单独搭环境。</span></li>
+    </ul>
+  </section>
+
+  <footer>
+    背题与数据污染 · DR-20261211-01 · 2026-12-11 03:0x 整理<br>
+    相关：<a href="model-test.html">模型测试</a>（分数与口径） · <a href="exam-papers.html">十二张试卷</a>（六个缺陷） · <a href="deploy-report.html">报告台账</a><br>
+    <a href="index.html">← 回设备总览</a>
+  </footer>
+
+</main>
+
+  <script src="assets/site.js" defer></script>
+</body>
+</html>
