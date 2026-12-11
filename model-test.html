@@ -49,26 +49,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><span>模型测试</span></p>
 
   <h1>模型测试</h1>
-  <p class="lede">同一套 <b>12 卷 240 题</b>，两边同题库同序：EVO-X2 上 15 个本地 GGUF 模型（统一 32k 上下文、温度 0、关闭思考、单次采样），以及 10 家云端 API（权重未公开，20 题/卷跑满）。本页把 25 行并进一张总榜，用「来源」列区分；云端的时间与费用另见 <a href="deploy-cloud-20.html">DR-20261211-02</a>。</p>
-  <p class="doc-meta">测于 2026-12-11 04:06–08:40（本地）· 02:50–04:56（云端）　·　Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存　·　本地 15 个完成 + 1 个权重损坏 + 1 个运行时不支持　·　本地批已在台账登记为 <a href="deploy-report.html">DR-20261211-03</a></p>
-
-  <dl class="verdict">
-    <div>
-      <dt>本地最高</dt>
-      <dd>qwen3.5-27B</dd>
-      <span>均分 78.8，稠密 27B，单题 20.1 秒；同为第一梯队的 qwen3.6-35B 差 0.9 分，却快 5 倍。</span>
-    </div>
-    <div>
-      <dt>云端比本地高多少</dt>
-      <dd>+12.0 分</dd>
-      <span>hy4flash-free 90.8 对 qwen3.5-27B 78.8；十家云端全部在 79.6 以上，本地十五个只有两个过 74。</span>
-    </div>
-    <div>
-      <dt>唯一拉开的能力</dt>
-      <dd>AIME 竞赛数学</dd>
-      <span>Qwen4 IQ4_XS 14/20 居本地首位，qwen3.5-27B 9/20，minicpm 0/20；云端 hy4flash 18/20。12 卷里只有这一卷的差距完全来自能力。</span>
-    </div>
-  </dl>
+  <p class="page-sub"><b>25 个模型</b> · 12 卷 × 20 题 · 本地 15 个（EVO-X2 · 32G 统一内存）+ 云端 10 家 · 同题库同序</p>
 
   <section class="section" id="board">
     <div class="section-head">
@@ -77,6 +58,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     </div>
 
         <div class="flt" data-for="lb-main">
+      <div class="flt-bar">
       <div class="flt-row"><span class="flt-k">来源</span>
         <button type="button" class="flt-chip is-on" data-g="src" data-v="all" aria-pressed="true">全部</button>
         <button type="button" class="flt-chip" data-g="src" data-v="local" aria-pressed="false">本地</button>
@@ -115,7 +97,11 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
         <button type="button" class="flt-chip" data-g="family" data-v="auto" aria-pressed="false">自回归</button>
         <button type="button" class="flt-chip" data-g="family" data-v="llada" aria-pressed="false">LLaDA 扩散</button>
       </div>
-      <p class="flt-meta"><span class="flt-count">25</span> 行　·　点同一行的选项叠加筛选，选「全部」复位；本地 15 个与云端 10 家都是 12 卷 × 20 题，同题库同序。</p>
+      </div>
+      <div class="flt-foot">
+        <p class="flt-meta"><span class="flt-count">25</span> 行 · 同组互斥，点「全部」复位 · 本地 15 + 云端 10，同题库同序</p>
+        <button type="button" class="flt-reset">重置</button>
+      </div>
     </div>
 
 <div class="lb-scroll">
@@ -502,6 +488,29 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     <p class="source"><b>云端那 10 家跑在什么卡上</b>　先答一句：<b>本批十家没有一家用 TPU</b>。但别把 TPU 当成 Google 自用件——<b>Claude 就是 TPU 训出来的</b>：Anthropic 自 2023 年起用 Google TPU，2026 年锁定约 100 万颗 Ironwood（TPU v7，经博通下单、约 210 亿美元、超 1 GW），Google 也已开始向特定大客户直接交付 on-prem TPU；只是这条线只在 Google Cloud 与博通体系内流通，本批十家都是国内厂商，公开部署记录全落在昇腾、燧原、英伟达上。再按 vLLM-Ascend 官方支持矩阵（2026-12-07 更新）与各厂发布稿核对：<b>7 个模型、4 家厂商在昇腾 950DT 上有公开部署记录</b>——DeepSeek 的 V4-Flash / V4-Pro / V4.1-Flash（DeepInfer 承接真实线上流量）、智谱 GLM-5.1–5.3-Flash、MiniMax M3 / M3.1-Flash、混元 Hy4 / Hy4-Flash（实验支持）；混元上一代 chat 走燧原；<b>小米 MiMo 是十家里唯一明确用英伟达的</b>（自建万卡级 NVIDIA 集群训练，推理经金山云 GPU 租用）；space-bunny 未公开。<br>　　胶囊标的是「能查到的公开归属」，<b>不等于我们这次每一发请求都落在那一类卡上</b>——厂商普遍混合调度，同一模型不同时段可能落在不同集群，我们也没有从响应头里拿到卡型的直接证据。所以这一列是<b>厂商侧公开口径</b>，不是实测。另外要区分训练与推理：国产卡在推理侧已跑通并有收入口径，训练侧公开案例仍集中在微调与后训练，万卡级预训练主流仍是英伟达——「跑在昇腾上」说的是推理这条路。</p>
     <p class="source">两个模型未纳入榜单：<code>qwen3.5-4b-heretic</code> 的 GGUF 张量形状不符（<code>blk.0.attn_qkv.weight</code> 期望 10240 实得 8192，权重本身坏），<code>LLaDA-8B-Instruct</code> 是扩散式非自回归模型，本机 8 个后端都不支持（详见 04）。两者均属文件与运行时问题，不作能力评估、不当 0 分。<br>
       240 题的二项标准误约 2.9 个百分点：同一模型换一轮采样，均分浮动 ±3 分属正常。因此本榜用于判断能力分布与失败方式，不用于区分小数点后的名次。</p>
+  <div class="board-after">
+    <h3>这套卷怎么跑的</h3>
+  <p class="lede">同一套 <b>12 卷 240 题</b>，两边同题库同序：EVO-X2 上 15 个本地 GGUF 模型（统一 32k 上下文、温度 0、关闭思考、单次采样），以及 10 家云端 API（权重未公开，20 题/卷跑满）。本页把 25 行并进一张总榜，用「来源」列区分；云端的时间与费用另见 <a href="deploy-cloud-20.html">DR-20261211-02</a>。</p>
+  <dl class="verdict">
+    <div>
+      <dt>本地最高</dt>
+      <dd>qwen3.5-27B</dd>
+      <span>均分 78.8，稠密 27B，单题 20.1 秒；同为第一梯队的 qwen3.6-35B 差 0.9 分，却快 5 倍。</span>
+    </div>
+    <div>
+      <dt>云端比本地高多少</dt>
+      <dd>+12.0 分</dd>
+      <span>hy4flash-free 90.8 对 qwen3.5-27B 78.8；十家云端全部在 79.6 以上，本地十五个只有两个过 74。</span>
+    </div>
+    <div>
+      <dt>唯一拉开的能力</dt>
+      <dd>AIME 竞赛数学</dd>
+      <span>Qwen4 IQ4_XS 14/20 居本地首位，qwen3.5-27B 9/20，minicpm 0/20；云端 hy4flash 18/20。12 卷里只有这一卷的差距完全来自能力。</span>
+    </div>
+  </dl>
+  <p class="doc-meta">测于 2026-12-11 04:06–08:40（本地）· 02:50–04:56（云端）　·　Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存　·　本地 15 个完成 + 1 个权重损坏 + 1 个运行时不支持　·　本地批已在台账登记为 <a href="deploy-report.html">DR-20261211-03</a></p>
+  </div>
+
   </section>
 
   <figure class="figure">
@@ -582,6 +591,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     </div>
 
         <div class="flt" data-for="lb-matrix">
+      <div class="flt-bar">
       <div class="flt-row"><span class="flt-k">来源</span>
         <button type="button" class="flt-chip is-on" data-g="src" data-v="all" aria-pressed="true">全部</button>
         <button type="button" class="flt-chip" data-g="src" data-v="local" aria-pressed="false">本地</button>
@@ -620,7 +630,11 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
         <button type="button" class="flt-chip" data-g="family" data-v="auto" aria-pressed="false">自回归</button>
         <button type="button" class="flt-chip" data-g="family" data-v="llada" aria-pressed="false">LLaDA 扩散</button>
       </div>
-      <p class="flt-meta"><span class="flt-count">25</span> 行　·　点同一行的选项叠加筛选，选「全部」复位；本地 15 个与云端 10 家都是 12 卷 × 20 题，同题库同序。</p>
+      </div>
+      <div class="flt-foot">
+        <p class="flt-meta"><span class="flt-count">25</span> 行 · 同组互斥，点「全部」复位 · 本地 15 + 云端 10，同题库同序</p>
+        <button type="button" class="flt-reset">重置</button>
+      </div>
     </div>
 
 <div class="lb-scroll">
@@ -1329,6 +1343,18 @@ python memprobe.py --alias ALIAS</pre>
       });
       apply();
     });
+
+    var rs = bar.querySelector('.flt-reset');
+    if(rs) rs.addEventListener('click', function(){
+      [].forEach.call(bar.querySelectorAll('.flt-chip'), function(o){
+        var on = o.getAttribute('data-v') === 'all';
+        o.classList.toggle('is-on', on);
+        o.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      Object.keys(state).forEach(function(k){ state[k] = 'all'; });
+      apply();
+    });
+
     apply();
   });
 })();
