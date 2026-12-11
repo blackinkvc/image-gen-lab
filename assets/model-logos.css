@@ -18,17 +18,23 @@ table.lb .m-txt { display: flex; flex-direction: column; min-width: 0; }
 .m-logo[data-b="space"] { background: #52525B; }
 .m-logo[data-b="cpm"]   { background: #0D9488; }
 
+/* 来源色：站点 accent 是黄铜 #c9a440，与 amber 撞色分不开，所以云端另给一个蓝 */
+:root { --src-local: #d6a748; --src-cloud: #6d9fd0; }
+:root[data-theme="light"] { --src-local: #8a6410; --src-cloud: #2f6f9e; }
+
 .src-badge {
-  display: inline-block; padding: 0 6px; border-radius: 999px;
-  font: 600 9.5px/1.7 var(--font-mono); letter-spacing: .04em; border: 1px solid;
+  display: inline-block; padding: 0 6px; border-radius: 999px; white-space: nowrap;
+  font: 600 9.5px/1.7 var(--font-mono); letter-spacing: .02em; border: 1px solid;
 }
+.src-badge .hw { font-weight: 500; opacity: .8; }
 .src-badge[data-src="local"] {
-  color: var(--amber); border-color: color-mix(in srgb, var(--amber) 45%, transparent);
-  background: color-mix(in srgb, var(--amber) 10%, transparent);
+  color: var(--src-local); border-color: color-mix(in srgb, var(--src-local) 45%, transparent);
+  background: color-mix(in srgb, var(--src-local) 10%, transparent);
 }
 .src-badge[data-src="cloud"] {
-  color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--src-cloud); border-color: color-mix(in srgb, var(--src-cloud) 45%, transparent);
+  background: color-mix(in srgb, var(--src-cloud) 10%, transparent);
 }
-table.lb .c-src { width: 54px; text-align: center; white-space: nowrap; }
+table.lb .c-src { width: 124px; text-align: center; white-space: nowrap; }
+
 table.lb .m-spec .src-badge { margin-left: 5px; vertical-align: 1px; }
