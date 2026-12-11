@@ -46,8 +46,8 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 <main class="wrap page" id="main" tabindex="-1">
 
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><span>部署报告</span></p>
-  <p class="kicker">Deploy Report / 台账 · 最近入库 2026-12-11 04:56</p>
-  <h1>部署报告：本地 AI 工具的巡检记录 <span class="badge accent">7 份</span> <span class="badge neutral">26 个对象实跑</span></h1>
+  <p class="kicker">Deploy Report / 台账 · 最近入库 2026-12-11 08:40</p>
+  <h1>部署报告：本地 AI 工具的巡检记录 <span class="badge accent">8 份</span> <span class="badge neutral">26 个对象实跑</span></h1>
   <p class="lede">每次装完、改完、处置完，把这一次的巡检存成一份报告登记在下面。这一页只负责<b>登记</b>——时间、一句简介、结论；<b>点详情才打开那份报告全文</b>。</p>
 
   <section class="section" id="what">
@@ -55,7 +55,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <div><span class="section-num">00 / 定位</span><h2>页面定位与边界</h2></div>
       <p>和三件容易混的事划清界线。</p>
     </div>
-    <p><a href="model-test.html">模型测试</a>是正经的系统性测评：同一套 12 卷 96 题、统一评分，能横向比强弱——它比的是<b>模型</b>；本页比的是<b>配置</b>，同一套工具真跑起来能不能干活、能不能复用。harness 对比测试（三个客户端接同一个本地模型）同样是一次巡检，按同一套台账登记，结论按壳汇总在 <a href="harness.html">harness 测试</a>，机制对照见 <a href="agent-arch.html">agent 架构</a>。</p>
+    <p><a href="model-test.html">模型测试</a>是正经的系统性测评：同一套 12 卷 240 题、统一评分，能横向比强弱——它比的是<b>模型</b>；本页比的是<b>配置</b>，同一套工具真跑起来能不能干活、能不能复用。harness 对比测试（三个客户端接同一个本地模型）同样是一次巡检，按同一套台账登记，结论按壳汇总在 <a href="harness.html">harness 测试</a>，机制对照见 <a href="agent-arch.html">agent 架构</a>。</p>
     <p><a href="evo-x2.html#agent">EVO-X2 04 节</a>给的是<b>结果</b>：现在配了哪些 agent 与助手、参数是什么、删了没有；本页给的是<b>过程</b>：怎么搭起来、怎么测、遇到过哪些失败。</p>
     <p class="source">所以它值两件事：<b>配置可直接复制</b>、<b>失败案例可对照</b>。结论只在这两台设备上成立，单次结果也不代表成功率。</p>
   </section>
@@ -76,8 +76,14 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
         </tr></thead>
         <tbody>
           <tr>
+            <td class="c-time"><time datetime="2026-12-11T08:40"><span class="d">12-11</span><span class="t">08:40</span></time></td>
+            <td class="c-doc"><div class="doc-id"><code>DR-20261211-03</code><span class="tag">评测</span><span class="tag">本地</span></div><b>本地 15 个模型跑满 240 题：量化、结构、显存</b><span class="sub">15 个本地 · 12 卷 × 20 题 · 显存按进程实测</span></td>
+            <td class="c-sum">12 卷从 8 题补到 20 题，本地 15 个 GGUF 模型全部跑满；另试过 2 个没成——<code>qwen3.5-4b-heretic</code> 的 Q4_K_M 与模型结构对不上（<code>attn_qkv</code> 期望 2560×10240、实际 2560×8192），<code>llada-8b</code> 要扩散参数、现用 llama.cpp 2.86.1 不支持。<b>名次翻转</b>：96 题批里 35B-A3B 以 81.2 居首，240 题里 <code>qwen3.5-27B</code> 78.8 反超 35B-A3B 77.9——35B 的 AIME 从 87.5% 掉到 50%（多出的 12 道只对 3 道），27B 从 62.5% 掉到 45%，掉得更少。Qwen4 四个量化变体全 12 卷 70.4–72.5，但检索卷只有 6–16/20（没按「先调工具再答」收尾，不是检索能力），剔掉检索卷是 70.5–76.4，反而 IQ4_XS 最高、AIME 14/20 为本地第一。SC117 与 AtomicChat 的 GGUF 是两片分片，权重按合计算（19.11 → 29.84 GB）。</td>
+            <td class="c-verdict"><div class="v-line"><span class="badge ok">完成</span><a class="more" href="model-test.html" aria-label="打开报告 DR-20261211-03 全文（模型测试页）">详情<span class="ar" aria-hidden="true">→</span></a></div><span class="sub">15/15 成卷</span></td>
+          </tr>
+          <tr>
             <td class="c-time"><time datetime="2026-12-11T04:56"><span class="d">12-11</span><span class="t">04:56</span></time></td>
-            <td class="c-doc"><div class="doc-id"><code>DR-20261211-02</code><span class="tag">评测</span><span class="tag">云端</span><span class="tag">成本</span></div><b>同一套 12 卷题搬到云端：20 题/卷对照</b><span class="sub">10 家云端 · 全满卷 · 2,400 题</span></td>
+            <td class="c-doc"><div class="doc-id"><code>DR-20261211-02</code><span class="tag">评测</span><span class="tag">云端</span><span class="tag">成本</span></div><b>同一套 12 卷题搬到云端：20 题/卷对照</b><span class="sub">10 家云端 · 2,400 题 · 首轮 8 题已并入</span></td>
             <td class="c-sum">10 家全部跑满 240 题，共 2,400 题、5.52 元。第一名是限免的 <code>hy4flash-free</code>（90.8），<code>hy4std</code> 87.9 但 AIME 有 6 题思考耗尽预算判 0（实际作答 92.9%），<code>deepseek-v4-flash</code> 85.8、<code>glm</code> 85.0 最划算（0.11 元）；<b><code>deepseek-v4-pro</code> 82.9 反而低于自家 flash</b>，单价 2.2 倍。工具卷十家全挤在 12–13/20，零区分度。三处勘误：秒/题放大 7.7 倍、破折号致误判两题、hy4std 耗时估错两次；<code>hy4-preview-x</code> 登记不可测。</td>
             <td class="c-verdict"><div class="v-line"><span class="badge ok">完成</span><a class="more" href="deploy-cloud-20.html" aria-label="打开报告 DR-20261211-02 全文">详情<span class="ar" aria-hidden="true">→</span></a></div><span class="sub">10/10 卷 · 2,400 题</span></td>
           </tr>
@@ -146,7 +152,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
   </section>
 
   <footer>
-    部署报告台账 · 7 份 · 最近入库 2026-12-11 04:56 · 累计 26 个对象实跑<br>
+    部署报告台账 · 8 份 · 最近入库 2026-12-11 08:40 · 累计 26 个对象实跑<br>
     报告全文在详情页；方法与 12 类失败见 <a href="deploy-pitfalls.html">DR-20261210-02</a> · 现状清单见 <a href="evo-x2.html#agent">EVO-X2 04 节</a><br>
     <a href="index.html">← 回设备总览</a>
   </footer>
