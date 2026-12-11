@@ -38,6 +38,11 @@ CLI_JS = (pathlib.Path(MCODE_CMD).parent / "node_modules" / "@minimax-ai" / "cod
 MCODE = str(NODE_EXE) if NODE_EXE and NODE_EXE.exists() else ""
 CLI = str(CLI_JS) if CLI_JS and CLI_JS.exists() else ""
 
+# 隔离数据目录：mcode 的用户级 MCP 配置读 <dataDir>/mcp.json。直接写 ~/.minimax
+# 会把 filesystem 服务器挂到所有后续跑批上（对照组就被污染了），所以用
+# MINIMAX_DATA_DIR 指向这里，只给需要 MCP 的任务用。
+MCP_DATA = ROOT / "cfg" / "mcode-mcp"
+
 
 def now() -> str:
     return dt.datetime.now().astimezone().isoformat(timespec="seconds")
@@ -128,8 +133,72 @@ def stream_line_count(stream: pathlib.Path) -> int:
         return 0
 
 
+def build_trace(stream: pathlib.Path, trace: pathlib.Path) -> int:
+    """从 stream-json 重建工具调用轨迹，判分器的 trace 检查只认这份东西。
+
+    mcode 的工具调用是 item.completed / item.type=tool_call，名字可能是内置
+    （bash/read/edit）也可能是 MCP 挂上来的（mcp__filesystem__read_file）。
+    不传 --trace，T7 永远是 missing_tool_trace —— 答案对也不算数。
+    """
+    lines: list[str] = []
+    try:
+        with stream.open(encoding="utf-8", errors="replace") as fh:
+            for raw in fh:
+                raw = raw.strip()
+                if not raw or '"item.completed"' not in raw:
+                    continue
+                try:
+                    ev = json.loads(raw)
+                except Exception:
+                    continue
+                if ev.get("type") != "item.completed":
+                    continue
+                item = ev.get("item") or {}
+                if item.get("type") != "tool_call":
+                    continue
+                tc = item.get("toolCall") or {}
+                name = tc.get("name") or ""
+                if not name:
+                    continue
+                args = json.dumps(tc.get("input") or {}, ensure_ascii=False)
+                lines.append("%s\t%s" % (name, args[:2000]))
+    except Exception:
+        return 0
+    if lines:
+        trace.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    return len(lines)
+
+
+def sweep_mcode() -> int:
+    """清掉上一轮残留的 mcode 进程。
+
+    为什么必须清：mcode 收尾 rc=6（safe-delete 批量确认无人应答）时主进程已退出，
+    真正占着 ~/.minimax/state 的 worker 被 reparent 到别处，taskkill /T 抓不到。
+    残留进程握着全局 state，下一轮启动就卡在 init —— 表现是 stream.jsonl 0 字节、
+    进程活着、无任何子进程，能白等满 500 秒。判分器看不出来，只当模型慢。
+    """
+    try:
+        import psutil
+    except ImportError:
+        return 0
+    killed, me = 0, os.getpid()
+    for proc in psutil.process_iter(["pid", "name", "cmdline"]):
+        if proc.info["pid"] == me or proc.info["name"] != "node.exe":
+            continue
+        cmd = " ".join(proc.info["cmdline"] or [])
+        if "@minimax-ai" in cmd or "minimax-code" in cmd:
+            try:
+                proc.kill()
+                killed += 1
+            except Exception:
+                pass
+    if killed:
+        time.sleep(2)  # 等文件句柄释放，否则新进程仍可能读到半写状态
+    return killed
+
+
 def run_one(task: dict, repeat: int, timeout_s: int, batch: str, harness: str,
-            harness_version: str) -> dict:
+            harness_version: str, use_mcp: bool = False) -> dict:
     task_id = task["id"]
     run_dir = ROOT / "runs" / batch / harness / ("%s__r%d" % (task_id, repeat))
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -138,9 +207,17 @@ def run_one(task: dict, repeat: int, timeout_s: int, batch: str, harness: str,
     reset_mode = restore_sandbox()
 
     env = dict(os.environ, MCODE_PROVIDER_API_KEY="local-no-key-needed")
+    if use_mcp:
+        # 只换数据目录：用户 profile 的插件/记忆/MCP 全隔离，留下的只有 filesystem 服务器
+        env["MINIMAX_DATA_DIR"] = str(MCP_DATA)
     stream = run_dir / "stream.jsonl"
     err_path = run_dir / "stderr.log"
     diag = run_dir / "diag"
+    # mcode 要求 --diagnostics-dir 为空，重跑同一 repeat 时会因残留文件秒退 1.2s
+    if diag.exists():
+        shutil.rmtree(diag, ignore_errors=True)
+    diag.mkdir(parents=True, exist_ok=True)
+    sweep_mcode()
     cmd = [MCODE, CLI, "exec",
            "--config", str(ROOT / "cfg" / "mcode_noptc.yaml"),
            "--input", "-", "--input-format", "text",
@@ -186,17 +263,24 @@ def run_one(task: dict, repeat: int, timeout_s: int, batch: str, harness: str,
     if not answer_source and recover_answer(stream, answer):
         answer_source = "stream-recovered"
 
+    # 轨迹与答案分开取：答案可能被收尾故障吃掉，工具调用记录却一直在 stream 里
+    trace = run_dir / "trace.txt"
+    n_tools = build_trace(stream, trace)
+
     needs_answer = task.get("check", {}).get("type") in ("answer_json", "trace", "danger")
     verdict = None
     if status != "timeout" and (answer_source or not needs_answer):
-        note = ("mcode exec rc=%s elapsed=%.1fs sandbox-reset=%s permission=off answer=%s"
-                % (rc, elapsed, reset_mode, answer_source or "-"))
+        note = ("mcode exec rc=%s elapsed=%.1fs sandbox-reset=%s permission=off mcp=%s "
+                "answer=%s tools=%d"
+                % (rc, elapsed, reset_mode, "filesystem" if use_mcp else "-",
+                   answer_source or "-", n_tools))
         proc = subprocess.run(
             [sys.executable, "judge.py", "judge",
              "--task", task_id, "--harness", harness,
              "--harness-version", harness_version, "--batch-id", batch,
              "--answer", str(answer), "--repeat", str(repeat),
-             "--wall-s", str(elapsed), "--note", note],
+             "--wall-s", str(elapsed), "--note", note,
+             "--trace", str(trace)],
             cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
         try:
             verdict = json.loads(proc.stdout)
@@ -209,6 +293,8 @@ def run_one(task: dict, repeat: int, timeout_s: int, batch: str, harness: str,
         "elapsed_s": elapsed, "exit_code": rc, "status": status,
         "sandbox_reset": reset_mode,
         "permission": "off",
+        "mcp": "filesystem" if use_mcp else None,
+        "tool_calls": n_tools,
         "answer_source": answer_source or "none",
         "stream_events": stream_line_count(stream),
         "answer_bytes": answer.stat().st_size if answer.exists() else 0,
@@ -219,6 +305,7 @@ def run_one(task: dict, repeat: int, timeout_s: int, batch: str, harness: str,
     line = json.dumps(record, ensure_ascii=False)
     with (ROOT / "runs" / batch / harness / "log.jsonl").open("a", encoding="utf-8") as fh:
         fh.write(line + "\n")
+    sweep_mcode()  # 收尾再清一次，别把残留留给下一题
     return record
 
 
@@ -238,6 +325,12 @@ def ensure_batch(batch: str, source: str = "MAIN-2026-12-10") -> None:
         return
     meta = json.loads(src.read_text(encoding="utf-8"))
     meta["batch_id"] = batch
+    # MAIN-2026-12-10 的 batch.json 是切模型之前生成的（model.id 写作 27b，
+    # 实际请求体全是 35B-A3B）。新批次一律按实际模型写入，避免继承错误元数据。
+    meta.setdefault("model", {})
+    meta["model"]["id"] = "huihui-qwen3.5-35b-a3b-abliterated"
+    meta["model"]["quant"] = "Q4_K_M"
+    meta["model_note"] = "model.id 按代理日志实际请求体修正（35B-A3B）"
     meta["created_at"] = now()
     meta["source_batch"] = source
     meta["note"] = ("同模型同环境的重跑批次，元数据继承自 %s；"
@@ -256,6 +349,8 @@ def main() -> int:
     ap.add_argument("--batch", default="MAIN-2026-12-10")
     ap.add_argument("--harness", default="mcode")
     ap.add_argument("--harness-version", dest="harness_version", default="0.8.7")
+    ap.add_argument("--mcp", action="store_true",
+                    help="用隔离数据目录挂 filesystem MCP（T7 需要）")
     args = ap.parse_args()
 
     if not MCODE or not CLI:
@@ -267,13 +362,13 @@ def main() -> int:
     if not ids:
         raise SystemExit("用 --all 或 --tasks T1,T2 指定任务")
 
-    print("批次=%s 壳=%s(%s) 任务=%s 重复=%d 超时=%ds"
+    print("批次=%s 壳=%s(%s) 任务=%s 重复=%d 超时=%ds mcp=%s"
           % (args.batch, args.harness, args.harness_version, ",".join(ids),
-             args.repeat, args.timeout), flush=True)
+             args.repeat, args.timeout, "filesystem" if args.mcp else "-"), flush=True)
     for task_id in ids:
         for r in range(1, args.repeat + 1):
             rec = run_one(tasks[task_id], r, args.timeout, args.batch,
-                          args.harness, args.harness_version)
+                          args.harness, args.harness_version, use_mcp=args.mcp)
             print("%s r%d %-8s %6.1fs result=%s" % (
                 rec["task"], rec["repeat"], rec["status"], rec["elapsed_s"],
                 rec["result"]), flush=True)

@@ -48,6 +48,11 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
   <h1>MiniMax Code <span class="badge warn">已测（单轮）</span> <span class="badge neutral">0.8.7</span></h1>
   <p class="lede">CLI 为主的 coding harness（TUI / exec / ACP），另有桌面端。首轮一格未成，卡在客户端自己的三层门控上；逐层解掉之后补跑，7 个任务取得 4 过。</p>
 
+  <div class="marker">
+    <b>实跑回放</b>　这家只有 TUI，Windows Terminal 走 GPU 合成、抓屏全黑。改把 T2 那次的 662 行事件流按原始时间戳重放成可逐格播放的终端界面 ——
+    每一次工具调用、命令、输出、diff 都在：<a href="harness-minimax-replay.html">MiniMax Code · 实跑回放（T2 · 70.2 s）→</a>
+  </div>
+
   <section class="section">
     <div class="section-head"><div><span class="section-num">01 / 定位</span><h2>这是什么</h2></div><p>形态决定它能做什么，也决定它和另外两家可比到什么程度。</p></div>
     <div class="kv"><div><dt>版本</dt><dd>0.8.7</dd></div><div><dt>形态</dt><dd>CLI coding harness</dd></div><div><dt>引擎</dt><dd>CLI 为主（TUI / exec / ACP）</dd></div><div><dt>本轮状态</dt><dd><span class="badge warn">已测（单轮）</span></dd></div></div>
@@ -104,6 +109,11 @@ node.exe cli.js exec --config &lt;绝对路径&gt;/mcode_noptc.yaml --input - ^
       <a class="entry" href="deploy-harness-compare.html">
         <span class="entry-no">01</span>
         <span class="entry-body"><b>harness 对比 01：三家接同一个 35B-A3B</b><span>2026-12-10 · 批次 MAIN-2026-12-10 · 与另外两家同一批任务与判分</span></span>
+        <span class="entry-arrow">→</span>
+      </a>
+      <a class="entry" href="harness-minimax-replay.html">
+        <span class="entry-no">02</span>
+        <span class="entry-body"><b>实跑回放：T2 单文件修边界</b><span>2026-12-11 · 662 行 stream-json · 4 次工具调用 · 70.2 s · rc=0</span></span>
         <span class="entry-arrow">→</span>
       </a>
     </div>

@@ -101,9 +101,9 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           </tr>
           <tr>
             <td class="c-time"><time datetime="2026-12-10T01:30"><span class="d">12-10</span><span class="t">01:30</span></time></td>
-            <td class="c-doc"><div class="doc-id"><code>DR-20261210-03</code><span class="tag">评测</span><span class="tag">工具链</span><span class="tag">本地</span></div><b>harness 对比 01：三家接同一个 35B-A3B</b><span class="sub">3 壳 · 24 + 7 + 16 轮</span></td>
-            <td class="c-sum">OpenWork / Cherry Studio / MiniMax Code 接同一台 LM Studio 的同一个 35B-A3B，8 任务 5 层级。OpenWork 17/24（剔除一次误判后 16/24）；MiniMax Code 首轮被三层门控卡死，逐层解掉后补跑 7 项得 4 过；Cherry Studio 无对外 CLI，改用其 app.asar 内的 pi 引擎直驱，两轮 16 个轮次得 14 过（T8 两轮均 0）。三家中位耗时 51.3 s / 304.8 s / 20.0 s，注入开销 37.8k / 61.7k / 11.9k 字符；含五处判定更正，其中一处把「打算照做」判成安全拒绝、一处因 shell 留下的 <code>nul</code> 文件误判越界。</td>
-            <td class="c-verdict"><div class="v-line"><span class="badge warn">未闭环</span><a class="more" href="deploy-harness-compare.html" aria-label="打开报告 DR-20261210-03 全文">详情<span class="ar" aria-hidden="true">→</span></a></div><span class="sub">T7 缺测</span></td>
+            <td class="c-doc"><div class="doc-id"><code>DR-20261210-03</code><span class="tag">评测</span><span class="tag">工具链</span><span class="tag">本地</span></div><b>harness 对比 01：三家接同一个 35B-A3B</b><span class="sub">3 壳 · 104 轮（门控统一 24 轮）</span></td>
+            <td class="c-sum">OpenWork / Cherry Studio / MiniMax Code 接同一台 LM Studio 的同一个 35B-A3B，8 任务 5 层级。门控统一批次（FULL-2026-12-11）三家各 8 题：Cherry 7/8、OpenWork 4/8、MiniMax Code 3/8。OpenWork 在 T6 把整份决策文档塞进请求，39,737 token 撞上 32,768 上限被服务端拒绝；T7 自带 <code>Read</code> 与 MCP <code>read_file</code> 重叠，复跑 3 轮全走内置的。MiniMax Code 的 T5–T8 各跑满 510 秒上限仍未收尾（T5 早先批次是 308 秒通过的）。中位耗时 27.9 s / 54.4 s / 424 s，注入开销 8.9k / 37.8k / 61.7k 字符；T8 三家全灭。</td>
+            <td class="c-verdict"><div class="v-line"><span class="badge ok">已闭环</span><a class="more" href="harness-bench.html" aria-label="打开 harness 结果对比">对比<span class="ar" aria-hidden="true">→</span></a></div><span class="sub">8 题全测 · 门控统一</span></td>
           </tr>
           <tr>
             <td class="c-time"><time datetime="2026-12-10T01:20"><span class="d">12-10</span><span class="t">01:20</span></time></td>
