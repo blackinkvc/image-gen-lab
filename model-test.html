@@ -50,6 +50,19 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <h1>模型测试</h1>
   <p class="page-sub"><b>25 个模型</b> · 12 卷 × 20 题 · 本地 15 个（EVO-X2 · 32G 统一内存）+ 云端 10 家 · 同题库同序</p>
+  <nav class="toc" aria-label="本页目录">
+    <b>目录</b>
+    <a href="#board">01 总榜</a>
+    <a href="#board-run">01.1 这套卷怎么跑的</a>
+    <a href="#matrix">02 能力矩阵</a>
+    <a href="#matrix-suites">02.1 十二张卷子考什么</a>
+    <a href="#cost">03 内存成本</a>
+    <a href="#method">04 测法、判分与不可信之处</a>
+    <a href="#method-limits">04.1 三项口径限制</a>
+    <a href="#method-think">04.2 思考开关做了哪些</a>
+    <a href="#method-96">04.3 96 题批次对照</a>
+    <a href="#appendix">附录：细节与待补项</a>
+  </nav>
 
   <section class="section" id="board">
     <div class="section-head">
@@ -489,7 +502,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     <p class="source"><b>云端那 10 家跑在什么卡上</b>　先答一句：<b>本批十家没有一家用 TPU</b>。但别把 TPU 当成 Google 自用件——<b>Claude 就是 TPU 训出来的</b>：Anthropic 自 2023 年起用 Google TPU，2026 年锁定约 100 万颗 Ironwood（TPU v7，经博通下单、约 210 亿美元、超 1 GW），Google 也已开始向特定大客户直接交付 on-prem TPU；只是这条线只在 Google Cloud 与博通体系内流通，本批十家都是国内厂商，公开部署记录全落在昇腾、燧原、英伟达上。再按 vLLM-Ascend 官方支持矩阵（2026-12-07 更新）与各厂发布稿核对：<b>7 个模型、4 家厂商在昇腾 950DT 上有公开部署记录</b>——DeepSeek 的 V4-Flash / V4-Pro / V4.1-Flash（DeepInfer 承接真实线上流量）、智谱 GLM-5.1–5.3-Flash、MiniMax M3 / M3.1-Flash、混元 Hy4 / Hy4-Flash（实验支持）；混元上一代 chat 走燧原；<b>小米 MiMo 是十家里唯一明确用英伟达的</b>（自建万卡级 NVIDIA 集群训练，推理经金山云 GPU 租用）；space-bunny 未公开。<br>　　胶囊标的是「能查到的公开归属」，<b>不等于我们这次每一发请求都落在那一类卡上</b>——厂商普遍混合调度，同一模型不同时段可能落在不同集群，我们也没有从响应头里拿到卡型的直接证据。所以这一列是<b>厂商侧公开口径</b>，不是实测。另外要区分训练与推理：国产卡在推理侧已跑通并有收入口径，训练侧公开案例仍集中在微调与后训练，万卡级预训练主流仍是英伟达——「跑在昇腾上」说的是推理这条路。</p>
     <p class="source">两个模型未纳入榜单：<code>qwen3.5-4b-heretic</code> 的 GGUF 张量形状不符（<code>blk.0.attn_qkv.weight</code> 期望 10240 实得 8192，权重本身坏），<code>LLaDA-8B-Instruct</code> 是扩散式非自回归模型，本机 8 个后端都不支持（详见 04）。两者均属文件与运行时问题，不作能力评估、不当 0 分。<br>
       240 题的二项标准误约 2.9 个百分点：同一模型换一轮采样，均分浮动 ±3 分属正常。因此本榜用于判断能力分布与失败方式，不用于区分小数点后的名次。</p>
-  <div class="board-after">
+  <div class="board-after" id="board-run">
     <h3>这套卷怎么跑的</h3>
   <p class="lede">同一套 <b>12 卷 240 题</b>，两边同题库同序：EVO-X2 上 15 个本地 GGUF 模型（统一 32k 上下文、温度 0、关闭思考、单次采样），以及 10 家云端 API（权重未公开，20 题/卷跑满）。本页把 25 行并进一张总榜，用「来源」列区分；云端的时间与费用另见 <a href="deploy-cloud-20.html">DR-20261211-02</a>。</p>
   <dl class="verdict">
@@ -776,7 +789,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
     <div class="sub-block" id="papers">
       <div class="sub-head">
-        <div><span class="sub-num">02.1 / Papers</span><h3>十二张卷子考什么</h3></div>
+        <div id="matrix-suites"><span class="sub-num">02.1 / Papers</span><h3>十二张卷子考什么</h3></div>
         <p>每卷 20 题，同一种子抽出，25 个模型做同一批；展开是本轮的前 8 题原文、标准答案与答对模型数（后 12 题未展开）。<b>逐题命中数只统计本地 15 个</b>——云端 10 家同题也有答案，但没并入这里的命中统计。</p>
       </div>
 
@@ -1114,7 +1127,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
         <p class="section-note">另外，AIME 卷按 3,072 token 上限判分，达上限未出答案按 0 分计——该分数只反映下限。</p>
 
-        <h3 style="margin-top:18px">三项口径限制</h3>
+        <h3 style="margin-top:18px" id="method-limits">三项口径限制</h3>
         <div class="grid grid-3">
           <div class="panel">
             <h3>这套卷已经饱和</h3>
@@ -1132,7 +1145,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
         <p class="section-note">检索卷的 70 分极差来自协议收尾，不是检索能力：mock 检索把答案原文喂回后，四个 Qwen4 变体里两个继续发 <code>{"tool":"web_search"}</code> 停不下来（IQ4_XS 14/20、SC117 12/20 的失败属此类），另两个干脆不查就编（IQ3_M 5/20 未调用工具）。同结构下 3.5 / 3.6 两代都是 20/20。疑点在回灌方式：第一轮工具调用以纯文本 assistant 消息写回，而非原生 <code>tool_call</code>，这一差异对新一代模型的伤害更大——属测法缺陷，不计入能力差距。</p>
 
-        <h3 style="margin-top:18px">思考开关：只有 2 个模型 × 6 卷做过对照</h3>
+        <h3 style="margin-top:18px" id="method-think">思考开关：只有 2 个模型 × 6 卷做过对照</h3>
         <p class="section-note">本页 25 行的分数<b>没有一行是「思考打开」的成绩</b>。本地 15 个全部带 <code>reasoning_effort:"none"</code>、单次采样跑完；云端 10 家按各自默认，其中 <code>hy4std</code> 已确认关不掉思考（AIME 有 6 题把预算耗在草稿上、正文为空判 0），<code>hy4flash-free</code> 的输出量也远超同级（239,553 token），其余 8 家未单独标定。</p>
         <p class="section-note">开思考的对照只做过一轮，范围是 <b>2 个模型 × 6 卷</b>。同一批题、同一上限（AIME 提到 4,096），唯一变量是 <code>reasoning_effort</code>。</p>
         <div class="table-wrap">
@@ -1154,7 +1167,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <p>除上表两个模型，<b>其余 13 个本地模型没有开思考数据</b>；<b>云端 10 家全部没有</b>（接口侧不可控，只能接受各家默认）。卷也只覆盖 6 张：<b>历史、政治、金融、投资、GSM8K、ARC-C 这 6 卷没做开思考对照</b>。所以本页任何一行都不能读成「这个模型思考打开能拿多少」；Qwen4 尤其如此——它默认推理，本榜是逆着它的默认跑的。</p>
         </div>
 
-        <h3 style="margin-top:18px">批次对照：96 题（12-09）与 240 题（12-11）</h3>
+        <h3 style="margin-top:18px" id="method-96">批次对照：96 题（12-09）与 240 题（12-11）</h3>
         <p class="section-note">96 题是本批次的严格前缀（同种子、同序，前 8 题逐字相同），可逐模型对差：十个有效模型平均掉 2.2 分，方向一致，与「后 12 题更难」相符；名次只在 4B 一档翻动（neohorse −4.1，从并列第 7 掉到第 10；8B −3.6，从第 6 掉到第 8），27B 与 35B-A3B 互换第一，差 0.9 分仍在噪声内。<b>完整对照表已单独归档为 <a href="deploy-batch-96.html">DR-20261211-04</a></b>；旧页面那批 96 题的名次作废，只用于同模型自身对差。</p>
 
         <h3 style="margin-top:18px">另一套口径：批次一 · 274 题</h3>
