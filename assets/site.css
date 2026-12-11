@@ -386,10 +386,10 @@ table.tiers td:nth-child(3), table.tiers td:nth-child(4) { white-space: nowrap; 
 .tbl-ledger { table-layout: fixed; min-width: 860px; }
 .tbl-ledger th, .tbl-ledger td { padding: 13px 12px; }
 .tbl-ledger .c-time    { width: 64px; }
-.tbl-ledger .c-doc     { width: 270px; }
+.tbl-ledger .c-doc     { width: 252px; }
 .tbl-ledger .c-sum     { width: auto; }
-.tbl-ledger .c-verdict { width: 146px; }
-.tbl-ledger .c-more    { width: 64px; }
+.tbl-ledger .c-tag     { width: 104px; }
+.tbl-ledger .c-verdict { width: 140px; }
 
 /* 左栏时间：日在上、时在下，等宽数字，像台账的页码栏 */
 .tbl-ledger .c-time { font-family: var(--font-mono); font-weight: 400; letter-spacing: .02em; }
@@ -413,15 +413,43 @@ table.tiers td:nth-child(3), table.tiers td:nth-child(4) { white-space: nowrap; 
   letter-spacing: 0;
 }
 
-/* 结论：状态一枚徽章，数字退到下一行等宽小字，不再拉成一条长胶囊 */
+/* 结论格：徽章与「详情 →」占第一行（两端对齐），数字退第二行等宽小字。
+   详情不再单占一列 —— 那一列原来只有 34px 可用宽，链接被迫断行。 */
 .tbl-ledger .c-verdict .badge { white-space: nowrap; }
-.tbl-ledger .c-verdict .sub { margin-top: 5px; line-height: 1.5; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .02em; }
+.tbl-ledger .c-verdict .v-line { display: flex; align-items: center; gap: 9px; }
+.tbl-ledger .c-verdict .more {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+.tbl-ledger .c-verdict .more:hover { color: var(--accent); text-decoration: none; }
+.tbl-ledger .c-verdict .more .ar { display: inline-block; margin-left: 3px; transition: transform .15s ease; }
+.tbl-ledger .c-verdict .more:hover .ar { transform: translateX(3px); }
+.tbl-ledger .c-verdict .sub {
+  display: block;
+  margin-top: 5px;
+  line-height: 1.5;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: .02em;
+}
 
-.tbl-ledger .c-more { white-space: nowrap; }
-.tbl-ledger .c-more a { display: inline-block; font-size: 12px; letter-spacing: .02em; }
-.tbl-ledger .c-more a:hover { text-decoration: none; }
-.tbl-ledger .c-more .ar { display: inline-block; margin-left: 4px; transition: transform .15s ease; }
-.tbl-ledger .c-more a:hover .ar { transform: translateX(3px); }
+/* 分类：方角淡底小标签，比结论徽章弱一档。扫表时当索引词读，
+   一格里 2–3 个、按 2+1 折行，不抢简介的视线。 */
+.tbl-ledger .c-tag .tag {
+  display: inline-block;
+  margin: 0 3px 4px 0;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  color: color-mix(in srgb, var(--text) 76%, transparent);
+  font-size: 10.5px;
+  line-height: 1.75;
+  letter-spacing: .03em;
+  white-space: nowrap;
+}
 
 /* 表头/表内极密注脚：桌面保持 10/11，手机上统一抬到 12（见文末移动端基线） */
 [data-fs="10"] { font-size: 10px; }
