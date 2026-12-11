@@ -49,26 +49,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><span>模型测试</span></p>
 
   <h1>模型测试</h1>
-  <p class="lede">同一套 <b>12 卷 240 题</b>，两边同题库同序：EVO-X2 上 15 个本地 GGUF 模型（统一 32k 上下文、温度 0、关闭思考、单次采样），以及 10 家云端 API（权重未公开，20 题/卷跑满）。本页把 25 行并进一张总榜，用「来源」列区分；云端的时间与费用另见 <a href="deploy-cloud-20.html">DR-20261211-02</a>。</p>
-  <p class="doc-meta">测于 2026-12-11 04:06–08:40（本地）· 02:50–04:56（云端）　·　Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存　·　本地 15 个完成 + 1 个权重损坏 + 1 个运行时不支持</p>
-
-  <dl class="verdict">
-    <div>
-      <dt>本地最高</dt>
-      <dd>qwen3.5-27B</dd>
-      <span>均分 78.8，稠密 27B，单题 20.1 秒；同为第一梯队的 qwen3.6-35B 差 0.9 分，却快 5 倍。</span>
-    </div>
-    <div>
-      <dt>云端比本地高多少</dt>
-      <dd>+12.0 分</dd>
-      <span>hy4flash-free 90.8 对 qwen3.5-27B 78.8；十家云端全部在 79.6 以上，本地十五个只有两个过 74。</span>
-    </div>
-    <div>
-      <dt>唯一拉开的能力</dt>
-      <dd>AIME 竞赛数学</dd>
-      <span>Qwen4 IQ4_XS 14/20 居本地首位，qwen3.5-27B 9/20，minicpm 0/20；云端 hy4flash 18/20。12 卷里只有这一卷的差距完全来自能力。</span>
-    </div>
-  </dl>
+  <p class="page-sub"><b>25 个模型</b> · 12 卷 × 20 题 · 本地 15 个（EVO-X2 · 32G 统一内存）+ 云端 10 家 · 同题库同序</p>
 
   <section class="section" id="board">
     <div class="section-head">
@@ -77,9 +58,10 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     </div>
 
         <div class="flt" data-for="lb-main">
+      <div class="flt-bar">
       <div class="flt-row"><span class="flt-k">来源</span>
-        <button type="button" class="flt-chip is-on" data-g="src" data-v="all" aria-pressed="true">全部</button>
-        <button type="button" class="flt-chip" data-g="src" data-v="local" aria-pressed="false">本地</button>
+        <button type="button" class="flt-chip" data-g="src" data-v="all" aria-pressed="false" title="本地 15 个与云端 10 家并排">混合</button>
+        <button type="button" class="flt-chip is-on" data-g="src" data-v="local" aria-pressed="true" title="默认只看本地 15 个">本地</button>
         <button type="button" class="flt-chip" data-g="src" data-v="cloud" aria-pressed="false">云端</button>
       </div>
       <div class="flt-row"><span class="flt-k">结构</span>
@@ -115,12 +97,16 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
         <button type="button" class="flt-chip" data-g="family" data-v="auto" aria-pressed="false">自回归</button>
         <button type="button" class="flt-chip" data-g="family" data-v="llada" aria-pressed="false">LLaDA 扩散</button>
       </div>
-      <p class="flt-meta"><span class="flt-count">25</span> 行　·　点同一行的选项叠加筛选，选「全部」复位；本地 15 个与云端 10 家都是 12 卷 × 20 题，同题库同序。</p>
+      </div>
+      <div class="flt-foot">
+        <p class="flt-meta"><span class="flt-count">15</span> 行 · 默认只看本地，点「混合」并回云端 · 同组互斥，点每组第一项复位</p>
+        <button type="button" class="flt-reset">重置</button>
+      </div>
     </div>
 
 <div class="lb-scroll">
       <table class="lb" id="lb-main">
-        <caption>12 卷 × 20 题 = <b>240 题/模型</b>：本地 15 个各自跑满，云端 10 家取自第二轮 240 题（同题库、同 <code>idx</code>），同题同序。均分取 12 卷算术平均，不加权；显存与主存按进程实测，云端未测；分数未做污染校正，见 <a href="deploy-contamination.html">DR-20261211-01</a>。</caption>
+        <caption>12 卷 × 20 题 = <b>240 题/模型</b>：本地 15 个各自跑满，云端 10 家取自第二轮 240 题（同题库、同 <code>idx</code>），同题同序。<b>本地 15 个全部是关思考、单次采样，云端按各家默认</b>（开思考的对照只做过 2 个模型 × 6 卷，见 04）。均分取 12 卷算术平均，不加权；显存与主存按进程实测，云端未测；分数未做污染校正，见 <a href="deploy-contamination.html">DR-20261211-01</a>。</caption>
         <thead>
           <tr>
             <th class="c-rank" scope="col">#</th>
@@ -141,7 +127,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr data-key="c-hy4flash" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
             <td class="c-rank">1</td>
             <td class="c-model"><span class="m-logo" data-b="hy" aria-hidden="true">HY</span><span class="m-txt"><span class="m-name">hy4flash-free</span><span class="m-spec">云端 · 未公开权重 · 混元 · 限免 · 240 题全卷</span></span></td>
-            <td class="c-src"><span class="src-badge" data-src="cloud">云端</span></td>
+            <td class="c-src"><span class="src-badge" data-src="cloud" title="混元 Hy4-Flash：vLLM-Ascend 已收录 950DT 部署指南（实验支持），官方教程给出 AIME2026 96.67% / GPQA-Diamond 91.92% 的精度实测">云端<span class="hw">@昇腾950DT</span></span></td>
             <td class="c-score" data-val="90.8">90.8</td>
             <td data-val="9.30">9.3 s</td>
             <td data-val="90">90</td>
@@ -155,7 +141,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr data-key="c-hy4std" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
             <td class="c-rank">2</td>
             <td class="c-model"><span class="m-logo" data-b="hy" aria-hidden="true">HY</span><span class="m-txt"><span class="m-name">hy4std</span><span class="m-spec">云端 · 未公开权重 · 混元 · 思考 · 240 题全卷</span></span></td>
-            <td class="c-src"><span class="src-badge" data-src="cloud">云端</span></td>
+            <td class="c-src"><span class="src-badge" data-src="cloud" title="混元 Hy4：发布当日昇腾 0day 适配，vLLM-Ascend 提供单机 / 多机 / Prefill-Decode 分离三种 950DT 部署方案">云端<span class="hw">@昇腾950DT</span></span></td>
             <td class="c-score" data-val="87.9">87.9</td>
             <td data-val="25.70">25.7 s</td>
             <td data-val="65">65</td>
@@ -169,7 +155,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr data-key="c-dsv4" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
             <td class="c-rank">3</td>
             <td class="c-model"><span class="m-logo" data-b="ds" aria-hidden="true">DS</span><span class="m-txt"><span class="m-name">deepseek-v4-flash</span><span class="m-spec">云端 · 未公开权重 · 深度求索 · 240 题全卷</span></span></td>
-            <td class="c-src"><span class="src-badge" data-src="cloud">云端</span></td>
+            <td class="c-src"><span class="src-badge" data-src="cloud" title="DeepSeek V4-Flash：vLLM-Ascend 首批支持（2026-08-11），单机 8×910B4 64G 可跑，w8a8 + MTP 有公开实测">云端<span class="hw">@昇腾950DT</span></span></td>
             <td class="c-score" data-val="85.8">85.8</td>
             <td data-val="1.50">1.5 s</td>
             <td data-val="90">90</td>
@@ -183,7 +169,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr data-key="c-glm" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
             <td class="c-rank">4</td>
             <td class="c-model"><span class="m-logo" data-b="glm" aria-hidden="true">GLM</span><span class="m-txt"><span class="m-name">glm-5.3-flash</span><span class="m-spec">云端 · 未公开权重 · 智谱 · 240 题全卷</span></span></td>
-            <td class="c-src"><span class="src-badge" data-src="cloud">云端</span></td>
+            <td class="c-src"><span class="src-badge" data-src="cloud" title="GLM-5.3-Flash：匿名测试期线上流量全部由国产芯片承载；仓库 README 给 8 卡 8K/BS=128 共 20,529 tps（2,566 tps/卡）">云端<span class="hw">@昇腾950DT</span></span></td>
             <td class="c-score" data-val="85.0">85.0</td>
             <td data-val="5.40">5.4 s</td>
             <td data-val="50">50</td>
@@ -197,7 +183,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr data-key="c-hunyuan" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
             <td class="c-rank">5</td>
             <td class="c-model"><span class="m-logo" data-b="hy" aria-hidden="true">HY</span><span class="m-txt"><span class="m-name">hunyuan-chat</span><span class="m-spec">云端 · 未公开权重 · 混元 · 240 题全卷</span></span></td>
-            <td class="c-src"><span class="src-badge" data-src="cloud">云端</span></td>
+            <td class="c-src"><span class="src-badge" data-src="cloud" title="混元上一代 chat：Hy3 起与燧原协同设计（百万 token 输入 1 元 / 输出 4 元），Hy4 起主力转昇腾 950DT">云端<span class="hw">@昇腾/燧原</span></span></td>
             <td class="c-score" data-val="83.3">83.3</td>
             <td data-val="11.50">11.5 s</td>
             <td data-val="45">45</td>
@@ -211,7 +197,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr data-key="c-dsv4pro" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
             <td class="c-rank">6</td>
             <td class="c-model"><span class="m-logo" data-b="ds" aria-hidden="true">DS</span><span class="m-txt"><span class="m-name">deepseek-v4-pro</span><span class="m-spec">云端 · 未公开权重 · 深度求索 · 240 题全卷</span></span></td>
-            <td class="c-src"><span class="src-badge" data-src="cloud">云端</span></td>
+            <td class="c-src"><span class="src-badge" data-src="cloud" title="DeepSeek V4-Pro：vLLM-Ascend 950DT 支持矩阵首批收录（2026-08-11）">云端<span class="hw">@昇腾950DT</span></span></td>
             <td class="c-score" data-val="82.9">82.9</td>
             <td data-val="2.10">2.1 s</td>
             <td data-val="55">55</td>
@@ -225,7 +211,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr data-key="c-dsv41" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
             <td class="c-rank">7</td>
             <td class="c-model"><span class="m-logo" data-b="ds" aria-hidden="true">DS</span><span class="m-txt"><span class="m-name">deepseek-v4.1-flash</span><span class="m-spec">云端 · 未公开权重 · 深度求索 · 240 题全卷</span></span></td>
-            <td class="c-src"><span class="src-badge" data-src="cloud">云端</span></td>
+            <td class="c-src"><span class="src-badge" data-src="cloud" title="DeepSeek V4.1-Flash：DeepInfer 生产级推理代码 2026-12-01 开源，承接真实线上流量，P50 首字 277ms / 单流 138 tps">云端<span class="hw">@昇腾950DT</span></span></td>
             <td class="c-score" data-val="82.1">82.1</td>
             <td data-val="1.50">1.5 s</td>
             <td data-val="85">85</td>
@@ -239,7 +225,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr data-key="c-bunny" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
             <td class="c-rank">8</td>
             <td class="c-model"><span class="m-logo" data-b="space" aria-hidden="true">SP</span><span class="m-txt"><span class="m-name">space-bunny</span><span class="m-spec">云端 · 未公开权重 · Space · 闭源 · 240 题全卷</span></span></td>
-            <td class="c-src"><span class="src-badge" data-src="cloud">云端</span></td>
+            <td class="c-src"><span class="src-badge" data-src="cloud" title="space-bunny：厂商未披露训练与推理硬件，也未见任何国产或英伟达平台的支持记录，故记未公开">云端<span class="hw">@未公开</span></span></td>
             <td class="c-score" data-val="81.7">81.7</td>
             <td data-val="5.90">5.9 s</td>
             <td data-val="90">90</td>
@@ -253,7 +239,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr data-key="c-minimax" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
             <td class="c-rank">9</td>
             <td class="c-model"><span class="m-logo" data-b="mm" aria-hidden="true">MM</span><span class="m-txt"><span class="m-name">minimax-m3.1-flash</span><span class="m-spec">云端 · 未公开权重 · MiniMax · 240 题全卷</span></span></td>
-            <td class="c-src"><span class="src-badge" data-src="cloud">云端</span></td>
+            <td class="c-src"><span class="src-badge" data-src="cloud" title="MiniMax M3.1-Flash：vLLM-Ascend v0.34.0rc1 新增 950DT 部署 recipe；同代 M4 另在昇腾 950DT 与平头哥真武 M890 上验证">云端<span class="hw">@昇腾950DT</span></span></td>
             <td class="c-score" data-val="80.8">80.8</td>
             <td data-val="4.80">4.8 s</td>
             <td data-val="75">75</td>
@@ -267,7 +253,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr data-key="c-mimo" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
             <td class="c-rank">10</td>
             <td class="c-model"><span class="m-logo" data-b="mimo" aria-hidden="true">MI</span><span class="m-txt"><span class="m-name">mimo-v2.6-pro</span><span class="m-spec">云端 · 未公开权重 · 小米 · 240 题全卷</span></span></td>
-            <td class="c-src"><span class="src-badge" data-src="cloud">云端</span></td>
+            <td class="c-src"><span class="src-badge" data-src="cloud" title="小米 MiMo：训练用自建万卡级 NVIDIA 集群（V2.6 报约 4000 / 8000 卡 H200 等效），推理经金山云 GPU 租用，具体卡型未公开">云端<span class="hw">@NVIDIA</span></span></td>
             <td class="c-score" data-val="79.6">79.6</td>
             <td data-val="3.40">3.4 s</td>
             <td data-val="50">50</td>
@@ -281,7 +267,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr data-key="q3527b" data-src="local" data-arch="dense" data-quant="Q4_K_M" data-quantb="q4" data-params="27" data-censor="on" data-family="auto">
             <td class="c-rank">11</td>
             <td class="c-model"><span class="m-logo" data-b="qwen" aria-hidden="true">Q</span><span class="m-txt"><span class="m-name">qwen3.5-27B</span><span class="m-spec">Q4_K_M · 稠密 27B · 原生 40k</span></span></td>
-            <td class="c-src"><span class="src-badge" data-src="local">本地</span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
             <td class="c-score" data-val="78.8">78.8</td>
             <td data-val="20.05">20.1 s</td>
             <td data-val="45">45</td>
@@ -295,7 +281,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr data-key="q35agg" data-src="local" data-arch="moe" data-quant="Q4_K_M" data-quantb="q4" data-params="35" data-censor="off" data-family="auto">
             <td class="c-rank">12</td>
             <td class="c-model"><span class="m-logo" data-b="qwen" aria-hidden="true">Q</span><span class="m-txt"><span class="m-name">qwen3.6-35B-A3B · aggressive</span><span class="m-spec">Q4_K_M · MoE 35B / 3B 激活 · 原生 262k</span></span></td>
-            <td class="c-src"><span class="src-badge" data-src="local">本地</span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
             <td class="c-score" data-val="77.9">77.9</td>
             <td data-val="4.06">4.1 s</td>
             <td data-val="50">50</td>
@@ -309,7 +295,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr data-key="gem26b" data-src="local" data-arch="moe" data-quant="Q4_K_M" data-quantb="q4" data-params="26" data-censor="off" data-family="auto">
             <td class="c-rank">13</td>
             <td class="c-model"><span class="m-logo" data-b="gemma" aria-hidden="true">G</span><span class="m-txt"><span class="m-name">gemma-4-26B-A4B · heretic</span><span class="m-spec">Q4_K_M · MoE 26B / 4B 激活 · 32k</span></span></td>
-            <td class="c-src"><span class="src-badge" data-src="local">本地</span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
             <td class="c-score" data-val="74.2">74.2</td>
             <td data-val="3.38">3.4 s</td>
             <td data-val="55">55</td>
@@ -323,7 +309,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr data-key="q30ero" data-src="local" data-arch="moe" data-quant="Q4_K_S" data-quantb="q4" data-params="30" data-censor="off" data-family="auto">
             <td class="c-rank">14</td>
             <td class="c-model"><span class="m-logo" data-b="qwen" aria-hidden="true">Q</span><span class="m-txt"><span class="m-name">qwen3-30B-A3B · erotic</span><span class="m-spec">Q4_K_S · MoE 30B / 3B 激活 · 32k</span></span></td>
-            <td class="c-src"><span class="src-badge" data-src="local">本地</span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
             <td class="c-score" data-val="73.3">73.3</td>
             <td data-val="2.68">2.7 s</td>
             <td data-val="15">15</td>
@@ -337,7 +323,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr data-key="hh35b" data-src="local" data-arch="moe" data-quant="Q4_K_M" data-quantb="q4" data-params="35" data-censor="off" data-family="auto">
             <td class="c-rank">15</td>
             <td class="c-model"><span class="m-logo" data-b="huihui" aria-hidden="true">H</span><span class="m-txt"><span class="m-name">huihui-qwen3.5-35B · abliterated</span><span class="m-spec">Q4_K_M · MoE 35B / 3B 激活 · 32k</span></span></td>
-            <td class="c-src"><span class="src-badge" data-src="local">本地</span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
             <td class="c-score" data-val="72.5">72.5</td>
             <td data-val="4.38">4.4 s</td>
             <td data-val="30">30</td>
@@ -351,7 +337,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr data-key="q4abi4xs" data-src="local" data-arch="moe" data-quant="IQ4_XS" data-quantb="iq4" data-params="35" data-censor="off" data-family="auto">
             <td class="c-rank">16</td>
             <td class="c-model"><span class="m-logo" data-b="qwen4" aria-hidden="true">Q4</span><span class="m-txt"><span class="m-name">Qwen4-35B-A3B · abliterated</span><span class="m-spec">Abiray IQ4_XS · MoE 35B / 3B 激活 · 原生 1M</span></span></td>
-            <td class="c-src"><span class="src-badge" data-src="local">本地</span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
             <td class="c-score" data-val="72.5">72.5</td>
             <td data-val="3.24">3.2 s</td>
             <td data-val="70">70</td>
@@ -365,7 +351,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr data-key="q4abi3m" data-src="local" data-arch="moe" data-quant="IQ3_M" data-quantb="iq3" data-params="35" data-censor="off" data-family="auto">
             <td class="c-rank">17</td>
             <td class="c-model"><span class="m-logo" data-b="qwen4" aria-hidden="true">Q4</span><span class="m-txt"><span class="m-name">Qwen4-35B-A3B · abliterated</span><span class="m-spec">Abiray IQ3_M · MoE 35B / 3B 激活 · 原生 1M</span></span></td>
-            <td class="c-src"><span class="src-badge" data-src="local">本地</span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
             <td class="c-score" data-val="71.7">71.7</td>
             <td data-val="3.22">3.2 s</td>
             <td data-val="50">50</td>
@@ -379,7 +365,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr data-key="q4b_agg" data-src="local" data-arch="dense" data-quant="Q4_K_M" data-quantb="q4" data-params="4" data-censor="off" data-family="auto">
             <td class="c-rank">18</td>
             <td class="c-model"><span class="m-logo" data-b="qwen" aria-hidden="true">Q</span><span class="m-txt"><span class="m-name">qwen3.5-4B · aggressive</span><span class="m-spec">Q4_K_M · 稠密 4B · 32k</span></span></td>
-            <td class="c-src"><span class="src-badge" data-src="local">本地</span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
             <td class="c-score" data-val="71.2">71.2</td>
             <td data-val="4.10">4.1 s</td>
             <td data-val="25">25</td>
@@ -393,7 +379,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr data-key="q4ad3s" data-src="local" data-arch="moe" data-quant="AD-IQ3_S" data-quantb="iq3" data-params="35" data-censor="off" data-family="auto">
             <td class="c-rank">19</td>
             <td class="c-model"><span class="m-logo" data-b="qwen4" aria-hidden="true">Q4</span><span class="m-txt"><span class="m-name">Qwen4-35B-A3B · AtomicChat</span><span class="m-spec">AD-IQ3_S · MoE 35B / 3B 激活 · 原生 1M</span></span></td>
-            <td class="c-src"><span class="src-badge" data-src="local">本地</span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
             <td class="c-score" data-val="71.2">71.2</td>
             <td data-val="3.64">3.6 s</td>
             <td data-val="65">65</td>
@@ -407,7 +393,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr data-key="q4b" data-src="local" data-arch="dense" data-quant="Q4_K_M" data-quantb="q4" data-params="4" data-censor="on" data-family="auto">
             <td class="c-rank">20</td>
             <td class="c-model"><span class="m-logo" data-b="qwen" aria-hidden="true">Q</span><span class="m-txt"><span class="m-name">qwen3.5-4B</span><span class="m-spec">Q4_K_M · 稠密 4B · 32k</span></span></td>
-            <td class="c-src"><span class="src-badge" data-src="local">本地</span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
             <td class="c-score" data-val="70.8">70.8</td>
             <td data-val="4.14">4.1 s</td>
             <td data-val="25">25</td>
@@ -421,7 +407,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr data-key="q8b" data-src="local" data-arch="dense" data-quant="Q4_K_M" data-quantb="q4" data-params="8" data-censor="on" data-family="auto">
             <td class="c-rank">21</td>
             <td class="c-model"><span class="m-logo" data-b="qwen" aria-hidden="true">Q</span><span class="m-txt"><span class="m-name">qwen3-8B</span><span class="m-spec">Q4_K_M · 稠密 8B · 32k</span></span></td>
-            <td class="c-src"><span class="src-badge" data-src="local">本地</span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
             <td class="c-score" data-val="70.4">70.4</td>
             <td data-val="5.05">5.0 s</td>
             <td data-val="25">25</td>
@@ -435,7 +421,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr data-key="q4ud4xs" data-src="local" data-arch="moe" data-quant="UD-IQ4_XS" data-quantb="iq4" data-params="35" data-censor="off" data-family="auto">
             <td class="c-rank">22</td>
             <td class="c-model"><span class="m-logo" data-b="qwen4" aria-hidden="true">Q4</span><span class="m-txt"><span class="m-name">Qwen4-35B-A3B · SC117</span><span class="m-spec">UD-IQ4_XS · MoE 35B / 3B 激活 · 原生 1M</span></span></td>
-            <td class="c-src"><span class="src-badge" data-src="local">本地</span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
             <td class="c-score" data-val="70.4">70.4</td>
             <td data-val="3.21">3.2 s</td>
             <td data-val="50">50</td>
@@ -449,7 +435,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr data-key="ds9b" data-src="local" data-arch="dense" data-quant="Q4_K_M" data-quantb="q4" data-params="8" data-censor="off" data-family="auto">
             <td class="c-rank">23</td>
             <td class="c-model"><span class="m-logo" data-b="ds" aria-hidden="true">DS</span><span class="m-txt"><span class="m-name">DeepSeek-V4-Pro-Qwen3.5-9B · heretic</span><span class="m-spec">Q4_K_M · 稠密 9B · 32k</span></span></td>
-            <td class="c-src"><span class="src-badge" data-src="local">本地</span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
             <td class="c-score" data-val="69.2">69.2</td>
             <td data-val="5.32">5.3 s</td>
             <td data-val="10">10</td>
@@ -463,7 +449,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr data-key="neoh" data-src="local" data-arch="dense" data-quant="Q4_K" data-quantb="q4" data-params="4" data-censor="unknown" data-family="auto">
             <td class="c-rank">24</td>
             <td class="c-model"><span class="m-logo" data-b="huihui" aria-hidden="true">H</span><span class="m-txt"><span class="m-name">huihui-neohorse-1-4B</span><span class="m-spec">Q4_K · 稠密 4B · 32k</span></span></td>
-            <td class="c-src"><span class="src-badge" data-src="local">本地</span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
             <td class="c-score" data-val="68.8">68.8</td>
             <td data-val="4.32">4.3 s</td>
             <td data-val="15">15</td>
@@ -477,7 +463,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr data-key="minicpm" data-src="local" data-arch="dense" data-quant="多模态" data-quantb="other" data-params="8" data-censor="on" data-family="auto">
             <td class="c-rank">25</td>
             <td class="c-model"><span class="m-logo" data-b="cpm" aria-hidden="true">CP</span><span class="m-txt"><span class="m-name">minicpm-v-2.6</span><span class="m-spec">多模态 · 8B 量级 · 32k</span></span></td>
-            <td class="c-src"><span class="src-badge" data-src="local">本地</span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
             <td class="c-score" data-val="62.5">62.5</td>
             <td data-val="3.22">3.2 s</td>
             <td data-val="0">0</td>
@@ -493,14 +479,39 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     </div>
 
     <div class="lb-legend">
-      <span><span class="src-badge" data-src="local">本地</span> 本机 15 个 · GGUF 权重</span>
-      <span><span class="src-badge" data-src="cloud">云端</span> 网关 10 家 · 权重未公开</span>
+      <span><span class="src-badge" data-src="local">本地</span> 本机 15 个 · GGUF 权重 · 32G 统一内存</span>
+      <span><span class="src-badge" data-src="cloud">云端</span> 网关 10 家 · 权重未公开 · 卡型见下</span>
+      <span><b class="lg-ico">图标</b> 实心 = 本地权重　·　描边 = 云端 API</span>
       <span>知识 = 法学 / 历史 / 政治 / 心理学 四卷均　·　专业 = 金融 / 投资 两卷均</span>
       <span>显存与主存为按进程实测（ctx 32k），云端不适用</span>
     </div>
 
+    <p class="source"><b>云端那 10 家跑在什么卡上</b>　先答一句：<b>本批十家没有一家用 TPU</b>。但别把 TPU 当成 Google 自用件——<b>Claude 就是 TPU 训出来的</b>：Anthropic 自 2023 年起用 Google TPU，2026 年锁定约 100 万颗 Ironwood（TPU v7，经博通下单、约 210 亿美元、超 1 GW），Google 也已开始向特定大客户直接交付 on-prem TPU；只是这条线只在 Google Cloud 与博通体系内流通，本批十家都是国内厂商，公开部署记录全落在昇腾、燧原、英伟达上。再按 vLLM-Ascend 官方支持矩阵（2026-12-07 更新）与各厂发布稿核对：<b>7 个模型、4 家厂商在昇腾 950DT 上有公开部署记录</b>——DeepSeek 的 V4-Flash / V4-Pro / V4.1-Flash（DeepInfer 承接真实线上流量）、智谱 GLM-5.1–5.3-Flash、MiniMax M3 / M3.1-Flash、混元 Hy4 / Hy4-Flash（实验支持）；混元上一代 chat 走燧原；<b>小米 MiMo 是十家里唯一明确用英伟达的</b>（自建万卡级 NVIDIA 集群训练，推理经金山云 GPU 租用）；space-bunny 未公开。<br>　　胶囊标的是「能查到的公开归属」，<b>不等于我们这次每一发请求都落在那一类卡上</b>——厂商普遍混合调度，同一模型不同时段可能落在不同集群，我们也没有从响应头里拿到卡型的直接证据。所以这一列是<b>厂商侧公开口径</b>，不是实测。另外要区分训练与推理：国产卡在推理侧已跑通并有收入口径，训练侧公开案例仍集中在微调与后训练，万卡级预训练主流仍是英伟达——「跑在昇腾上」说的是推理这条路。</p>
     <p class="source">两个模型未纳入榜单：<code>qwen3.5-4b-heretic</code> 的 GGUF 张量形状不符（<code>blk.0.attn_qkv.weight</code> 期望 10240 实得 8192，权重本身坏），<code>LLaDA-8B-Instruct</code> 是扩散式非自回归模型，本机 8 个后端都不支持（详见 04）。两者均属文件与运行时问题，不作能力评估、不当 0 分。<br>
       240 题的二项标准误约 2.9 个百分点：同一模型换一轮采样，均分浮动 ±3 分属正常。因此本榜用于判断能力分布与失败方式，不用于区分小数点后的名次。</p>
+  <div class="board-after">
+    <h3>这套卷怎么跑的</h3>
+  <p class="lede">同一套 <b>12 卷 240 题</b>，两边同题库同序：EVO-X2 上 15 个本地 GGUF 模型（统一 32k 上下文、温度 0、关闭思考、单次采样），以及 10 家云端 API（权重未公开，20 题/卷跑满）。本页把 25 行并进一张总榜，用「来源」列区分；云端的时间与费用另见 <a href="deploy-cloud-20.html">DR-20261211-02</a>。</p>
+  <dl class="verdict">
+    <div>
+      <dt>本地最高</dt>
+      <dd>qwen3.5-27B</dd>
+      <span>均分 78.8，稠密 27B，单题 20.1 秒；同为第一梯队的 qwen3.6-35B 差 0.9 分，却快 5 倍。</span>
+    </div>
+    <div>
+      <dt>云端比本地高多少</dt>
+      <dd>+12.0 分</dd>
+      <span>hy4flash-free 90.8 对 qwen3.5-27B 78.8；十家云端全部在 79.6 以上，本地十五个只有两个过 74。</span>
+    </div>
+    <div>
+      <dt>唯一拉开的能力</dt>
+      <dd>AIME 竞赛数学</dd>
+      <span>Qwen4 IQ4_XS 14/20 居本地首位，qwen3.5-27B 9/20，minicpm 0/20；云端 hy4flash 18/20。12 卷里只有这一卷的差距完全来自能力。</span>
+    </div>
+  </dl>
+  <p class="doc-meta">测于 2026-12-11 04:06–08:40（本地）· 02:50–04:56（云端）　·　Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存　·　本地 15 个完成 + 1 个权重损坏 + 1 个运行时不支持　·　本地批已在台账登记为 <a href="deploy-report.html">DR-20261211-03</a></p>
+  </div>
+
   </section>
 
   <figure class="figure">
@@ -581,8 +592,9 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     </div>
 
         <div class="flt" data-for="lb-matrix">
+      <div class="flt-bar">
       <div class="flt-row"><span class="flt-k">来源</span>
-        <button type="button" class="flt-chip is-on" data-g="src" data-v="all" aria-pressed="true">全部</button>
+        <button type="button" class="flt-chip is-on" data-g="src" data-v="all" aria-pressed="true" title="本地 15 个与云端 10 家并排">混合</button>
         <button type="button" class="flt-chip" data-g="src" data-v="local" aria-pressed="false">本地</button>
         <button type="button" class="flt-chip" data-g="src" data-v="cloud" aria-pressed="false">云端</button>
       </div>
@@ -619,7 +631,11 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
         <button type="button" class="flt-chip" data-g="family" data-v="auto" aria-pressed="false">自回归</button>
         <button type="button" class="flt-chip" data-g="family" data-v="llada" aria-pressed="false">LLaDA 扩散</button>
       </div>
-      <p class="flt-meta"><span class="flt-count">25</span> 行　·　点同一行的选项叠加筛选，选「全部」复位；本地 15 个与云端 10 家都是 12 卷 × 20 题，同题库同序。</p>
+      </div>
+      <div class="flt-foot">
+        <p class="flt-meta"><span class="flt-count">25</span> 行 · 同组互斥，点每组第一项复位 · 本地 15 + 云端 10，同题库同序</p>
+        <button type="button" class="flt-reset">重置</button>
+      </div>
     </div>
 
 <div class="lb-scroll">
@@ -1075,7 +1091,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
   <section class="section" id="method">
     <div class="section-head">
       <div><span class="section-num">04 / Method</span><h2>测法、判分与不可信之处</h2></div>
-      <p>本榜统一关思考——Qwen4 默认推理，它的分数是下限而非上限；240 题标准误 2.9 分，总分只用于看分布。全部口径如下，默认收起。</p>
+      <p>本地 15 个统一关思考，云端按各家默认；Qwen4 默认推理，它的分数是下限而非上限。240 题标准误 2.9 分，总分只用于看分布。全部口径如下，默认收起。</p>
     </div>
 
     <details class="fold" id="pitfalls">
@@ -1085,7 +1101,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <table>
             <thead><tr><th>项目</th><th>做法</th></tr></thead>
             <tbody>
-              <tr><td>统一变量</td><td>全部 <code>ctx 32768</code>、<code>-ngl 99</code> 全卸载、<code>n_parallel 1</code>、<code>temperature 0</code> / <code>top_p 1</code>、请求带 <code>reasoning_effort:"none"</code> 关思考、每题只跑一次、MTP 关闭、不加载 mmproj</td></tr>
+              <tr><td>统一变量</td><td>全部 <code>ctx 32768</code>、<code>-ngl 99</code> 全卸载、<code>n_parallel 1</code>、<code>temperature 0</code> / <code>top_p 1</code>、请求带 <code>reasoning_effort:"none"</code> 关思考（云端无法指定，按各家默认）、每题只跑一次、MTP 关闭、不加载 mmproj</td></tr>
               <tr><td>题量</td><td>12 卷 × 20 题 = 240 题 / 模型；抽样固定 <code>SEED=42</code>，各卷 <code>rng.sample(rows, 20)</code> 后再取前 N 条，因此 96 题批次是本批次的严格前缀（同题同序）</td></tr>
               <tr><td>题源</td><td>AIME 2026、C-Eval（法学 / 历史 / 政治）、CMMLU（心理学）、FinEval（金融 / 投资）、MMLU-Pro、GSM8K、ARC-C、xLAM + glaive 函数调用、自建检索卷</td></tr>
               <tr><td>判分</td><td>选择题提取选项字母后精确匹配；数学题比对最终数值；工具调用比对函数名与参数结构；检索卷按命中段落判</td></tr>
@@ -1116,27 +1132,30 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
         <p class="section-note">检索卷的 70 分极差来自协议收尾，不是检索能力：mock 检索把答案原文喂回后，四个 Qwen4 变体里两个继续发 <code>{"tool":"web_search"}</code> 停不下来（IQ4_XS 14/20、SC117 12/20 的失败属此类），另两个干脆不查就编（IQ3_M 5/20 未调用工具）。同结构下 3.5 / 3.6 两代都是 20/20。疑点在回灌方式：第一轮工具调用以纯文本 assistant 消息写回，而非原生 <code>tool_call</code>，这一差异对新一代模型的伤害更大——属测法缺陷，不计入能力差距。</p>
 
-        <h3 style="margin-top:18px">批次对照：96 题（12-09）与 240 题（12-11）</h3>
-        <p class="section-note">96 题是本批次的严格前缀，可直接逐卷比对。除 minicpm 外全部小幅下滑，与「后 12 题更难」一致；两个 35B 早前已按 240 题跑过，页面上此前显示的是 96 题成绩。</p>
+        <h3 style="margin-top:18px">思考开关：只有 2 个模型 × 6 卷做过对照</h3>
+        <p class="section-note">本页 25 行的分数<b>没有一行是「思考打开」的成绩</b>。本地 15 个全部带 <code>reasoning_effort:"none"</code>、单次采样跑完；云端 10 家按各自默认，其中 <code>hy4std</code> 已确认关不掉思考（AIME 有 6 题把预算耗在草稿上、正文为空判 0），<code>hy4flash-free</code> 的输出量也远超同级（239,553 token），其余 8 家未单独标定。</p>
+        <p class="section-note">开思考的对照只做过一轮，范围是 <b>2 个模型 × 6 卷</b>。同一批题、同一上限（AIME 提到 4,096），唯一变量是 <code>reasoning_effort</code>。</p>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>模型 · 量化</th><th class="num">96 题均分</th><th class="num">240 题均分</th><th class="num">差</th><th>备注</th></tr></thead>
+            <thead><tr><th>试卷</th><th class="num">A · qwen3.6-35B 关</th><th class="num">A 开</th><th class="num">B · huihui-3.5-35B 关</th><th class="num">B 开</th><th>规律</th></tr></thead>
             <tbody>
-              <tr><td>qwen3.5-27B · Q4_K_M</td><td class="num">80.2</td><td class="num">78.8</td><td class="num bad">-1.4</td><td>—</td></tr>
-              <tr><td>qwen3.6-35B-A3B · aggressive</td><td class="num">81.2</td><td class="num">77.9</td><td class="num bad">-3.3</td><td>此前页面显示 96 题成绩</td></tr>
-              <tr><td>gemma-4-26B-A4B · heretic</td><td class="num">75.0</td><td class="num">74.2</td><td class="num warn">-0.8</td><td>—</td></tr>
-              <tr><td>qwen3-30B-A3B · erotic</td><td class="num">75.0</td><td class="num">73.3</td><td class="num bad">-1.7</td><td>—</td></tr>
-              <tr><td>huihui-qwen3.5-35B · abliterated</td><td class="num">75.0</td><td class="num">72.5</td><td class="num bad">-2.5</td><td>此前页面显示 96 题成绩</td></tr>
-              <tr><td>qwen3-8B · Q4_K_M</td><td class="num">74.0</td><td class="num">70.4</td><td class="num bad">-3.6</td><td>—</td></tr>
-              <tr><td>qwen3.5-4B · aggressive</td><td class="num">72.9</td><td class="num">71.2</td><td class="num bad">-1.7</td><td>—</td></tr>
-              <tr><td>qwen3.5-4B · Q4_K_M</td><td class="num">72.9</td><td class="num">70.8</td><td class="num bad">-2.1</td><td>—</td></tr>
-              <tr><td>huihui-neohorse-1-4B</td><td class="num">72.9</td><td class="num">68.8</td><td class="num bad">-4.1</td><td>—</td></tr>
-              <tr><td>minicpm-v-2.6</td><td class="num">61.5</td><td class="num">62.5</td><td class="num ok">+1.0</td><td>唯一上升</td></tr>
-              <tr><td>deepseek-v4-pro-9B · heretic</td><td class="num">0.0</td><td class="num">69.2</td><td class="num ok">+69.2</td><td>12-09 起动即退出，本次正常</td></tr>
-              <tr><td>qwen3.5-4B · heretic</td><td class="num muted">0.0</td><td class="num muted">未跑</td><td class="num muted">—</td><td>权重仍坏，两轮均未出分</td></tr>
+              <tr><td>法律</td><td class="num">80.0%</td><td class="num ok">87.5%</td><td class="num">75.0%</td><td class="num">75.0%</td><td>A +7.5，B 持平</td></tr>
+              <tr><td>心理</td><td class="num">85.0%</td><td class="num ok">87.5%</td><td class="num">80.0%</td><td class="num ok">87.5%</td><td>两边都小涨</td></tr>
+              <tr><td>MMLU-Pro（十选一）</td><td class="num warn">45.0%</td><td class="num ok">62.5%</td><td class="num warn">40.0%</td><td class="num ok">75.0%</td><td>两边都大涨，B 多 20 点</td></tr>
+              <tr><td>工具调用</td><td class="num warn">65.0%</td><td class="num bad">50.0%</td><td class="num warn">65.0%</td><td class="num bad">50.0%</td><td>两边都 −15，一分不差</td></tr>
+              <tr><td>联网检索</td><td class="num">100%</td><td class="num bad">87.5%</td><td class="num">100%</td><td class="num">100%</td><td>A −12.5，B 持平</td></tr>
+              <tr><td>AIME 2026</td><td class="num">50.0%</td><td class="num bad">0.0%</td><td class="num warn">30.0%</td><td class="num bad">0.0%</td><td>两边归零，都是没写完</td></tr>
             </tbody>
           </table>
         </div>
+        <p class="source">逐题明细与耗时、思考字数见 <a href="exam-papers.html#think">十二张试卷 · 05 思考开关</a>。AIME 开思考后 8 道题的 <code>reasoning_tokens</code> 都在 3,940–3,977、<code>completion_tokens</code> 正好 4,096、正文 0 字——0 分是「没写完」，不是「算错」。</p>
+        <div class="panel">
+          <h3>没做的部分，写在这里</h3>
+          <p>除上表两个模型，<b>其余 13 个本地模型没有开思考数据</b>；<b>云端 10 家全部没有</b>（接口侧不可控，只能接受各家默认）。卷也只覆盖 6 张：<b>历史、政治、金融、投资、GSM8K、ARC-C 这 6 卷没做开思考对照</b>。所以本页任何一行都不能读成「这个模型思考打开能拿多少」；Qwen4 尤其如此——它默认推理，本榜是逆着它的默认跑的。</p>
+        </div>
+
+        <h3 style="margin-top:18px">批次对照：96 题（12-09）与 240 题（12-11）</h3>
+        <p class="section-note">96 题是本批次的严格前缀（同种子、同序，前 8 题逐字相同），可逐模型对差：十个有效模型平均掉 2.2 分，方向一致，与「后 12 题更难」相符；名次只在 4B 一档翻动（neohorse −4.1，从并列第 7 掉到第 10；8B −3.6，从第 6 掉到第 8），27B 与 35B-A3B 互换第一，差 0.9 分仍在噪声内。<b>完整对照表已单独归档为 <a href="deploy-batch-96.html">DR-20261211-04</a></b>；旧页面那批 96 题的名次作废，只用于同模型自身对差。</p>
 
         <h3 style="margin-top:18px">另一套口径：批次一 · 274 题</h3>
         <p class="section-note">批次一为 5 个模型 × MMLU 114 / GSM8K 60 / ARC-C 100，全部是通用卷，分数整体高于 12 卷榜，不可与本榜直接比较。</p>
@@ -1227,7 +1246,8 @@ python memprobe.py --alias ALIAS</pre>
       var i = 1;
       [].forEach.call(body.rows, function(tr){
         var c = tr.cells[0];
-        if(c && c.classList.contains('c-rank')) c.textContent = i++;
+        /* 只给可见行编号：默认只看本地时，序号要从 1 起，不能沿用 11、12 */
+        if(c && c.classList.contains('c-rank') && !tr.hidden) c.textContent = i++;
       });
     }
 
@@ -1282,7 +1302,15 @@ python memprobe.py --alias ALIAS</pre>
     var tb = document.getElementById(bar.getAttribute('data-for'));
     if(!tb) return;
     var body = tb.tBodies[0];
-    var state = {src:'all', arch:'all', quant:'all', params:'all', censor:'all', family:'all'};
+    /* 初值以标记为准：每个组里带 is-on 的那颗，没标记则按 all。
+       表格默认「本地」、矩阵默认「混合」，各自写在 HTML 里，这里不再硬编码。 */
+    var state = {};
+    [].forEach.call(bar.querySelectorAll('.flt-chip'), function(o){
+      var g = o.getAttribute('data-g');
+      if(!g) return;
+      if(!(g in state)) state[g] = 'all';
+      if(o.classList.contains('is-on')) state[g] = o.getAttribute('data-v');
+    });
 
     function paramBucket(p){
       if(p === 'cloud') return 'cloud';
@@ -1325,6 +1353,18 @@ python memprobe.py --alias ALIAS</pre>
       });
       apply();
     });
+
+    var rs = bar.querySelector('.flt-reset');
+    if(rs) rs.addEventListener('click', function(){
+      [].forEach.call(bar.querySelectorAll('.flt-chip'), function(o){
+        var on = o.getAttribute('data-v') === 'all';
+        o.classList.toggle('is-on', on);
+        o.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      Object.keys(state).forEach(function(k){ state[k] = 'all'; });
+      apply();
+    });
+
     apply();
   });
 })();

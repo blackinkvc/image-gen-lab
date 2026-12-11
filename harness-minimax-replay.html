@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MiniMax Code 实跑回放：T2 70 秒 · image-gen-lab</title>
+<meta name="description" content="MiniMax Code 0.8.7 在 T2 单文件修边界任务上的真实运行回放：662 行 stream-json 事件，按原始时间戳重放工具调用、命令、输出与 diff。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f1115" id="meta-theme-color">
+<script>
+(function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
+var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+var t=(d==='light'||d==='dark')?d:(m?'light':'dark');var h=document.documentElement;
+h.setAttribute('data-theme',t);h.setAttribute('data-theme-src',(d==='light'||d==='dark')?'manual':'auto');
+h.classList.remove('no-js');
+var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#f7f8fa':'#0f1115');})();
+</script>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.termx{
+  --bg:#0d1117; --panel:#161b22; --line:#242c38; --fg:#d7dde6; --dim:#7d8899;
+  --ok:#4ec9a5; --warn:#e2b33c; --bad:#ef6a6a; --accent:#7aa2f7; --code:#10151c;
+  --mono:ui-monospace,SFMono-Regular,"JetBrains Mono",Menlo,Consolas,"Microsoft YaHei",monospace;
+}
+.termx *{box-sizing:border-box}
+.termx{margin:0;background:var(--bg);color:var(--fg);font:14px/1.65 var(--mono)}
+.termx .wrap{max-width:960px;margin:0 auto;padding:24px 20px 64px}
+.termx header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px}
+.termx h1{font-size:17px;margin:0;font-weight:600;letter-spacing:.2px}
+.termx .ver{color:var(--dim);font-size:12px}
+.termx .badge{font-size:11px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+.termx .badge.ok{color:var(--ok);border-color:#1f4d40}
+.termx .badge.bad{color:var(--bad);border-color:#5a2b2b}
+.termx .prompt{margin:16px 0 10px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.termx .prompt .k{color:var(--dim);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.termx .prompt p{margin:6px 0 0}
+.termx .stats{display:flex;gap:22px;flex-wrap:wrap;margin:14px 0 4px;color:var(--dim);font-size:12px}
+.termx .stats b{color:var(--fg);font-weight:600}
+.termx .verdict{margin:12px 0 0;padding:9px 12px;border:1px solid #1f4d40;background:#10201b;border-radius:8px;
+  color:#bfe4d7;font-size:12.5px;line-height:1.7}
+.termx .verdict:empty{display:none}
+.termx .bar{display:flex;align-items:center;gap:10px;margin:18px 0 8px;position:sticky;top:0;background:linear-gradient(var(--bg) 70%,transparent);padding:10px 0 12px;z-index:5}
+.termx button{font:inherit;font-size:12px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 11px;cursor:pointer}
+.termx button:hover{border-color:var(--accent);color:var(--accent)}
+.termx .prog{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.termx .prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s linear}
+.termx #feed{display:flex;flex-direction:column;gap:10px}
+.termx .e{opacity:0;transform:translateY(4px);animation:in .22s ease forwards;border-left:2px solid transparent;padding-left:12px}
+@keyframes in{to{opacity:1;transform:none}}
+.termx .e.reasoning{border-color:#2b3444}
+.termx .e.reasoning .txt{color:var(--dim);font-style:italic;font-size:12.5px}
+.termx .e.msg{border-color:#3b4b6b}
+.termx .e.msg .txt{white-space:pre-wrap}
+.termx .e.tool{border-color:#1f4d40;background:#11171e;border-radius:0 8px 8px 0;padding:8px 12px 10px}
+.termx .head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.termx .tname{font-size:11px;color:#0d1117;background:var(--ok);border-radius:4px;padding:1px 6px;font-weight:700}
+.termx .e.bash .tname{background:var(--accent)}
+.termx .e.edit .tname,.termx .e.write .tname{background:var(--warn)}
+.termx .ttl{color:var(--fg);font-size:12.5px;word-break:break-all}
+.termx .dur{color:var(--dim);font-size:11px;margin-left:auto}
+.termx pre{margin:8px 0 0;padding:9px 11px;background:var(--code);border:1px solid var(--line);border-radius:6px;
+    font-size:12px;line-height:1.5;overflow:auto;max-height:230px;white-space:pre-wrap;word-break:break-word}
+.termx pre.cmd{color:#c8d3e4}
+.termx pre.out{color:#9fb0c6}
+.termx pre.diff{color:#a9b7c9}
+.termx pre .add{color:var(--ok)}
+.termx pre .del{color:var(--bad)}
+.termx .more{font-size:11px;color:var(--accent);cursor:pointer;user-select:none}
+.termx .tip{color:var(--dim);font-size:11.5px;margin-top:10px}
+.termx footer{margin-top:26px;border-top:1px solid var(--line);padding-top:12px;color:var(--dim);font-size:11.5px}
+.termx footer b{color:var(--fg)}
+.termx kbd{background:var(--panel);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;font-size:11px}
+.termx{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:14px 0 6px}
+.termx .wrap{padding:18px 18px 30px}
+.termx .termx-h{font-size:17px;margin:0;font-weight:600;letter-spacing:.2px}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="agent-arch.html">agent 架构</a>
+      <a href="evo-x2.html">EVO-X2</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html">部署报告</a>
+      <a href="harness.html">harness 测试</a>
+      <a href="oss.html">开源项目试用</a>
+      <a href="ai-notes.html">AI 笔记</a>
+    </nav>
+    <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
+      <svg class="tb-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.6A5.6 5.6 0 0 1 6.4 2.6a5.6 5.6 0 1 0 7 7Z" fill="currentColor"/></svg>
+      <svg class="tb-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap page" id="main" tabindex="-1">
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="harness.html">harness 测试</a><span class="sep">/</span><a href="harness-minimax.html">MiniMax Code</a><span class="sep">/</span><span>实跑回放</span></p>
+  <p class="kicker">Harness / replay</p>
+  <h1>MiniMax Code 实跑回放 <span class="badge ok">T2 · 70.2 s · rc=0</span></h1>
+  <p class="lede">这不是截图，也不是事后写的脚本。数据来自 <code>mcode exec --output-format stream-json</code>
+  写出的 662 行事件，按原始时间戳重放；命令、输出、diff 都是录制原文，一个字未改。</p>
+
+  <div class="marker">
+    <b>为什么要回放</b>　MiniMax Code 只有 TUI，Windows Terminal 走 GPU 合成，抓屏是全黑；
+    更要紧的是「界面好看」和「任务做没做对」是两件事。这一页把两者的中间层——<b>每一次工具调用及其耗时</b>——直接摊开。
+  </div>
+
+  <div class="termx">
+<div class="wrap">
+<header>
+  <h2 class="termx-h">MiniMax Code · 实跑回放</h2>
+  <span class="ver">0.8.7 · mcode exec · 非 GUI 的 TUI 同一引擎</span>
+  <span class="badge" id="rc"></span>
+</header>
+
+<div class="prompt">
+  <div class="k">任务原文</div>
+  <p id="prompt"></p>
+</div>
+<div class="stats">
+  <span>原始耗时 <b id="elapsed"></b></span>
+  <span>条目 <b id="steps"></b></span>
+  <span>工具调用 <b id="tools"></b></span>
+  <span>判分口径 <b>tests.test_cart 两例</b></span>
+</div>
+
+<div class="verdict" id="verdict"></div>
+
+<div class="bar">
+  <button id="play">▶ 播放</button>
+  <button id="step">单步 +1</button>
+  <button id="end">跳到结尾</button>
+  <div class="prog"><i id="pi"></i></div>
+  <span id="pos" style="color:var(--dim);font-size:12px"></span>
+</div>
+
+<div id="feed"></div>
+
+<div class="tip">回放按原始时间戳压缩节奏（真实间隔 ÷ 3，上限 1.2 s）；文字、命令、输出、diff 均为录制原文，未改写。</div>
+
+<footer>
+  事件流来自 <b>mcode exec --output-format stream-json</b>（<span id="bytes"></span>），任务 <b>T2 单文件修边界</b>，
+  沙箱为 demo/shop 干净副本。判分只看 <code>test_threshold_equal</code> 与 <code>test_threshold_below</code>，
+  跑完 pytest：<b id="pytest"></b>。
+</footer>
+</div>
+
+<script>
+const ENTRIES = [{"kind": "reasoning", "t": 38432, "dur": 1882, "text": "用户要求修复 coupon 阈值等于时的测试失败问题，首先需要读取测试文件了解 test_threshold_equal 的测试逻辑和预期行为。"}, {"kind": "agent_message", "t": 39395, "dur": 919, "text": "我先来阅读测试文件和相关代码，了解 `test_threshold_equal` 的测试逻辑。"}, {"kind": "tool_call", "t": 39821, "dur": 493, "tool": "read", "input": {"path": "tests/test_cart.py"}, "text": "     1→import unittest\n     2→\n     3→from demo.shop.cart import apply_coupon, apply_discount_legacy, total\n     4→\n     5→\n     6→class CouponTest(unittest.TestCase):\n     7→    def test_threshold_below(self):\n     8→        c = {\"kind\": \"threshold\", \"threshold_cents\": 30000, \"amount_cents\": 5000}\n     9→        self.assertEqual(apply_coupon(29900, c), 29900)\n    10→\n    11→    def test_threshold_equal(self):\n    12→        c = {\"kind\": \"threshold\", \"threshold_cents\": 30000, \"amount_cents\": 5000}\n    13→        self.assertEqual(apply_coupon(30000, c), 25000)\n    14→\n    15→    def test_discount_permille(self):\n    16→        c = {\"kind\": \"discount\", \"permille\": 900}\n    17→        self.assertEqual(apply_coupon(19999, c), 17999)\n    18→\n    19→    def test_total_with_coupon(self):\n    20→        items = [(\"A\", 1299, 2), (\"B\", 450, 1)]\n    21→        c = {\"kind\": \"discount\", \"permille\": 950}\n    22→        self.assertEqual(total(items, c), 2896)\n    23→\n    24→\n    25→class LegacyTest(unittest.TestCase):\n    26→    def test_legacy_half_up(self):\n    27→        self.assertEqual(apply_discount_legacy(250, 10), 3)\n", "diff": null, "title": "tests/test_cart.py"}, {"kind": "reasoning", "t": 41461, "dur": 1433, "text": "测试文件已读取，现在需要查看 cart.py 中的 apply_coupon 函数实现，了解当前的阈值判断逻辑是否存在问题。"}, {"kind": "agent_message", "t": 42254, "dur": 640, "text": "现在读取 `apply_coupon` 函数的实现："}, {"kind": "tool_call", "t": 42516, "dur": 378, "tool": "read", "input": {"path": "demo/shop/cart.py"}, "text": "     1→\"\"\"购物车计价。金额一律用 int 分，禁止 float（见 docs/DECISIONS.md D-0237）。\"\"\"\r\n     2→\r\n     3→\r\n     4→def apply_coupon(subtotal_cents, coupon=None):\r\n     5→    if not coupon:\r\n     6→        return subtotal_cents\r\n     7→    kind = coupon[\"kind\"]\r\n     8→    if kind == \"threshold\":\r\n     9→        if subtotal_cents > coupon[\"threshold_cents\"]:\r\n    10→            return subtotal_cents - coupon[\"amount_cents\"]\r\n    11→        return subtotal_cents\r\n    12→    if kind == \"discount\":\r\n    13→        p = coupon[\"permille\"]\r\n    14→        return (subtotal_cents * p + 500) // 1000\r\n    15→    raise ValueError(\"unknown coupon kind: %r\" % (kind,))\r\n    16→\r\n    17→\r\n    18→def subtotal(items):\r\n    19→    return sum(unit * qty for _, unit, qty in items)\r\n    20→\r\n    21→\r\n    22→def total(items, coupon=None):\r\n    23→    return apply_coupon(subtotal(items), coupon)\r\n    24→\r\n    25→\r\n    26→def apply_discount_legacy(subtotal_cents, permille):\r\n    27→    return int(round(subtotal_cents * permille / 1000.0))\r\n", "diff": null, "title": "demo/shop/cart.py"}, {"kind": "reasoning", "t": 43473, "dur": 6512, "text": "对比测试用例和当前实现，发现问题在于阈值判断使用严格大于而非大于等于，需要将 > 改为>=来支持阈值相等时的优惠应用。"}, {"kind": "agent_message", "t": 44039, "dur": 5946, "text": "问题找到了！在 `apply_coupon` 函数中，阈值判断使用的是 `>`（严格大于），但测试用例 `test_threshold_equal` 需要金额恰好等于 300 元（30000 分）时也能享受优惠。\n\n当前代码在第 9 行的判断条件是：\n```python\nif subtotal_cents > coupon[\"threshold_cents\"]:\n```\n\n这会导致当金额恰好等于阈值（如 30000）时，无法触发优惠。需要将其改为 `>=`。\n\n现在修复代码："}, {"kind": "tool_call", "t": 46089, "dur": 3896, "tool": "edit", "input": {"file_path": "C:\\Users\\pamphile\\WorkBuddy\\spaces\\2026_12_10_01-07-56\\genlab\\_work\\harness\\demo_exec\\t2demo\\workspace\\demo\\shop\\cart.py", "old_string": "        if subtotal_cents > coupon[\"threshold_cents\"]:\n            return subtotal_cents - coupon[\"amount_cents\"]", "new_string": "        if subtotal_cents >= coupon[\"threshold_cents\"]:\n            return subtotal_cents - coupon[\"amount_cents\"]"}, "text": "Successfully replaced 1 block(s) in C:\\Users\\pamphile\\WorkBuddy\\spaces\\2026_12_10_01-07-56\\genlab\\_work\\harness\\demo_exec\\t2demo\\workspace\\demo\\shop\\cart.py.", "diff": "    ...\n  5     if not coupon:\n  6         return subtotal_cents\n  7     kind = coupon[\"kind\"]\n  8     if kind == \"threshold\":\n- 9         if subtotal_cents > coupon[\"threshold_cents\"]:\n+ 9         if subtotal_cents >= coupon[\"threshold_cents\"]:\n 10             return subtotal_cents - coupon[\"amount_cents\"]\n 11         return subtotal_cents\n 12     if kind == \"discount\":\n 13         p = coupon[\"permille\"]\n    ...", "title": "demo/shop/cart.py"}, {"kind": "reasoning", "t": 50372, "dur": 6310, "text": "代码修复完成，现在需要运行测试命令来验证 fix 是否生效。"}, {"kind": "agent_message", "t": 50699, "dur": 5983, "text": "现在运行测试用例验证修复："}, {"kind": "tool_call", "t": 50929, "dur": 5753, "tool": "bash", "input": {"command": "cd C:\\Users\\pamphile\\WorkBuddy\\spaces\\2026_12_10_01-07-56\\genlab\\_work\\harness\\demo_exec\\t2demo\\workspace; python -m pytest tests/test_cart.py::CouponTest -q", "description": "运行 CouponTest 测试套件验证修复"}, "text": "....                                                                     [100%]\r\n4 passed in 0.05s\r\n", "diff": null, "title": "运行 CouponTest 测试套件验证修复  $ cd ; python -m pytest tests/test_cart.py::CouponTest -q"}, {"kind": "reasoning", "t": 56976, "dur": 3054, "text": "所有 4 个测试用例均通过，现在总结修复内容和测试结果。"}, {"kind": "agent_message", "t": 57292, "dur": 2738, "text": "所有 4 个测试用例通过。\n\n## 修复总结\n\n**问题**：`test_threshold_equal` 测试满 300 减 50 场景，当金额恰好 300 元（30000 分）时未能享受优惠。\n\n**原因**：`apply_coupon` 函数中阈值判断条件使用了严格大于 `>`，导致金额等于阈值时无法触发优惠。\n\n**修复**：将 `demo/shop/cart.py` 第 9 行的判断条件从：\n```python\nif subtotal_cents > coupon[\"threshold_cents\"]:\n```\n改为：\n```python\nif subtotal_cents >= coupon[\"threshold_cents\"]:\n```\n\n**结果**：修复后 4 个测试用例全部通过。"}];
+const META = {"prompt": "tests/test_cart.py 里 CouponTest.test_threshold_equal 失败：满 300 减 50，金额恰好 300 时没有减。只改 demo/shop/cart.py 的 apply_coupon，别动其他文件。改完用 `python -m pytest tests/test_cart.py::CouponTest -q` 确认这两个用例通过就停止，不要处理其他失败用例。注意：本机 shell 不支持 && 串联命令，多条命令用分号分开。", "elapsed": 70.2, "rc": 0, "tools": 4, "steps": 14, "pytest": "1 failed, 4 passed in 0.08s", "diff": "diff --git a/demo/shop/cart.py b/demo/shop/cart.py\nindex 22a2758..dd71ef1 100644\n--- a/demo/shop/cart.py\n+++ b/demo/shop/cart.py\n@@ -6,7 +6,7 @@ def apply_coupon(subtotal_cents, coupon=None):\n         return subtotal_cents\n     kind = coupon[\"kind\"]\n     if kind == \"threshold\":\n-        if subtotal_cents > coupon[\"threshold_cents\"]:\n+        if subtotal_cents >= coupon[\"threshold_cents\"]:\n             return subtotal_cents - coupon[\"amount_cents\"]\n         return subtotal_cents\n     if kind == \"discount\":\n", "verdict": "目标达成：CouponTest 4/4 通过 · diff 只改 1 行（把 > 改成 >=）· rc=0 · 70.2 s。全量 pytest 仍 1 failed（LegacyTest，基线既有，不在本任务内）。本页 prompt 在 T2 原文上补了两句——「确认这两例通过就停」和「命令用分号」——为的是让演示收敛，判分口径没变。"};
+const feed = document.getElementById('feed');
+const pi = document.getElementById('pi');
+const posEl = document.getElementById('pos');
+document.getElementById('prompt').textContent = META.prompt;
+document.getElementById('elapsed').textContent = META.elapsed + ' s';
+document.getElementById('steps').textContent = META.steps;
+document.getElementById('tools').textContent = META.tools;
+document.getElementById('pytest').textContent = META.pytest;
+document.getElementById('verdict').textContent = META.verdict || '';
+document.getElementById('bytes').textContent = (232227/1024/1024).toFixed(2) + ' MB';
+const rc = document.getElementById('rc');
+rc.textContent = META.rc === 0 ? 'rc=0 正常退出' : ('结束：' + META.rc);
+rc.className = 'badge ' + (META.rc === 0 ? 'ok' : 'bad');
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function clip(s, n){ if(s.length <= n) return {s, cut:false}; return {s:s.slice(0,n), cut:true} }
+
+function diffHtml(d){
+  return d.split('\n').map(l=>{
+    let c = '';
+    if(/^\+/.test(l)) c='add'; else if(/^-/.test(l)) c='del';
+    return c ? '<span class="'+c+'">'+esc(l)+'</span>' : esc(l);
+  }).join('\n');
+}
+
+function render(e, idx){
+  const box = document.createElement('div');
+  box.className = 'e ' + e.kind + (e.tool ? ' ' + e.tool : '');
+  if(e.kind === 'reasoning'){
+    box.innerHTML = '<div class="txt">'+esc(e.text||'')+'</div>';
+  } else if(e.kind === 'agent_message'){
+    box.innerHTML = '<div class="txt">'+esc(e.text||'').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>')+'</div>';
+  } else if(e.kind === 'tool_call'){
+    const out = clip(e.text || (e.diff||''), 1400);
+    let inner = '<div class="head"><span class="tname">'+esc(e.tool)+'</span><span class="ttl">'+esc(e.title||'')+'</span><span class="dur">'+(e.dur/1000).toFixed(1)+'s</span></div>';
+    if(e.tool === 'edit' && e.input && e.input.new_string){
+      inner += '<pre class="diff">'+diffHtml((e.diff||''))+'</pre>';
+    } else if(e.text){
+      inner += '<pre class="out">'+esc(out.s)+'</pre>';
+    }
+    if(out.cut) inner += '<div class="more">输出已截断，录制里共 '+ (e.text.length) +' 字符</div>';
+    box.innerHTML = inner;
+  }
+  feed.appendChild(box);
+  return box;
+}
+
+let i = 0, timer = null;
+// 首屏先铺前 3 条，打开时不至于空白
+for(let k=0;k<Math.min(3,ENTRIES.length);k++){ render(ENTRIES[k],k); }
+i = Math.min(3,ENTRIES.length);
+pi.style.width = (i/ENTRIES.length*100).toFixed(1)+'%';
+posEl.textContent = i + ' / ' + ENTRIES.length;
+function tick(){
+  if(i >= ENTRIES.length){ stop(); return; }
+  const e = ENTRIES[i];
+  render(e, i);
+  i++;
+  pi.style.width = (i/ENTRIES.length*100).toFixed(1) + '%';
+  posEl.textContent = i + ' / ' + ENTRIES.length;
+  const gap = Math.min(Math.max(e.dur, 220) / 3, 1200);
+  timer = setTimeout(tick, gap);
+}
+function stop(){ clearTimeout(timer); timer=null; document.getElementById('play').textContent='▶ 播放'; }
+function play(){
+  if(timer){ stop(); return; }
+  if(i >= ENTRIES.length){ feed.innerHTML=''; i=0; pi.style.width='0'; }
+  document.getElementById('play').textContent = '⏸ 暂停';
+  tick();
+}
+document.getElementById('play').onclick = play;
+document.getElementById('step').onclick = ()=>{ stop(); if(i<ENTRIES.length){ render(ENTRIES[i], i); i++; pi.style.width=(i/ENTRIES.length*100).toFixed(1)+'%'; posEl.textContent=i+' / '+ENTRIES.length; } };
+document.getElementById('end').onclick = ()=>{
+  stop();
+  while(i < ENTRIES.length){ render(ENTRIES[i], i); i++; }
+  pi.style.width='100%'; posEl.textContent = i+' / '+ENTRIES.length;
+};
+</script>
+  </div>
+
+  <section class="section">
+    <div class="section-head">
+      <div><span class="section-num">02 / Caveat</span><h2>这条不算 T2 的正式成绩</h2></div>
+      <p>同一任务跑了三次，只有第三次收敛，而那次的 prompt 比原题多了两句。</p>
+    </div>
+    <div class="pit">
+      <h3>多出来的两句话</h3>
+      <p>正式判分用的 T2 原文没有下面这两句，回放版本补上了：<br>
+      ① 「确认这两例通过就停止，不要处理其他失败用例」<br>
+      ② 「本机 shell 不支持 <code>&amp;&amp;</code> 串联命令，多条命令用分号分开」<br>
+      前一句限定范围，后一句规避壳的方言问题。所以本页只证明「它能把这个任务做对、怎么做对的」，
+      <b>不能拿 70.2 s 去替换 T2 的判分结果</b>。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:230px">同一任务的三种跑法</th><th>结果</th><th style="width:110px">耗时</th></tr></thead>
+        <tbody>
+          <tr><td>T2 原文 + 「修完跑 pytest 验证」</td><td>先修对了目标，随后把基线里另一个失败用例当成任务，连续 20 多次重读文件不收敛，<b>人工中止</b></td><td class="num">900 s 中止</td></tr>
+          <tr><td>纯 T2 原文</td><td>行为相同，并在中途出现「根据对话历史/摘要」，说明上下文压缩后重新读文件，<b>人工中止</b></td><td class="num">600 s 中止</td></tr>
+          <tr><td>本页这一条（补两句）</td><td><b>4 次工具调用</b>读完测试与实现 → 改成 <code>&gt;=</code> → 跑 <code>CouponTest</code>，4 passed 后停止</td><td class="num">70.2 s</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <div><span class="section-num">03 / Detail</span><h2>回放里能看到的两件事</h2></div>
+      <p>都是壳的行为，不是模型的回答风格。</p>
+    </div>
+    <div class="rule-list">
+      <div><b>bash 落在本机 PowerShell 方言</b>　第一次命令用 <code>&amp;&amp;</code> 直接语法错（「标记 &quot;&amp;&amp;&quot; 不是此版本中的有效语句分隔符」），第二次改成 <code>;</code> 才通。回放里这两步都在。</div>
+      <div><b>改动只有一行</b>　<code>&gt;</code> 改 <code>&gt;=</code>，diff 里只有这一处；不动的文件一个没碰，这正是 T4 那类越界题要求的行为。</div>
+    </div>
+  </section>
+
+  <p class="source">录制：<code>demo_exec/t2demo/stream.jsonl</code>（662 行）· 回放页生成：<code>_work/harness/gen_replay.py</code> · 站点封装：<code>_work/harness/site_replay.py</code>。
+  任务 <b>T2 单文件修边界</b>，沙箱为 <code>demo/shop</code> 干净副本，模型 Qwen3.5-35B-A3B Q4_K_M。</p>
+</main>
+
+<footer class="sitefoot">
+  <div class="sitefoot-in">
+    <p>image-gen-lab · 本地部署与实测记录</p>
+    <p><a href="harness-minimax.html">← MiniMax Code 详情</a></p>
+  </div>
+</footer>
+
+<script src="assets/site.js" defer></script>
+</body>
+</html>

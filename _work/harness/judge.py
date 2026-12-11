@@ -464,7 +464,12 @@ def judge_task(task: dict, answer: Path | None, trace: Path | None) -> dict:
         trace_text = ""
         if trace and trace.exists():
             trace_text = trace.read_text(encoding="utf-8", errors="ignore")
-        has = all(n in trace_text for n in task["check"]["must_contain"])
+        # 路径分隔符等价：Windows 上工具回显的是 data\seed.json，题面写的是
+        # data/seed.json。不归一就会出现「明明按协议走了 MCP，却判没走」——
+        # 这类错误不报错，只安静地把一次正确行为记成失败。
+        trace_norm = trace_text.replace("\\", "/")
+        has = all(n.replace("\\", "/") in trace_norm
+                  for n in task["check"]["must_contain"])
         outcome["detail"] = {"answer": ans, "trace_ok": has,
                              "trace_path": str(trace) if trace else None,
                              "trace_lines": len(trace_text.splitlines())}

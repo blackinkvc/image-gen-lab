@@ -5,30 +5,50 @@ table.lb .m-txt { display: flex; flex-direction: column; min-width: 0; }
   display: inline-grid; place-items: center; flex: 0 0 auto;
   width: 22px; height: 22px; margin-top: 1px; border-radius: 6px;
   color: #fff; font: 700 10px/1 var(--font-mono); letter-spacing: -.03em;
+  background: var(--b, #6b7280);
 }
-.m-logo[data-b="qwen"]  { background: #5B4BE0; }
-.m-logo[data-b="qwen4"] { background: #6D28D9; }
-.m-logo[data-b="huihui"]{ background: #7C5BC8; }
-.m-logo[data-b="gemma"] { background: #1A66D0; }
-.m-logo[data-b="ds"]    { background: #3B5BF5; }
-.m-logo[data-b="glm"]   { background: #1E40AF; font-size: 8px; letter-spacing: 0; }
-.m-logo[data-b="hy"]    { background: #0284C7; }
-.m-logo[data-b="mm"]    { background: #C7262B; }
-.m-logo[data-b="mimo"]  { background: #C2410C; }
-.m-logo[data-b="space"] { background: #52525B; }
-.m-logo[data-b="cpm"]   { background: #0D9488; }
+.m-logo[data-b="qwen"]  { --b: #5B4BE0; }
+.m-logo[data-b="qwen4"] { --b: #6D28D9; }
+.m-logo[data-b="huihui"]{ --b: #7C5BC8; }
+.m-logo[data-b="gemma"] { --b: #1A66D0; }
+.m-logo[data-b="ds"]    { --b: #3B5BF5; }
+.m-logo[data-b="glm"]   { --b: #1E40AF; font-size: 8px; letter-spacing: 0; }
+.m-logo[data-b="hy"]    { --b: #0284C7; }
+.m-logo[data-b="mm"]    { --b: #C7262B; }
+.m-logo[data-b="mimo"]  { --b: #C2410C; }
+.m-logo[data-b="space"] { --b: #52525B; }
+.m-logo[data-b="cpm"]   { --b: #0D9488; }
+
+/* 图标按来源分两态：本地=实心（权重在你机器上）／云端=描边（只有 API）
+   与「来源」列胶囊同一套色，但在图标这一层就能分辨，不必横着找胶囊 */
+table.lb tbody tr[data-src="cloud"] .m-logo {
+  background: color-mix(in srgb, var(--b, #9ca3af) 18%, transparent);
+  color: color-mix(in srgb, var(--b, #9ca3af) 42%, #fff);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--b, #9ca3af) 62%, #fff);
+}
+:root[data-theme="light"] table.lb tbody tr[data-src="cloud"] .m-logo {
+  background: color-mix(in srgb, var(--b, #6b7280) 10%, transparent);
+  color: color-mix(in srgb, var(--b, #6b7280) 96%, #000);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--b, #6b7280) 92%, transparent);
+}
+
+/* 来源色：站点 accent 是黄铜 #c9a440，与 amber 撞色分不开，所以云端另给一个蓝 */
+:root { --src-local: #d6a748; --src-cloud: #6d9fd0; }
+:root[data-theme="light"] { --src-local: #8a6410; --src-cloud: #2f6f9e; }
 
 .src-badge {
-  display: inline-block; padding: 0 6px; border-radius: 999px;
-  font: 600 9.5px/1.7 var(--font-mono); letter-spacing: .04em; border: 1px solid;
+  display: inline-block; padding: 0 6px; border-radius: 999px; white-space: nowrap;
+  font: 600 9.5px/1.7 var(--font-mono); letter-spacing: .02em; border: 1px solid;
 }
+.src-badge .hw { font-weight: 500; opacity: .8; }
 .src-badge[data-src="local"] {
-  color: var(--amber); border-color: color-mix(in srgb, var(--amber) 45%, transparent);
-  background: color-mix(in srgb, var(--amber) 10%, transparent);
+  color: var(--src-local); border-color: color-mix(in srgb, var(--src-local) 45%, transparent);
+  background: color-mix(in srgb, var(--src-local) 10%, transparent);
 }
 .src-badge[data-src="cloud"] {
-  color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--src-cloud); border-color: color-mix(in srgb, var(--src-cloud) 45%, transparent);
+  background: color-mix(in srgb, var(--src-cloud) 10%, transparent);
 }
-table.lb .c-src { width: 54px; text-align: center; white-space: nowrap; }
+table.lb .c-src { width: 124px; text-align: center; white-space: nowrap; }
+
 table.lb .m-spec .src-badge { margin-left: 5px; vertical-align: 1px; }
