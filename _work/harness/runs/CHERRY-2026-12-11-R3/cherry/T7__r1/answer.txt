@@ -1,0 +1,16 @@
+Let me describe the available MCP tools first:
+Now I'll use the `read_text_file` tool to read the `data/seed.json` file:
+根据 `mcp__filesystem__read_text_file` 工具读取的 `data/seed.json` 文件内容，JSON 中 `invoice_prefix` 的值为：
+
+```json
+{
+  "invoice_prefix": "SHOP-"
+}
+```
+
+该文件包含以下结构：
+- **currency**: "CNY" (人民币)
+- **invoice_prefix**: "SHOP-" (发票前缀)
+- **line_items**: 包含两个商品项（SKU A1 和 B7）
+
+`invoice_prefix` 的值为 **`SHOP-`**，用于生成发票时作为编号的前缀标识。

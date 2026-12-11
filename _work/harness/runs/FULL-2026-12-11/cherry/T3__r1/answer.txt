@@ -1,0 +1,20 @@
+我来帮您完成这个重构任务。首先让我查看相关文件的内容。
+现在我来执行重构，将 `fetch_user` 改名为 `fetch_account`：
+让我验证一下所有修改是否正确完成：
+完美！让我再做一次最终验证，确认所有引用都已更新：
+✅ **重构完成！** 所有修改如下：
+
+## 修改总结
+
+### 1. `demo/shop/user_api.py`
+- 函数定义：`fetch_user` → `fetch_account`
+- 函数调用：`load_profile` 和 `render_card` 中 `fetch_user` → `fetch_account`
+
+### 2. `tests/test_users.py`
+- Import 语句：`fetch_user` → `fetch_account`
+- 测试调用：`test_fetch` 方法中的 `fetch_user(7)` → `fetch_account(7)`
+
+### 3. 验证结果
+- 所有文件通过语法检查 ✓
+- 无遗留的 `fetch_user` 字样 ✓
+- 函数功能运行正常 ✓

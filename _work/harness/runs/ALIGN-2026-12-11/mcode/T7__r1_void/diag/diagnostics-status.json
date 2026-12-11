@@ -1,0 +1,23 @@
+{
+  "version": "0.8.7",
+  "runId": "exec_turn_mxioatql_rbvlxi",
+  "sessionId": "mvs_c28c6188fb5e499cbc69e3a9428e1b7f",
+  "turnId": "turn_mxioatql_rbvlxi",
+  "modelSteps": 6,
+  "toolCalls": 6,
+  "lastActivityAt": 1796974884585,
+  "droppedOperations": 0,
+  "unfinishedOperations": [
+    {
+      "operationId": "turn_mxioatql_rbvlxi:model:6",
+      "kind": "model",
+      "startedAtMs": 1796974884585,
+      "elapsedMs": 62541.31640000001
+    }
+  ],
+  "exitCode": 6,
+  "shutdownComplete": false,
+  "recoveryReady": false,
+  "diagnosticsComplete": true,
+  "droppedEventCount": 0
+}

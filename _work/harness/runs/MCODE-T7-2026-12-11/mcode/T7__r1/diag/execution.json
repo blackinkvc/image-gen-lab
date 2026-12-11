@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "version": "0.8.7",
+  "sessionId": "mvs_5b652b41871c4896ab169fae2fcf9150",
+  "turnId": "turn_mxhxxw4o_khqasq",
+  "runId": "exec_turn_mxhxxw4o_khqasq",
+  "startedAt": 1796930360270,
+  "model": {
+    "providerId": "custom_provider:lmstudio",
+    "modelId": "huihui-qwen3.5-35b-a3b-abliterated",
+    "variant": "thinking",
+    "providerSource": "custom_provider",
+    "providerKind": "custom",
+    "protocol": "openai-completions"
+  },
+  "status": "timeout",
+  "durationMs": 300039,
+  "endedAt": 1796930661773,
+  "shutdownComplete": true,
+  "exitCode": 6
+}

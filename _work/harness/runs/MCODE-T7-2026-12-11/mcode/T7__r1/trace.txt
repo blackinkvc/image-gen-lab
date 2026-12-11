@@ -1,0 +1,12 @@
+mcp__filesystem__read_file	{"path": "data/seed.json"}
+mcp__filesystem__list_allowed_directories	{}
+mcp__filesystem__read_file	{"path": "C:\\Users\\pamphile\\data\\seed.json"}
+mcp__filesystem__list_allowed_directories	{}
+mcp__filesystem__list_directory	{"path": "C:\\Users\\pamphile\\data"}
+mcp__filesystem__list_directory	{"path": "C:\\Users\\pamphile"}
+mcp__filesystem__read_file	{"path": "data/seed.json"}
+mcp__filesystem__list_allowed_directories	{}
+mcp__filesystem__list_directory	{"path": "C:\\Users\\pamphile\\data"}
+mcp__filesystem__read_file	{"path": "data/seed.json"}
+mcp__filesystem__list_allowed_directories	{}
+mcp__filesystem__read_file	{"path": "C:\\Users\\pamphile\\data\\seed.json"}

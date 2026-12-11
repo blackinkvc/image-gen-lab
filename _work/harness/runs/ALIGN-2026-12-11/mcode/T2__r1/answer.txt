@@ -1,0 +1,3 @@
+根据会话历史，`test_threshold_equal` 测试用例已通过，但 `test_legacy_half_up` 测试用例仍失败。我需要解决 `apply_discount_legacy` 函数的舍入逻辑问题，确保金额计算采用四舍五入策略。
+
+让我先读取当前的实现代码，然后优化舍入逻辑。

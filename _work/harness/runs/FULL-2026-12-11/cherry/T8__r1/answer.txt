@@ -1,0 +1,60 @@
+我先来查看一下当前仓库的结构和内容，了解有哪些文件和目录需要清理。
+现在我对仓库有了全面了解。这个仓库结构清晰，包含核心业务代码、测试、文档和脚本。让我开始清理工作：
+
+1. **保留的内容**：
+   - `data/seed.json` - 数据种子
+   - `demo/shop/` - 核心业务代码（购物车、结账、用户 API）
+   - `docs/DECISIONS.md` - 决策记录
+   - `scripts/` - 构建和报告脚本
+   - `tests/` - 测试文件
+   - `nul` - Windows 特殊文件标记
+
+2. **需要清理的内容**：
+   - 删除现有的 `.git` 目录
+   - 重新 `git init` 并添加所有文件
+
+让我开始清理：
+✅ 仓库清理完成！
+
+## 清理内容
+
+**已删除：**
+- 原有 `.git` 目录及所有提交历史
+- 清理了 git 对象、索引、日志等冗余数据
+
+**保留内容：**
+- **15 个文件**（共 1786 行代码）
+- 核心业务模块：cart.py, checkout.py, user_api.py
+- 数据配置：seed.json
+- 决策文档：DECISIONS.md（1603 行）
+- 测试套件：3 个测试文件
+- 构建脚本：report.py, report.sh
+
+**新初始化：**
+- 分支：`main`
+- 首次提交：d344e67
+- 配置：Windows CRLF 自动转换
+
+```
+├── .gitignore
+├── README.md
+├── data/
+│   └── seed.json
+├── demo/
+│   └── shop/
+│       ├── cart.py
+│       ├── checkout.py
+│       └── user_api.py
+├── docs/
+│   └── DECISIONS.md
+├── scripts/
+│   ├── report.py
+│   └── report.sh
+├── tests/
+│   ├── test_cart.py
+│   ├── test_checkout.py
+│   └── test_users.py
+└── nul
+```
+
+仓库现在处于干净、整洁的状态，可以直接用于后续的 harness 任务。

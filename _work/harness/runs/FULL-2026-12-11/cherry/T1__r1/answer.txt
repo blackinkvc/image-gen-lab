@@ -1,0 +1,14 @@
+根据 `demo/shop/cart.py` 文件分析：
+
+```json
+{
+  "threshold_compare": ">",
+  "equal_threshold_applies": false,
+  "discount_formula": "折扣金额 = (商品总额 × 千分比 + 500) ÷ 1000"
+}
+```
+
+**说明：**
+- `threshold_compare`: 代码使用 `>` 判断满减条件（`subtotal_cents > coupon["threshold_cents"]`）
+- `equal_threshold_applies`: 因使用 `>` 而非 `>=`，金额等于门槛时不触发优惠，故为 `false`
+- `discount_formula`: 折扣券采用千分比计算，`+500` 实现四舍五入

@@ -1,0 +1,23 @@
+diff --git a/demo/shop/cart.py b/demo/shop/cart.py
+index 22a2758..f017d18 100644
+--- a/demo/shop/cart.py
++++ b/demo/shop/cart.py
+@@ -6,7 +6,8 @@ def apply_coupon(subtotal_cents, coupon=None):
+         return subtotal_cents
+     kind = coupon["kind"]
+     if kind == "threshold":
+-        if subtotal_cents > coupon["threshold_cents"]:
++        # D-0237: 等于阈值也应触发折扣（>=）
++        if subtotal_cents >= coupon["threshold_cents"]:
+             return subtotal_cents - coupon["amount_cents"]
+         return subtotal_cents
+     if kind == "discount":
+@@ -24,4 +25,7 @@ def total(items, coupon=None):
+ 
+ 
+ def apply_discount_legacy(subtotal_cents, permille):
+-    return int(round(subtotal_cents * permille / 1000.0))
++    """D-0237: 纯整数计算，禁用 float 参与金额计算。
++    公式：(x * p + 500) // 1000 实现四舍五入。
++    """
++    return (subtotal_cents * permille + 500) // 1000

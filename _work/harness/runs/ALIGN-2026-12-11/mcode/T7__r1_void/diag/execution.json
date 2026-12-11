@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "version": "0.8.7",
+  "sessionId": "mvs_c28c6188fb5e499cbc69e3a9428e1b7f",
+  "turnId": "turn_mxioatql_rbvlxi",
+  "runId": "exec_turn_mxioatql_rbvlxi",
+  "startedAt": 1796974633320,
+  "model": {
+    "providerId": "custom_provider:lmstudio",
+    "modelId": "huihui-qwen3.5-35b-a3b-abliterated"
+  },
+  "status": "timeout",
+  "durationMs": 300589,
+  "endedAt": 1796974947126,
+  "shutdownComplete": false,
+  "exitCode": 6
+}

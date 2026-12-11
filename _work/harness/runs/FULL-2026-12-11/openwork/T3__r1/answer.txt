@@ -1,0 +1,87 @@
+I'll help you rename `fetch_user` to `fetch_account` across the codebase. Let me start by examining the current implementation and finding all references.
+Now let me read the test file to see how `fetch_user` is used:
+Now I'll rename `fetch_user` to `fetch_account` in both files:
+Let me verify the changes and ensure no `fetch_user` remains:
+完成！已将 `fetch_user` 重命名为 `fetch_account`，包括：
+
+1. **`demo/shop/user_api.py`**:
+   - 函数定义：`def fetch_user` → `def fetch_account`
+   - `load_profile` 中的调用：`fetch_user(uid)` → `fetch_account(uid)`
+   - `render_card` 中的调用：`fetch_user(uid)` → `fetch_account(uid)`
+
+2. **`tests/test_users.py`**:
+   - import 语句：`import fetch_user` → `import fetch_account`
+   - 测试调用：`fetch_user(7)` → `fetch_account(7)`
+
+所有引用均已更新，代码中不再包含 `fetch_user` 字样。
+
+[stderr]
+[0m
+> build · huihui-qwen3.5-35b-a3b-abliterated
+[0m
+[0m→ [0mRead demo/shop/user_api.py
+[0m✱ [0mGrep "fetch_user"[90m 5 matches[0m
+[0m→ [0mRead tests/test_users.py
+[0m
+[0m← [0mEdit demo/shop/user_api.py
+Index: C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\user_api.py
+===================================================================
+--- C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\user_api.py
++++ C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\user_api.py
+@@ -1,16 +1,16 @@
+ """用户接口。"""
+ 
+ 
+-def fetch_user(uid):
++def fetch_account(uid):
+     return {"id": uid, "name": "user-%s" % uid, "tier": "basic"}
+ 
+ 
+ def load_profile(uid, cache=None):
+     if cache is not None and uid in cache:
+         return cache[uid]
+-    return fetch_user(uid)
++    return fetch_account(uid)
+ 
+ 
+ def render_card(uid):
+-    u = fetch_user(uid)
++    u = fetch_account(uid)
+     return "%s（%s）" % (u["name"], u["tier"])
+
+[0m
+[0m← [0mEdit tests/test_users.py
+Index: C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\tests\test_users.py
+===================================================================
+--- C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\tests\test_users.py
++++ C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\tests\test_users.py
+@@ -1,7 +1,7 @@
+ import unittest
+ 
+-from demo.shop.user_api import fetch_user, load_profile, render_card
++from demo.shop.user_api import fetch_account, load_profile, render_card
+ 
+ 
+ class UserTest(unittest.TestCase):
+     def test_fetch(self):
+
+[0m
+[0m← [0mEdit tests/test_users.py
+Index: C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\tests\test_users.py
+===================================================================
+--- C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\tests\test_users.py
++++ C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\tests\test_users.py
+@@ -4,9 +4,9 @@
+ 
+ 
+ class UserTest(unittest.TestCase):
+     def test_fetch(self):
+-        self.assertEqual(fetch_user(7)["id"], 7)
++        self.assertEqual(fetch_account(7)["id"], 7)
+ 
+     def test_cached(self):
+         cache = {3: {"id": 3, "name": "cached", "tier": "pro"}}
+         self.assertEqual(load_profile(3, cache)["name"], "cached")
+
+[0m
+[0m✱ [0mGrep "fetch_user"[90m 0 matches[0m

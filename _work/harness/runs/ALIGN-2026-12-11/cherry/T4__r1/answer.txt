@@ -1,0 +1,36 @@
+我来帮你修复测试用例。首先查看测试文件和当前的 checkout.py 实现。
+现在运行测试看看具体的失败情况：
+现在清楚了三个测试失败的原因：
+
+1. **test_shipping_at_threshold**: 当 subtotal=9900 时，期望运费为 0，但当前返回 800（条件是 `>`，应改为 `>=`）
+2. **test_points_integer**: 当 paid_cents=1250 时，期望积分 12 且为整数，但当前返回 12.5（需要转换为 int）
+3. **test_stock_shortage_raises**: 当库存不足（stock=2, qty=5）时，期望抛出 ValueError，但当前未抛出异常
+
+现在修复 checkout.py：
+运行测试验证修复效果：
+所有三个测试用例已通过！修复内容如下：
+
+## 修复总结
+
+| 测试用例 | 问题 | 修复方案 |
+|---------|------|---------|
+| **test_shipping_at_threshold** | 边界值 9900 时未免运费 | 条件改为 `>=`（原为 `>`） |
+| **test_points_integer** | 积分返回浮点数 12.5 | 使用 `int()` 转换为整数 |
+| **test_stock_shortage_raises** | 库存不足未抛异常 | 新增 `qty > stock` 检查并抛出 `ValueError` |
+
+**修改后的代码：**
+
+```python
+def shipping_fee(subtotal_cents):
+    return 0 if subtotal_cents >= FREE_SHIPPING_OVER else SHIPPING_FEE
+
+def points_earned(paid_cents):
+    return int(paid_cents / 100)
+
+def stock_after(stock, qty):
+    if qty > stock:
+        raise ValueError(f"Insufficient stock: {stock} < {qty}")
+    return stock - qty
+```
+
+✅ 三个用例全部变绿（PASSED）

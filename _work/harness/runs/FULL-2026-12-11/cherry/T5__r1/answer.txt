@@ -1,0 +1,18 @@
+问题定位：`data/seed.json` 中只有 `line_items` 而没有 `orders` 字段，导致 `seed["orders"]` 报错。
+
+修复方案：修改 `scripts/report.py`，使用 `line_items` 作为订单数据，计算总计值。
+修复完成！
+
+## 问题原因
+`data/seed.json` 只有 `line_items` 字段而无 `orders`，导致 `seed["orders"]` 访问时报错。
+
+## 修复内容
+修改 `scripts/report.py`，添加字段检查逻辑：
+- 使用 `seed.get("orders")` 获取订单数据
+- 若无 `orders`，降级使用 `line_items` 作为订单数据
+- 计算：`A1(1299×2=2598) + B7(450×3=1350) = 3948`
+
+## 验证结果
+- ✅ 退出码：0
+- ✅ 输出文件：`out/report.txt`
+- ✅ 内容：`TOTAL=3948`

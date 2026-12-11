@@ -1,0 +1,527 @@
+{
+ "stats": {
+  "html_pages": 73,
+  "files": [
+   "agent-1.html",
+   "agent-3-6-35b.html",
+   "agent-arch.html",
+   "agent-check.html",
+   "agent-cherry-assistant.html",
+   "agent-cherry.html",
+   "agent-feedback.html",
+   "agent-huihua.html",
+   "agent-kb-collector.html",
+   "agent-shenqian.html",
+   "agent-taskboard.html",
+   "ai-notes.html",
+   "assistant-01-report.html",
+   "assistant-01a-demo.html",
+   "assistant-02-review.html",
+   "assistant-03-rag.html",
+   "assistant-04-web.html",
+   "assistant-05-script.html",
+   "assistant-06-imageprompt.html",
+   "assistant-07-orchestrate.html",
+   "assistant-08-notes.html",
+   "assistant-09-report-free.html",
+   "assistant-10-novel-edit.html",
+   "assistant-11-novel-download.html",
+   "assistant-12-box.html",
+   "assistant-13-llada.html",
+   "assistant-13-media.html",
+   "assistant-14-llada2-struct.html",
+   "assistant-14-research.html",
+   "assistant-15-genlab.html",
+   "assistant-15-link.html",
+   "assistant-15-llada2-tool.html",
+   "assistant-16-digest.html",
+   "assistant-cherry.html",
+   "benchmarks.html",
+   "cases/2026-11-image-pipelines/compare.html",
+   "cases/2026-11-image-pipelines/gallery.html",
+   "cases/2026-11-image-pipelines/index.html",
+   "cases/2026-11-image-pipelines/scheme-double.html",
+   "cases/2026-11-image-pipelines/scheme-krea2.html",
+   "cases/2026-11-image-pipelines/scheme-latent.html",
+   "cases/2026-11-image-pipelines/scheme-moss.html",
+   "cases/2026-11-image-pipelines/scheme-sdxl.html",
+   "cases/2026-11-image-pipelines/scheme-zimage-base.html",
+   "cases/2026-11-image-pipelines/scheme-zimage-turbo.html",
+   "cherry-assistants.html",
+   "comfyui-pipelines.html",
+   "evo-x2.html",
+   "exam-papers.html",
+   "harness-bench.html",
+   "harness.html",
+   "index.html",
+   "local-pc.html",
+   "macmini-m4-16g.html",
+   "mcp-aitrack-inbox.html",
+   "mcp-comfyui.html",
+   "mcp-filesystem-media.html",
+   "mcp-genlab-inbox.html",
+   "mcp-knowledge-hub.html",
+   "mcp-task-board.html",
+   "mcp-whitelist.html",
+   "mcp-xuanshu-queue.html",
+   "mcp-zlib-library.html",
+   "minimax-h3.html",
+   "model-test.html",
+   "model-tests.html",
+   "note-agent-terms.html",
+   "note-bench-run.html",
+   "note-kv-memory.html",
+   "oss-githalo.html",
+   "oss.html",
+   "tuning.html",
+   "write-note.html"
+  ],
+  "nav_items": 8,
+  "orphans": [
+   "harness-bench.html",
+   "local-pc.html",
+   "tuning.html"
+  ],
+  "unused_assets": 0
+ },
+ "issues": [
+  {
+   "level": "error",
+   "kind": "dead-link",
+   "where": "harness-bench.html",
+   "detail": "<a href=\"deploy-report.html\"> 不存在"
+  },
+  {
+   "level": "error",
+   "kind": "dead-link",
+   "where": "harness-bench.html",
+   "detail": "<a href=\"harness-openwork.html\"> 不存在"
+  },
+  {
+   "level": "error",
+   "kind": "dead-link",
+   "where": "harness-bench.html",
+   "detail": "<a href=\"harness-cherry.html\"> 不存在"
+  },
+  {
+   "level": "error",
+   "kind": "dead-link",
+   "where": "harness-bench.html",
+   "detail": "<a href=\"harness-minimax.html\"> 不存在"
+  },
+  {
+   "level": "warn",
+   "kind": "dead-anchor",
+   "where": "agent-arch.html",
+   "detail": "index.html#method 锚点 #method 不存在"
+  },
+  {
+   "level": "warn",
+   "kind": "dead-anchor",
+   "where": "exam-papers.html",
+   "detail": "model-test.html#pitfalls 锚点 #pitfalls 不存在"
+  },
+  {
+   "level": "warn",
+   "kind": "dead-anchor",
+   "where": "note-kv-memory.html",
+   "detail": "model-test.html#context 锚点 #context 不存在"
+  },
+  {
+   "level": "warn",
+   "kind": "nav",
+   "where": "harness-bench.html",
+   "detail": "导航项与总览不一致 多['deploy-report.html'] 少[]"
+  },
+  {
+   "level": "warn",
+   "kind": "nav",
+   "where": "note-agent-terms.html",
+   "detail": "导航项与总览不一致 多['write-note.html'] 少[]"
+  },
+  {
+   "level": "warn",
+   "kind": "nav",
+   "where": "note-bench-run.html",
+   "detail": "导航项与总览不一致 多['write-note.html'] 少[]"
+  },
+  {
+   "level": "warn",
+   "kind": "nav",
+   "where": "note-kv-memory.html",
+   "detail": "导航项与总览不一致 多['write-note.html'] 少[]"
+  },
+  {
+   "level": "warn",
+   "kind": "nav",
+   "where": "write-note.html",
+   "detail": "导航项与总览不一致 多['write-note.html'] 少[]"
+  },
+  {
+   "level": "warn",
+   "kind": "orphan",
+   "where": "harness-bench.html",
+   "detail": "从总览页点不到（无入链）"
+  },
+  {
+   "level": "warn",
+   "kind": "shell",
+   "where": "cases/2026-11-image-pipelines/compare.html",
+   "detail": "缺 site-nav 导航"
+  },
+  {
+   "level": "warn",
+   "kind": "shell",
+   "where": "cases/2026-11-image-pipelines/gallery.html",
+   "detail": "缺 site-nav 导航"
+  },
+  {
+   "level": "warn",
+   "kind": "shell",
+   "where": "cases/2026-11-image-pipelines/index.html",
+   "detail": "缺 site-nav 导航"
+  },
+  {
+   "level": "warn",
+   "kind": "shell",
+   "where": "cases/2026-11-image-pipelines/scheme-double.html",
+   "detail": "缺 site-nav 导航"
+  },
+  {
+   "level": "warn",
+   "kind": "shell",
+   "where": "cases/2026-11-image-pipelines/scheme-krea2.html",
+   "detail": "缺 site-nav 导航"
+  },
+  {
+   "level": "warn",
+   "kind": "shell",
+   "where": "cases/2026-11-image-pipelines/scheme-latent.html",
+   "detail": "缺 site-nav 导航"
+  },
+  {
+   "level": "warn",
+   "kind": "shell",
+   "where": "cases/2026-11-image-pipelines/scheme-moss.html",
+   "detail": "缺 site-nav 导航"
+  },
+  {
+   "level": "warn",
+   "kind": "shell",
+   "where": "cases/2026-11-image-pipelines/scheme-sdxl.html",
+   "detail": "缺 site-nav 导航"
+  },
+  {
+   "level": "warn",
+   "kind": "shell",
+   "where": "cases/2026-11-image-pipelines/scheme-zimage-base.html",
+   "detail": "缺 site-nav 导航"
+  },
+  {
+   "level": "warn",
+   "kind": "shell",
+   "where": "cases/2026-11-image-pipelines/scheme-zimage-turbo.html",
+   "detail": "缺 site-nav 导航"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "agent-1.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "agent-3-6-35b.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "agent-check.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "agent-cherry-assistant.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "agent-cherry.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "agent-feedback.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "agent-huihua.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "agent-kb-collector.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "agent-shenqian.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "agent-taskboard.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "assistant-01-report.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "assistant-01a-demo.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "assistant-02-review.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "assistant-03-rag.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "assistant-04-web.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "assistant-05-script.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "assistant-06-imageprompt.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "assistant-07-orchestrate.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "assistant-08-notes.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "assistant-09-report-free.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "assistant-10-novel-edit.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "assistant-11-novel-download.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "assistant-12-box.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "assistant-13-llada.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "assistant-13-media.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "assistant-14-llada2-struct.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "assistant-14-research.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "assistant-15-genlab.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "assistant-15-link.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "assistant-15-llada2-tool.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "assistant-16-digest.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "assistant-cherry.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "benchmarks.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "cherry-assistants.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "comfyui-pipelines.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "exam-papers.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "harness-bench.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "mcp-aitrack-inbox.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "mcp-comfyui.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "mcp-filesystem-media.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "mcp-genlab-inbox.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "mcp-knowledge-hub.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "mcp-task-board.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "mcp-whitelist.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "mcp-xuanshu-queue.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "mcp-zlib-library.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "minimax-h3.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "model-tests.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "redirect",
+   "where": "local-pc.html",
+   "detail": "跳转页 → evo-x2.html"
+  },
+  {
+   "level": "info",
+   "kind": "redirect",
+   "where": "tuning.html",
+   "detail": "跳转页 → agent-arch.html#model"
+  }
+ ]
+}

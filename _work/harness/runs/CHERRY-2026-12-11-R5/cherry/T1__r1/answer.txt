@@ -1,0 +1,14 @@
+根据文件分析，以下是三个字段的结果：
+
+```json
+{
+  "threshold_compare": ">",
+  "equal_threshold_applies": false,
+  "discount_formula": "订单金额乘以千分比后，加 500 分进行四舍五入，再除以 1000 得到折后价格"
+}
+```
+
+**分析说明：**
+- `threshold_compare`: 代码中 `if subtotal_cents > coupon["threshold_cents"]` 使用 `>` 比较运算符
+- `equal_threshold_applies`: 使用严格大于 `>` 而非 `>=`，故金额等于门槛时不触发优惠
+- `discount_formula`: 折扣券计算式 `(subtotal_cents * permille + 500) // 1000` 实现千分比折扣与四舍五入

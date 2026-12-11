@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "modelSteps": 7,
+  "toolCalls": 7,
+  "lastActivityAt": 1796929892896,
+  "droppedOperations": 0,
+  "unfinishedOperations": [
+    {
+      "operationId": "gCpAr7XdyOiXp47I9g5XrGJ59AlMkCmy",
+      "kind": "tool",
+      "startedAtMs": 1796929892896,
+      "elapsedMs": 56267.3548
+    }
+  ],
+  "kind": "answer_excluded",
+  "messageId": "44212ed6-d19f-4f7a-a723-e231b1906700",
+  "reason": "tool_calls",
+  "retainedAnswer": false,
+  "status": "timeout",
+  "answerBytes": 0,
+  "savedBytes": 0,
+  "truncated": false,
+  "redacted": true
+}

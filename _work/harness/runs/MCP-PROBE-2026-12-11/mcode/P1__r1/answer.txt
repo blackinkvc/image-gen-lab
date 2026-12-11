@@ -1,0 +1,5 @@
+已调用 `mcp__filesystem__list_allowed_directories` 工具，根据返回结果：
+
+> **没有发现可用的 mcp__filesystem__list_allowed_directories 工具。** 当前没有任何 MCP 服务器提供延迟工具。
+
+因此，目前没有该工具可供输出。

@@ -1,0 +1,3 @@
+<deliver-assets>
+<media type="website" src="https://example.com/genlab-shop" node_id="genlab-shop" name="GenLab 商城" />
+</deliver-assets>

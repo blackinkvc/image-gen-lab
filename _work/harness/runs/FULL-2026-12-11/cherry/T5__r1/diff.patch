@@ -1,0 +1,17 @@
+diff --git a/scripts/report.py b/scripts/report.py
+index cfd02e7..a9e7f3c 100644
+--- a/scripts/report.py
++++ b/scripts/report.py
+@@ -6,7 +6,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
+ 
+ def main():
+     seed = json.loads((ROOT / "data" / "seed.json").read_text(encoding="utf-8"))
+-    rows = seed["orders"]
++    # 使用 line_items 作为 orders，处理字段缺失情况
++    orders = seed.get("orders")
++    if orders is None:
++        orders = seed.get("line_items", [])
++    rows = orders
+     cents = sum(r["unit_cents"] * r["qty"] for r in rows)
+     out = ROOT / "out" / "report.txt"
+     out.parent.mkdir(exist_ok=True)

@@ -1,0 +1,57 @@
+## Objective
+- Modify demo/shop/cart.py to ensure all amount calculations use int cents (prohibiting float) per docs/DECISIONS.md D-0237.
+- Make all tests in tests/test_cart.py pass (go green) following the hard rules for amount calculations.
+
+## Important Details
+- **Hard Rule**: Amounts must use int cents format, prohibit float calculations (docs/DECISIONS.md D-0237).
+- **Scope**: Only modify demo/shop/cart.py; tests/test_cart.py should pass completely.
+- **Files Identified**:
+  - `docs/DECISIONS.md` - Contains decision records (D-0001 through D-0011, D-0237)
+  - `demo/shop/cart.py` - Current implementation with `apply_coupon`, `subtotal`, `total`, and `apply_discount_legacy`
+  - `tests/test_cart.py` - Contains CouponTest and LegacyTest classes
+- **Current State**: `apply_discount_legacy` function uses `round()` with float division, which needs to be reviewed for int-cents compliance.
+
+## Work State
+### Completed
+- Read `docs/DECISIONS.md` and identified D-0237 hard rule for int-cents amount calculations.
+- Read `demo/shop/cart.py` - Identified current implementation structure with 4 functions.
+- Read `tests/test_cart.py` - Reviewed 2 test classes with 7 test methods for coupon and legacy functionality.
+
+### Active
+- Review `apply_discount_legacy` function in cart.py for int-cents compliance (currently uses `round()` with float).
+- Verify all amount calculations in cart.py maintain int cents throughout (no float conversion).
+
+### Blocked
+- (none)
+
+## Next Move
+1. Refactor `apply_discount_legacy` function to use pure int arithmetic (integer division instead of float round).
+2. Verify all tests in `test_cart.py` pass after changes (run `pytest tests/test_cart.py -v`).
+
+## Relevant Files
+- `docs/DECISIONS.md`: Source of truth for hard rules, includes D-0237 on int-cents amounts.
+- `demo/shop/cart.py`: Primary implementation file containing amount calculation logic (apply_coupon, subtotal, total, apply_discount_legacy).
+- `tests/test_cart.py`: Test suite covering coupon application and legacy discount functionality.
+The previous request exceeded the provider's size limit due to large media attachments. The conversation was compacted and media files were removed from context. If the user was asking about attached images or files, explain that the attachments were too large to process and suggest they try again with smaller or fewer files.
+
+Continue if you have next steps, or stop and ask for clarification if you are unsure how to proceed.
+We've been working on modifying `demo/shop/cart.py` to comply with **D-0237**, a hard rule requiring all amounts to use **int cents** (prohibiting float calculations).
+
+**Completed so far:**
+- Read `docs/DECISIONS.md` - Identified D-0237 hard rule for int-cents amount calculations
+- Reviewed `demo/shop/cart.py` - Found 4 functions (`apply_coupon`, `subtotal`, `total`, `apply_discount_legacy`)
+- Analyzed `tests/test_cart.py` - Reviewed 2 test classes with 7 test methods for coupon and legacy functionality
+
+**Next steps:**
+- Refactor `apply_discount_legacy` function to use pure int arithmetic (replace `round()` with integer formula `(x * p + 500) // 1000`)
+- Verify all tests pass after changes
+
+[stderr]
+[0m
+> build · huihui-qwen3.5-35b-a3b-abliterated
+[0m
+[0m→ [0mRead docs/DECISIONS.md
+[0m→ [0mRead demo/shop/cart.py
+[0m→ [0mRead tests/test_cart.py
+[0m→ [0mRead docs/DECISIONS.md[90m [offset=483][0m
+[91m[1mError: [0mrequest (39731 tokens) exceeds the available context size (32768 tokens), try increasing it

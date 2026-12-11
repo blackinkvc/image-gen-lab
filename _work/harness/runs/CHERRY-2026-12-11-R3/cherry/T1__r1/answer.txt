@@ -1,0 +1,7 @@
+```json
+{
+  "threshold_compare": ">",
+  "equal_threshold_applies": false,
+  "discount_formula": "使用千分比计算折扣，对结果四舍五入：(subtotal × permille + 500) ÷ 1000"
+}
+```

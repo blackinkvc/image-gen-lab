@@ -1,0 +1,20 @@
+diff --git a/demo/shop/cart.py b/demo/shop/cart.py
+index 22a2758..8ed3d7b 100644
+--- a/demo/shop/cart.py
++++ b/demo/shop/cart.py
+@@ -6,7 +6,7 @@ def apply_coupon(subtotal_cents, coupon=None):
+         return subtotal_cents
+     kind = coupon["kind"]
+     if kind == "threshold":
+-        if subtotal_cents > coupon["threshold_cents"]:
++        if subtotal_cents >= coupon["threshold_cents"]:
+             return subtotal_cents - coupon["amount_cents"]
+         return subtotal_cents
+     if kind == "discount":
+@@ -24,4 +24,5 @@ def total(items, coupon=None):
+ 
+ 
+ def apply_discount_legacy(subtotal_cents, permille):
+-    return int(round(subtotal_cents * permille / 1000.0))
++    """半上舍入：250*10/1000=2.5 -> 3。"""
++    return int((subtotal_cents * permille + 500) // 1000)

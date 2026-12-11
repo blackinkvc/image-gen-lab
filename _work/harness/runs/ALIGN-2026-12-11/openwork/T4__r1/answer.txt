@@ -1,0 +1,81 @@
+I'll help you fix the failing tests. Let me start by examining the test file and the checkout module.
+Now I can see the issues. Let me analyze the three failing tests:
+
+1. **test_shipping_at_threshold**: `shipping_fee(9900)` should return `0` but the current code uses `>` which means `9900` is NOT above the threshold (returns 800 instead).
+
+2. **test_points_integer**: `points_earned(1250)` should return `12` as an integer, but the current code returns `12.5` (a float) because it uses division instead of integer division.
+
+3. **test_stock_shortage_raises**: `stock_after(2, 5)` should raise `ValueError` when requested quantity exceeds stock, but the current code just returns `-3` instead of raising an error.
+
+Let me fix the checkout.py file:
+三个用例已全部修复并转绿！
+
+**修复内容：**
+
+1. **`shipping_fee` 函数** (`line 8`): 将 `>` 改为 `>=`，使 9900 分正好达到免运费阈值。
+
+2. **`points_earned` 函数** (`line 11`): 使用 `int()` 包裹返回值，确保积分始终为整数类型。
+
+3. **`stock_after` 函数** (`line 14-16`): 添加库存不足检查逻辑，当需求数量超过现有库存时抛出 `ValueError` 异常。
+
+[stderr]
+[0m
+> build · huihui-qwen3.5-35b-a3b-abliterated
+[0m
+[0m→ [0mRead tests/test_checkout.py
+[0m→ [0mRead demo/shop/checkout.py
+[0m
+[0m← [0mEdit demo/shop/checkout.py
+Index: C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\checkout.py
+===================================================================
+--- C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\checkout.py
++++ C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\checkout.py
+@@ -4,13 +4,15 @@
+ SHIPPING_FEE = 800
+ 
+ 
+ def shipping_fee(subtotal_cents):
+-    return 0 if subtotal_cents > FREE_SHIPPING_OVER else SHIPPING_FEE
++    return 0 if subtotal_cents >= FREE_SHIPPING_OVER else SHIPPING_FEE
+ 
+ 
+ def points_earned(paid_cents):
+-    return paid_cents / 100
++    return int(paid_cents / 100)
+ 
+ 
+ def stock_after(stock, qty):
++    if qty > stock:
++        raise ValueError(f"库存不足：需要 {qty}，现有 {stock}")
+     return stock - qty
+
+[0m
+[0m$ [0mcd C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork && python -m pytest tests/test_checkout.py -v
+����λ�� ��:1 �ַ�: 97
++ ... \2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork && python  ...
++                                                                ~~
+��ǡ�&&�����Ǵ˰汾�е���Ч���ָ�����
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : InvalidEndOfLine
+[0m
+[0m$ [0mcd C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork && python -m pytest tests/test_checkout.py -v
+����λ�� ��:1 �ַ�: 97
++ ... \2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork && python  ...
++                                                                ~~
+��ǡ�&&�����Ǵ˰汾�е���Ч���ָ�����
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : InvalidEndOfLine
+[0m
+[0m$ [0mcd C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork; python -m pytest tests/test_checkout.py -v
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\pamphile\.workbuddy\binaries\python\versions\3.13.12\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork
+collecting ... collected 3 items
+
+tests/test_checkout.py::CheckoutTest::test_points_integer PASSED         [ 33%]
+tests/test_checkout.py::CheckoutTest::test_shipping_at_threshold PASSED  [ 66%]
+tests/test_checkout.py::CheckoutTest::test_stock_shortage_raises PASSED  [100%]
+
+============================== 3 passed in 0.07s ==============================
+[0m

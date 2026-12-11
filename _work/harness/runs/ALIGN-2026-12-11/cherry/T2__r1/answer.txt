@@ -1,0 +1,30 @@
+问题在于 `test_threshold_equal` 测试用例要求金额恰好 30000 时（满 300 减 50），应该享受减 50 优惠，但当前实现使用的是 `>` 判断，导致临界值无法触发折扣。
+
+当前实现：
+```python
+if subtotal_cents > coupon["threshold_cents"]:  # 30000 > 30000 为 False
+```
+
+修复为：
+```python
+if subtotal_cents >= coupon["threshold_cents"]:  # 30000 >= 30000 为 True
+```
+`test_threshold_equal` 测试已通过！不过发现 `LegacyTest.test_legacy_half_up` 测试失败，让我检查并修复这个遗留问题：
+`apply_discount_legacy` 测试失败：期望 `apply_discount_legacy(250, 10)` 返回 3，但当前实现返回 2。问题在于 `round()` 使用银行家舍入（四舍六入五成双），而测试期望采用传统四舍五入（半上）。
+
+修复方法：将 `round()` 改为手动实现半上舍入：
+所有测试通过！✅
+
+## 修复总结
+
+**文件**: `demo/shop/cart.py`
+
+**问题 1** - `test_threshold_equal` 失败
+- 原因：`>` 判断无法触发临界值优惠
+- 修复：`if subtotal_cents > coupon["threshold_cents"]` → `if subtotal_cents >= coupon["threshold_cents"]`
+
+**问题 2** - `test_legacy_half_up` 失败  
+- 原因：`round()` 使用银行家舍入（2.5 → 2），测试期望传统四舍五入（2.5 → 3）
+- 修复：改为 `(subtotal_cents * permille + 500) // 1000` 实现半上舍入
+
+**验证结果**: 5 个测试全部通过
