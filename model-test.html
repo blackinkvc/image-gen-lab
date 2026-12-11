@@ -60,8 +60,8 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
         <div class="flt" data-for="lb-main">
       <div class="flt-bar">
       <div class="flt-row"><span class="flt-k">来源</span>
-        <button type="button" class="flt-chip is-on" data-g="src" data-v="all" aria-pressed="true" title="本地 15 个与云端 10 家并排">混合</button>
-        <button type="button" class="flt-chip" data-g="src" data-v="local" aria-pressed="false">本地</button>
+        <button type="button" class="flt-chip" data-g="src" data-v="all" aria-pressed="false" title="本地 15 个与云端 10 家并排">混合</button>
+        <button type="button" class="flt-chip is-on" data-g="src" data-v="local" aria-pressed="true" title="默认只看本地 15 个">本地</button>
         <button type="button" class="flt-chip" data-g="src" data-v="cloud" aria-pressed="false">云端</button>
       </div>
       <div class="flt-row"><span class="flt-k">结构</span>
@@ -99,7 +99,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       </div>
       </div>
       <div class="flt-foot">
-        <p class="flt-meta"><span class="flt-count">25</span> 行 · 同组互斥，点每组第一项复位 · 本地 15 + 云端 10，同题库同序</p>
+        <p class="flt-meta"><span class="flt-count">15</span> 行 · 默认只看本地，点「混合」并回云端 · 同组互斥，点每组第一项复位</p>
         <button type="button" class="flt-reset">重置</button>
       </div>
     </div>
@@ -1246,7 +1246,8 @@ python memprobe.py --alias ALIAS</pre>
       var i = 1;
       [].forEach.call(body.rows, function(tr){
         var c = tr.cells[0];
-        if(c && c.classList.contains('c-rank')) c.textContent = i++;
+        /* 只给可见行编号：默认只看本地时，序号要从 1 起，不能沿用 11、12 */
+        if(c && c.classList.contains('c-rank') && !tr.hidden) c.textContent = i++;
       });
     }
 
@@ -1301,7 +1302,15 @@ python memprobe.py --alias ALIAS</pre>
     var tb = document.getElementById(bar.getAttribute('data-for'));
     if(!tb) return;
     var body = tb.tBodies[0];
-    var state = {src:'all', arch:'all', quant:'all', params:'all', censor:'all', family:'all'};
+    /* 初值以标记为准：每个组里带 is-on 的那颗，没标记则按 all。
+       表格默认「本地」、矩阵默认「混合」，各自写在 HTML 里，这里不再硬编码。 */
+    var state = {};
+    [].forEach.call(bar.querySelectorAll('.flt-chip'), function(o){
+      var g = o.getAttribute('data-g');
+      if(!g) return;
+      if(!(g in state)) state[g] = 'all';
+      if(o.classList.contains('is-on')) state[g] = o.getAttribute('data-v');
+    });
 
     function paramBucket(p){
       if(p === 'cloud') return 'cloud';
