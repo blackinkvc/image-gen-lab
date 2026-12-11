@@ -386,9 +386,8 @@ table.tiers td:nth-child(3), table.tiers td:nth-child(4) { white-space: nowrap; 
 .tbl-ledger { table-layout: fixed; min-width: 860px; }
 .tbl-ledger th, .tbl-ledger td { padding: 13px 12px; }
 .tbl-ledger .c-time    { width: 64px; }
-.tbl-ledger .c-doc     { width: 252px; }
+.tbl-ledger .c-doc     { width: 272px; }
 .tbl-ledger .c-sum     { width: auto; }
-.tbl-ledger .c-tag     { width: 104px; }
 .tbl-ledger .c-verdict { width: 140px; }
 
 /* 左栏时间：日在上、时在下，等宽数字，像台账的页码栏 */
@@ -398,7 +397,10 @@ table.tiers td:nth-child(3), table.tiers td:nth-child(4) { white-space: nowrap; 
 
 /* 档案号当序列号读：等宽、去底色去描边，整列不再像一排按钮 */
 /* 档案号与标题同格：黄色小方块在上，标题在下，一眼先认编号再读标题 */
-.tbl-ledger .c-doc code { display: inline-block; margin-bottom: 5px; font-size: 11px; padding: 1px 6px; }
+/* 编号一行：黄色小方块 + 分类标签跟在右边，标题在下一行。
+   标签折行时仍与编号同格，读者先认编号，再看到它属于哪几类。 */
+.tbl-ledger .doc-id { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 5px; margin-bottom: 6px; }
+.tbl-ledger .c-doc code { display: inline-block; font-size: 11px; padding: 1px 6px; }
 .tbl-ledger .c-doc b { display: block; font-weight: 600; line-height: 1.55; }
 .tbl-ledger .c-sum { color: var(--muted); line-height: 1.7; }
 .tbl-ledger .c-sum b { color: var(--text); font-weight: 600; }
@@ -438,10 +440,9 @@ table.tiers td:nth-child(3), table.tiers td:nth-child(4) { white-space: nowrap; 
 
 /* 分类：方角淡底小标签，比结论徽章弱一档。扫表时当索引词读，
    一格里 2–3 个、按 2+1 折行，不抢简介的视线。 */
-.tbl-ledger .c-tag .tag {
+.tbl-ledger .c-doc .tag {
   display: inline-block;
-  margin: 0 3px 4px 0;
-  padding: 0 4px;
+  padding: 0 5px;
   border-radius: 3px;
   background: color-mix(in srgb, var(--text) 10%, transparent);
   color: color-mix(in srgb, var(--text) 76%, transparent);
