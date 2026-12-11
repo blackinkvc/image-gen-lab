@@ -2066,6 +2066,7 @@ table.spec td code { white-space: normal; overflow-wrap: anywhere; }
 .page-sub .dot{margin:0 7px;opacity:.45}
 /* 01 末尾的「这套卷怎么跑的」 */
 .board-after{margin:26px 0 0;padding-top:20px;border-top:1px solid var(--line-soft)}
+.lg-ico{font-weight:600;color:var(--text);margin-right:2px}
 .board-after h3{margin:0 0 10px;font-size:13px;letter-spacing:.04em;color:var(--dim);font-weight:600}
 .board-after .verdict{margin-top:18px}
 

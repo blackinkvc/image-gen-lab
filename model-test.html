@@ -60,7 +60,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
         <div class="flt" data-for="lb-main">
       <div class="flt-bar">
       <div class="flt-row"><span class="flt-k">来源</span>
-        <button type="button" class="flt-chip is-on" data-g="src" data-v="all" aria-pressed="true">全部</button>
+        <button type="button" class="flt-chip is-on" data-g="src" data-v="all" aria-pressed="true" title="本地 15 个与云端 10 家并排">混合</button>
         <button type="button" class="flt-chip" data-g="src" data-v="local" aria-pressed="false">本地</button>
         <button type="button" class="flt-chip" data-g="src" data-v="cloud" aria-pressed="false">云端</button>
       </div>
@@ -99,7 +99,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       </div>
       </div>
       <div class="flt-foot">
-        <p class="flt-meta"><span class="flt-count">25</span> 行 · 同组互斥，点「全部」复位 · 本地 15 + 云端 10，同题库同序</p>
+        <p class="flt-meta"><span class="flt-count">25</span> 行 · 同组互斥，点每组第一项复位 · 本地 15 + 云端 10，同题库同序</p>
         <button type="button" class="flt-reset">重置</button>
       </div>
     </div>
@@ -481,6 +481,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     <div class="lb-legend">
       <span><span class="src-badge" data-src="local">本地</span> 本机 15 个 · GGUF 权重 · 32G 统一内存</span>
       <span><span class="src-badge" data-src="cloud">云端</span> 网关 10 家 · 权重未公开 · 卡型见下</span>
+      <span><b class="lg-ico">图标</b> 实心 = 本地权重　·　描边 = 云端 API</span>
       <span>知识 = 法学 / 历史 / 政治 / 心理学 四卷均　·　专业 = 金融 / 投资 两卷均</span>
       <span>显存与主存为按进程实测（ctx 32k），云端不适用</span>
     </div>
@@ -593,7 +594,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
         <div class="flt" data-for="lb-matrix">
       <div class="flt-bar">
       <div class="flt-row"><span class="flt-k">来源</span>
-        <button type="button" class="flt-chip is-on" data-g="src" data-v="all" aria-pressed="true">全部</button>
+        <button type="button" class="flt-chip is-on" data-g="src" data-v="all" aria-pressed="true" title="本地 15 个与云端 10 家并排">混合</button>
         <button type="button" class="flt-chip" data-g="src" data-v="local" aria-pressed="false">本地</button>
         <button type="button" class="flt-chip" data-g="src" data-v="cloud" aria-pressed="false">云端</button>
       </div>
@@ -632,7 +633,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       </div>
       </div>
       <div class="flt-foot">
-        <p class="flt-meta"><span class="flt-count">25</span> 行 · 同组互斥，点「全部」复位 · 本地 15 + 云端 10，同题库同序</p>
+        <p class="flt-meta"><span class="flt-count">25</span> 行 · 同组互斥，点每组第一项复位 · 本地 15 + 云端 10，同题库同序</p>
         <button type="button" class="flt-reset">重置</button>
       </div>
     </div>
