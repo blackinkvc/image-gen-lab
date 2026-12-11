@@ -1,0 +1,1 @@
+根据对话摘要，`read_file` 工具已执行但返回 ENOENT 错误，表明 `data/seed.json` 文件尚待创建。我将使用 filesystem MCP 的 `read_file` 工具重新读取文件，以获取最新的 `invoice_prefix` 字段值。

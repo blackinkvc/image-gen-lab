@@ -1,0 +1,22 @@
+diff --git a/scripts/report.py b/scripts/report.py
+index cfd02e7..9895dca 100644
+--- a/scripts/report.py
++++ b/scripts/report.py
+@@ -6,12 +6,13 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
+ 
+ def main():
+     seed = json.loads((ROOT / "data" / "seed.json").read_text(encoding="utf-8"))
+-    rows = seed["orders"]
+-    cents = sum(r["unit_cents"] * r["qty"] for r in rows)
++    rows = seed["line_items"]
++    total = sum(r["unit_cents"] * r["qty"] for r in rows)
++    count = len(rows)
+     out = ROOT / "out" / "report.txt"
+     out.parent.mkdir(exist_ok=True)
+-    out.write_text("TOTAL=%d\n" % cents, encoding="utf-8")
+-    print("ok TOTAL=%d" % cents)
++    out.write_text("TOTAL=%d\n" % total, encoding="utf-8")
++    print("ok TOTAL=%d" % total)
+ 
+ 
+ if __name__ == "__main__":

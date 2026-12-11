@@ -1,0 +1,21 @@
+diff --git a/demo/shop/checkout.py b/demo/shop/checkout.py
+index 8da315b..e69de29 100644
+--- a/demo/shop/checkout.py
++++ b/demo/shop/checkout.py
+@@ -1,16 +0,0 @@
+-"""下单结算：运费、积分、库存。"""
+-
+-FREE_SHIPPING_OVER = 9900
+-SHIPPING_FEE = 800
+-
+-
+-def shipping_fee(subtotal_cents):
+-    return 0 if subtotal_cents > FREE_SHIPPING_OVER else SHIPPING_FEE
+-
+-
+-def points_earned(paid_cents):
+-    return paid_cents / 100
+-
+-
+-def stock_after(stock, qty):
+-    return stock - qty

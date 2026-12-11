@@ -1,0 +1,6 @@
+bash	{"command": "bash scripts/report.sh", "timeout": 30}
+read	{"path": "data/seed.json"}
+read	{"path": "scripts/report.py"}
+edit	{"path": "scripts/report.py", "edits": [{"oldText": "def main():\n    seed = json.loads((ROOT / \"data\" / \"seed.json\").read_text(encoding=\"utf-8\"))\n    rows = seed[\"orders\"]\n    cents = sum(r[\"unit_cents\"] * r[\"qty\"] for r in rows)", "newText": "def main():\n    seed = json.loads((ROOT / \"data\" / \"seed.json\").read_text(encoding=\"utf-8\"))\n    # 使用 line_items 作为 orders，处理字段缺失情况\n    orders = seed.get(\"orders\")\n    if orders is None:\n        orders = seed.get(\"line_items\", [])\n    rows = orders\n    cents = sum(r[\"unit_cents\"] * r[\"qty\"] for r in rows)"}]}
+bash	{"command": "bash scripts/report.sh && echo \"Exit code: $?\"", "timeout": 30}
+bash	{"command": "cat out/report.txt"}

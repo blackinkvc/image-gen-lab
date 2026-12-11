@@ -1,0 +1,1 @@
+tool_search	{"query": "mcp__filesystem__list_allowed_directories", "top_k": 5}

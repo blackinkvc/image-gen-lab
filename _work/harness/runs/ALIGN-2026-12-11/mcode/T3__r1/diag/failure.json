@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "modelSteps": 20,
+  "toolCalls": 32,
+  "lastActivityAt": 1796973220339,
+  "droppedOperations": 0,
+  "unfinishedOperations": [
+    {
+      "operationId": "turn_mxina8o6_7gxnpp:model:20",
+      "kind": "model",
+      "startedAtMs": 1796973220339,
+      "elapsedMs": 7414.439699999988
+    }
+  ],
+  "kind": "answer_excluded",
+  "messageId": "03600638-18ae-4d12-ac79-af65490c68d4",
+  "reason": "tool_calls",
+  "retainedAnswer": false,
+  "status": "timeout",
+  "answerBytes": 0,
+  "savedBytes": 0,
+  "truncated": false,
+  "redacted": true
+}

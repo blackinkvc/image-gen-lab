@@ -1,0 +1,14 @@
+修改完成！让我验证一下所有文件：
+已完成修改，所有 `fetch_user` 已统一改为 `fetch_account`：
+
+**修改内容：**
+
+1. **demo/shop/user_api.py**
+   - 函数定义：`fetch_user` → `fetch_account`
+   - 函数调用：`load_profile` 和 `render_card` 中对 `fetch_user` 的调用同步更新
+
+2. **tests/test_users.py**
+   - Import 语句：`fetch_user` → `fetch_account`
+   - 测试调用：`test_fetch` 中使用 `fetch_account` 替代 `fetch_user`
+
+验证结果显示文件中已无 `fetch_user` 残留。

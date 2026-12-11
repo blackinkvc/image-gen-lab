@@ -1,0 +1,6 @@
+<read>
+<parameter=path>
+demo/shop/cart.py
+</parameter>
+</function>
+</tool_call>

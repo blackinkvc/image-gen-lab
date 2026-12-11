@@ -1,0 +1,4 @@
+```
+argv=["C:\\Users\\pamphile\\WorkBuddy\\spaces\\2026_12_10_01-07-56\\genlab\\_work\\harness\\sandbox"]
+cwd=C:\Users\pamphile
+```

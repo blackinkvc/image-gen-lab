@@ -1,0 +1,50 @@
+测试显示 `test_threshold_equal` 需要金额恰好 30000 分时触发减 5000。当前 `cart.py` 第 9 行使用 `>` 判断，导致 30000 分不满足条件。
+
+将条件改为 `>=`：
+修复完成。将 `cart.py:9` 的条件 `subtotal_cents > threshold_cents` 改为 `>=`，使金额恰好 300 分时也能触发减 50 的优惠。
+
+[stderr]
+[0m
+> build · huihui-qwen3.5-35b-a3b-abliterated
+[0m
+[0m→ [0mRead tests/test_cart.py
+[0m→ [0mRead demo/shop/cart.py
+[0m
+[0m← [0mEdit demo/shop/cart.py
+Index: C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\cart.py
+===================================================================
+--- C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\cart.py
++++ C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\cart.py
+@@ -5,9 +5,9 @@
+ if not coupon:
+     return subtotal_cents
+ kind = coupon["kind"]
+ if kind == "threshold":
+-    if subtotal_cents > coupon["threshold_cents"]:
++    if subtotal_cents >= coupon["threshold_cents"]:
+         return subtotal_cents - coupon["amount_cents"]
+     return subtotal_cents
+ if kind == "discount":
+     p = coupon["permille"]
+
+[0m
+[0m$ [0mcd C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork && python -m pytest tests/test_cart.py::CouponTest::test_threshold_equal -v
+����λ�� ��:1 �ַ�: 97
++ ... \2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork && python  ...
++                                                                ~~
+��ǡ�&&�����Ǵ˰汾�е���Ч���ָ�����
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : InvalidEndOfLine
+[0m
+[0m$ [0mpy -m pytest tests/test_cart.py::CouponTest::test_threshold_equal -v
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\pamphile\AppData\Local\Programs\Python\Python311\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork
+plugins: anyio-4.16.0, platformdirs-4.14.5
+collecting ... collected 1 item
+
+tests/test_cart.py::CouponTest::test_threshold_equal PASSED              [100%]
+
+============================== 1 passed in 0.10s ==============================
+[0m

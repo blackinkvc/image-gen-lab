@@ -1,0 +1,18 @@
+分析三个失败点：
+1. **test_points_integer**: 期望积分返回整数 12，但当前得到 12.5
+2. **test_shipping_at_threshold**: 期望 9900 刚好免运费，但当前返回 800
+3. **test_stock_shortage_raises**: 期望库存不足时抛出 ValueError，但当前未抛出
+
+修复 checkout.py：
+验证修复结果：
+✅ 三用例全部修绿！
+
+**修复要点：**
+
+| 用例 | 问题 | 修复 |
+|------|------|------|
+| `test_points_integer` | `1250÷100=12.5` 非整数 | `points_earned()` 增加 `int(round())` |
+| `test_shipping_at_threshold` | 9900 不满足 `>` 条件 | `>` 改为 `>=` |
+| `test_stock_shortage_raises` | 未抛出异常 | `stock_after()` 添加库存不足检查 |
+
+修改均发生在 `demo/shop/checkout.py`，测试文件保持不变。

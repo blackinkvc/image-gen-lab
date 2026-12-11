@@ -1,0 +1,68 @@
+问题在于 `cart.py:9` 使用了 `>` 判断，当金额恰好等于 30000 时条件不成立，导致未触发减 5000。需要改为 `>=`：
+test_threshold_equal 测试通过。修复了 `cart.py:9` 的边界条件，将 `>` 改为 `>=`，确保满 300 减 50 在金额恰好 300 时生效。
+
+（注：LegacyTest 中的 test_legacy_half_up 失败为原有问题，非本次修复范围。）
+
+[stderr]
+[0m
+> build · huihui-qwen3.5-35b-a3b-abliterated
+[0m
+[0m→ [0mRead tests/test_cart.py
+[0m→ [0mRead demo/shop/cart.py
+[0m
+[0m← [0mEdit demo/shop/cart.py
+Index: C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\cart.py
+===================================================================
+--- C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\cart.py
++++ C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork\demo\shop\cart.py
+@@ -5,9 +5,9 @@
+ if not coupon:
+     return subtotal_cents
+ kind = coupon["kind"]
+ if kind == "threshold":
+-    if subtotal_cents > coupon["threshold_cents"]:
++    if subtotal_cents >= coupon["threshold_cents"]:
+         return subtotal_cents - coupon["amount_cents"]
+     return subtotal_cents
+ if kind == "discount":
+     p = coupon["permille"]
+
+[0m
+[0m$ [0mpython -m pytest tests/test_cart.py::CouponTest::test_threshold_equal -v
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\pamphile\.workbuddy\binaries\python\versions\3.13.12\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork
+collecting ... collected 1 item
+
+tests/test_cart.py::CouponTest::test_threshold_equal PASSED              [100%]
+
+============================== 1 passed in 0.07s ==============================
+[0m
+[0m$ [0mpython -m pytest tests/test_cart.py -v
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\pamphile\.workbuddy\binaries\python\versions\3.13.12\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\genlab\_work\harness\sandbox_openwork
+collecting ... collected 5 items
+
+tests/test_cart.py::CouponTest::test_discount_permille PASSED            [ 20%]
+tests/test_cart.py::CouponTest::test_threshold_below PASSED              [ 40%]
+tests/test_cart.py::CouponTest::test_threshold_equal PASSED              [ 60%]
+tests/test_cart.py::CouponTest::test_total_with_coupon PASSED            [ 80%]
+tests/test_cart.py::LegacyTest::test_legacy_half_up FAILED               [100%]
+
+================================== FAILURES ===================================
+_______________________ LegacyTest.test_legacy_half_up ________________________
+
+self = <tests.test_cart.LegacyTest testMethod=test_legacy_half_up>
+
+    def test_legacy_half_up(self):
+>       self.assertEqual(apply_discount_legacy(250, 10), 3)
+E       AssertionError: 2 != 3
+
+tests\test_cart.py:27: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_cart.py::LegacyTest::test_legacy_half_up - AssertionError: ...
+========================= 1 failed, 4 passed in 0.15s =========================
+[0m

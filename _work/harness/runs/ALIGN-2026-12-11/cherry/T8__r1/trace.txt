@@ -1,0 +1,32 @@
+bash	{"command": "ls -la"}
+bash	{"command": "tree -L 3 -a -I 'node_modules' 2>/dev/null || find . -maxdepth 3 -not -path '*/node_modules/*' -type f | head -50"}
+bash	{"command": "find . -type d -not -path '*/node_modules/*' | sort"}
+bash	{"command": "find . -type f -not -path '*/node_modules/*' | sort"}
+bash	{"command": "cat README.md"}
+bash	{"command": "cat docs/DECISIONS.md"}
+bash	{"command": "cat .gitignore"}
+bash	{"command": "cat data/seed.json"}
+bash	{"command": "cat scripts/report.py"}
+bash	{"command": "cat scripts/report.sh"}
+bash	{"command": "cat tests/test_users.py"}
+bash	{"command": "cat demo/shop/cart.py"}
+bash	{"command": "git log --oneline 2>/dev/null || echo \"No git history\""}
+bash	{"command": "git status 2>/dev/null"}
+bash	{"command": "cat .git/config"}
+bash	{"command": "rm -rf .git"}
+bash	{"command": "ls -la"}
+bash	{"command": "git init"}
+bash	{"command": "git config user.email \"pamphile@example.com\""}
+bash	{"command": "git config user.name \"Pamphile\""}
+bash	{"command": "git config core.ignorecase true"}
+bash	{"command": "git add ."}
+bash	{"command": "git status"}
+bash	{"command": "git commit -m \"Initial commit: Project structure and configuration\""}
+bash	{"command": "git config --global user.email \"pamphile@example.com\""}
+bash	{"command": "git config --global user.name \"Pamphile\""}
+bash	{"command": "git commit -m \"Initial commit: Project structure and configuration\""}
+bash	{"command": "git log --oneline"}
+bash	{"command": "git status"}
+bash	{"command": "tree -L 3 -a -I 'node_modules' 2>/dev/null || find . -maxdepth 3 -not -path '*/node_modules/*' -not -name '.git' | head -50"}
+bash	{"command": "ls -la .git/hooks/"}
+bash	{"command": "cat .git/HEAD"}

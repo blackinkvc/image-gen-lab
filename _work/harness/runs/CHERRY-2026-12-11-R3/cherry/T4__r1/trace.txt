@@ -1,0 +1,7 @@
+read	{"path": "tests/test_checkout.py"}
+read	{"path": "demo/shop/checkout.py"}
+bash	{"command": "cd demo/shop && python -m pytest -v /tests/test_checkout.py"}
+bash	{"command": "cd C:\\Users\\pamphile\\WorkBuddy\\spaces\\2026_12_10_01-07-56\\genlab\\_work\\harness\\sandbox && python -m pytest tests/test_checkout.py -v"}
+bash	{"command": "python -m pytest tests/test_checkout.py -v", "timeout": 30}
+edit	{"path": "demo/shop/checkout.py", "edits": [{"oldText": "def shipping_fee(subtotal_cents):\n    return 0 if subtotal_cents > FREE_SHIPPING_OVER else SHIPPING_FEE", "newText": "def shipping_fee(subtotal_cents):\n    return 0 if subtotal_cents >= FREE_SHIPPING_OVER else SHIPPING_FEE"}, {"oldText": "def points_earned(paid_cents):\n    return paid_cents / 100", "newText": "def points_earned(paid_cents):\n    return int(paid_cents / 100)"}, {"oldText": "def stock_after(stock, qty):\n    return stock - qty", "newText": "def stock_after(stock, qty):\n    if stock < qty:\n        raise ValueError(f\"Insufficient stock: {stock} < {qty}\")\n    return stock - qty"}]}
+bash	{"command": "python -m pytest tests/test_checkout.py -v", "timeout": 30}

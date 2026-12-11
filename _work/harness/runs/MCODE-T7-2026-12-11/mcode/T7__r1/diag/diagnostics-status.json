@@ -1,0 +1,23 @@
+{
+  "version": "0.8.7",
+  "runId": "exec_turn_mxhxxw4o_khqasq",
+  "sessionId": "mvs_5b652b41871c4896ab169fae2fcf9150",
+  "turnId": "turn_mxhxxw4o_khqasq",
+  "modelSteps": 13,
+  "toolCalls": 12,
+  "lastActivityAt": 1796930658923,
+  "droppedOperations": 0,
+  "unfinishedOperations": [
+    {
+      "operationId": "turn_mxhxxw4o_khqasq:model:13",
+      "kind": "model",
+      "startedAtMs": 1796930658923,
+      "elapsedMs": 2850.6831999999704
+    }
+  ],
+  "exitCode": 6,
+  "shutdownComplete": true,
+  "recoveryReady": true,
+  "diagnosticsComplete": true,
+  "droppedEventCount": 0
+}

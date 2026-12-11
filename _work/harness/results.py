@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
+import re
 from collections import defaultdict
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -29,7 +30,12 @@ def load_records(batch: str) -> dict[str, dict[str, dict[int, dict]]]:
             continue
         # record 里的 task 是整份任务定义（dict），不能当键用；从目录名取
         task = rec_path.parent.name.split("__")[0]
-        repeat = int(rec_path.parent.name.split("__r")[-1])
+        # 目录名形如 T1__r1、T1__r2、T1__r1_blocked-ptc（后一种是跑挂的次，带后缀），
+        # 所以不能在 "__r" 后面直接 int()——要把紧跟的数字抠出来，后缀忽略。
+        repeat_m = re.search(r"__r(\d+)(?:_|$)", rec_path.parent.name)
+        if not repeat_m:
+            continue
+        repeat = int(repeat_m.group(1))
         out[harness][task][repeat] = d
     return out
 

@@ -1,0 +1,13 @@
+发现问题：`test_threshold_equal` 测试金额恰好 30000 分（满 300 减 50）时应该触发折扣，但当前实现使用 `>` 比较，恰好等于阈值时未触发。
+
+修改 `apply_coupon` 中 threshold 类型判断条件，将 `>` 改为 `>=`：
+✅ 修复成功！`test_threshold_equal` 测试通过。
+
+**修复内容：**
+- 将 `demo/shop/cart.py` 中 `apply_coupon` 函数的条件判断从 `>` 改为 `>=`
+- 原逻辑：`subtotal_cents > coupon["threshold_cents"]` 
+- 新逻辑：`subtotal_cents >= coupon["threshold_cents"]`
+
+这样当金额恰好等于 30000 分（满 300 减 50）时，能正确触发折扣，结果 30000 - 5000 = 25000 分。
+
+注：`test_legacy_half_up` 原有失败（预期 3 但得到 2），非本次修复范围。

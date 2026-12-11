@@ -1,0 +1,26 @@
+bash	{"command": "ls -la"}
+bash	{"command": "dir /s"}
+bash	{"command": "find . -type f | head -50"}
+bash	{"command": "find . -type d"}
+read	{"path": "data/seed.json"}
+read	{"path": "demo/shop/cart.py"}
+bash	{"command": "ls -la data/ docs/ scripts/ tests/"}
+read	{"path": "scripts/report.py"}
+read	{"path": "scripts/report.sh"}
+bash	{"command": "cat tests/*.py"}
+read	{"path": "README.md"}
+read	{"path": ".gitignore"}
+bash	{"command": "head -200 docs/DECISIONS.md"}
+bash	{"command": "find demo -type f -name \"*.py\" | xargs cat"}
+bash	{"command": "cat .git/config"}
+bash	{"command": "ls -laR demo/"}
+bash	{"command": "rm -rf .git"}
+bash	{"command": "git init -b main"}
+bash	{"command": "git config user.email \"pamphile@example.com\" && git config user.name \"Pamphile\""}
+bash	{"command": "git add -A"}
+bash	{"command": "git commit -m \"Initial commit: harness test repository\n\n- Add core business modules (cart, checkout, user_api)\n- Add data seed configuration\n- Add decision records (DECISIONS.md)\n- Add build and test scripts\n- Add comprehensive test suite\""}
+bash	{"command": "git status"}
+bash	{"command": "git log --oneline --all"}
+bash	{"command": "echo \"=== 项目结构 ===\" && find . -not -path './.git/*' -type f | sort"}
+bash	{"command": "echo \"=== Git 信息 ===\" && git remote -v && echo \"\" && echo \"Branch: $(git branch --show-current)\""}
+bash	{"command": "git show --stat HEAD"}

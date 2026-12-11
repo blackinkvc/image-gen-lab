@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "modelSteps": 17,
+  "toolCalls": 25,
+  "lastActivityAt": 1796973533374,
+  "droppedOperations": 0,
+  "unfinishedOperations": [
+    {
+      "operationId": "turn_mxingsut_eburvb:model:17",
+      "kind": "model",
+      "startedAtMs": 1796973512325,
+      "elapsedMs": 21583.624899999995
+    }
+  ],
+  "kind": "answer_excluded",
+  "messageId": "7756850a-838c-431a-ac8b-d692a7fd880d",
+  "reason": "tool_calls",
+  "retainedAnswer": false,
+  "status": "timeout",
+  "answerBytes": 0,
+  "savedBytes": 0,
+  "truncated": false,
+  "redacted": true
+}

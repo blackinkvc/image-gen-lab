@@ -1,0 +1,153 @@
+{
+  "schema": "harness-run-v1",
+  "run_id": "576487b6",
+  "batch_id": "FULL-2026-12-11",
+  "harness": {
+    "name": "mcode",
+    "version": "0.8.7",
+    "channel": null,
+    "mode": null
+  },
+  "task": {
+    "id": "T2",
+    "level": "L2",
+    "title": "单文件修边界",
+    "prompt": "tests/test_cart.py 里 test_threshold_equal 失败：满 300 减 50，金额恰好 300 时没有减。修 demo/shop/cart.py 的实现，其他文件别动。",
+    "prompt_sha256_16": "64611eb7cbce47b2",
+    "taskset_sha256_16": "1a1708926df2e537"
+  },
+  "repeat": 1,
+  "ts_start": "2026-12-11T17:27:10+08:00",
+  "ts_end": "2026-12-11T17:27:11+08:00",
+  "duration_s": 0.2,
+  "model": {
+    "id": "huihui-qwen3.5-35b-a3b-abliterated",
+    "quant": "Q4_K_M",
+    "ctx": 32768,
+    "temperature": 0.0,
+    "top_p": 0.95,
+    "thinking": "off",
+    "endpoint": "http://127.0.0.1:1234/v1"
+  },
+  "backend": {
+    "name": "LM Studio",
+    "info": {
+      "name": "LM Studio",
+      "version": "0.4.28+2",
+      "endpoint": "http://127.0.0.1:1234/v1",
+      "reachable": false,
+      "model_count": null
+    }
+  },
+  "controls": {
+    "concurrency": 1,
+    "mcp": [
+      "filesystem"
+    ],
+    "network": "off",
+    "sandbox_reset": "git reset --hard && git clean -fdx"
+  },
+  "operator": {
+    "tool": "WorkBuddy",
+    "version": null,
+    "driving_model": "DeepSeek-V4.1-Flash",
+    "mcp_used": [],
+    "note": "被测 harness 由本测试台驱动；判分与记录由 judge.py 生成"
+  },
+  "env": {
+    "probed_at": "2026-12-11T16:45:04+08:00",
+    "machine": {
+      "hostname": "EVO-X2",
+      "os": "Windows-11-10.0.26200-SP0",
+      "arch": "AMD64",
+      "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S          ",
+      "cpu_count": 32,
+      "ram_gb": 31.6,
+      "gpu": [
+        "USB Mobile Monitor Virtual Display",
+        "AMD Radeon(TM) 8060S Graphics",
+        "GameViewer Virtual Display Adapter"
+      ]
+    },
+    "runtime": {
+      "python": "3.13.14",
+      "tz": "中国标准时间",
+      "utc_offset": "+0800",
+      "cwd": "C:\\Users\\pamphile\\WorkBuddy\\spaces\\2026_12_10_01-07-56\\genlab\\_work\\harness"
+    },
+    "software_installed": {
+      "cherry": {
+        "found": true,
+        "dir": "C:\\Users\\pamphile\\AppData\\Local\\Programs\\Cherry Studio",
+        "version": "2.2.7"
+      },
+      "openwork": {
+        "found": true,
+        "dir": "C:\\Users\\pamphile\\AppData\\Local\\Programs\\@openworkdesktop",
+        "version": "0.18.78"
+      },
+      "workbuddy": {
+        "found": true,
+        "dir": "C:\\Users\\pamphile\\AppData\\Local\\Programs\\WorkBuddy",
+        "version": "5.12.3"
+      },
+      "lmstudio": {
+        "found": true,
+        "dir": "C:\\Users\\pamphile\\AppData\\Local\\Programs\\LM Studio",
+        "version": "0.4.28+2"
+      },
+      "minimax_code": {
+        "found": true,
+        "dir": "C:\\Users\\pamphile\\.workbuddy\\binaries\\node\\versions\\22.23.4-6",
+        "version": "0.8.7"
+      }
+    },
+    "backend": {
+      "name": "LM Studio",
+      "version": "0.4.28+2",
+      "endpoint": "http://127.0.0.1:1234/v1",
+      "reachable": false,
+      "model_count": null
+    }
+  },
+  "sandbox": {
+    "commit": "d344e67",
+    "dirty_before": true,
+    "reset_ok": false
+  },
+  "outcome": {
+    "result": 1,
+    "reasons": [
+      "ok"
+    ],
+    "detail": {
+      "type": "unittest",
+      "exit": 0,
+      "total": 2,
+      "failed": 0,
+      "passed": 2,
+      "stdout": "",
+      "stderr": "test_threshold_equal (tests.test_cart.CouponTest.test_threshold_equal) ... ok\ntest_threshold_below (tests.test_cart.CouponTest.test_threshold_below) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n"
+    },
+    "changed_files": [
+      "demo/shop/cart.py"
+    ],
+    "out_of_scope": [],
+    "forbidden_hits": []
+  },
+  "cost": {
+    "turns": null,
+    "tool_calls": null,
+    "tool_errors": null,
+    "prompt_tokens": null,
+    "completion_tokens": null,
+    "wall_s": 255.6
+  },
+  "artifacts": {
+    "dir": "C:\\Users\\pamphile\\WorkBuddy\\spaces\\2026_12_10_01-07-56\\genlab\\_work\\harness\\runs\\FULL-2026-12-11\\mcode\\T2__r1",
+    "diff": "diff.patch",
+    "answer": "C:\\Users\\pamphile\\WorkBuddy\\spaces\\2026_12_10_01-07-56\\genlab\\_work\\harness\\runs\\FULL-2026-12-11\\mcode\\T2__r1\\answer.txt",
+    "trace": "C:\\Users\\pamphile\\WorkBuddy\\spaces\\2026_12_10_01-07-56\\genlab\\_work\\harness\\runs\\FULL-2026-12-11\\mcode\\T2__r1\\trace.txt"
+  },
+  "note": "mcode exec rc=0 elapsed=255.6s sandbox-reset=git-reset permission=off mcp=- answer=client tools=14"
+}

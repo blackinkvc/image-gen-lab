@@ -1,0 +1,5 @@
+codemode	{"code": "const { tools } = await searchTools();\n\nconst result = await tools.mcp__filesystem.read_file({\n  path: \"data/seed.json\"\n});\n\nreturn result;"}
+codemode	{"code": "const toolsList = await searchTools({\n  namespace: \"mcp__filesystem\",\n  limit: 20\n});\n\nreturn JSON.stringify(toolsList, null, 2);"}
+codemode	{"code": "const toolsList = await searchTools('mcp__filesystem', {\n  limit: 20\n});\n\nreturn JSON.stringify(toolsList, null, 2);"}
+codemode	{"code": "const result = await tools.mcp__filesystem__read_text_file({\n  path: \"data/seed.json\"\n});\n\nreturn result;"}
+mcp__filesystem__read_text_file	{"path": "data/seed.json"}

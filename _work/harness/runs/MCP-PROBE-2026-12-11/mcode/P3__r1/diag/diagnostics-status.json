@@ -1,0 +1,16 @@
+{
+  "version": "0.8.7",
+  "runId": "exec_turn_mxhxtqut_21ama5",
+  "sessionId": "mvs_ef967fe7fc7243f8a35f1d1f6a6e40b0",
+  "turnId": "turn_mxhxtqut_21ama5",
+  "modelSteps": 2,
+  "toolCalls": 1,
+  "lastActivityAt": 1796930185688,
+  "droppedOperations": 0,
+  "unfinishedOperations": [],
+  "exitCode": 0,
+  "shutdownComplete": true,
+  "recoveryReady": false,
+  "diagnosticsComplete": true,
+  "droppedEventCount": 0
+}

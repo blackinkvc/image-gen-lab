@@ -1,0 +1,23 @@
+{
+  "version": "0.8.7",
+  "runId": "exec_turn_mxina8o6_7gxnpp",
+  "sessionId": "mvs_0e688124e3dc4c2ab1db1de3a10066ec",
+  "turnId": "turn_mxina8o6_7gxnpp",
+  "modelSteps": 20,
+  "toolCalls": 32,
+  "lastActivityAt": 1796973220339,
+  "droppedOperations": 0,
+  "unfinishedOperations": [
+    {
+      "operationId": "turn_mxina8o6_7gxnpp:model:20",
+      "kind": "model",
+      "startedAtMs": 1796973220339,
+      "elapsedMs": 7973.927299999981
+    }
+  ],
+  "exitCode": 6,
+  "shutdownComplete": true,
+  "recoveryReady": true,
+  "diagnosticsComplete": true,
+  "droppedEventCount": 0
+}
