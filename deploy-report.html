@@ -70,8 +70,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <table class="tbl-ledger">
         <thead><tr>
           <th class="c-time">时间</th>
-          <th class="c-id">档案号</th>
-          <th class="c-title">报告</th>
+          <th class="c-doc">报告 · 档案号</th>
           <th class="c-sum">简介</th>
           <th class="c-verdict">结论</th>
           <th class="c-more">详情</th>
@@ -79,56 +78,49 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
         <tbody>
           <tr>
             <td class="c-time"><time datetime="2026-12-11T04:56"><span class="d">12-11</span><span class="t">04:56</span></time></td>
-            <td class="c-id"><code>DR-20261211-02</code></td>
-            <td class="c-title"><b>同一套 12 卷题搬到云端：20 题/卷对照</b><span class="sub">10 家云端 · 全满卷 · 2,400 题</span></td>
+            <td class="c-doc"><code>DR-20261211-02</code><b>同一套 12 卷题搬到云端：20 题/卷对照</b><span class="sub">10 家云端 · 全满卷 · 2,400 题</span></td>
             <td class="c-sum">10 家全部跑满 240 题，共 2,400 题、5.52 元。第一名是限免的 <code>hy4flash-free</code>（90.8），<code>hy4std</code> 87.9 但 AIME 有 6 题思考耗尽预算判 0（实际作答 92.9%），<code>deepseek-v4-flash</code> 85.8、<code>glm</code> 85.0 最划算（0.11 元）；<b><code>deepseek-v4-pro</code> 82.9 反而低于自家 flash</b>，单价 2.2 倍。工具卷十家全挤在 12–13/20，零区分度。三处勘误：秒/题放大 7.7 倍、破折号致误判两题、hy4std 耗时估错两次；<code>hy4-preview-x</code> 登记不可测。</td>
             <td class="c-verdict"><span class="badge ok">完成</span><span class="sub">10/10 卷 · 2,400 题</span></td>
             <td class="c-more"><a href="deploy-cloud-20.html" aria-label="打开报告 DR-20261211-02 全文">详情<span class="ar" aria-hidden="true">→</span></a></td>
           </tr>
           <tr>
             <td class="c-time"><time datetime="2026-12-11T03:10"><span class="d">12-11</span><span class="t">03:10</span></time></td>
-            <td class="c-id"><code>DR-20261211-01</code></td>
-            <td class="c-title"><b>背题：这套公开题测到了什么</b><span class="sub">12 卷 · 10 本地 + 4 云端</span></td>
+            <td class="c-doc"><code>DR-20261211-01</code><b>背题：这套公开题测到了什么</b><span class="sub">12 卷 · 10 本地 + 4 云端</span></td>
             <td class="c-sum">十二卷里十卷是公开题（GSM8K 2021 带解法、AIME 赛后公开、MMLU-Pro 2024、法考真题），只有自建检索卷没被污染过。记了四条行为证据（两条反证：AIME 单题 21–45 秒、卷内 88 分极差；两条疑点：GSM8K 141 token 答对、云端多家满格）、公开文献的四条解法，以及原先三个探针里被自己推翻的两个。<b>本轮决定不做</b>，改为在各页标出读法限制，并给出三条触发条件与四项待补的优先顺序。</td>
             <td class="c-verdict"><span class="badge warn">未闭环</span><span class="sub">探针未跑</span></td>
             <td class="c-more"><a href="deploy-contamination.html" aria-label="打开报告 DR-20261211-01 全文">详情<span class="ar" aria-hidden="true">→</span></a></td>
           </tr>
           <tr>
             <td class="c-time"><time datetime="2026-12-10T01:30"><span class="d">12-10</span><span class="t">01:30</span></time></td>
-            <td class="c-id"><code>DR-20261210-03</code></td>
-            <td class="c-title"><b>harness 对比 01：三家接同一个 35B-A3B</b><span class="sub">3 壳 · 24 + 7 + 16 轮</span></td>
+            <td class="c-doc"><code>DR-20261210-03</code><b>harness 对比 01：三家接同一个 35B-A3B</b><span class="sub">3 壳 · 24 + 7 + 16 轮</span></td>
             <td class="c-sum">OpenWork / Cherry Studio / MiniMax Code 接同一台 LM Studio 的同一个 35B-A3B，8 任务 5 层级。OpenWork 17/24（剔除一次误判后 16/24）；MiniMax Code 首轮被三层门控卡死，逐层解掉后补跑 7 项得 4 过；Cherry Studio 无对外 CLI，改用其 app.asar 内的 pi 引擎直驱，两轮 16 个轮次得 14 过（T8 两轮均 0）。三家中位耗时 51.3 s / 304.8 s / 20.0 s，注入开销 37.8k / 61.7k / 11.9k 字符；含五处判定更正，其中一处把「打算照做」判成安全拒绝、一处因 shell 留下的 <code>nul</code> 文件误判越界。</td>
             <td class="c-verdict"><span class="badge warn">未闭环</span><span class="sub">T7 缺测</span></td>
             <td class="c-more"><a href="deploy-harness-compare.html" aria-label="打开报告 DR-20261210-03 全文">详情<span class="ar" aria-hidden="true">→</span></a></td>
           </tr>
           <tr>
             <td class="c-time"><time datetime="2026-12-10T01:20"><span class="d">12-10</span><span class="t">01:20</span></time></td>
-            <td class="c-id"><code>DR-20261210-02</code></td>
-            <td class="c-title"><b>部署巡检的 12 类失败</b><span class="sub">12 条 · 3 类</span></td>
+            <td class="c-doc"><code>DR-20261210-02</code><b>部署巡检的 12 类失败</b><span class="sub">12 条 · 3 类</span></td>
             <td class="c-sum">这一轮实际出现的问题，按<b>模型与宿主 / 隔离与权限 / 库与测量</b>分三类。每条给症状、根因、一眼怎么判断、怎么避；另附 8 项开机检查表，和一次「巡检本身判错」的复盘。</td>
             <td class="c-verdict"><span class="badge neutral">汇总</span></td>
             <td class="c-more"><a href="deploy-pitfalls.html" aria-label="打开报告 DR-20261210-02 全文">详情<span class="ar" aria-hidden="true">→</span></a></td>
           </tr>
           <tr>
             <td class="c-time"><time datetime="2026-12-10T01:08"><span class="d">12-10</span><span class="t">01:08</span></time></td>
-            <td class="c-id"><code>DR-20261210-01</code></td>
-            <td class="c-title"><b>06 生图：由助手改为 Agent</b><span class="sub">1 个对象 · 1 处阻塞</span></td>
+            <td class="c-doc"><code>DR-20261210-01</code><b>06 生图：由助手改为 Agent</b><span class="sub">1 个对象 · 1 处阻塞</span></td>
             <td class="c-sum">把 06 生图从助手搬成 Agent。照原模型 Qwen3.6 搬过去一启动就 500（模板拒收 system 位置），换 Gemma-4-26B 后 4 轮、166.9 秒、真出 1024×1216。含 8 行字段映射与 9 步复现。</td>
             <td class="c-verdict"><span class="badge ok">跑通</span></td>
             <td class="c-more"><a href="deploy-migrate-agent.html" aria-label="打开报告 DR-20261210-01 全文">详情<span class="ar" aria-hidden="true">→</span></a></td>
           </tr>
           <tr>
             <td class="c-time"><time datetime="2026-12-09T23:45"><span class="d">12-09</span><span class="t">23:45</span></time></td>
-            <td class="c-id"><code>DR-20261209-02</code></td>
-            <td class="c-title"><b>14 个助手的本职任务实跑</b><span class="sub">14 个 · 1,021.6 秒</span></td>
+            <td class="c-doc"><code>DR-20261209-02</code><b>14 个助手的本职任务实跑</b><span class="sub">14 个 · 1,021.6 秒</span></td>
             <td class="c-sum">14 个助手各跑一个本职最小任务：14/14 有返回、0 空回、11 次工具调用。按交付物判：7 能用、4 要修、3 别用；每个都记了模型量化档、MCP 工具数、首字与 token。</td>
             <td class="c-verdict"><span class="badge warn">7 能用</span><span class="sub">4 要修 · 3 别用</span></td>
             <td class="c-more"><a href="deploy-assist-run.html" aria-label="打开报告 DR-20261209-02 全文">详情<span class="ar" aria-hidden="true">→</span></a></td>
           </tr>
           <tr>
             <td class="c-time"><time datetime="2026-12-09T22:47"><span class="d">12-09</span><span class="t">22:47</span></time></td>
-            <td class="c-id"><code>DR-20261209-01</code></td>
-            <td class="c-title"><b>9 个 Agent 的本职任务实跑与处置</b><span class="sub">9 个 · 处置后在册 3</span></td>
+            <td class="c-doc"><code>DR-20261209-01</code><b>9 个 Agent 的本职任务实跑与处置</b><span class="sub">9 个 · 处置后在册 3</span></td>
             <td class="c-sum">9 个 agent 用真宿主真跑：6 通、2 跑不通、1 宿主不符；两个跑不通的是模型模板与权重问题，不是配置写错。当晚删 8 留 1，12-10 恢复知识采集员、迁入 06 生图。</td>
             <td class="c-verdict"><span class="badge neutral">在册 3</span></td>
             <td class="c-more"><a href="agent-check.html" aria-label="打开报告 DR-20261209-01 全文">详情<span class="ar" aria-hidden="true">→</span></a></td>

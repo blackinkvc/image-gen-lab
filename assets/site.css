@@ -386,8 +386,7 @@ table.tiers td:nth-child(3), table.tiers td:nth-child(4) { white-space: nowrap; 
 .tbl-ledger { table-layout: fixed; min-width: 860px; }
 .tbl-ledger th, .tbl-ledger td { padding: 13px 12px; }
 .tbl-ledger .c-time    { width: 64px; }
-.tbl-ledger .c-id      { width: 138px; }
-.tbl-ledger .c-title   { width: 190px; }
+.tbl-ledger .c-doc     { width: 270px; }
 .tbl-ledger .c-sum     { width: auto; }
 .tbl-ledger .c-verdict { width: 146px; }
 .tbl-ledger .c-more    { width: 64px; }
@@ -398,10 +397,9 @@ table.tiers td:nth-child(3), table.tiers td:nth-child(4) { white-space: nowrap; 
 .tbl-ledger .c-time .t { display: block; font-size: 11px; color: var(--dim); }
 
 /* 档案号当序列号读：等宽、去底色去描边，整列不再像一排按钮 */
-.tbl-ledger .c-id code { background: transparent; border: 0; padding: 0; color: var(--muted); font-size: 11.5px; letter-spacing: .01em; }
-
-/* 标题承重、简介退一档：先看见「哪一份」，再决定要不要读简介 */
-.tbl-ledger .c-title b { display: block; font-weight: 600; line-height: 1.55; }
+/* 档案号与标题同格：黄色小方块在上，标题在下，一眼先认编号再读标题 */
+.tbl-ledger .c-doc code { display: inline-block; margin-bottom: 5px; font-size: 11px; padding: 1px 6px; }
+.tbl-ledger .c-doc b { display: block; font-weight: 600; line-height: 1.55; }
 .tbl-ledger .c-sum { color: var(--muted); line-height: 1.7; }
 .tbl-ledger .c-sum b { color: var(--text); font-weight: 600; }
 /* 简介内的模型名：淡底等宽、不描边。以前每个都带方框，一段里挤七八个「小方块」 */
