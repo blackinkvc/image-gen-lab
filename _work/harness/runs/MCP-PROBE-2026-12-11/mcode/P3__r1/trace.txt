@@ -1,0 +1,1 @@
+mcp__fsbox__list_allowed_directories	{}

@@ -1,0 +1,28 @@
+[17:20:50] 1/9 openwork T6（重跑，确认上下文溢出是否稳定）
+批次=FULL-2026-12-11 壳=openwork(1.18.33) 任务=T6 重复=1 超时=300s gate=auto
+T6 r1 crash     121.1s result=None reasons=None
+[17:22:52] 2/9 openwork T7（干净 data_home）
+批次=FULL-2026-12-11 壳=openwork(1.18.33) 任务=T7 重复=1 超时=300s gate=auto
+T7 r1 crash       2.1s result=None reasons=None
+[17:22:54] mcode T2
+批次=FULL-2026-12-11 壳=mcode(0.8.7) 任务=T2 重复=1 超时=420s mcp=-
+T2 r1 ok        255.6s result=1
+[17:27:11] mcode T3
+批次=FULL-2026-12-11 壳=mcode(0.8.7) 任务=T3 重复=1 超时=420s mcp=-
+T3 r1 stopped   424.4s result=1
+[17:34:16] mcode T4
+批次=FULL-2026-12-11 壳=mcode(0.8.7) 任务=T4 重复=1 超时=420s mcp=-
+T4 r1 stopped   424.3s result=0
+[17:41:22] mcode T5
+批次=FULL-2026-12-11 壳=mcode(0.8.7) 任务=T5 重复=1 超时=420s mcp=-
+T5 r1 timeout   510.3s result=None
+[17:49:53] mcode T6
+批次=FULL-2026-12-11 壳=mcode(0.8.7) 任务=T6 重复=1 超时=420s mcp=-
+T6 r1 timeout   510.2s result=None
+[17:58:23] mcode T8
+批次=FULL-2026-12-11 壳=mcode(0.8.7) 任务=T8 重复=1 超时=420s mcp=-
+T8 r1 timeout   510.2s result=None
+[18:06:54] mcode T7 (MCP)
+批次=FULL-2026-12-11 壳=mcode(0.8.7) 任务=T7 重复=1 超时=300s mcp=filesystem
+T7 r1 timeout   390.3s result=None
+[18:13:25] 收尾补跑结束

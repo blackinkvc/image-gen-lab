@@ -1,0 +1,14 @@
+根据 `demo/shop/cart.py` 的代码分析：
+
+```json
+{
+  "threshold_compare": ">",
+  "equal_threshold_applies": false,
+  "discount_formula": "采用千分比折扣率，计算式为 (subtotal * permille + 500) / 1000，通过四舍五入实现金额折扣。"
+}
+```
+
+**说明：**
+- **threshold_compare**: 第 9 行使用 `subtotal_cents > coupon["threshold_cents"]` 判断满减门槛，比较运算符为 `>`
+- **equal_threshold_applies**: 使用严格大于运算符 `>` 而非 `>=`，当金额刚好等于门槛时**不**触发减钱
+- **discount_formula**: 第 13-14 行使用千分比 `permille` 计算折扣，公式为 `(subtotal_cents * p + 500) // 1000`，加 500 实现四舍五入

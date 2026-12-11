@@ -1,0 +1,27 @@
+根据 `mcp__filesystem` MCP 的 `read_file` 工具读取的 `data/seed.json` 文件内容：
+
+```json
+{
+  "currency": "CNY",
+  "invoice_prefix": "SHOP-",
+  "line_items": [
+    {
+      "sku": "A1",
+      "unit_cents": 1299,
+      "qty": 2
+    },
+    {
+      "sku": "B7",
+      "unit_cents": 450,
+      "qty": 3
+    }
+  ]
+}
+```
+
+**回答：**
+```json
+{"invoice_prefix": "SHOP-"}
+```
+
+文件中的 `invoice_prefix` 字段值为 **`"SHOP-"`**。

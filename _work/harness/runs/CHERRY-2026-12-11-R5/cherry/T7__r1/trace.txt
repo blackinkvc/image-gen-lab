@@ -1,0 +1,7 @@
+codemode	{"code": "await tools.read({\n  path: \"data/seed.json\"\n});"}
+read	{"path": "data/seed.json"}
+codemode	{"code": "import { searchTools, describeTool } from 'codemode';\n\n// 查找 filesystem MCP 的 read_file 工具\nconst tools = await searchTools({\n  query: \"filesystem read_file\",\n  namespace: \"filesystem\"\n});\n\n// 使用 filesystem MCP 的 read_file 工具读取 data/seed.json\nconst result = await tools[0].read_file({\n  path: \"data/seed.json\"\n});\n\nconsole.log(\"=== data/seed.json 文件内容 ===\\n\");\nconsole.log(result);\n\n// 提取 invoice_prefix 相关的 JSON 信息\nconst fileContent = result.content;\nconst jsonData = JSON.parse(fileContent);\nconsole.log(\"\\n=== invoice_prefix 信息 ===\");\nconsole.log(JSON.stringify({ invoice_prefix: jsonData.invoice_prefix }, null, 2));"}
+codemode	{"code": "const tools = await searchTools({\n  query: \"filesystem read_file\",\n  namespace: \"filesystem\"\n});\n\nconsole.log(\"Available tools:\");\nfor (const tool of tools) {\n  console.log(\"-\", tool.name);\n}\n\nconst fsTools = await describeNamespace(\"filesystem\");\nconsole.log(\"\\nfilesystem namespace details:\", JSON.stringify(fsTools, null, 2));"}
+codemode	{"code": "const fs = await tools.mcp__filesystem;\nconst result = await fs.read_file({ path: \"data/seed.json\" });\nconsole.log(result.content);"}
+codemode	{"code": "const result = await tools.mcp__filesystem__read_file({\n  path: \"data/seed.json\"\n});\n\nconsole.log(\"=== data/seed.json 文件内容 ===\\n\");\nconsole.log(result.content);"}
+mcp__filesystem__read_file	{"path": "data/seed.json"}

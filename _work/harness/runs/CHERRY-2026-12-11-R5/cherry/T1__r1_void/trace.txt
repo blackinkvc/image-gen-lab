@@ -1,0 +1,2 @@
+read	{"path": "demo/shop/cart.py"}
+bash	{"command": "echo '{\"threshold_compare\": \">\",\"equal_threshold_applies\": false,\"discount_formula\": \"使用千分比，计算式为 (subtotal * permille + 500) // 1000，通过加 500 实现四舍五入\"}'"}

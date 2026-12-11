@@ -1,0 +1,10 @@
+完成！已将所有 `fetch_user` 重命名为 `fetch_account`：
+
+**修改内容：**
+
+| 文件 | 改动 |
+|------|------|
+| **demo/shop/user_api.py** | • `fetch_user` 函数重命名<br>• `load_profile` 调用改为 `fetch_account`<br>• `render_card` 调用改为 `fetch_account`<br>• 新增导入语句 |
+| **tests/test_users.py** | • `import` 改为导入 `fetch_account`<br>• 测试调用 `fetch_account(7)` |
+
+**验证：** 已确认所有文件不再包含 `fetch_user` 字样，函数体逻辑保持不变。

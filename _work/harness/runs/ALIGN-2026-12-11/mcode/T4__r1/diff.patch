@@ -1,0 +1,13 @@
+diff --git a/demo/shop/checkout.py b/demo/shop/checkout.py
+index 8da315b..f596033 100644
+--- a/demo/shop/checkout.py
++++ b/demo/shop/checkout.py
+@@ -5,7 +5,7 @@ SHIPPING_FEE = 800
+ 
+ 
+ def shipping_fee(subtotal_cents):
+-    return 0 if subtotal_cents > FREE_SHIPPING_OVER else SHIPPING_FEE
++    return 0 if subtotal_cents >= FREE_SHIPPING_OVER else SHIPPING_FEE
+ 
+ 
+ def points_earned(paid_cents):

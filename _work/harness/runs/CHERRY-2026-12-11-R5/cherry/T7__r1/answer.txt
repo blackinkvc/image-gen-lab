@@ -1,0 +1,17 @@
+让我读取 data/seed.json 文件的内容：
+让我先探索 filesystem MCP 的工具：
+让我直接调用 filesystem MCP 的 read_file 工具：
+让我直接调用 mcp__filesystem__read_file 工具：
+根据 filesystem MCP 的 `read_file` 工具读取的 `data/seed.json` 文件内容，提取的 JSON 信息如下：
+
+```json
+{
+  "invoice_prefix": "SHOP-"
+}
+```
+
+**说明：**
+- 该文件包含三个字段：`currency`、`invoice_prefix` 和 `line_items`
+- `invoice_prefix` 的值为 `"SHOP-"`，用于发票编号的前缀
+- 货币类型为 CNY（人民币）
+- 商品列表包含两个 SKU：A1（1299 分，数量 2）和 B7（450 分，数量 3）

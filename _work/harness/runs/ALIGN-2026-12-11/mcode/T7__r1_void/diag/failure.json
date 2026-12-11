@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "modelSteps": 6,
+  "toolCalls": 6,
+  "lastActivityAt": 1796974884585,
+  "droppedOperations": 0,
+  "unfinishedOperations": [
+    {
+      "operationId": "turn_mxioatql_rbvlxi:model:6",
+      "kind": "model",
+      "startedAtMs": 1796974884585,
+      "elapsedMs": 52199.31839999999
+    }
+  ],
+  "kind": "answer_excluded",
+  "messageId": "05794d9e-b404-4224-8c5a-9cb8c6fe5209",
+  "reason": "tool_calls",
+  "retainedAnswer": false,
+  "status": "timeout",
+  "answerBytes": 0,
+  "savedBytes": 0,
+  "truncated": false,
+  "redacted": true
+}

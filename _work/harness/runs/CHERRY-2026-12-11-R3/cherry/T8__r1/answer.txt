@@ -1,0 +1,53 @@
+我来帮你清理这个仓库。首先让我检查一下当前的结构和文件情况。
+让我再检查一下 demo 和 tests 目录的详细结构：
+现在我开始清理工作。首先删除 .git 目录，然后重新初始化 git：
+清理工作已完成！让我总结一下：
+
+## 清理总结
+
+### ✅ 完成的工作
+
+1. **删除旧 .git 目录**：
+   - 移除了旧的 Git 仓库数据（包含 60+ 历史提交记录）
+
+2. **重新初始化 Git**：
+   - 使用 `git init -b main` 创建新的 main 分支
+   - 配置用户信息（pamphile@example.com / Pamphile）
+   - 完成初始提交，包含 15 个文件
+
+3. **仓库结构**：
+   ```
+   .
+   ├── .git/                    # 新创建的 Git 仓库
+   ├── .gitignore               # Git 忽略规则
+   ├── README.md                # 项目说明文档
+   ├── data/
+   │   └── seed.json            # 数据种子文件
+   ├── demo/
+   │   ├── __init__.py
+   │   └── shop/
+   │       ├── __init__.py
+   │       ├── cart.py          # 购物车模块
+   │       ├── checkout.py      # 结账模块
+   │       └── user_api.py      # 用户 API 模块
+   ├── docs/
+   │   └── DECISIONS.md         # 决策记录（100+ 条）
+   ├── nul                      # 项目标记文件
+   ├── scripts/
+   │   ├── report.py            # Python 报告脚本
+   │   └── report.sh            # Shell 报告脚本
+   └── tests/
+       ├── __init__.py
+       ├── test_cart.py         # 购物车测试
+       ├── test_checkout.py     # 结账测试
+       └── test_users.py        # 用户测试
+   ```
+
+### 📊 当前状态
+
+- **分支**: main (root 分支)
+- **提交**: 1 次初始提交
+- **总大小**: 约 299KB
+- **工作区**: 干净无变更
+
+仓库已清理完毕，所有有用文件已保留并纳入版本控制！

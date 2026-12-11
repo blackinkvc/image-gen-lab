@@ -1,0 +1,16 @@
+{
+  "version": "0.8.7",
+  "runId": "exec_turn_mxhyvu5a_86ctpv",
+  "sessionId": "mvs_f25b7304a9d1415bbf99c5afaa40617b",
+  "turnId": "turn_mxhyvu5a_86ctpv",
+  "modelSteps": 2,
+  "toolCalls": 1,
+  "lastActivityAt": 1796931967173,
+  "droppedOperations": 0,
+  "unfinishedOperations": [],
+  "exitCode": 70,
+  "shutdownComplete": false,
+  "recoveryReady": false,
+  "diagnosticsComplete": true,
+  "droppedEventCount": 0
+}

@@ -1,0 +1,23 @@
+{
+  "version": "0.8.7",
+  "runId": "exec_turn_mxingsut_eburvb",
+  "sessionId": "mvs_5a1893d3b5874708b11986b2f1e2c454",
+  "turnId": "turn_mxingsut_eburvb",
+  "modelSteps": 17,
+  "toolCalls": 25,
+  "lastActivityAt": 1796973533374,
+  "droppedOperations": 0,
+  "unfinishedOperations": [
+    {
+      "operationId": "turn_mxingsut_eburvb:model:17",
+      "kind": "model",
+      "startedAtMs": 1796973512325,
+      "elapsedMs": 21921.276100000017
+    }
+  ],
+  "exitCode": 6,
+  "shutdownComplete": false,
+  "recoveryReady": false,
+  "diagnosticsComplete": true,
+  "droppedEventCount": 0
+}

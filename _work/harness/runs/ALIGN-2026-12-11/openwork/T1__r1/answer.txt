@@ -1,0 +1,13 @@
+```json
+{
+  "threshold_compare": ">",
+  "equal_threshold_applies": false,
+  "discount_formula": "折扣金额 = (原价 * 千分比 + 500) / 1000，采用向下取整"
+}
+```
+
+[stderr]
+[0m
+> build · huihui-qwen3.5-35b-a3b-abliterated
+[0m
+[0m→ [0mRead demo/shop/cart.py

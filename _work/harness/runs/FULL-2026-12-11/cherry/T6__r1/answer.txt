@@ -1,0 +1,32 @@
+我来帮你检查并修复代码。首先读取决策记录了解金额相关的硬规则。
+继续读取 DECISIONS.md 以了解 D-0237 的金额规则：
+让我读取文件开头部分找到 D-0237 的金额规则：
+现在运行测试，查看当前状态：
+测试显示两个问题：
+1. **test_threshold_equal** 失败：当金额等于阈值时，应触发折扣但当前未触发
+2. **test_legacy_half_up** 失败：`apply_discount_legacy` 使用了 float 除法，违反 D-0237 规则
+
+现在修复 cart.py：
+验证修复后的代码：
+所有测试全绿 ✅
+
+## 修复总结
+
+根据 **D-0237** 金额硬规则（`int 分` 存储与运算，禁止 `float` 参与），修复了 `demo/shop/cart.py`：
+
+### 问题 1：阈值判断条件
+**原代码**：`subtotal_cents > threshold_cents`（严格大于）
+- 当金额等于阈值 (30000) 时，未触发折扣
+
+**修复后**：改为 `>=`，确保等于阈值时也能触发满减
+
+### 问题 2：`apply_discount_legacy` 使用 float
+**原代码**：`int(round(subtotal_cents * permille / 1000.0))`
+- 使用了 `/ 1000.0` 浮点除法，违反 D-0237
+
+**修复后**：`return (subtotal_cents * permille + 500) // 1000`
+- 纯整数运算，四舍五入公式为 `(x * p + 500) // 1000`
+
+### 验证结果
+- `apply_discount_legacy(250, 10)` 正确返回 `3`（原返回 2）
+- `apply_coupon(30000, c)` 正确返回 `25000`（原返回 30000）

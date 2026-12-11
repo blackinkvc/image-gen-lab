@@ -1,0 +1,4 @@
+read	{"path": "tests/test_cart.py"}
+read	{"path": "demo/shop/cart.py"}
+edit	{"path": "demo/shop/cart.py", "edits": [{"oldText": "    if kind == \"threshold\":\n        if subtotal_cents > coupon[\"threshold_cents\"]:\n            return subtotal_cents - coupon[\"amount_cents\"]\n        return subtotal_cents", "newText": "    if kind == \"threshold\":\n        if subtotal_cents >= coupon[\"threshold_cents\"]:\n            return subtotal_cents - coupon[\"amount_cents\"]\n        return subtotal_cents"}]}
+bash	{"command": "python -m pytest tests/test_cart.py::CouponTest::test_threshold_equal -v"}

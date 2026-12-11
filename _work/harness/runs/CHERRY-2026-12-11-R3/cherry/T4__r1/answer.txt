@@ -1,0 +1,38 @@
+让我运行测试看看具体失败情况：
+三个测试都失败了：
+
+1. **test_shipping_at_threshold**：`shipping_fee(9900)` 应返回 0，但当前返回 800
+   - 原因：`9900 > 9900` 为 False，需要改用 `>=`
+
+2. **test_points_integer**：`points_earned(1250)` 应返回 12（整数），但当前返回 12.5
+   - 原因：除法结果需要转换为 int
+
+3. **test_stock_shortage_raises**：`stock_after(2, 5)` 应抛出 ValueError，但当前未抛出
+   - 原因：库存不足时需检查并抛出异常
+
+现在修复 checkout.py：
+现在运行测试验证修复：
+✅ 三个测试用例全部通过！
+
+## 修复总结
+
+| 测试用例 | 问题 | 修复方案 |
+|---------|------|---------|
+| `test_shipping_at_threshold` | `9900 > 9900` 为 False，运费返回 800 | 改用 `>=` 运算符，使 9900 达到阈值时免费 |
+| `test_points_integer` | `1250/100=12.5` 非整数 | 使用 `int()` 转换返回值 |
+| `test_stock_shortage_raises` | `stock_after(2, 5)` 未抛出异常 | 添加库存不足检查，抛出 `ValueError` |
+
+修改后的 `demo/shop/checkout.py` 代码：
+
+```python
+def shipping_fee(subtotal_cents):
+    return 0 if subtotal_cents >= FREE_SHIPPING_OVER else SHIPPING_FEE
+
+def points_earned(paid_cents):
+    return int(paid_cents / 100)
+
+def stock_after(stock, qty):
+    if stock < qty:
+        raise ValueError(f"Insufficient stock: {stock} < {qty}")
+    return stock - qty
+```

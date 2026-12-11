@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "kind": "answer_selected",
+  "messageId": "f3f0bd7f-b281-4cf5-ae2b-842a37c23141",
+  "answerSource": "completed_message",
+  "answerBytes": 191,
+  "finishReason": "stop",
+  "replacedAnswer": false,
+  "status": "failed",
+  "error": {
+    "category": "internal",
+    "code": "RUNTIME_SHUTDOWN_FAILED",
+    "message": "Runtime shutdown did not complete cleanly.",
+    "retryable": false
+  },
+  "savedBytes": 191,
+  "truncated": false,
+  "redacted": true
+}

@@ -1,0 +1,1 @@
+根据之前的分析，`data/seed.json` 文件尚不存在。我将首先创建该文件，包含 `invoice_prefix` 字段，然后使用 `read_file` 工具读取并验证。

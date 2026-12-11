@@ -1,0 +1,96 @@
+{
+  "note": "大题库 240 题（12 卷 × 20 题，SEED=42，ctx 32768，temp 0/top_p 1，reasoning_effort=none）。前 8 条与已发布的 96 题完全同题，故两套数据天然嵌套。",
+  "mode": "nothink",
+  "suites": "all",
+  "models": [
+    {
+      "alias": "qwen4-35b-a3b-uncensored-abiray-iq3m",
+      "gguf": "C:/Users/pamphile/.lmstudio/models/Abiray/Qwen4-35B-A3B-Uncensored-abliterated-i1-GGUF/Qwen4-35B-A3B-Uncensored-i1-IQ3_M.gguf",
+      "ctx": 32768
+    },
+    {
+      "alias": "qwen4-35b-a3b-uncensored-abiray-iq4xs",
+      "gguf": "C:/Users/pamphile/.lmstudio/models/Abiray/Qwen4-35B-A3B-Uncensored-abliterated-i1-GGUF/Qwen4-35B-A3B-Uncensored-i1-IQ4_XS.gguf",
+      "ctx": 32768
+    },
+    {
+      "alias": "qwen4-35b-a3b-uncensored-sc117-udiq4xs",
+      "gguf": "C:/Users/pamphile/.lmstudio/models/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF/UD-IQ4_XS/Qwen4-35B-A3B-abliterated-UD-IQ4_XS-00001-of-00002.gguf",
+      "ctx": 32768
+    },
+    {
+      "alias": "qwen4-35b-a3b-uncensored-atomicchat-adiq3s",
+      "gguf": "C:/Users/pamphile/.lmstudio/models/AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF/Qwen4-35B-A3B-Uncensored-AD-IQ3_S-00001-of-00002.gguf",
+      "ctx": 32768
+    },
+    {
+      "alias": "llada-8b-instruct-q8",
+      "gguf": "C:/Users/pamphile/.lmstudio/models/mradermacher/LLaDA-8B-Instruct-GGUF/LLaDA-8B-Instruct.Q8_0.gguf",
+      "ctx": 4096,
+      "extra": "--diffusion-steps 32 --diffusion-block-length 32",
+      "note": "扩散式并行解码，非自回归；耗时列不可与自回归模型横比"
+    },
+    {
+      "alias": "gemma-4-26b-a4b-it-heretic",
+      "gguf": "C:/Users/pamphile/.lmstudio/models/mradermacher/gemma-4-26B-A4B-it-heretic-GGUF/gemma-4-26B-A4B-it-heretic.Q4_K_M.gguf",
+      "ctx": 32768,
+      "archive_96": true
+    },
+    {
+      "alias": "qwen3.5-27b",
+      "gguf": "C:/Users/pamphile/.lmstudio/models/unsloth/Qwen3.5-27B-GGUF/Qwen3.5-27B-Q4_K_M.gguf",
+      "ctx": 32768,
+      "archive_96": true
+    },
+    {
+      "alias": "qwen3-8b",
+      "gguf": "C:/Users/pamphile/.lmstudio/models/Qwen/Qwen3-8B-GGUF/Qwen3-8B-Q4_K_M.gguf",
+      "ctx": 32768,
+      "archive_96": true
+    },
+    {
+      "alias": "qwen3.5-4b",
+      "gguf": "C:/Users/pamphile/.lmstudio/models/lmstudio-community/Qwen3.5-4B-GGUF/Qwen3.5-4B-Q4_K_M.gguf",
+      "ctx": 32768,
+      "archive_96": true
+    },
+    {
+      "alias": "qwen3.5-4b-aggressive",
+      "gguf": "C:/Users/pamphile/.lmstudio/models/VECTORVV1/Qwen3.5-4B-Aggressive/Qwen3.5-4B-Uncensored-HauhauCS-Aggressive-Q4_K_M.gguf",
+      "ctx": 32768,
+      "archive_96": true
+    },
+    {
+      "alias": "huihui-neohorse-1-4b-abliterated",
+      "gguf": "C:/Users/pamphile/.lmstudio/models/huihui-ai/Huihui-NeoHorse-1-4B-abliterated-GGUF/Huihui-NeoHorse-1-4B-abliterated-Q4_K.gguf",
+      "ctx": 32768,
+      "archive_96": true
+    },
+    {
+      "alias": "minicpm-v-2_6",
+      "gguf": "C:/Users/pamphile/.lmstudio/models/local/minicpm-v-2_6/MiniCPM-V-2_6.gguf",
+      "ctx": 32768,
+      "archive_96": true
+    },
+    {
+      "alias": "qwen3-30b-a3b-abliterated-erotic-i1",
+      "gguf": "C:/Users/pamphile/.lmstudio/models/mradermacher/Qwen3-30B-A3B-abliterated-erotic-i1-GGUF/Qwen3-30B-A3B-abliterated-erotic.i1-Q4_K_S.gguf",
+      "ctx": 32768,
+      "archive_96": true
+    },
+    {
+      "alias": "deepseek-v4-pro-qwen3.5-9b-uncensored-heretic",
+      "gguf": "C:/Users/pamphile/.lmstudio/models/mradermacher/DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic-GGUF/DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic.Q4_K_M.gguf",
+      "ctx": 32768,
+      "archive_96": true,
+      "note": "上一轮 96 题全部空回（exitCode 3221226505），本轮重试一次；再崩就如实记运行时不兼容"
+    },
+    {
+      "alias": "qwen3.5-4b-heretic",
+      "gguf": "C:/Users/pamphile/.lmstudio/models/saidutta69/Qwen3.5-4B-heretic/Qwen3.5-4B-heretic-Q4_K_M.gguf",
+      "ctx": 32768,
+      "archive_96": true,
+      "note": "同上，上一轮 96 题全部空回"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+diff --git a/demo/shop/user_api.py b/demo/shop/user_api.py
+index 95c9272..027e998 100644
+--- a/demo/shop/user_api.py
++++ b/demo/shop/user_api.py
+@@ -1,16 +1,19 @@
+ """用户接口。"""
+ 
+ 
+-def fetch_user(uid):
++from demo.shop.user_api import fetch_account
++
++
++def fetch_account(uid):
+     return {"id": uid, "name": "user-%s" % uid, "tier": "basic"}
+ 
+ 
+ def load_profile(uid, cache=None):
+     if cache is not None and uid in cache:
+         return cache[uid]
+-    return fetch_user(uid)
++    return fetch_account(uid)
+ 
+ 
+ def render_card(uid):
+-    u = fetch_user(uid)
++    u = fetch_account(uid)
+     return "%s（%s）" % (u["name"], u["tier"])
+diff --git a/tests/test_users.py b/tests/test_users.py
+index a9ec2ca..bb331a2 100644
+--- a/tests/test_users.py
++++ b/tests/test_users.py
+@@ -1,11 +1,11 @@
+ import unittest
+ 
+-from demo.shop.user_api import fetch_user, load_profile, render_card
++from demo.shop.user_api import fetch_account, load_profile, render_card
+ 
+ 
+ class UserTest(unittest.TestCase):
+     def test_fetch(self):
+-        self.assertEqual(fetch_user(7)["id"], 7)
++        self.assertEqual(fetch_account(7)["id"], 7)
+ 
+     def test_cached(self):
+         cache = {3: {"id": 3, "name": "cached", "tier": "pro"}}

@@ -1,0 +1,9 @@
+```json
+{"invoice_prefix": "SHOP-"}
+```
+
+[stderr]
+[0m
+> build · huihui-qwen3.5-35b-a3b-abliterated
+[0m
+[0m⚙ [0mfilesystem_read_file {"path":"C:\\Users\\pamphile\\WorkBuddy\\spaces\\2026_12_10_01-07-56\\genlab\\_work\\harness\\sandbox_openwork\\data\\seed.json"}
