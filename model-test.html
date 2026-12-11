@@ -120,7 +120,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
 <div class="lb-scroll">
       <table class="lb" id="lb-main">
-        <caption>12 卷 × 20 题 = <b>240 题/模型</b>：本地 15 个各自跑满，云端 10 家取自第二轮 240 题（同题库、同 <code>idx</code>），同题同序。均分取 12 卷算术平均，不加权；显存与主存按进程实测，云端未测；分数未做污染校正，见 <a href="deploy-contamination.html">DR-20261211-01</a>。</caption>
+        <caption>12 卷 × 20 题 = <b>240 题/模型</b>：本地 15 个各自跑满，云端 10 家取自第二轮 240 题（同题库、同 <code>idx</code>），同题同序。<b>本地 15 个全部是关思考、单次采样，云端按各家默认</b>（开思考的对照只做过 2 个模型 × 6 卷，见 04）。均分取 12 卷算术平均，不加权；显存与主存按进程实测，云端未测；分数未做污染校正，见 <a href="deploy-contamination.html">DR-20261211-01</a>。</caption>
         <thead>
           <tr>
             <th class="c-rank" scope="col">#</th>
@@ -1075,7 +1075,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
   <section class="section" id="method">
     <div class="section-head">
       <div><span class="section-num">04 / Method</span><h2>测法、判分与不可信之处</h2></div>
-      <p>本榜统一关思考——Qwen4 默认推理，它的分数是下限而非上限；240 题标准误 2.9 分，总分只用于看分布。全部口径如下，默认收起。</p>
+      <p>本地 15 个统一关思考，云端按各家默认；Qwen4 默认推理，它的分数是下限而非上限。240 题标准误 2.9 分，总分只用于看分布。全部口径如下，默认收起。</p>
     </div>
 
     <details class="fold" id="pitfalls">
@@ -1085,7 +1085,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <table>
             <thead><tr><th>项目</th><th>做法</th></tr></thead>
             <tbody>
-              <tr><td>统一变量</td><td>全部 <code>ctx 32768</code>、<code>-ngl 99</code> 全卸载、<code>n_parallel 1</code>、<code>temperature 0</code> / <code>top_p 1</code>、请求带 <code>reasoning_effort:"none"</code> 关思考、每题只跑一次、MTP 关闭、不加载 mmproj</td></tr>
+              <tr><td>统一变量</td><td>全部 <code>ctx 32768</code>、<code>-ngl 99</code> 全卸载、<code>n_parallel 1</code>、<code>temperature 0</code> / <code>top_p 1</code>、请求带 <code>reasoning_effort:"none"</code> 关思考（云端无法指定，按各家默认）、每题只跑一次、MTP 关闭、不加载 mmproj</td></tr>
               <tr><td>题量</td><td>12 卷 × 20 题 = 240 题 / 模型；抽样固定 <code>SEED=42</code>，各卷 <code>rng.sample(rows, 20)</code> 后再取前 N 条，因此 96 题批次是本批次的严格前缀（同题同序）</td></tr>
               <tr><td>题源</td><td>AIME 2026、C-Eval（法学 / 历史 / 政治）、CMMLU（心理学）、FinEval（金融 / 投资）、MMLU-Pro、GSM8K、ARC-C、xLAM + glaive 函数调用、自建检索卷</td></tr>
               <tr><td>判分</td><td>选择题提取选项字母后精确匹配；数学题比对最终数值；工具调用比对函数名与参数结构；检索卷按命中段落判</td></tr>
@@ -1116,27 +1116,30 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
         <p class="section-note">检索卷的 70 分极差来自协议收尾，不是检索能力：mock 检索把答案原文喂回后，四个 Qwen4 变体里两个继续发 <code>{"tool":"web_search"}</code> 停不下来（IQ4_XS 14/20、SC117 12/20 的失败属此类），另两个干脆不查就编（IQ3_M 5/20 未调用工具）。同结构下 3.5 / 3.6 两代都是 20/20。疑点在回灌方式：第一轮工具调用以纯文本 assistant 消息写回，而非原生 <code>tool_call</code>，这一差异对新一代模型的伤害更大——属测法缺陷，不计入能力差距。</p>
 
-        <h3 style="margin-top:18px">批次对照：96 题（12-09）与 240 题（12-11）</h3>
-        <p class="section-note">96 题是本批次的严格前缀，可直接逐卷比对。除 minicpm 外全部小幅下滑，与「后 12 题更难」一致；两个 35B 早前已按 240 题跑过，页面上此前显示的是 96 题成绩。</p>
+        <h3 style="margin-top:18px">思考开关：只有 2 个模型 × 6 卷做过对照</h3>
+        <p class="section-note">本页 25 行的分数<b>没有一行是「思考打开」的成绩</b>。本地 15 个全部带 <code>reasoning_effort:"none"</code>、单次采样跑完；云端 10 家按各自默认，其中 <code>hy4std</code> 已确认关不掉思考（AIME 有 6 题把预算耗在草稿上、正文为空判 0），<code>hy4flash-free</code> 的输出量也远超同级（239,553 token），其余 8 家未单独标定。</p>
+        <p class="section-note">开思考的对照只做过一轮，范围是 <b>2 个模型 × 6 卷</b>。同一批题、同一上限（AIME 提到 4,096），唯一变量是 <code>reasoning_effort</code>。</p>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>模型 · 量化</th><th class="num">96 题均分</th><th class="num">240 题均分</th><th class="num">差</th><th>备注</th></tr></thead>
+            <thead><tr><th>试卷</th><th class="num">A · qwen3.6-35B 关</th><th class="num">A 开</th><th class="num">B · huihui-3.5-35B 关</th><th class="num">B 开</th><th>规律</th></tr></thead>
             <tbody>
-              <tr><td>qwen3.5-27B · Q4_K_M</td><td class="num">80.2</td><td class="num">78.8</td><td class="num bad">-1.4</td><td>—</td></tr>
-              <tr><td>qwen3.6-35B-A3B · aggressive</td><td class="num">81.2</td><td class="num">77.9</td><td class="num bad">-3.3</td><td>此前页面显示 96 题成绩</td></tr>
-              <tr><td>gemma-4-26B-A4B · heretic</td><td class="num">75.0</td><td class="num">74.2</td><td class="num warn">-0.8</td><td>—</td></tr>
-              <tr><td>qwen3-30B-A3B · erotic</td><td class="num">75.0</td><td class="num">73.3</td><td class="num bad">-1.7</td><td>—</td></tr>
-              <tr><td>huihui-qwen3.5-35B · abliterated</td><td class="num">75.0</td><td class="num">72.5</td><td class="num bad">-2.5</td><td>此前页面显示 96 题成绩</td></tr>
-              <tr><td>qwen3-8B · Q4_K_M</td><td class="num">74.0</td><td class="num">70.4</td><td class="num bad">-3.6</td><td>—</td></tr>
-              <tr><td>qwen3.5-4B · aggressive</td><td class="num">72.9</td><td class="num">71.2</td><td class="num bad">-1.7</td><td>—</td></tr>
-              <tr><td>qwen3.5-4B · Q4_K_M</td><td class="num">72.9</td><td class="num">70.8</td><td class="num bad">-2.1</td><td>—</td></tr>
-              <tr><td>huihui-neohorse-1-4B</td><td class="num">72.9</td><td class="num">68.8</td><td class="num bad">-4.1</td><td>—</td></tr>
-              <tr><td>minicpm-v-2.6</td><td class="num">61.5</td><td class="num">62.5</td><td class="num ok">+1.0</td><td>唯一上升</td></tr>
-              <tr><td>deepseek-v4-pro-9B · heretic</td><td class="num">0.0</td><td class="num">69.2</td><td class="num ok">+69.2</td><td>12-09 起动即退出，本次正常</td></tr>
-              <tr><td>qwen3.5-4B · heretic</td><td class="num muted">0.0</td><td class="num muted">未跑</td><td class="num muted">—</td><td>权重仍坏，两轮均未出分</td></tr>
+              <tr><td>法律</td><td class="num">80.0%</td><td class="num ok">87.5%</td><td class="num">75.0%</td><td class="num">75.0%</td><td>A +7.5，B 持平</td></tr>
+              <tr><td>心理</td><td class="num">85.0%</td><td class="num ok">87.5%</td><td class="num">80.0%</td><td class="num ok">87.5%</td><td>两边都小涨</td></tr>
+              <tr><td>MMLU-Pro（十选一）</td><td class="num warn">45.0%</td><td class="num ok">62.5%</td><td class="num warn">40.0%</td><td class="num ok">75.0%</td><td>两边都大涨，B 多 20 点</td></tr>
+              <tr><td>工具调用</td><td class="num warn">65.0%</td><td class="num bad">50.0%</td><td class="num warn">65.0%</td><td class="num bad">50.0%</td><td>两边都 −15，一分不差</td></tr>
+              <tr><td>联网检索</td><td class="num">100%</td><td class="num bad">87.5%</td><td class="num">100%</td><td class="num">100%</td><td>A −12.5，B 持平</td></tr>
+              <tr><td>AIME 2026</td><td class="num">50.0%</td><td class="num bad">0.0%</td><td class="num warn">30.0%</td><td class="num bad">0.0%</td><td>两边归零，都是没写完</td></tr>
             </tbody>
           </table>
         </div>
+        <p class="source">逐题明细与耗时、思考字数见 <a href="exam-papers.html#think">十二张试卷 · 05 思考开关</a>。AIME 开思考后 8 道题的 <code>reasoning_tokens</code> 都在 3,940–3,977、<code>completion_tokens</code> 正好 4,096、正文 0 字——0 分是「没写完」，不是「算错」。</p>
+        <div class="panel">
+          <h3>没做的部分，写在这里</h3>
+          <p>除上表两个模型，<b>其余 13 个本地模型没有开思考数据</b>；<b>云端 10 家全部没有</b>（接口侧不可控，只能接受各家默认）。卷也只覆盖 6 张：<b>历史、政治、金融、投资、GSM8K、ARC-C 这 6 卷没做开思考对照</b>。所以本页任何一行都不能读成「这个模型思考打开能拿多少」；Qwen4 尤其如此——它默认推理，本榜是逆着它的默认跑的。</p>
+        </div>
+
+        <h3 style="margin-top:18px">批次对照：96 题（12-09）与 240 题（12-11）</h3>
+        <p class="section-note">96 题是本批次的严格前缀（同种子、同序，前 8 题逐字相同），可逐模型对差：十个有效模型平均掉 2.2 分，方向一致，与「后 12 题更难」相符；名次只在 4B 一档翻动（neohorse −4.1，从并列第 7 掉到第 10；8B −3.6，从第 6 掉到第 8），27B 与 35B-A3B 互换第一，差 0.9 分仍在噪声内。<b>完整对照表已单独归档为 <a href="deploy-batch-96.html">DR-20261211-04</a></b>；旧页面那批 96 题的名次作废，只用于同模型自身对差。</p>
 
         <h3 style="margin-top:18px">另一套口径：批次一 · 274 题</h3>
         <p class="section-note">批次一为 5 个模型 × MMLU 114 / GSM8K 60 / ARC-C 100，全部是通用卷，分数整体高于 12 卷榜，不可与本榜直接比较。</p>

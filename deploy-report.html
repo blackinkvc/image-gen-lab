@@ -46,8 +46,8 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 <main class="wrap page" id="main" tabindex="-1">
 
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><span>部署报告</span></p>
-  <p class="kicker">Deploy Report / 台账 · 最近入库 2026-12-11 08:40</p>
-  <h1>部署报告：本地 AI 工具的巡检记录 <span class="badge accent">8 份</span> <span class="badge neutral">26 个对象实跑</span></h1>
+  <p class="kicker">Deploy Report / 台账 · 最近入库 2026-12-11 17:10</p>
+  <h1>部署报告：本地 AI 工具的巡检记录 <span class="badge accent">9 份</span> <span class="badge neutral">26 个对象实跑</span></h1>
   <p class="lede">每次装完、改完、处置完，把这一次的巡检存成一份报告登记在下面。这一页只负责<b>登记</b>——时间、一句简介、结论；<b>点详情才打开那份报告全文</b>。</p>
 
   <section class="section" id="what">
@@ -75,6 +75,12 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <th class="c-verdict">结论</th>
         </tr></thead>
         <tbody>
+          <tr>
+            <td class="c-time"><time datetime="2026-12-11T17:10"><span class="d">12-11</span><span class="t">17:10</span></time></td>
+            <td class="c-doc"><div class="doc-id"><code>DR-20261211-04</code><span class="tag">评测</span><span class="tag">本地</span><span class="tag">归档</span></div><b>96 题批次留档：与 240 题的逐模型位移</b><span class="sub">11 个可比模型 · 96 → 240 · 平均 −2.2 分</span></td>
+            <td class="c-sum">12-09 的 96 题批（8 题/卷）与 12-11 的 240 题批（20 题/卷）是同一种子下的严格前缀，可逐模型对差。十个有效模型平均掉 2.2 分，方向一致，说明多出的 12 题更难，不是模型退步。名次只在 4B 一档翻动：neohorse −4.1 从并列第 7 掉到第 10、8B −3.6 从第 6 掉到第 8；27B 与 35B-A3B 互换第一（差 0.9 分，仍在 ±2.9 标准误内）。<b>旧页面上那批 96 题名次全部作废</b>，只在本页留作同模型自身对差；Qwen4 四个变体没有 96 题基线，不在对照内。</td>
+            <td class="c-verdict"><div class="v-line"><span class="badge neutral">归档</span><a class="more" href="deploy-batch-96.html" aria-label="打开报告 DR-20261211-04 全文">详情<span class="ar" aria-hidden="true">→</span></a></div><span class="sub">11/11 可比</span></td>
+          </tr>
           <tr>
             <td class="c-time"><time datetime="2026-12-11T08:40"><span class="d">12-11</span><span class="t">08:40</span></time></td>
             <td class="c-doc"><div class="doc-id"><code>DR-20261211-03</code><span class="tag">评测</span><span class="tag">本地</span></div><b>本地 15 个模型跑满 240 题：量化、结构、显存</b><span class="sub">15 个本地 · 12 卷 × 20 题 · 显存按进程实测</span></td>
@@ -152,7 +158,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
   </section>
 
   <footer>
-    部署报告台账 · 8 份 · 最近入库 2026-12-11 08:40 · 累计 26 个对象实跑<br>
+    部署报告台账 · 9 份 · 最近入库 2026-12-11 17:10 · 累计 26 个对象实跑<br>
     报告全文在详情页；方法与 12 类失败见 <a href="deploy-pitfalls.html">DR-20261210-02</a> · 现状清单见 <a href="evo-x2.html#agent">EVO-X2 04 节</a><br>
     <a href="index.html">← 回设备总览</a>
   </footer>
