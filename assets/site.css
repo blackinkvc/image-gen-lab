@@ -380,6 +380,49 @@ table.tiers td:first-child { color: var(--dim); font-weight: 400; }
 table.tiers td:nth-child(2) { color: var(--text); font-weight: 550; white-space: nowrap; }
 table.tiers td:nth-child(3), table.tiers td:nth-child(4) { white-space: nowrap; }
 
+/* 部署报告台账（deploy-report 01）：六格里只有「简介」真装长文，其余按内容收窄。
+   旧版 110/150/230/auto/150/66 把简介挤成 ~300px 窄巷，一行被撑到 290px 高，
+   详情列只有 34px 可用宽，「详情 →」被迫断成两行。 */
+.tbl-ledger { table-layout: fixed; min-width: 860px; }
+.tbl-ledger th, .tbl-ledger td { padding: 13px 12px; }
+.tbl-ledger .c-time    { width: 64px; }
+.tbl-ledger .c-doc     { width: 270px; }
+.tbl-ledger .c-sum     { width: auto; }
+.tbl-ledger .c-verdict { width: 146px; }
+.tbl-ledger .c-more    { width: 64px; }
+
+/* 左栏时间：日在上、时在下，等宽数字，像台账的页码栏 */
+.tbl-ledger .c-time { font-family: var(--font-mono); font-weight: 400; letter-spacing: .02em; }
+.tbl-ledger .c-time .d { display: block; font-size: 12px; font-weight: 500; color: var(--text); }
+.tbl-ledger .c-time .t { display: block; font-size: 11px; color: var(--dim); }
+
+/* 档案号当序列号读：等宽、去底色去描边，整列不再像一排按钮 */
+/* 档案号与标题同格：黄色小方块在上，标题在下，一眼先认编号再读标题 */
+.tbl-ledger .c-doc code { display: inline-block; margin-bottom: 5px; font-size: 11px; padding: 1px 6px; }
+.tbl-ledger .c-doc b { display: block; font-weight: 600; line-height: 1.55; }
+.tbl-ledger .c-sum { color: var(--muted); line-height: 1.7; }
+.tbl-ledger .c-sum b { color: var(--text); font-weight: 600; }
+/* 简介内的模型名：淡底等宽、不描边。以前每个都带方框，一段里挤七八个「小方块」 */
+.tbl-ledger .c-sum code {
+  border: 0;
+  padding: 0 3px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  color: var(--accent);
+  font-size: .9em;
+  letter-spacing: 0;
+}
+
+/* 结论：状态一枚徽章，数字退到下一行等宽小字，不再拉成一条长胶囊 */
+.tbl-ledger .c-verdict .badge { white-space: nowrap; }
+.tbl-ledger .c-verdict .sub { margin-top: 5px; line-height: 1.5; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .02em; }
+
+.tbl-ledger .c-more { white-space: nowrap; }
+.tbl-ledger .c-more a { display: inline-block; font-size: 12px; letter-spacing: .02em; }
+.tbl-ledger .c-more a:hover { text-decoration: none; }
+.tbl-ledger .c-more .ar { display: inline-block; margin-left: 4px; transition: transform .15s ease; }
+.tbl-ledger .c-more a:hover .ar { transform: translateX(3px); }
+
 /* 表头/表内极密注脚：桌面保持 10/11，手机上统一抬到 12（见文末移动端基线） */
 [data-fs="10"] { font-size: 10px; }
 [data-fs="11"] { font-size: 11px; }
@@ -1979,3 +2022,13 @@ table.spec td code { white-space: normal; overflow-wrap: anywhere; }
 .flt-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .flt-meta{margin:8px 0 0;font-size:12px;color:var(--muted)}
 .flt-count{color:var(--text);font-variant-numeric:tabular-nums}
+
+/* 手机上让台账表保持自己的列宽：站内移动基线给所有 td 下了 min-width:88px、
+   首列 150px、max-width:52vw 的兜底，会把「时间」撑到 150、把「简介」压到 52vw，
+   表反而变宽（990）且列宽全乱。这里只对本表回零。 */
+@media (max-width: 680px) {
+  /* 移动基线是 width:max-content，会按简介的自然宽把表拉到 3000+；这里钉死表宽 */
+  .table-wrap table.tbl-ledger { width: 860px; min-width: 860px; }
+  .tbl-ledger th,
+  .tbl-ledger td { min-width: 0; max-width: none; padding: 10px; }
+}
