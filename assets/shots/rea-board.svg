@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="rea 示意：左侧终端提问，中间命令分组，右侧 Evidence 记录">
+  <rect width="320" height="200" fill="#161a21"/>
+  <rect x="0" y="0" width="320" height="20" fill="#1d222b"/>
+  <circle cx="10" cy="10" r="3" fill="#3b4354"/><circle cx="20" cy="10" r="3" fill="#3b4354"/><circle cx="30" cy="10" r="3" fill="#3b4354"/>
+  <rect x="44" y="6" width="56" height="7" rx="2" fill="#2a3140"/>
+  <rect x="10" y="30" width="92" height="86" rx="4" fill="#10141a" stroke="#272d38"/>
+  <g font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="6.5">
+    <text x="16" y="44" fill="#6fcf97">$ rea analyze app.exe</text>
+    <text x="16" y="58" fill="#8a93a6">→ native-ui ok</text>
+    <text x="16" y="70" fill="#8a93a6">→ entry 0x100000368</text>
+    <text x="16" y="82" fill="#8a93a6">→ 14 records</text>
+    <text x="16" y="94" fill="#5d6678">  conf .82</text>
+    <text x="16" y="106" fill="#4d5566">230 子命令</text>
+  </g>
+  <g>
+    <rect x="112" y="30" width="92" height="22" rx="3" fill="#1a1f27" stroke="#272d38"/><text x="118" y="44" font-family="ui-sans-serif,system-ui,sans-serif" font-size="7" fill="#a8c2f0">analyze*</text>
+    <rect x="112" y="56" width="92" height="22" rx="3" fill="#1a1f27" stroke="#272d38"/><text x="118" y="70" font-family="ui-sans-serif,system-ui,sans-serif" font-size="7" fill="#a8c2f0">capture-*</text>
+    <rect x="112" y="82" width="92" height="22" rx="3" fill="#1a1f27" stroke="#272d38"/><text x="118" y="96" font-family="ui-sans-serif,system-ui,sans-serif" font-size="7" fill="#a8c2f0">compare-*</text>
+    <rect x="112" y="108" width="92" height="22" rx="3" fill="#1a1f27" stroke="#272d38"/><text x="118" y="122" font-family="ui-sans-serif,system-ui,sans-serif" font-size="7" fill="#a8c2f0">审计 / 台账</text>
+  </g>
+  <rect x="216" y="30" width="94" height="100" rx="4" fill="#1a1f27" stroke="#2f4066"/>
+  <text x="224" y="44" font-family="ui-sans-serif,system-ui,sans-serif" font-size="7.5" fill="#a8c2f0">Evidence</text>
+  <g fill="#2b3240"><rect x="224" y="52" width="70" height="3" rx="1.5"/><rect x="224" y="64" width="58" height="3" rx="1.5"/><rect x="224" y="76" width="66" height="3" rx="1.5"/></g>
+  <rect x="224" y="88" width="72" height="4" rx="2" fill="#7aa2f7"/>
+  <rect x="224" y="98" width="46" height="4" rx="2" fill="#5d7fc0"/>
+  <text x="224" y="118" font-family="ui-sans-serif,system-ui,sans-serif" font-size="6" fill="#6fcf97">大结果先摘要再分页</text>
+  <rect x="10" y="130" width="300" height="58" rx="4" fill="#1a1f27" stroke="#272d38"/>
+  <g font-family="ui-sans-serif,system-ui,sans-serif" font-size="7" fill="#8a93a6">
+    <text x="20" y="146">结论带 confidence / coverage / limitations，可复核</text>
+    <text x="20" y="160">CLI、MCP、skill 三个入口，同一张命令表</text>
+    <text x="20" y="174" fill="#5d6678">本机：7.1.0 · 157 MB · 230 子命令 · 真实分析未跑</text>
+  </g>
+</svg>

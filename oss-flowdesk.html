@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FlowDesk v2.7.2 · 离线个人工作台 · 开源项目试用 · image-gen-lab</title>
+<meta name="description" content="FlowDesk v2.7.2 试用记录：单文件前端 + Tauri 壳的离线个人工作台（任务、日程、番茄钟、习惯、报告中心）。本机实测安装 7.9 s、装后 11.75 MB；Web 版可用并实测出周报，桌面版本机白窗待核。含简介表、安装实测、作者与地址、功能清单、本机截图、按源码模块的原理拆解与待测清单。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f1115" id="meta-theme-color">
+<script>
+(function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
+var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+var t=(d==='light'||d==='dark')?d:(m?'light':'dark');var h=document.documentElement;
+h.setAttribute('data-theme',t);h.setAttribute('data-theme-src',(d==='light'||d==='dark')?'manual':'auto');
+h.classList.remove('no-js');
+var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#f7f8fa':'#0f1115');})();
+</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="agent-arch.html">agent 架构</a>
+      <a href="evo-x2.html">EVO-X2</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html">部署报告</a>
+      <a href="harness.html">harness 测试</a>
+      <a href="oss.html" aria-current="page">开源项目试用</a>
+      <a href="ai-notes.html">AI 笔记</a>
+    </nav>
+
+    <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
+      <svg class="tb-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.6A5.6 5.6 0 0 1 6.4 2.6a5.6 5.6 0 1 0 7 7Z" fill="currentColor"/></svg>
+      <svg class="tb-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap page" id="main" tabindex="-1">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="oss.html">开源项目试用</a><span class="sep">/</span><span>FlowDesk</span></p>
+  <p class="kicker">Program / offline workbench</p>
+  <h1>FlowDesk <span class="badge ok">v2.7.2 · Web 版已测</span> <span class="badge warn">桌面版待核</span></h1>
+  <p class="lede">一个 HTML 文件装下任务、日程、番茄钟、习惯、复盘和报告中心。Windows 桌面版是 <b>Tauri v2 + WebView2</b> 的一层薄壳，
+  真正的东西全在 <code>flowdesk.html</code> 里——所以「装 exe」和「双击 HTML」是同一份界面。数据默认留在本机，模型可留空，全程离线可用。</p>
+
+  <div class="chips">
+    <span class="chip">程序 · 非 skill 非 MCP</span>
+    <span class="chip">Tauri v2 + WebView2 壳</span>
+    <span class="chip">单文件前端 248 KB</span>
+    <span class="chip">未声明许可证</span>
+    <span class="chip">建仓 2 天 · 6 stars</span>
+    <span class="chip">Web 版实测 · 桌面版白窗</span>
+  </div>
+
+  <div class="marker">
+    <b>这一页是「实测版」，但只测到一半。</b>　2026-12-12 00:18–00:45（UTC+8）在 EVO-X2 / Windows 11 上装完、量完、
+    截完图：安装 7.9 s、装后 11.75 MB、进程稳态 26–31 MB，<b>Web 版（同一份前端产物）渲染正常并实测生成了一份周报</b>；
+    <b>桌面版启动后客户区全白</b>，WebView2 用户目录留下 9.13 MB 崩溃转储，根因未定位。<b>白窗这一条不进结论，记在 06 待核。</b>
+  </div>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>项目简介</h2></div>
+      <p>一张表看完：是什么、能干什么、值不值得装、版本与环境。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="spec">
+        <tbody>
+          <tr><th>分类</th><td>程序 · 个人效率工具 · 任务 / 日程 / 复盘工作台。<b>不是 skill，不是 MCP</b>，没有 agent 工具循环；大模型只是可选的「辅助写报告 / 文档解析」外挂，不配也能用。</td></tr>
+          <tr><th>形态</th><td>两条入口同一份界面：①<b>Windows 桌面版</b>——Tauri v2 编译的单文件 exe（11.13 MB），套系统 WebView2 开独立窗口；②<b>本地 Web 版</b>——双击 <code>flowdesk.html</code>（248 KB）+ 同目录 <code>vendor/pdf-text.js</code> 就能跑。数据留本机：桌面版写 <code>flowdesk-data.json</code>，浏览器版用 localStorage 或授权一个目录。PocketBase 只是可选的同步后端，不装不影响功能。</td></tr>
+          <tr><th>一句话</th><td>把「今天怎么排」和「这周干了什么」放在同一块屏幕上，顺手把周报、月报、年终总结写出来的离线工作台。</td></tr>
+          <tr><th>核心功能</th><td>三栏大厅（月历 / 日程时间轴 / 番茄钟 + 今日三件事）、任务与艾森豪威尔四象限、项目空间、收集箱与笔记（有道云笔记 / PDF / MINDMAP 导入）、习惯打卡、目标拆解、工作回顾、报告中心（周报 / 月报 / 年终总结 + 可上模板）、复盘与统计、文档助手、整站换肤。</td></tr>
+          <tr><th>使用建议</th><td>吃这套东西的前提是「愿意把一天的安排先写进工作台」；只当待办清单用就浪费了四象限和时间轴。<b>装之前先决定走哪条路</b>：本机实测桌面版是白窗，所以现在能用的路径是本地 Web 版（双击 HTML，用 Edge/Chrome 打开）；桌面版等 06 那条待核清了再上。</td></tr>
+          <tr><th>点评</th><td><b>（有实测的预判）</b>产品面比同类「个人工作台」厚：12 个视图、四象限、番茄钟、习惯、目标、日报周报全套，且周报是真的从任务/日程/打卡里算出来的——我在本机点「生成周报」，出来的是「完成 1 / 待办 4 / 日程 1 / 已记录番 1」和逐条列出的事项，不是模板填空。<br>工程路线更值得记一笔：<b>一个 4,455 行的 HTML 干完所有事，壳只有 471 行 Rust</b>。好处是零构建、拷一个文件就能用、离线不依赖 Node；代价是全压在 WebView2 上——本机这次就是壳和 WebView2 这一层翻了，前端一点问题没有（同一份产物在 Chrome 里跑得干干净净）。<b>建仓两天、四个版本、单人维护：当趁手工具用可以，当基础设施押注不行</b>——它连 LICENSE 都还没放。</td></tr>
+          <tr><th>版本号</th><td><b>v2.7.2</b>　·　2026-12-11 15:29（UTC+8）发布；同一天还发过 v2.7.0（10:23）与 v2.7.1（10:54）。这是建仓第 2 天。</td></tr>
+          <tr><th>语言与体量</th><td>前端 HTML + 内联 CSS/JS，单文件 <b>248,747 B / 4,455 行</b>；<code>vendor/pdf-text.js</code>（PDF 文字提取）1,659,449 B；壳 Rust 471 行（<code>main.rs</code> 38 / <code>storage.rs</code> 270 / <code>model.rs</code> 163）。安装后 <b>11.75 MB</b>（<code>flowdesk.exe</code> 11,669,504 B + <code>uninstall.exe</code> 83,141 B）。</td></tr>
+          <tr><th>许可证</th><td class="warn"><b>未声明。</b>仓库没有 LICENSE 文件，GitHub 元信息 <code>license: null</code>。<b>公开可读源码 ≠ 可再分发 / 可商用</b>；想二次分发或放进自家产品，先问作者。</td></tr>
+          <tr><th>平台</th><td>Windows 10 / 11 x64（本机实测装得上、起得来）；Releases 只有 Windows 安装包，源码 ZIP 可跑 Web 版；<b>macOS / Linux 没有原生包</b>，只能用浏览器版。</td></tr>
+          <tr><th>前置条件</th><td>Windows 端要 <b>WebView2 运行时</b>——安装器内嵌 bootstrapper，缺了会引导联网装；桌面版不需要 Node、不需要 PocketBase、不需要数据库。Web 版要 Edge/Chrome，且 PDF 提取依赖 <code>vendor</code> 与 HTML 放在一起。</td></tr>
+          <tr><th>社区数据</th><td>6 stars · 1 fork · 0 open issues　<span class="muted">（2026-12-12 00:20 UTC+8 查得）</span>；建仓 2026-12-10 09:23 UTC，最近推送 2026-12-11 07:30 UTC。</td></tr>
+          <tr><th>测试时间</th><td>2026-12-12 00:18–00:45（UTC+8）</td></tr>
+          <tr><th>测试环境</th><td>EVO-X2 · Windows 11 x64 · Chrome 158.0.8127.108（Web 版截图与交互）· WebView2 运行时已装（桌面版窗口起得来）</td></tr>
+          <tr><th>结论</th><td><span class="badge ok">Web 版可用</span>　<span class="badge warn">桌面版白窗待核</span>　—— 装包、量内存、截图、生成周报都做了；桌面版为什么白，见 <a href="#todo">06 待核</a>。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>本机安装实测（2026-12-12）</th><th>数值</th><th>怎么量的</th></tr></thead>
+        <tbody>
+          <tr><td>安装包</td><td>4,894,202 B（4.67 MB）</td><td><code>FlowDesk-v2.7.2-x64-setup.exe</code>，Releases 直下；SHA-256 <code>13416e37…</code></td></tr>
+          <tr><td>下载耗时</td><td>7 min 25 s（约 11 KB/s）</td><td>本机到 GitHub 产物的链路，<b>是网络问题不是包的问题</b>，别当参考值</td></tr>
+          <tr><td>安装器</td><td>NSIS 3.13 · currentUser · 内嵌 WebView2 bootstrapper</td><td>包内 <code>Nullsoft Install System v3.13</code>；<code>tauri.conf.json</code> 的 <code>nsis.installMode=currentUser</code></td></tr>
+          <tr><td>静默安装</td><td><b>7.9 s</b>（<code>setup.exe /S</code>，rc=0）</td><td>计时到进程退出；装到 <code>%LOCALAPPDATA%\FlowDesk\</code></td></tr>
+          <tr><td>装后体积</td><td><b>11.75 MB</b>（11,752,645 B，2 个文件）</td><td>递归统计安装目录；无数据文件、无运行时依赖</td></tr>
+          <tr><td>启动</td><td>窗口 1 s 内出现，标题 <code>FlowDesk · 个人工作台</code></td><td>起进程后轮询 EnumWindows，第一次命中即记；窗口 1412×955</td></tr>
+          <tr><td>稳态内存</td><td><b>26,680–31,868 KB</b>（约 26–31 MB）</td><td><code>tasklist</code> 读工作集，三次启动各读一次；只算 <code>flowdesk.exe</code> 本体，WebView2 子进程未计入</td></tr>
+          <tr><td>首屏内容</td><td class="warn"><b>客户区全白</b>（两次启动、禁 GPU 各一次）</td><td>PrintWindow 与屏幕抓取都取到白底；标题栏正常渲染 → 壳活着、页面没画</td></tr>
+          <tr><td>WebView2 崩溃转储</td><td>9,128,579 B（1 个 dmp）</td><td><code>%LOCALAPPDATA%\io.flowdesk.workbench\EBWebView\Crashpad\reports\</code>，首次启动时刻写入</td></tr>
+          <tr><td>数据落盘</td><td class="warn"><b>未生成</b> <code>workspace\flowdesk-data.json</code></td><td>两次启动后查 <code>%LOCALAPPDATA%\io.flowdesk.workbench\</code>，只有 <code>EBWebView\</code></td></tr>
+          <tr><td>Web 版渲染</td><td>正常，1440×900 首屏完整</td><td>同一份 <code>dist/index.html</code>（<code>prepare.cjs</code> 产物）用 Chrome 158 打开，CDP 取图</td></tr>
+          <tr><td>报告生成</td><td>周报出稿，统计「完成 1 / 待办 4 / 日程 1 / 打卡 1」</td><td>报告中心点「生成周报」，右侧出 Markdown 正文，可复制 / 下载 MD</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">→ 体积与耗时为单次测量，不是均值；内存只取工作集，没做长时间曲线。桌面版那条「全白」有截图（图 4），但根因没查出来，别据此说「这个软件坏了」。</p>
+  </section>
+
+  <section class="section" id="author">
+    <div class="section-head">
+      <div><span class="section-num">02 / Author</span><h2>作者与地址</h2></div>
+      <p>单人账号、两天的仓库，四个版本一天发完。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="spec">
+        <tbody>
+          <tr><th>作者</th><td><a href="https://github.com/bjm2291">bjm2291</a>　<span class="muted">GitHub 个人账号</span></td></tr>
+          <tr><th>仓库</th><td><a href="https://github.com/bjm2291/FlowDesk">github.com/bjm2291/FlowDesk</a></td></tr>
+          <tr><th>发行版</th><td><a href="https://github.com/bjm2291/FlowDesk/releases/tag/v2.7.2">releases/tag/v2.7.2</a>　<span class="muted">只有 <code>FlowDesk-v2.7.2-x64-setup.exe</code> 一个产物；v2.6.0 另发过一个 0.12 MB 的浏览器 ZIP</span></td></tr>
+          <tr><th>在线体验</th><td><a href="https://bjm2291.github.io/FlowDesk/">bjm2291.github.io/FlowDesk</a>　<span class="muted">Pages 上那份还是 v2.6.0，界面比 v2.7.2 少两处：数据存浏览器存储、没有桌面版入口</span></td></tr>
+          <tr><th>建仓 / 最近推送</th><td>2026-12-10 09:23 UTC　/　2026-12-11 07:30 UTC　<span class="muted">（约 22 小时）</span></td></tr>
+          <tr><th>许可</th><td class="warn">未声明（无 LICENSE，API <code>license: null</code>）</td></tr>
+          <tr><th>文档</th><td><code>README.md</code>（安装、数据目录、有道导入、PocketBase）· <code>使用说明.txt</code>（面向使用者，比 README 细）· <code>个人工作平台.md</code>（11.7 KB 设计文档）</td></tr>
+          <tr><th>仓库结构</th><td>根目录 <code>flowdesk.html</code> + <code>vendor/</code> 是产品本体；<code>desktop/</code> 是 Tauri 壳与打包脚本；<code>flowdesk-server/</code> 是可选 PocketBase 服务（含 3 个迁移与一个 AI hook）；<code>docs/screenshots/</code> 是作者自己的演示图。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="section-head">
+      <div><span class="section-num">03 / Features</span><h2>主要功能</h2></div>
+      <p>按能力分组。作者自述打底，我在本机点过 / 看过的标「实测」。</p>
+    </div>
+
+    <ul class="rule-list">
+      <li><b>三栏大厅</b>　左边月历速览 + 本周节奏（每天完成数 / 计划数），中间当日日程时间轴（09:00 起的块按类型着色、可勾完成），右边番茄钟 + 今日核心三件事 + 今日习惯 + 重要倒数日。顶部一条「短语快速录入」，按 <kbd>Enter</kbd> 直接建任务。<span class="muted">（实测：三栏都渲染、卡片可折叠、月历可翻月）</span></li>
+      <li><b>任务与四象限</b>　列表 / 看板 / 艾森豪威尔矩阵三种看法；任务是「P1–P4 优先级 + 项目 + 截止日 + 子任务 + 番茄预估/实耗」，行上直接显示 <code>TOP3</code> 与「P1 重要紧急」标签。<span class="muted">（实测：6 条任务列表完整、优先级色正确）</span></li>
+      <li><b>项目空间</b>　一个任务必须落到某个项目；侧栏按项目折叠，项目带颜色，任务计数实时更新。</li>
+      <li><b>收集箱与笔记 + 有道云笔记导入</b>　笔记正文可编辑；能选一个有道导出文件夹、ZIP，或单选 TXT / Markdown / MINDMAP / PDF 导入，PDF 抽文字、MINDMAP 转可编辑大纲，抽不出的仍保留原件；可单份「保存原件」或整包导出原件 ZIP。<span class="muted">（未实测：本机没有有道导出包）</span></li>
+      <li><b>番茄钟</b>　25 分钟专注 / 5 分钟短休 / 15 分钟长休三档，可绑定当前任务，完成数按天累计，顶栏常驻一个 25:00 的入口。<span class="muted">（实测：三档可切，未跑满一轮）</span></li>
+      <li><b>习惯打卡 · 目标拆解 · 工作回顾</b>　习惯按天记 boolean 并算连续天数；目标带 KR 勾选；工作回顾按日/周写复盘，和大厅的「本周节奏」共用同一份数据。</li>
+      <li><b>报告中心</b>　周报 / 月报 / 年终总结三套模板，指定周期后一键生成：先算四个数（完成、待办、日程、打卡），再输出「工作概览 / 完成事项 / 未完成事项 / 项目进展」的 Markdown，可在线改、复制、下载 MD，也能上传自己的 DOCX / MD / TXT 模板（单份 ≤ 900 KB）。<span class="muted">（实测：见 图 3，数字与任务列表对得上）</span></li>
+      <li><b>文档助手 + 可选大模型</b>　文档助手用来整理论文/资料；「设置与数据 → 大模型」填接口地址、模型 ID、Key 即可接 OpenAI 兼容端点，桌面版由 Rust 侧直连（Key 只在当前会话，关窗失效）。<span class="muted">（未实测：本机没配 Key，接入待补）</span></li>
+      <li><b>整站换肤</b>　浅色 / 深色 / 跟随系统，另有按名称与色卡挑的整套配色，可单独选或上传壁纸；侧栏、顶栏、工作区、弹窗、图表一起换。<span class="muted">（实测：右上「主题」面板可开）</span></li>
+    </ul>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>产物</th><th>平台</th><th>大小</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>FlowDesk-v2.7.2-x64-setup.exe</td><td>Windows x64</td><td>4.67 MB</td><td>NSIS 安装器；<b>未签名</b>，Windows 会提示「未知发布者」</td></tr>
+          <tr><td>源码 ZIP（tag v2.7.2）</td><td>任意</td><td>1.74 MB</td><td>解压即得 <code>flowdesk.html</code> + <code>vendor</code>，双击网页就能用</td></tr>
+          <tr><td>FlowDesk-v2.6.0.zip</td><td>任意</td><td>0.12 MB</td><td>旧版浏览器离线 ZIP，不带 PDF 组件</td></tr>
+          <tr><td>PocketBase 服务</td><td>Win / macOS / Linux</td><td class="null">—</td><td>自行下载二进制放进 <code>flowdesk-server/</code>，是可选同步后端，不装不影响本地功能</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">→ 大小取自 Releases 产物字节数（4,894,202 B）与源码 ZIP 实测（1,825,559 B）。安装包未签名：本机用 <code>/S</code> 静默装，没触发 SmartScreen 拦截。</p>
+  </section>
+
+  <section class="section" id="shots">
+    <div class="section-head">
+      <div><span class="section-num">04 / Shots</span><h2>试用截图</h2></div>
+      <p>前三张是本机 Web 版实拍（1440×900，Chrome 158，数据用工作台自带的「恢复演示数据」灌进去的虚构示例）；图 4 是桌面版白窗的实拍。</p>
+    </div>
+
+    <div class="shots">
+      <figure class="span-2">
+        <span class="shot-frame"><img src="assets/shots/flowdesk-lobby.png" alt="FlowDesk 工作台大厅：左侧月历速览与本周节奏，中间日程时间轴，右侧番茄钟、今日核心三件事、今日习惯" width="1440" height="900" loading="lazy"></span>
+        <figcaption>图 1 · 工作台大厅（本机 Web 版，v2.7.2）— 左月历 / 中时间轴 / 右番茄钟 + TOP3；侧栏 12 个视图，计数实时</figcaption>
+      </figure>
+      <figure>
+        <span class="shot-frame"><img src="assets/shots/flowdesk-tasks.png" alt="FlowDesk 任务列表：6 条任务行，带 TOP3 徽标、P1–P4 优先级、项目与截止日期" width="1440" height="900" loading="lazy"></span>
+        <figcaption>图 2 · 任务与四象限（列表态）— 行内的 P1–P4、项目色点、截止日、番茄 m/n</figcaption>
+      </figure>
+      <figure>
+        <span class="shot-frame"><img src="assets/shots/flowdesk-reports.png" alt="FlowDesk 报告中心：左侧生成参数与模板，右侧周报预览与完成待办日程打卡四个统计卡" width="1440" height="900" loading="lazy"></span>
+        <figcaption>图 3 · 报告中心（已生成周报）— 四个统计卡 + Markdown 正文，可复制 / 下载 MD</figcaption>
+      </figure>
+      <figure class="span-2">
+        <span class="shot-frame"><img src="assets/shots/flowdesk-desktop-blank.png" alt="FlowDesk 桌面版窗口实拍：标题栏正常，客户区整片空白" width="1296" height="907" loading="lazy"></span>
+        <figcaption>图 4 · 桌面版白窗（本机实拍，2026-12-12 00:31）— 标题栏与图标渲染正常、客户区整片白；同一份前端在浏览器里正常，见 图 1–3</figcaption>
+      </figure>
+    </div>
+    <p class="source">→ 图 1–3 的「演示数据」是工作台自带入口灌的虚构示例（设置与数据 → 恢复演示数据），不是我的真实日程；截图只证明界面与交互，不作为内容真伪的背书。</p>
+  </section>
+
+  <section class="section" id="how">
+    <div class="section-head">
+      <div><span class="section-num">05 / Internals</span><h2>原理拆解</h2></div>
+      <p>按仓库目录拆，读不出的写待核。这个项目结构极简，全部文件加起来 8 个关键件。</p>
+    </div>
+
+    <p>整条链只有一段逻辑：<b>一个 HTML 干完 UI 和业务，一层 471 行的 Rust 只负责「存文件」和「发模型请求」</b>。
+    没有打包器、没有 node_modules、没有前端框架——<code>flowdesk.html</code> 里 4,455 行，一个 <code>&lt;style&gt;</code>、一个 <code>&lt;script&gt;</code>，
+    视图靠 <code>.view</code> / <code>.view.active</code> 两个类切换，状态存在一个全局 <code>S</code> 里，改完就整块 <code>innerHTML</code> 重绘。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>模块</th><th>体量</th><th>职责</th><th>从这里能看出</th></tr></thead>
+        <tbody>
+          <tr><td><code>flowdesk.html</code></td><td>248,747 B / 4,455 行</td><td>全部 UI、状态机、报告模板、导入解析入口</td><td>零构建：拷一个文件就能用，也能直接丢进 GitHub Pages</td></tr>
+          <tr><td><code>vendor/pdf-text.js</code></td><td>1,659,449 B</td><td>PDF 文字提取（pdf.js 打包产物，附 LICENSE）</td><td>整个项目唯一的三方前端资产；PDF 导入必须和它同目录</td></tr>
+          <tr><td><code>desktop/src-tauri/src/main.rs</code></td><td>38 行</td><td>建窗口、注册 10 个 IPC 命令、单实例插件</td><td>壳薄到只有一张命令表：存 / 读 / 选目录 / 导出 / 模型 / 取消</td></tr>
+          <tr><td><code>storage.rs</code></td><td>270 行</td><td><code>flowdesk-data.json</code> 读写、目录簿、原子写、SHA-256 指纹、导出</td><td><code>MAX_WORKSPACE = 32 MB</code>；写走临时文件再改名；并发用 Mutex 串行</td></tr>
+          <tr><td><code>model.rs</code></td><td>163 行</td><td>模型请求转发与取消</td><td><code>reqwest</code> 禁重定向、连接超时 15 s、总超时 110 s；每个请求留一个 <code>oneshot</code> 用于取消</td></tr>
+          <tr><td><code>desktop/scripts/prepare.cjs</code></td><td>1,988 B</td><td>把演示数据塞进 <code>dist/index.html</code>，并做隐私正则检查</td><td>发布前会扫「本机路径 / 邮箱 / token / 私钥」四类串，命中就拒绝打包——这个习惯值得抄</td></tr>
+          <tr><td><code>desktop/src-tauri/tauri.conf.json</code></td><td>1,300 B</td><td>窗口 1400×920、NSIS currentUser、内嵌 WebView2 bootstrapper、CSP</td><td>CSP 是 <code>default-src 'self'</code>，<b>没给 inline script 放行</b>——见下面取舍 3</td></tr>
+          <tr><td><code>flowdesk-server/</code></td><td>3 个迁移 + 1 个 hook</td><td>可选 PocketBase：状态集合、容量迁移、AI 转发 hook</td><td>同步需求才装；不装，本地功能一个不少</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="source">→ 行数与字节数取自 tag v2.7.2 源码包实测；职责按文件名与函数落点归纳，未逐行读完，标「待核」的不当结论用。</p>
+
+    <div class="flow">flowdesk.html（单文件 UI + 状态 S）
+        │  用户操作
+        ▼
+render()  ──innerHTML 重绘──▶  .view.active 切换视图
+        │  存
+        ├── 桌面版 ──invoke('desktop_write_workspace')──▶ storage.rs ──临时文件+改名──▶ flowdesk-data.json（≤32 MB）
+        ├── 浏览器版 ──localStorage / File System Access──▶ 浏览器存储 或 授权目录里的同名 JSON
+        └── 模型调用 ──invoke('desktop_model_chat')──▶ model.rs ──reqwest──▶ 任意 OpenAI 兼容端点（Key 只在内存）</div>
+
+    <div class="caliber">
+      <div>
+        <h4>取舍 1 · 单文件前端，不要构建链</h4>
+        <p>换来「双击就能用、离线、拷一个文件就搬家、Pages 直接托管」；代价是 4,455 行无模块化，改一处靠全局搜索，且状态一改就整块重绘——任务多到几百条时性能要靠实测兜底（还没测）。<b>这是分发优先的选择，不是工程洁癖。</b></p>
+      </div>
+      <div>
+        <h4>取舍 2 · 把最重的依赖押给系统 WebView2</h4>
+        <p>换来安装包只有 4.67 MB、exe 11 MB；代价是「跑不跑得起来」不由它决定。本机这次就撞在这层：窗口起了、页面没画，WebView2 用户目录里留了 9.13 MB 崩溃转储，而<b>同一份前端在 Chrome 里一切正常</b>。</p>
+      </div>
+      <div>
+        <h4>取舍 3 · CSP 收紧 vs 内联脚本</h4>
+        <p><code>tauri.conf.json</code> 的 CSP 是 <code>default-src 'self'</code>，没显式放行 inline script / style，而页面正好只有一个内联 <code>&lt;script&gt;</code> 与一个内联 <code>&lt;style&gt;</code>。<b>看起来矛盾，但没验证——不排除 Tauri 侧另有注入策略。列为待核 ②，不当结论。</b></p>
+      </div>
+    </div>
+
+    <div class="pit">
+      <h3>待核三条，别当结论</h3>
+      <p>① 桌面版白窗的根因：目前只确认「壳活着、页面没画、WebView2 留了 dmp」，是 CSP、资源打包、还是渲染进程崩溃，没定位；
+      ② CSP 与内联脚本这条只是读配置推出来的矛盾，没有做过最小复现；
+      ③ 「PDF 文字提取离线可用」是 README 与 <code>vendor</code> 目录的说法，我<b>没导过一份真 PDF</b> —— 本机没有合适的样本，也没测扫描版。</p>
+    </div>
+  </section>
+
+  <section class="section" id="todo">
+    <div class="section-head">
+      <div><span class="section-num">06 / Test plan</span><h2>待测清单</h2></div>
+      <p>跑完一项填一格。判据写在跑之前，避免事后找理由。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>指标</th><th>怎么量</th><th>判据</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>桌面版白窗根因</td><td>清 <code>%LOCALAPPDATA%\io.flowdesk.workbench</code> 重开；查 Crashpad dmp 的崩溃模块；对比「源码里 flowdesk.html 直接塞进 dist」与「作者打包产物」是否一致</td><td>能指到具体一层（CSP / 资源 / WebView2 版本），并能复现或不能复现</td><td class="null">—</td></tr>
+          <tr><td>WebView2 版本</td><td>查 <code>msedgewebview2.exe --version</code> 与 <code>EBWebView\Last Version</code></td><td>记下版本号，与作者开发环境比对</td><td class="null">—</td></tr>
+          <tr><td>数据落盘</td><td>桌面版改为「设置与数据 → 选保存目录」，再建 1 条任务</td><td>目录里出现 <code>flowdesk-data.json</code>，重启后读得回</td><td class="null">—</td></tr>
+          <tr><td>500 条任务性能</td><td>导入 500 条任务后切列表 / 改一条 / 生成月报</td><td>单次重绘 &lt; 300 ms，滚动不掉帧</td><td class="null">—</td></tr>
+          <tr><td>有道云笔记导入</td><td>用一个真实导出文件夹（含 PDF / MINDMAP）走一遍</td><td>条数对得上、文字抽得出、扫描版保留原件</td><td class="null">—</td></tr>
+          <tr><td>模型接入</td><td><code>设置与数据 → 大模型</code> 填本机 LM Studio <code>http://127.0.0.1:1234/v1</code></td><td>能出字；关窗后 Key 不残留</td><td class="null">—</td></tr>
+          <tr><td>报告导出</td><td>周报下载 MD + 上传一份 DOCX 模板再生成</td><td>MD 结构完整；DOCX 模板字段能被填</td><td class="null">—</td></tr>
+          <tr><td>Web 版数据目录授权</td><td>Chrome 里选一个空目录做保存位置，改一条任务后刷新</td><td>自动保存且重开能读回；收权限后有「重新授权」提示</td><td class="null">—</td></tr>
+          <tr><td>PocketBase 模式</td><td>放二进制、跑 <code>启动.bat</code>，走一遍 8090 端口</td><td>集合与迁移建得起来，前端能读到状态</td><td class="null">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>复跑方式（我这个环境里怎么截的图）</h3>
+    <p>Web 版截图不是靠手点：起一个静态服务，用 Chrome DevTools Protocol 驱动页面、取图、收控制台。要重跑照这个顺序。</p>
+    <pre class="cmd">cd _work/flowdesk
+python -m http.server 8099 --bind 127.0.0.1            # 把 dist/ 与源码目录一起伺服
+chrome --headless=new --remote-debugging-port=9222 --user-data-dir=.chrome-profile about:blank
+node cdp.js http://127.0.0.1:8099/dist/index.html shots/x.png 14000 \
+  "document.querySelector('[data-act=goto][data-view=lobby]').click()"</pre>
+    <p class="source">→ 关键坑：<b>headless 的 <code>--screenshot</code> 会拍到空白的主区</b>（页面靠 <code>.view.active</code> 显示，虚拟时间下动画/首帧还没落地），第一次我就这么拿到 4 张白图；换成 CDP 真等 6–14 s 再抓才正常。桌面包另说：<code>setup.exe /S</code> 静默装，<code>WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--disable-gpu</code> 可用来排除 GPU，但本机排不掉。</p>
+
+    <p class="source">→ 跑完把 01 表的结论改掉，并把图 4 换成正常首屏；口径见 <a href="oss.html#anatomy">开源项目试用 · 详情页写什么</a>。</p>
+  </section>
+
+  <footer>
+    开源项目试用 · FlowDesk v2.7.2 · 安装与 Web 版实测 2026-12-12，桌面版白窗待核 · 数据仓库 blackinkvc/image-gen-lab
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

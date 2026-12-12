@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="AnyModelBot 示意：左侧机器人列表，中间对话与审批卡片，右侧信息面板">
+  <rect width="320" height="200" fill="#161a21"/>
+  <rect x="0" y="0" width="320" height="20" fill="#1d222b"/>
+  <circle cx="10" cy="10" r="3" fill="#3b4354"/><circle cx="20" cy="10" r="3" fill="#3b4354"/><circle cx="30" cy="10" r="3" fill="#3b4354"/>
+  <rect x="44" y="6" width="86" height="7" rx="2" fill="#2a3140"/>
+  <rect x="0" y="20" width="62" height="180" fill="#1a1f27"/>
+  <line x1="62" y1="20" x2="62" y2="200" stroke="#272d38"/>
+  <g font-family="ui-sans-serif,system-ui,sans-serif" font-size="6.5" fill="#8a93a6">
+    <circle cx="16" cy="36" r="5" fill="#3b4354"/><text x="26" y="39">尽调助手</text>
+    <circle cx="16" cy="54" r="5" fill="#3b4354"/><text x="26" y="57">PPT 大师</text>
+    <circle cx="16" cy="72" r="5" fill="#3b4354"/><text x="26" y="75">影视创作室</text>
+    <circle cx="16" cy="90" r="5" fill="#3b4354"/><text x="26" y="93">美股研报</text>
+  </g>
+  <rect x="4" y="28" width="54" height="14" rx="2" fill="#22304a"/>
+  <g>
+    <rect x="72" y="30" width="150" height="22" rx="4" fill="#1d222b"/>
+    <rect x="80" y="37" width="86" height="4" rx="2" fill="#8a93a6"/>
+    <rect x="80" y="45" width="62" height="3" rx="1.5" fill="#3b4354"/>
+    <rect x="130" y="60" width="150" height="30" rx="4" fill="#22304a"/>
+    <rect x="138" y="67" width="112" height="4" rx="2" fill="#a8c2f0"/>
+    <rect x="138" y="76" width="92" height="3" rx="1.5" fill="#5d7fc0"/>
+    <rect x="72" y="98" width="150" height="30" rx="4" fill="#1a1f27" stroke="#6b5a2b"/>
+    <text x="80" y="111" font-family="ui-sans-serif,system-ui,sans-serif" font-size="6" fill="#e0b96a">审批：要写工作区以外的文件</text>
+    <rect x="80" y="116" width="30" height="8" rx="2" fill="#6b5a2b"/><rect x="114" y="116" width="30" height="8" rx="2" fill="#2b3240"/>
+  </g>
+  <rect x="232" y="30" width="78" height="120" rx="4" fill="#1a1f27" stroke="#272d38"/>
+  <text x="240" y="44" font-family="ui-sans-serif,system-ui,sans-serif" font-size="7" fill="#e8ebf2">信息面板</text>
+  <g font-family="ui-sans-serif,system-ui,sans-serif" font-size="6" fill="#6b7488">
+    <text x="240" y="58">任务 · 规则</text>
+    <text x="240" y="72">记忆条目 3</text>
+    <text x="240" y="86">工作区文件</text>
+    <text x="240" y="100">预算 $1 / 任务</text>
+    <text x="240" y="114">渠道：微信 · 飞书</text>
+  </g>
+  <rect x="72" y="136" width="238" height="52" rx="4" fill="#10141a" stroke="#272d38"/>
+  <g font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="6.5" fill="#8a93a6">
+    <text x="80" y="150">模型：GPT / Claude / Gemini / DeepSeek …</text>
+    <text x="80" y="162">三档权限：只读 · 工作区 · 完全</text>
+    <text x="80" y="174" fill="#5d6678">本机 Electron 安装包 192.8 MB（未下完）</text>
+  </g>
+</svg>

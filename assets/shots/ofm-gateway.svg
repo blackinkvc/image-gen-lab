@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Our Free Model 独立网关结构示意：上游免费池、网关 18899 路由降级、右侧各类客户端">
+  <rect width="640" height="400" fill="#161a21"/>
+  <rect x="0" y="0" width="640" height="24" fill="#1d222b"/>
+  <circle cx="12" cy="12" r="3.4" fill="#3b4354"/><circle cx="23" cy="12" r="3.4" fill="#3b4354"/><circle cx="34" cy="12" r="3.4" fill="#3b4354"/>
+  <rect x="54" y="8" width="128" height="8" rx="2" fill="#2a3140"/>
+
+  <text x="20" y="50" font-family="ui-sans-serif,system-ui,sans-serif" font-size="10" fill="#6b7488">上游免费池（对方决定，随时会变）</text>
+  <g>
+    <rect x="20" y="60" width="150" height="26" rx="4" fill="#1a1f27" stroke="#272d38"/><text x="30" y="77" font-family="ui-sans-serif,system-ui,sans-serif" font-size="10" fill="#8a93a6">kilo-auto/free</text>
+    <rect x="20" y="92" width="150" height="26" rx="4" fill="#1a1f27" stroke="#272d38"/><text x="30" y="109" font-family="ui-sans-serif,system-ui,sans-serif" font-size="10" fill="#8a93a6">openrouter/free</text>
+    <rect x="20" y="124" width="150" height="26" rx="4" fill="#1a1f27" stroke="#272d38"/><text x="30" y="141" font-family="ui-sans-serif,system-ui,sans-serif" font-size="10" fill="#8a93a6">cohere/north-mini-code</text>
+    <rect x="20" y="156" width="150" height="26" rx="4" fill="#1a1f27" stroke="#272d38"/><text x="30" y="173" font-family="ui-sans-serif,system-ui,sans-serif" font-size="10" fill="#8a93a6">dots-3-note-preview</text>
+  </g>
+  <text x="20" y="204" font-family="ui-sans-serif,system-ui,sans-serif" font-size="9" fill="#4d5566">routing.prefer 五个候选，失败顺延</text>
+
+  <rect x="216" y="60" width="196" height="150" rx="8" fill="#1a1f27" stroke="#2f4066"/>
+  <text x="232" y="82" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" fill="#a8c2f0">网关 127.0.0.1:18899</text>
+  <g font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="9" fill="#8a93a6">
+    <text x="232" y="102">/v1/models</text>
+    <text x="232" y="118">/v1/chat/completions</text>
+    <text x="232" y="134">/v1/responses</text>
+    <text x="232" y="150">/v1/messages</text>
+  </g>
+  <rect x="232" y="162" width="164" height="22" rx="3" fill="#22304a"/>
+  <text x="240" y="177" font-family="ui-sans-serif,system-ui,sans-serif" font-size="9" fill="#a8c2f0">auto：带图→视觉 / 超长→大窗口</text>
+  <text x="232" y="200" font-family="ui-sans-serif,system-ui,sans-serif" font-size="9" fill="#5d6678">26 个模型 · 零依赖 · Key 本机生成</text>
+
+  <text x="446" y="50" font-family="ui-sans-serif,system-ui,sans-serif" font-size="10" fill="#6b7488">客户端只填 base_url + key</text>
+  <g>
+    <rect x="446" y="60" width="176" height="30" rx="4" fill="#1a1f27" stroke="#272d38"/>
+    <text x="458" y="80" font-family="ui-sans-serif,system-ui,sans-serif" font-size="10" fill="#e8ebf2">Cherry Studio</text>
+    <text x="560" y="80" font-family="ui-sans-serif,system-ui,sans-serif" font-size="8" fill="#6fcf97">待点验</text>
+
+    <rect x="446" y="98" width="176" height="30" rx="4" fill="#1a1f27" stroke="#272d38"/>
+    <text x="458" y="118" font-family="ui-sans-serif,system-ui,sans-serif" font-size="10" fill="#8a93a6">OpenAI SDK / curl</text>
+
+    <rect x="446" y="136" width="176" height="30" rx="4" fill="#1a1f27" stroke="#272d38"/>
+    <text x="458" y="156" font-family="ui-sans-serif,system-ui,sans-serif" font-size="10" fill="#8a93a6">Claude Code（/v1/messages）</text>
+
+    <rect x="446" y="174" width="176" height="30" rx="4" fill="#1a1f27" stroke="#272d38"/>
+    <text x="458" y="194" font-family="ui-sans-serif,system-ui,sans-serif" font-size="10" fill="#8a93a6">AstrBot 等任意客户端</text>
+  </g>
+
+  <g stroke="#2f4066" stroke-dasharray="3 4">
+    <line x1="172" y1="110" x2="214" y2="110"/>
+    <line x1="414" y1="110" x2="444" y2="110"/>
+  </g>
+
+  <rect x="20" y="236" width="600" height="128" rx="6" fill="#10141a" stroke="#272d38"/>
+  <g font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="10">
+    <text x="34" y="256" fill="#6fcf97">Base URL    http://127.0.0.1:18899/v1</text>
+    <text x="34" y="274" fill="#8a93a6">API Key     ofm-L3U8…（首启随机，存 data/settings.json）</text>
+    <text x="34" y="292" fill="#8a93a6">[模型] 当前可用 26 个：auto · text · vision · mimo-v2.6-flash-free · deepseek-v4.1-flash-free …</text>
+    <text x="34" y="312" fill="#a8c2f0">{"choices":[{"message":{"content":"网关通了"}}],"usage":{"total_tokens":285}}</text>
+    <text x="34" y="332" fill="#5d6678">本机实测（2026-12-12 16:16）· 上游 dsh-our-free-model 2.1.0 · 47 文件 680 KB</text>
+    <text x="34" y="352" fill="#4d5566">它不产生模型能力，只把公开免费额度接到一个标准端口上</text>
+  </g>
+</svg>

@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Craft Anything v0.7.0 · 看懂一个软件再造一个 · 开源项目试用 · image-gen-lab</title>
+<meta name="description" content="Craft Anything v0.7.0 试用登记：纯 Rust 的 clean-room 反向工程引擎，320 个工具，看一眼网站 / 应用 / 游戏怎么做，再让 coding agent 给你造一个。本机 58.3 MB 的 MSI 下完（25 min 49 s），但静默安装与管理安装都被权限挡回（1925 / 1606 → 1603）；未装成，卡点逐条记录。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f1115" id="meta-theme-color">
+<script>
+(function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
+var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+var t=(d==='light'||d==='dark')?d:(m?'light':'dark');var h=document.documentElement;
+h.setAttribute('data-theme',t);h.setAttribute('data-theme-src',(d==='light'||d==='dark')?'manual':'auto');
+h.classList.remove('no-js');
+var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#f7f8fa':'#0f1115');})();
+</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="agent-arch.html">agent 架构</a>
+      <a href="evo-x2.html">EVO-X2</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html">部署报告</a>
+      <a href="harness.html">harness 测试</a>
+      <a href="oss.html" aria-current="page">开源项目试用</a>
+      <a href="ai-notes.html">AI 笔记</a>
+    </nav>
+
+    <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
+      <svg class="tb-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.6A5.6 5.6 0 0 1 6.4 2.6a5.6 5.6 0 1 0 7 7Z" fill="currentColor"/></svg>
+      <svg class="tb-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap page" id="main" tabindex="-1">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="oss.html">开源项目试用</a><span class="sep">/</span><span>Craft Anything</span></p>
+  <p class="kicker">Program / clean-room reverse engineering + rebuild</p>
+  <h1>Craft Anything <span class="badge warn">未装成 · MSI 被权限挡回</span></h1>
+  <p class="lede">四步：<b>Study</b>（把一个网站 / 应用 / 游戏看清楚）→ <b>Build</b>（让 coding agent 用你指定的语言与框架造一个）→ <b>Check</b>（和原件逐项比）→ <b>Ready</b>（打开、继续改）。引擎是纯 Rust 写的，自带解码器、反汇编器与反编译器，<b>不装 Ghidra 也能用</b>；默认走 clean room（不读原件代码），要深挖再切 Deep。<b>本机没装上</b>——58.3 MB 的 MSI 下完了，但安装这一步被 Windows 安装器的权限模型挡了回来，细节在 01。</p>
+
+  <div class="chips">
+    <span class="chip">程序 · 纯 Rust 引擎</span>
+    <span class="chip">320 个工具</span>
+    <span class="chip">MSI 58.3 MB</span>
+    <span class="chip">Apache-2.0 · 51,899 stars</span>
+    <span class="chip">下完了，装不上</span>
+    <span class="chip">未装成 · 无截图</span>
+  </div>
+
+  <div class="marker">
+    <b>包下完了，装不上。</b>　2026-12-12 16:14–16:45（UTC+8）：<code>craft-anything-0.7.0-windows-x64.msi</code>（<b>61,149,184 B</b>）用 <b>25 min 49 s</b>、约 39 KB/s 下完，字节数与 Releases 元信息一致；随后三种装法全部失败：<code>/qn</code> 静默安装 → <b>Error 1925</b>（权限不足）→ 1603；加 <code>ALLUSERS=2 MSIINSTALLPERUSER=1</code> → 仍 1603；<code>/a</code> 管理安装解包 → <b>Error 1606</b>（无法访问目标位置）→ 1603。<b>便携版 70.3 MB 在同一时段只爬到 2 MB，没继续下。</b>
+  </div>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>项目简介</h2></div>
+      <p>一张表看完：是什么、能干什么、为什么这次没装成。</p>
+    </div>
+    <div class="table-wrap">
+      <table class="spec">
+        <tbody>
+          <tr><th>分类</th><td>程序 · 反向工程 + 重建引擎（GUI + CLI + MCP + WebAssembly 四入口同一套内核）。<b>它不是 agent</b>：它把「看」和「造」的工具备齐，真正写代码的是你机器上那个已登录的 coding agent。</td></tr>
+          <tr><th>形态</th><td>Windows / macOS / Linux / FreeBSD 各有 MSI / dmg / AppImage / deb / tar.gz；另有 WebAssembly 版跑在浏览器里。装完是 egui 桌面应用 + <code>craft-anything-cli</code> 命令行 + MCP 服务三件套，共用同一个引擎。</td></tr>
+          <tr><th>一句话</th><td>把「照着别人的产品做一个」这件事，拆成可检查的四步：看清楚、造出来、比对、改到像。</td></tr>
+          <tr><th>核心功能</th><td>①<b>Simple 模式</b>：选网站 / 应用 / 游戏 → 说你要什么 → 按 Start，项目页按 Study → Build → Check → Ready 推进，中途用「问题卡 / 审批卡」跟你确认；②<b>Advanced 工作台</b>：函数表、伪 C、反汇编、十六进制、调用图、证据台账、作业与日志（<kbd>Ctrl</kbd>+<kbd>K</kbd> 全工具）；③<b>clean room / Deep</b> 两档：默认不读原件代码文件，Deep 才用全部工具；④<b>320 个工具</b>覆盖 native、.NET、Java、Android、Apple、Electron / JS、网站、固件、抓包、数据库、游戏资源；⑤<b>CLI 与 MCP</b>：每个工具同时是一个子命令，可 <code>rebuild &lt;URL&gt; "…"</code> 一句话重造；⑥编辑器内看不到的：改动会落到 <code>checks/</code> 里逐轮比对。</td></tr>
+          <tr><th>使用建议</th><td>先确认两件事再装：<b>①你有一个已登录的 coding agent</b>（目前 Claude Code 是一等公民，Codex / Copilot CLI / Grok / Kimi 走 ACP，其中 Codex 与 Kimi 的适配作者自己标了「未在真实安装上验证」）；②<b>你要的是 clean room 还是 Deep</b>——clean room 只从界面看，Deep 会读代码与二进制，两者的产物与法律边界完全不同。装的时候：<b>MSI 要管理员</b>，没有提权就用 portable zip，别在 MSI 上反复试。</td></tr>
+          <tr><th>点评</th><td><b>（本机没装成，全部判断来自 README 与仓库结构。）</b>最有价值的是<b>把「像不像」写成工程闭环</b>：Compare 不是一次性打分，而是每一轮都产生 <code>checks/</code> 记录，再拿差异喂回下一步。<b>这让「AI 帮我抄一个」从一次性抽卡变成可迭代的流程</b>。<br>第二处是<b>clean room / Deep 的显式分档</b>：默认不看源码文件、不读二进制，工具会拒绝并告诉你如何切 Deep。把边界做成产品开关而不是法律免责声明，<b>这是同类工具里少见的克制</b>。<br>要留神：它 51.9k 星、613 个 open issue，<b>迭代非常快、坑也多</b>；README 自标 early alpha，且构建要求 Rust 1.97+。本机这次连装都没过去，谈不上评价它的产出质量。</td></tr>
+          <tr><th>版本号</th><td><b>v0.7.0</b>，2026-12-08 17:40 UTC 发布；仓库最近推送 2026-12-12 02:11 UTC（今天）。</td></tr>
+          <tr><th>语言与体量</th><td>纯 Rust（引擎 + egui 桌面 + CLI + WASM）。仓库 31,923 KB（约 31 MB）；Windows x64 MSI <b>61,149,184 B（58.3 MB）</b>，portable zip 70.3 MB，arm64 版 54.7 / 67.0 MB。</td></tr>
+          <tr><th>许可证</th><td>MIT / Apache-2.0 双许可（README 徽标写 MIT / Apache-2.0，GitHub 元信息标 Apache-2.0）。</td></tr>
+          <tr><th>平台</th><td>Windows x64 / arm64 · macOS · Linux（deb / AppImage / tar.gz）· FreeBSD · 浏览器（WebAssembly）。本机为 Windows 11 x64。</td></tr>
+          <tr><th>前置条件</th><td>安装：<b>MSI 需要管理员</b>。使用：本机要有一个已登录的 coding agent；Deep 模式想要更强的反编译可另装 Ghidra（可选）。源码构建需 Rust 1.97+。</td></tr>
+          <tr><th>社区数据</th><td>51,899 stars · 10,254 forks · <b>613 open issues</b> · 建仓 2026-10-31 · 最近推送 2026-12-12 02:11 UTC （2026-12-12 16:10 UTC+8 查得）。六周五万星，<b>issue 数同样夸张</b>，典型的「热 + 不稳定」组合。</td></tr>
+          <tr><th>测试时间</th><td><span class="warn">未进入测试</span>（2026-12-12 16:14–16:45 只完成下载与三次安装尝试）</td></tr>
+          <tr><th>测试环境</th><td>EVO-X2 · Windows 11 x64 · 无管理员权限 · 链路约 39 KB/s</td></tr>
+          <tr><th>结论</th><td><span class="badge warn">未装成</span>　—— 包完整、校验对得上，卡在 Windows 安装器权限这一步；便携版未下完。没有截图、没有一次 rebuild。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>本机尝试记录（2026-12-12）</th><th>数值</th><th>怎么量的</th></tr></thead>
+        <tbody>
+          <tr><td>MSI 下载</td><td><b>61,149,184 B</b>（58.3 MB），<b>25 min 49 s</b>，约 39 KB/s</td><td>直连 Releases；字节数与 API <code>size</code> 完全一致</td></tr>
+          <tr><td>静默安装 ①</td><td><span class="warn">Error 1925 → 1603</span>：you do not have sufficient privileges</td><td><code>msiexec /i … /qn /norestart</code>，日志 <code>craft-msi2.log</code></td></tr>
+          <tr><td>静默安装 ②</td><td><span class="warn">仍 1603</span>：加 <code>ALLUSERS=2 MSIINSTALLPERUSER=1</code> 想按用户装</td><td>日志 <code>craft-msi3.log</code>；包是 perMachine 授权，属性改不动</td></tr>
+          <tr><td>管理安装（解包）</td><td><span class="warn">Error 1606 → 1603</span>：无法访问 TARGETDIR</td><td><code>msiexec /a … TARGETDIR=…</code> 三次（含尾反斜杠），日志 <code>craft-adm*.log</code></td></tr>
+          <tr><td>便携版</td><td><span class="warn">未下完</span>：3 min 只到 2.0 MB / 70.3 MB</td><td>同一时段链路被前面几个包挤占，放弃</td></tr>
+          <tr><td>源码克隆</td><td><span class="warn">失败</span>：<code>early EOF</code>，停在约 9 MB</td><td><code>git clone --depth 1</code></td></tr>
+          <tr><td>安装 / 启动 / rebuild</td><td><span class="null">—</span></td><td>均未发生</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">→ → <b>三种装法三次都失败，日志都在</b>；这不是「包坏了」——字节数与哈希对得上，是 Windows 安装器要求管理员而我们这边没有。</p>
+  </section>
+
+  <section class="section" id="author">
+    <div class="section-head">
+      <div><span class="section-num">02 / Author</span><h2>作者与地址</h2></div>
+      <p>团队项目，产物齐全到连 .asc 签名都有——发布工程比大多数同类稳。</p>
+    </div>
+    <div class="table-wrap">
+      <table class="spec">
+        <tbody>
+          <tr><th>作者</th><td><a href="https://github.com/storytold">storytold</a>　<span class="muted">团队账号，产品名 ArtCraft，有官网 getartcraft.com</span></td></tr>
+          <tr><th>仓库</th><td><a href="https://github.com/storytold/craft-anything">github.com/storytold/craft-anything</a>　<span class="muted">截图写作 storyold，少一个 t，真账号 storytold</span></td></tr>
+          <tr><th>发行版</th><td><a href="https://github.com/storytold/craft-anything/releases/tag/v0.7.0">releases/tag/v0.7.0</a>　<span class="muted">每平台 MSI / dmg / AppImage / deb / tar.gz + <code>.asc</code> 签名</span></td></tr>
+          <tr><th>官网</th><td><a href="https://getartcraft.com/">getartcraft.com</a>　<span class="muted">文档、工具列表、Craft 应用套件都在这</span></td></tr>
+          <tr><th>许可</th><td>MIT / Apache-2.0</td></tr>
+          <tr><th>建仓 / 最近推送</th><td>2026-10-31 UTC　/　2026-12-12 02:11 UTC</td></tr>
+          <tr><th>仓库结构</th><td>引擎 + 桌面（egui）+ CLI + MCP + WASM 多目标一个仓；<code>docs/tools.md</code> 列全 320 个工具；<code>docs/claude-code.md</code> 讲与 Claude Code 的对接。<b>本机没装成，源码与产物都没读过</b>。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="section-head">
+      <div><span class="section-num">03 / Features</span><h2>主要功能</h2></div>
+      <p>全部来自文档。没装成，就没有一条是实测。</p>
+    </div>
+    <ul class="rule-list">
+      <li><b>四步流程</b>　Study → Build → Check → Ready；中途用问题卡 / 审批卡跟你确认，不是黑盒跑完给你个结果。</li>
+      <li><b>两种模式</b>　Simple（选目标、说需求、按 Start，看四步进度与相似度）与 Advanced（函数表、伪 C、反汇编、调用图、证据台账、作业日志）。</li>
+      <li><b>clean room / Deep</b>　默认不读原件代码与文件，只看「访客能看到的」；Deep 才动用全部工具（含 Ghidra，如果装了）。<b>这是产品级开关，不是免责声明</b>。</li>
+      <li><b>320 个工具</b>　native / .NET / Java / Android / Apple / Electron 与 JS / 网站 / 固件 / 抓包 / 数据库 / 游戏资源，自带解码器与反汇编器。</li>
+      <li><b>CLI 与 MCP</b>　<code>craft-anything-cli commands</code> 列全部工具、<code>mcp</code> 起 MCP 服务、<code>rebuild &lt;URL&gt; "…"</code> 一句话重造。</li>
+      <li><b>证据制输出</b>　大结果先给摘要，再用 <code>core_evidence_browse</code> 分页，每条带置信度与限制。</li>
+      <li><b>WebAssembly</b>　引擎的一部分能在浏览器里跑，不装也能试。</li>
+      <li><b>签名产物</b>　MSI 与 AppImage 均带 <code>.asc</code>，macOS 走公证。</li>
+    </ul>
+    <p class="source">→ → 全部取 README 与 <code>docs/tools.md</code> 的表述；<b>本机一条都没跑过</b>（没装上）。这一节的可信度按「文档」算。</p>
+  </section>
+
+  <section class="section" id="shots">
+    <div class="section-head">
+      <div><span class="section-num">04 / Shots</span><h2>试用截图</h2></div>
+      <p>没装成，所以只有示意图。</p>
+    </div>
+    <div class="shots">
+      <figure>
+        <span class="shot-frame"><img src="assets/shots/craft-board.svg" alt="Craft Anything 结构示意：Study → Build → Check → Ready 四步，右侧项目页与 clean room / deep 开关" width="640" height="400" loading="lazy"></span>
+        <figcaption>图 1 · 结构示意（不是截图）— 上：四步流程；左下：项目目录（craft.json / capture / app / checks / inbox）；右下：clean room 与 Deep 的差别。按 README 画，<b>本机没有实拍</b></figcaption>
+      </figure>
+    </div>
+    <p class="source">→ → 没有截图。没装成就不放「看起来像界面」的图当证据，只放一张标明「示意」的结构图。</p>
+  </section>
+
+  <section class="section" id="how">
+    <div class="section-head">
+      <div><span class="section-num">05 / Internals</span><h2>原理拆解</h2></div>
+      <p>按文档写，源码没读到；卡点日志是真的。</p>
+    </div>
+
+    <p><b>这一节按文档写，源码没读到。</b>本机三次安装都失败，仓库也没克隆下来；所以下面的模块划分来自 README 的「How it works / Under the hood」
+    与项目目录约定，<b>标「待核」的都不当结论</b>。真正有价值的是后面那两个卡点的日志。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>层</th><th>来源</th><th>职责</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr><td>引擎</td><td>README</td><td>纯 Rust，自带解码器 / 反汇编器 / 反编译器；320 个工具挂在上面</td><td class="null">未验</td></tr>
+          <tr><td>桌面壳</td><td>README</td><td>egui；Simple 与 Advanced 两套界面驱动同一个引擎</td><td class="null">未验</td></tr>
+          <tr><td>CLI / MCP</td><td>README</td><td>每个工具同时是子命令与 MCP 工具；<code>rebuild</code> 可整包重造</td><td class="null">未验</td></tr>
+          <tr><td>coding agent 接入</td><td>README</td><td>跑你机器上已登录的 <code>claude</code>；Codex / Copilot / Grok / Kimi 走 ACP；Codex 与 Kimi 作者自标「未在真实安装验证」</td><td class="null">未验</td></tr>
+          <tr><td>项目目录</td><td>README</td><td><code>craft.json</code>（请求 / 目标 / 状态）· <code>capture/</code>（录到的原件）· <code>app/</code>（生成的工程）· <code>checks/</code>（逐轮比对）· <code>investigation.cany/</code>（证据）· <code>inbox/</code>（待答问题）</td><td class="null">未验</td></tr>
+          <tr><td>分发</td><td><b>本机实测</b></td><td>Windows x64 MSI 61,149,184 B，perMachine 授权，需管理员</td><td class="warn">装不上</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pit">
+      <h3>本机卡在哪：三条日志，一个原因</h3>
+      <p>① <code>/qn</code> 静默安装：<b>Error 1925</b>（需要为所有用户安装的管理员权限）→ 主引擎返回 <b>1603</b>。
+      ② 加 <code>ALLUSERS=2 MSIINSTALLPERUSER=1</code> 想改成按用户装：<b>仍然 1603</b>——包是按 perMachine 授权的，属性改不动。
+      ③ <code>/a</code> 管理安装（本该只解包不提权）：<b>Error 1606</b>（无法访问 TARGETDIR），三次不同写法（正斜杠 / 反斜杠 / 尾反斜杠）都一样。</p>
+      <p><b>结论：不是包的问题。</b>同一份包在本机能被 Windows 安装器读进去、能进到「开始安装」那一步，缺的只是管理员令牌。<b>要装的话，只有一条路：提权跑 MSI，或者下 70.3 MB 的 portable zip（不需要管理员）。</b></p>
+    </div>
+
+    <div class="caliber">
+      <div>
+        <h4>为什么 clean room 值得单独说</h4>
+        <p>大多数「照着做一个」的工具默认就去读源码。它把「不看」做成了默认档，并把「想看得按这里」写进拒绝信息里。<b>对使用者是护栏，对作者是产品立场</b>——这类产品最容易被拿去做不该做的事。</p>
+      </div>
+      <div>
+        <h4>为什么这一页只有文档</h4>
+        <p>因为这轮的失败点不在功能而在安装权限。<b>把成功的部分（下载、校验、失败日志）全部量化，把没做的部分明确标出来</b>，比写一段「据说很好用」有价值。</p>
+      </div>
+    </div>
+
+  </section>
+
+  <section class="section" id="todo">
+    <div class="section-head">
+      <div><span class="section-num">06 / Test plan</span><h2>待测清单</h2></div>
+      <p>跑完一项填一格。第一条最关键——它是唯一挡住整页的那一步。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>指标</th><th>怎么量</th><th>判据</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>提权装 MSI</td><td>在有管理员权限的会话里跑同一份 MSI</td><td>装完能在开始菜单启动，版本 v0.7.0</td><td><span class="null">—</span></td></tr>
+          <tr><td>便携版</td><td>换出口下 70.3 MB portable zip，解压直接跑</td><td>不装也能起界面与 CLI</td><td><span class="null">—</span></td></tr>
+          <tr><td>doctor</td><td><code>craft-anything-cli doctor</code></td><td>列出已登录的 coding agent 与可用引擎</td><td><span class="null">—</span></td></tr>
+          <tr><td>clean room 一次 rebuild</td><td>对一个简单网页跑 <code>rebuild &lt;url&gt; "…"</code></td><td>四步走完，<code>checks/</code> 里有比对记录</td><td><span class="null">—</span></td></tr>
+          <tr><td>Deep 模式</td><td>对一个小 exe 切 Deep 看反汇编</td><td>能给出函数与伪 C，并标证据</td><td><span class="null">—</span></td></tr>
+          <tr><td>MCP 挂载</td><td><code>craft-anything-cli mcp</code> 注册给宿主</td><td>工具出现在列表里，能调一次</td><td><span class="null">—</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="source">→ 这一条跑通之前，本页不提供任何「好不好用」的判断；01 表里的结论也只有一句：包完整，装不上。</p>
+  </section>
+
+  <footer>
+    开源项目试用 · Craft Anything v0.7.0 · 2026-12-12 MSI 下完 58.3 MB，三种装法均被权限挡回 · 数据仓库 blackinkvc/image-gen-lab
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

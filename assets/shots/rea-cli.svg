@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="rea 结构示意：agent 提问、230 个子命令分四族、每条结论回一条 Evidence">
+  <rect width="640" height="400" fill="#161a21"/>
+  <rect x="0" y="0" width="640" height="24" fill="#1d222b"/>
+  <circle cx="12" cy="12" r="3.4" fill="#3b4354"/><circle cx="23" cy="12" r="3.4" fill="#3b4354"/><circle cx="34" cy="12" r="3.4" fill="#3b4354"/>
+  <rect x="54" y="8" width="104" height="8" rx="2" fill="#2a3140"/>
+
+  <rect x="16" y="44" width="176" height="150" rx="6" fill="#10141a" stroke="#272d38"/>
+  <g font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="10">
+    <text x="28" y="66" fill="#6fcf97">$ rea analyze app.exe</text>
+    <text x="28" y="86" fill="#8a93a6">→ provider: native-ui</text>
+    <text x="28" y="104" fill="#8a93a6">→ entry 0x100000368</text>
+    <text x="28" y="122" fill="#8a93a6">→ evidence: 14 records</text>
+    <text x="28" y="140" fill="#5d6678">  confidence .82</text>
+    <text x="28" y="158" fill="#5d6678">  limitations: 2</text>
+    <text x="28" y="180" fill="#4d5566">230 子命令 · 同一张表</text>
+  </g>
+
+  <g font-family="ui-sans-serif,system-ui,sans-serif" font-size="9">
+    <rect x="206" y="44" width="196" height="72" rx="6" fill="#1a1f27" stroke="#272d38"/>
+    <text x="218" y="62" fill="#a8c2f0">analyze*</text>
+    <text x="218" y="78" fill="#8a93a6">整体分析 · JS 应用重建</text>
+    <text x="218" y="92" fill="#8a93a6">网页 bundle 静态读</text>
+    <text x="218" y="106" fill="#5d6678">不运行目标</text>
+
+    <rect x="206" y="124" width="196" height="70" rx="6" fill="#1a1f27" stroke="#272d38"/>
+    <text x="218" y="142" fill="#a8c2f0">capture-*</text>
+    <text x="218" y="158" fill="#8a93a6">浏览器 / Electron / 原生窗口</text>
+    <text x="218" y="172" fill="#8a93a6">进程 · adb · 桌面应用</text>
+    <text x="218" y="186" fill="#5d6678">产出 PNG + Evidence</text>
+
+    <rect x="206" y="202" width="196" height="62" rx="6" fill="#1a1f27" stroke="#272d38"/>
+    <text x="218" y="220" fill="#a8c2f0">compare-*</text>
+    <text x="218" y="236" fill="#8a93a6">两个 Evidence 包 / 两个版本</text>
+    <text x="218" y="252" fill="#5d6678">只按记录身份比，不猜语义</text>
+
+    <rect x="206" y="272" width="196" height="52" rx="6" fill="#1a1f27" stroke="#272d38"/>
+    <text x="218" y="290" fill="#a8c2f0">审计 · 台账</text>
+    <text x="218" y="306" fill="#8a93a6">audit-release-exposure</text>
+    <text x="218" y="318" fill="#5d6678">reconstruction obligation ledger</text>
+  </g>
+
+  <rect x="422" y="44" width="200" height="150" rx="6" fill="#1a1f27" stroke="#2f4066"/>
+  <text x="434" y="64" font-family="ui-sans-serif,system-ui,sans-serif" font-size="10" fill="#a8c2f0">Evidence 包</text>
+  <g font-family="ui-sans-serif,system-ui,sans-serif" font-size="9" fill="#8a93a6">
+    <text x="434" y="84">record id · 类型 · 来源</text>
+    <text x="434" y="100">confidence · coverage</text>
+    <text x="434" y="116">limitations</text>
+  </g>
+  <rect x="434" y="128" width="150" height="5" rx="2.5" fill="#2b3240"/><rect x="434" y="128" width="118" height="5" rx="2.5" fill="#7aa2f7"/>
+  <rect x="434" y="144" width="150" height="5" rx="2.5" fill="#2b3240"/><rect x="434" y="144" width="74" height="5" rx="2.5" fill="#5d7fc0"/>
+  <text x="434" y="170" font-family="ui-sans-serif,system-ui,sans-serif" font-size="9" fill="#6fcf97">大结果先摘要，再 core_evidence_browse 分页</text>
+
+  <g font-family="ui-sans-serif,system-ui,sans-serif" font-size="10" fill="#8a93a6">
+    <text x="16" y="232">人 / agent 只负责提问</text>
+    <text x="16" y="250" fill="#5d6678">结论可以复核：每条都回一条记录</text>
+  </g>
+
+  <rect x="16" y="340" width="606" height="40" rx="6" fill="#1a1f27" stroke="#272d38"/>
+  <g font-family="ui-sans-serif,system-ui,sans-serif" font-size="10">
+    <text x="30" y="358" fill="#8a93a6">本机实测：npm 全局装 7.1.0 · 157 MB · 230 子命令 · capabilities 返回 native-ui provider</text>
+    <text x="30" y="372" fill="#5d6678">真实分析、Ghidra 联动、原生窗口捕获均未跑，见详情页 06</text>
+  </g>
+</svg>
