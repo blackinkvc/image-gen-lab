@@ -984,6 +984,9 @@ PROJECTS.append(dict(
 import oss_data_batch2
 PROJECTS.extend(oss_data_batch2.PROJECTS)
 
+import oss_mdm_override
+oss_mdm_override.apply(PROJECTS)
+
 import oss_gen
 oss_gen.PROJECTS = PROJECTS
 if __name__ == "__main__":
