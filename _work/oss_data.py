@@ -981,6 +981,9 @@ PROJECTS.append(dict(
     ver="v0.7.0",
 ))
 
+import oss_data_batch2
+PROJECTS.extend(oss_data_batch2.PROJECTS)
+
 import oss_gen
 oss_gen.PROJECTS = PROJECTS
 if __name__ == "__main__":
