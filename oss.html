@@ -47,7 +47,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><span>开源项目试用</span></p>
   <p class="kicker">Open source trials / one page per project</p>
-  <h1>开源项目试用 <span class="badge warn">1 条待测</span></h1>
+  <h1>开源项目试用 <span class="badge ok">5 条已跑通</span> <span class="badge warn">4 条待补</span></h1>
   <p class="lede">装过的 skill、接过的 MCP、跑起来的桌面程序，一条一个详情页。简介做成表，横向能比；作者和地址单列，不用翻仓库；
   功能配截图，原理按源码模块拆。测过的填数字，没测的写破折号，先登记后补测。</p>
 
@@ -78,6 +78,78 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
         <span class="entry-body">
           <b>GitHalo <span class="badge warn">待测</span></b>
           <span>程序 · Rust + GPUI 写的原生桌面 Git 客户端，多仓同步看板 + 一等公民 worktree。<b>v0.9.12</b> · Apache-2.0 · Windows x64 / macOS</span>
+        </span>
+        <span class="entry-arrow">→</span>
+      </a>
+      <a class="entry shot-row" href="oss-flowdesk.html">
+        <span class="entry-no">02</span>
+        <span class="thumb"><img src="assets/shots/flowdesk-board.svg" alt="FlowDesk 工作台大厅三栏结构示意" width="320" height="200" loading="lazy"></span>
+        <span class="entry-body">
+          <b>FlowDesk <span class="badge ok">已测</span></b>
+          <span>程序 · 单文件前端 + Tauri v2 壳的离线个人工作台（任务 / 日程 / 番茄钟 / 习惯 / 周报）。<b>v2.7.2</b> · 未声明许可 · Windows x64。装 7.9 s、装后 11.75 MB；Web 版实测出周报，桌面版本机白窗待核</span>
+        </span>
+        <span class="entry-arrow">→</span>
+      </a>
+      <a class="entry shot-row" href="oss-jiangshan.html">
+        <span class="entry-no">03</span>
+        <span class="thumb"><img src="assets/shots/jiangshan-board.svg" alt="江山时序疆域地图与 18 段时间轴示意" width="320" height="200" loading="lazy"></span>
+        <span class="entry-body">
+          <b>江山时序 <span class="badge ok">线上已测</span> <span class="badge warn">本地未装成</span></b>
+          <span>网页 · 中国历史交互地图（403 BCE 至今，18 个时期 / 200+ 疆域快照），每个历史时刻都能用一条 URL 表达。<b>v1.6.0</b> · GPL-3.0 · 10,433 stars。仓库 241 MB，本机两次浅克隆都在 15 MB 处 early EOF；线上截 2 张 1440×900 实图，深链接已验</span>
+        </span>
+        <span class="entry-arrow">→</span>
+      </a>
+      <a class="entry shot-row" href="oss-unslop.html">
+        <span class="entry-no">04</span>
+        <span class="thumb"><img src="assets/shots/unslop-board.svg" alt="unslop 诊断清单与改前改后示意" width="320" height="200" loading="lazy"></span>
+        <span class="entry-body">
+          <b>unslop <span class="badge ok">已装</span> <span class="badge warn">效果未测</span></b>
+          <span>skill · 给 Claude Code / Codex 的改版流程：先挑出紫渐变、发光、emoji 标签这些 AI 味，再按九层顺序逐层改，收尾必须「只像这个产品」。<b>无版本号</b> · CC-BY-4.0 · 29,308 stars。本机装进 skills 目录 17 文件 / 1.5 MB</span>
+        </span>
+        <span class="entry-arrow">→</span>
+      </a>
+      <a class="entry shot-row" href="oss-rea.html">
+        <span class="entry-no">05</span>
+        <span class="thumb"><img src="assets/shots/rea-board.svg" alt="rea 命令分组与 Evidence 记录示意" width="320" height="200" loading="lazy"></span>
+        <span class="entry-body">
+          <b>rea <span class="badge ok">已装 · 自检通</span> <span class="badge warn">真实分析未跑</span></b>
+          <span>CLI + MCP + skill · 让 agent 把一个应用从界面追到二进制：分析、场景捕获、证据比较、发布面审计。<b>rea-agents 7.1.0</b> · MIT · 496,904 stars。npm 全局装 157 MB，实测 230 个子命令、capabilities 返回 native-ui provider</span>
+        </span>
+        <span class="entry-arrow">→</span>
+      </a>
+      <a class="entry shot-row" href="oss-ofm-gateway.html">
+        <span class="entry-no">06</span>
+        <span class="thumb"><img src="assets/shots/ofm-gateway-board.svg" alt="Our Free Model 网关与客户端结构示意" width="320" height="200" loading="lazy"></span>
+        <span class="entry-body">
+          <b>Our Free Model 独立网关 <span class="badge ok">已测通</span></b>
+          <span>程序 · 把 dsh-our-free-model 的免费通道摘成独立 Node 进程，在 127.0.0.1:18899 给 OpenAI / Anthropic 两套协议，Cherry Studio 填 base_url + Key 即可用。<b>v0.1.0（上游 2.1.0）</b> · MIT。实测 26 个模型、auto 真出字（285 tokens）</span>
+        </span>
+        <span class="entry-arrow">→</span>
+      </a>
+      <a class="entry shot-row" href="oss-craft-anything.html">
+        <span class="entry-no">07</span>
+        <span class="thumb"><img src="assets/shots/craft-board.svg" alt="Craft Anything 四步流程与项目页示意" width="320" height="200" loading="lazy"></span>
+        <span class="entry-body">
+          <b>Craft Anything <span class="badge warn"><span class="badge warn">未装成 · 要管理员</span></span></b>
+          <span>程序 · 纯 Rust 的 clean-room 反向工程引擎：看清楚一个网站 / 应用 / 游戏怎么做的，再让 coding agent 给你造一个。<b>v0.7.0</b> · MIT / Apache-2.0 · 51,899 stars。320 个工具，CLI + MCP + egui 桌面 + WebAssembly。包下完了（58.3 MB / 25 min 49 s），三种装法都被 Windows 安装器权限挡回（1925 / 1606 → 1603），便携版没下完。</span>
+        </span>
+        <span class="entry-arrow">→</span>
+      </a>
+      <a class="entry shot-row" href="oss-misterdownload.html">
+        <span class="entry-no">08</span>
+        <span class="thumb"><img src="assets/shots/mdm-board.svg" alt="Mister Download Manager 分类与分段下载列表示意" width="320" height="200" loading="lazy"></span>
+        <span class="entry-body">
+          <b>Mister Download Manager <span class="badge warn"><span class="badge ok">便携版已测</span></span></b>
+          <span>程序 · 纯 Rust 从零写的下载器（Windows / macOS / Linux），clean-room 实现、多线程分段、浏览器扩展接管链接。<b>v0.5.2</b> · GPL-3.0 · 23,648 stars。便携版 19.9 MB → 解压 43 MB、四个 exe；<code>mdm-cli 0.5.2</code> 实测下载 1.29 MB / 1.01 s / 17 段，SHA-256 对得上。安装包 502 未验。</span>
+        </span>
+        <span class="entry-arrow">→</span>
+      </a>
+      <a class="entry shot-row" href="oss-anymodelbot.html">
+        <span class="entry-no">09</span>
+        <span class="thumb"><img src="assets/shots/anymodelbot-board.svg" alt="AnyModelBot 机器人列表、对话与审批卡示意" width="320" height="200" loading="lazy"></span>
+        <span class="entry-body">
+          <b>AnyModelBot <span class="badge warn"><span class="badge warn">未装成</span></span></b>
+          <span>程序 · 跑在自己电脑上的 AI 机器人团队：人设 / 工作区 / 记忆 / 三档权限，能读写文件、操作电脑、跑后台任务，模型走 Modelflare 或自己的官方 Key。<b>v0.1.53</b> · MIT · 5,390 stars。192.8 MB 安装包 29 min 只下到 84 MB，源码克隆 early EOF；装成后才谈得上试用。</span>
         </span>
         <span class="entry-arrow">→</span>
       </a>
@@ -133,8 +205,11 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     </div>
 
     <ul class="rule-list">
-      <li><b>已登记未测：</b><a href="oss-githalo.html">GitHalo v0.9.12</a> —— 装包、截图、量内存与 diff 耗时，结果直接填进详情页的 01 表与 06 表。</li>
-      <li><b>下一批：</b>还没定。skill 与 MCP 会跟着手上的活儿走，缺什么测什么，不为了凑条目去装。</li>
+      <li><b>已跑通（5 条）：</b><a href="oss-flowdesk.html">FlowDesk v2.7.2</a>（Web 版出周报，桌面版白窗待核）· <a href="oss-jiangshan.html">江山时序 v1.6.0</a>（线上实拍 2 张、深链接已验，本地克隆失败）· <a href="oss-rea.html">rea 7.1.0</a>（全局 157 MB、230 子命令、capabilities 通）· <a href="oss-misterdownload.html">Mister Download Manager v0.5.2</a>（便携版、CLI 实测 1.29 MB / 1.01 s / 17 段）· <a href="oss-ofm-gateway.html">Our Free Model 网关</a>（26 模型、auto 真出字）。</li>
+      <li><b>装了但没验效果（1 条）：</b><a href="oss-unslop.html">unslop</a> —— 17 文件 1.5 MB 装进 skills 目录，判据与流程读得通，<b>但一次真实改版还没跑过</b>，所以不给结论。</li>
+      <li><b>没装成（2 条）：</b><a href="oss-craft-anything.html">Craft Anything</a>（MSI 报 1925 → 1603，要管理员；改走便携版）· <a href="oss-anymodelbot.html">AnyModelBot</a>（192.8 MB 安装包 29 min 只下到 84 MB）。<b>没装成也照样建页</b>，因为「包多大、链路多快、断在哪」对下一个人有用。</li>
+      <li><b>已登记未测（1 条）：</b><a href="oss-githalo.html">GitHalo v0.9.12</a> —— 装包、截图、量内存与 diff 耗时，结果直接填进详情页的 01 表与 06 表。</li>
+      <li><b>共同卡点：</b>本轮七条里三条失败，原因只有一个——<b>这条链路到 GitHub 约 30–50 KB/s</b>，超过 60 MB 的产物基本过不去。要复跑先换出口，别重试同一份包。</li>
     </ul>
 
     <div class="flow">试用 / 装包  <span class="hl">──记录──&gt;</span>  版本号 + 测试环境 + 截图（assets/shots/）

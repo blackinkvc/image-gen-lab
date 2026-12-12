@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>rea（rea-agents 7.1.0）· 让 agent 把应用拆开看 · 开源项目试用 · image-gen-lab</title>
+<meta name="description" content="rea 试用记录：把「一个应用怎么实现」变成 agent 能调的 230 个命令行子命令与 MCP 工具，从界面表现一路追到二进制。本机 npm 全局装 7.1.0（157 MB），版本与能力表跑通；真实分析任务未跑。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f1115" id="meta-theme-color">
+<script>
+(function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
+var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+var t=(d==='light'||d==='dark')?d:(m?'light':'dark');var h=document.documentElement;
+h.setAttribute('data-theme',t);h.setAttribute('data-theme-src',(d==='light'||d==='dark')?'manual':'auto');
+h.classList.remove('no-js');
+var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#f7f8fa':'#0f1115');})();
+</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="agent-arch.html">agent 架构</a>
+      <a href="evo-x2.html">EVO-X2</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html">部署报告</a>
+      <a href="harness.html">harness 测试</a>
+      <a href="oss.html" aria-current="page">开源项目试用</a>
+      <a href="ai-notes.html">AI 笔记</a>
+    </nav>
+
+    <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
+      <svg class="tb-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.6A5.6 5.6 0 0 1 6.4 2.6a5.6 5.6 0 1 0 7 7Z" fill="currentColor"/></svg>
+      <svg class="tb-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap page" id="main" tabindex="-1">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="oss.html">开源项目试用</a><span class="sep">/</span><span>rea</span></p>
+  <p class="kicker">CLI + MCP / reverse engineer anything</p>
+  <h1>rea <span class="badge ok">已装 · 引擎可用</span> <span class="badge warn">未做真实分析</span></h1>
+  <p class="lede">截图的时代过去了：现在可以让 agent 去查一个应用<b>怎么实现</b>——从界面表现、页面 bundle、JavaScript / Electron 源码，一路追到 native 二进制与反汇编，人只负责提问。它把同一套引擎拆成三种入口：命令行、MCP、agent 技能，<code>rea --help</code> 在本机列出 <b>230 个子命令</b>。</p>
+
+  <div class="chips">
+    <span class="chip">CLI + MCP + agent skill</span>
+    <span class="chip">npm 包 7.1.0</span>
+    <span class="chip">全局占 157 MB</span>
+    <span class="chip">230 个子命令</span>
+    <span class="chip">MIT · 496,904 stars</span>
+    <span class="chip">引擎自检通过 · 没做真实分析</span>
+  </div>
+
+  <div class="marker">
+    <b>装完、自检通了，但没拿真实目标跑过。</b>　2026-12-12 16:13（UTC+8）<code>npm install -g rea-agents@7.1.0</code> 完成，全局目录 157 MB；<code>rea --version</code> 回 7.1.0，<code>rea --help</code> 列出 230 个子命令，<code>rea capabilities</code> 能返回 provider 表（native-ui 等，含副作用与限制）。<b>这说明 native 引擎在本机起得来；至于分析一个真实程序能不能出结论，等 06 跑完再说。</b>
+  </div>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>项目简介</h2></div>
+      <p>一张表看完：是什么、能干什么、值不值得装、版本与环境。</p>
+    </div>
+    <div class="table-wrap">
+      <table class="spec">
+        <tbody>
+          <tr><th>分类</th><td>CLI + MCP server + agent 技能，三者同一套引擎。<b>不是纯 skill</b>：它自己能起进程、读文件、开 Ghidra 会话；也不是纯 GUI，命令行才是它的主入口。</td></tr>
+          <tr><th>形态</th><td>npm 包 <code>rea-agents</code>（版本 7.1.0，unpacked 208 MB）。装完全局目录 157 MB，带 <code>native/</code>（含 Windows x64 原生插件）、<code>bridge/</code>、<code>dist/</code> 与一份 <code>mcp.json</code>。</td></tr>
+          <tr><th>一句话</th><td>把「这个应用是怎么做出来的」变成 agent 能调的工具集：给结论，也给结论背后的证据与限制。</td></tr>
+          <tr><th>核心功能</th><td>230 个子命令分几族：<code>analyze*</code>（整体分析 / JS 应用静态重建 / 网页 bundle）、<code>capture-*</code>（浏览器 / Electron / 原生窗口 / 进程 / adb / 桌面应用的场景捕获）、<code>compare-*</code>（两个 Evidence 包、两个应用版本、导出形状）、<code>audit-release-exposure</code>（发布产物泄了什么）、<code>build-reconstruction-obligation-ledger</code>（重建义务台账）、<code>annotate-native-function</code>（Ghidra 函数标注）。</td></tr>
+          <tr><th>使用建议</th><td>先跑 <code>rea capabilities</code> 看本机哪几家 provider 可用、各带什么副作用——这份表会直接告诉你「这台机器能做到哪一步」。真实分析从 <code>rea analyze</code> 起手，别一上来就 compare：没有基线，比较没有意义。</td></tr>
+          <tr><th>点评</th><td><b>（装与自检实测，真实分析未做。）</b>结构上最值得记的是<b>证据制</b>：每条结论都带 <code>evidence</code>、置信度、覆盖率与限制，大的结果先给摘要再分页；<code>compare</code> 只按记录身份比，不做语义猜测。这套设计让「agent 说它看懂了」变成可复核的东西，<b>比多几个反编译功能重要</b>。<br>代价也清楚：230 个子命令是一张很大的表面，<b>没有引导就会淹死人</b>；能力表里 native-ui 那条自己写着「Windows 观察需要内置的 x64 原生插件」——本机虽有 <code>native/</code>，但是否真的加载成功，没有单独验。</td></tr>
+          <tr><th>版本号</th><td><b>rea-agents 7.1.0</b>（npm 最新版，2026-12-09 的 <code>rea-agents-7.1.0</code> Release）；本机装的就是这一版。</td></tr>
+          <tr><th>语言与体量</th><td>TypeScript 主体 + 原生插件。仓库 312 MB；npm 包 unpacked 208 MB，<b>装完全局 157 MB</b>；<code>rea --help</code> 230 个子命令。</td></tr>
+          <tr><th>许可证</th><td>MIT（仓库与 npm 包一致）。</td></tr>
+          <tr><th>平台</th><td>Windows / macOS / Linux（原生插件分平台；本机为 Windows x64）。Ghidra 可选，装上后 Deep 类命令才用得上。</td></tr>
+          <tr><th>前置条件</th><td>Node.js（本机 22.23.4）；要 Ghidra 相关命令需另装 Ghidra；浏览器 / Electron 场景捕获要 Playwright 一类运行时，本机未装。</td></tr>
+          <tr><th>社区数据</th><td>496,904 stars · 51,000+ forks · 建仓 2026-04-14 · 最近推送 2026-12-12 08:01 UTC （2026-12-12 16:10 UTC+8 查得）。这个量级已经是「反向工程类工具的默认答案」，命令数也从早期几十个涨到 230。</td></tr>
+          <tr><th>测试时间</th><td>2026-12-12 16:13–16:18（UTC+8）</td></tr>
+          <tr><th>测试环境</th><td>EVO-X2 · Windows 11 x64 · Node 22.23.4 · npm 全局安装 · 未装 Ghidra / Playwright</td></tr>
+          <tr><th>结论</th><td><span class="badge ok">已装 · 自检通过</span>　<span class="badge warn">真实分析待测</span>　—— 引擎起得来，能力表读得到，差一次「拿真程序分析出结论」。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>本机安装实测（2026-12-12）</th><th>数值</th><th>怎么量的</th></tr></thead>
+        <tbody>
+          <tr><td>安装</td><td><code>npm i -g rea-agents@7.1.0</code>，rc=0</td><td>npm 全局装；npm 报 unpacked 208,246,571 B</td></tr>
+          <tr><td>装后体积</td><td><b>157 MB</b></td><td><code>du -sh $(npm root -g)/rea-agents</code></td></tr>
+          <tr><td>版本</td><td><code>rea --version</code> → <b>7.1.0</b></td><td>两个入口 <code>rea</code> / <code>rea-agents</code> 都指向 <code>scripts/rea.mjs</code></td></tr>
+          <tr><td>命令表</td><td><b>230 个子命令</b></td><td><code>rea --help | grep -c</code></td></tr>
+          <tr><td>能力自检</td><td>返回 provider 表（含 native-ui，附副作用与限制）</td><td><code>rea capabilities</code>；同时输出 evidence 容量上限 1,054,551,738 B</td></tr>
+          <tr><td>真实分析</td><td><span class="warn">未跑</span></td><td>本机没有选定目标程序，也没装 Ghidra</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">→ → 体积、版本、命令数、能力表都是本机跑出来的；<b>分析质量、准确率、耗时一个数都没有</b>，别拿这一页判断它聪不聪明。</p>
+  </section>
+
+  <section class="section" id="author">
+    <div class="section-head">
+      <div><span class="section-num">02 / Author</span><h2>作者与地址</h2></div>
+      <p>组织化项目：官网、Discord、32 种语言的 README，都是「要当基础设施」的信号。</p>
+    </div>
+    <div class="table-wrap">
+      <table class="spec">
+        <tbody>
+          <tr><th>作者</th><td><a href="https://github.com/morluto">morluto</a>　<span class="muted">组织化维护，有 Discord（discord.gg/reatools）与官网 rea.tools</span></td></tr>
+          <tr><th>仓库</th><td><a href="https://github.com/morluto/rea">github.com/morluto/rea</a></td></tr>
+          <tr><th>发行版</th><td><a href="https://github.com/morluto/rea/releases/tag/rea-agents-7.1.0">releases/tag/rea-agents-7.1.0</a>　<span class="muted">以 npm 包为主，没有桌面安装包</span></td></tr>
+          <tr><th>包管理</th><td><code>npm i -g rea-agents</code>；<code>npx rea-agents setup</code> 完成 agent 注册</td></tr>
+          <tr><th>文档</th><td>仓库 <code>docs/</code> 有安装、能力、各引擎说明；32 种语言的 README；官网 rea.tools/get-started 有逐步引导</td></tr>
+          <tr><th>许可</th><td>MIT</td></tr>
+          <tr><th>建仓 / 最近推送</th><td>2026-04-14 UTC　/　2026-12-12 08:01 UTC（今天）</td></tr>
+          <tr><th>仓库结构</th><td><code>native/</code> 原生插件 · <code>bridge/</code> 与宿主通信 · <code>dist/</code> 编译产物 · <code>mcp.json</code> MCP 清单 · <code>docs/</code> 文档 · <code>skills/</code> 给 agent 的技能包。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="section-head">
+      <div><span class="section-num">03 / Features</span><h2>主要功能</h2></div>
+      <p>按能力分组，命令名来自本机 <code>--help</code> 实测输出，能力描述取自帮助文本。</p>
+    </div>
+    <ul class="rule-list">
+      <li><b>整体分析</b>　<code>rea analyze</code> 给一个应用的总览：入口、框架、可执行文件、可读的证据。<span class="muted">（未跑）</span></li>
+      <li><b>JavaScript / Electron 静态重建</b>　<code>analyze-javascript-application</code> 不运行就把应用结构还原成图；<code>analyze-web-bundle</code> 抓页面 bundle 再静态分析。</li>
+      <li><b>场景捕获</b>　浏览器（Playwright）、Electron、原生窗口（UI Automation）、进程、adb 设备、桌面应用——按场景抓成带摘要的 PNG 与 Evidence。本机 <code>native-ui</code> provider 报告可用。</li>
+      <li><b>证据比较</b>　<code>compare</code> / <code>compare-application-versions</code> / <code>compare-artifacts</code>：只按记录身份比对，输出差异与两侧清单，不猜语义。</li>
+      <li><b>发布面审计</b>　<code>audit-release-exposure</code> 读一个已发布产物，告诉你静态分析能从中还原出什么（含 <code>.pdb</code> / <code>.map</code> 这类调试伴生文件）。</li>
+      <li><b>重建义务台账</b>　<code>build-reconstruction-obligation-ledger</code> 生成可追溯的义务清单页——把「照着做一个」拆成可勾选的条目。</li>
+      <li><b>MCP + CLI 双入口</b>　每个命令同时是 MCP 工具，agent 不必学两套；<code>mcp.json</code> 直接给宿主注册。</li>
+    </ul>
+    <p class="source">→ → 命令名与一句话职责取自 <code>rea --help</code> 的实际输出；<b>每条能分析到什么程度，本机一个都没验</b>。</p>
+  </section>
+
+  <section class="section" id="shots">
+    <div class="section-head">
+      <div><span class="section-num">04 / Shots</span><h2>试用截图</h2></div>
+      <p>没有真实分析截图，只有结构示意。</p>
+    </div>
+    <div class="shots">
+      <figure>
+        <span class="shot-frame"><img src="assets/shots/rea-cli.svg" alt="rea 结构示意：左侧 agent/终端提问，中间 230 个子命令按四族分组，右侧 Evidence 包（结论 + 置信度 + 限制）" width="640" height="400" loading="lazy"></span>
+        <figcaption>图 1 · 结构示意（不是截图）— 左：agent 或终端提问；中：<code>analyze*</code> / <code>capture-*</code> / <code>compare-*</code> / 审计四族命令；右：每条结论都回一条 Evidence</figcaption>
+      </figure>
+    </div>
+    <p class="source">→ → 本机没有可展示的分析截图：跑一次真实分析才会产生 Evidence 包与截图。<b>本页不放作者演示图冒充实测</b>。</p>
+  </section>
+
+  <section class="section" id="how">
+    <div class="section-head">
+      <div><span class="section-num">05 / Internals</span><h2>原理拆解</h2></div>
+      <p>按仓库目录拆，读不出的写待核。</p>
+    </div>
+
+    <p>它的核心不是「反编译」，是<b>把分析过程变成可复核的记录</b>。三个入口（CLI / MCP / skill）共用同一套 provider 与同一套 Evidence 结构，
+    所以 agent 调出来的结论，你在终端里能复现一遍。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>模块</th><th>体量</th><th>职责</th><th>从这里能看出</th></tr></thead>
+        <tbody>
+          <tr><td><code>scripts/rea.mjs</code></td><td>入口</td><td>解析子命令并分发；<code>rea</code> 与 <code>rea-agents</code> 同一份</td><td>230 个子命令是同一张表注册出来的，不是 230 个脚本</td></tr>
+          <tr><td><code>native/</code></td><td>原生插件</td><td>Windows x64 的 UI Automation + WIC 观察能力</td><td>能力表里 native-ui 那条的限制就写在它身上：没插件就只有一半</td></tr>
+          <tr><td><code>bridge/</code></td><td>通信层</td><td>与宿主 agent / Ghidra 会话之间传消息</td><td>「一次性命令不留会话证据」这个行为由它决定</td></tr>
+          <tr><td><code>dist/</code></td><td>编译产物</td><td>引擎本体（分析、捕获、比较）</td><td>npm 包的 208 MB 主要在这</td></tr>
+          <tr><td><code>mcp.json</code></td><td>清单</td><td>把命令注册成 MCP 工具</td><td>MCP 入口不是另写的服务，是同一份命令表的另一种暴露</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="flow">人 / agent 提问
+        │
+        ▼
+rea &lt;command&gt;  ──分发──▶ provider（native-ui / 浏览器 / Electron / adb …）
+        │                        │
+        │                        ▼
+        │                   采集：截图 / 结构 / 反汇编 / 文件清单
+        ▼                        │
+Evidence 包 ◀──────────────────┘   （结论 + confidence + coverage + limitations）
+        │
+        ├─ 直接读（小结果）
+        └─ core_evidence_browse 分页（大结果，先摘要）</div>
+
+    <div class="caliber">
+      <div>
+        <h4>取舍 1 · 证据优先，答案第二</h4>
+        <p>每条结论都要能追到记录，代价是输出变长、要分页。<b>换来的是「agent 说它看懂了」可以被复核</b>——这在反向工程里是刚需，因为错的结论比没有结论更贵。</p>
+      </div>
+      <div>
+        <h4>取舍 2 · 一张命令表，三种暴露</h4>
+        <p>CLI、MCP、skill 共用注册表，好处是行为一致、文档只写一遍；代价是<b>命令表面膨胀得很快</b>（230 个），新用户不看 <code>capabilities</code> 根本不知道从哪进。</p>
+      </div>
+      <div>
+        <h4>取舍 3 · 依赖外部引擎</h4>
+        <p>Ghidra 是可选依赖，装了才做 Deep 类分析。<b>意味着「装完就能用」和「装完什么都能分析」是两件事</b>——本机就停在前者。</p>
+      </div>
+    </div>
+
+    <div class="pit">
+      <h3>三条别当结论</h3>
+      <p>① <b>分析质量零数据</b>：本页没有一条准确率、耗时、内存；230 个命令能不能真出结论，得跑；
+      ② <b>原生插件是否加载未验</b>：<code>native/</code> 目录在，但 Windows 观察是否真能用，需要一次 <code>capture-native-ui-scenario</code>；
+      ③ <b>与 Ghidra 的联动没试</b>：<code>annotate-native-function</code> 在 ephemeral 模式下改动会丢，这条只在帮助文本里读到。</p>
+    </div>
+
+  </section>
+
+  <section class="section" id="todo">
+    <div class="section-head">
+      <div><span class="section-num">06 / Test plan</span><h2>待测清单</h2></div>
+      <p>跑完一项填一格。判据写在跑之前，避免事后找理由。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>指标</th><th>怎么量</th><th>判据</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>分析一个真实小工具</td><td>对一个本机 <code>.exe</code> 跑 <code>rea analyze</code></td><td>能列出入口与可读结构，结论能被我手工核对 1 条以上</td><td><span class="null">—</span></td></tr>
+          <tr><td>原生窗口捕获</td><td>跑 <code>capture-native-ui-scenario</code> 抓一次记事本窗口</td><td>拿到 PNG + Evidence，插件加载成功</td><td><span class="null">—</span></td></tr>
+          <tr><td>网页 bundle 分析</td><td>对本站某个线上页跑 <code>analyze-web-bundle</code></td><td>能输出 bundle 结构且不执行页面脚本</td><td><span class="null">—</span></td></tr>
+          <tr><td>证据比较</td><td>同一程序改动一处后跑 <code>compare-application-versions</code></td><td>差异定位到具体记录，不出语义猜测</td><td><span class="null">—</span></td></tr>
+          <tr><td>agent 注册</td><td><code>npx rea-agents setup</code> 注册到宿主</td><td>宿主能直接调 MCP 工具</td><td><span class="null">—</span></td></tr>
+          <tr><td>Ghidra 联动</td><td>装 Ghidra 后跑 <code>annotate-native-function</code></td><td>标注能落盘或在同一 MCP 会话内可见</td><td><span class="null">—</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="source">→ 这六条里前两条最关键：跑通了才有资格谈「它能不能替代人肉逆向」，没跑通这一页就只是安装记录。</p>
+  </section>
+
+  <footer>
+    开源项目试用 · rea 7.1.0 · 2026-12-12 npm 全局装 7.1.0，引擎自检通过，真实分析待测 · 数据仓库 blackinkvc/image-gen-lab
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>
