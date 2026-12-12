@@ -1,6 +1,6 @@
 {
  "stats": {
-  "html_pages": 73,
+  "html_pages": 95,
   "files": [
    "agent-1.html",
    "agent-3-6-35b.html",
@@ -49,9 +49,22 @@
    "cases/2026-11-image-pipelines/scheme-zimage-turbo.html",
    "cherry-assistants.html",
    "comfyui-pipelines.html",
+   "deploy-assist-run.html",
+   "deploy-batch-96.html",
+   "deploy-bench-reflection.html",
+   "deploy-cloud-20.html",
+   "deploy-contamination.html",
+   "deploy-harness-compare.html",
+   "deploy-migrate-agent.html",
+   "deploy-pitfalls.html",
+   "deploy-report.html",
    "evo-x2.html",
    "exam-papers.html",
    "harness-bench.html",
+   "harness-cherry.html",
+   "harness-minimax-replay.html",
+   "harness-minimax.html",
+   "harness-openwork.html",
    "harness.html",
    "index.html",
    "local-pc.html",
@@ -68,17 +81,25 @@
    "minimax-h3.html",
    "model-test.html",
    "model-tests.html",
-   "note-agent-terms.html",
-   "note-bench-run.html",
-   "note-kv-memory.html",
+   "oss-anymodelbot.html",
+   "oss-argus.html",
+   "oss-batteryhub.html",
+   "oss-captae.html",
+   "oss-craft-anything.html",
+   "oss-flowdesk.html",
    "oss-githalo.html",
+   "oss-jiangshan.html",
+   "oss-misterdownload.html",
+   "oss-mu-ebook-scout.html",
+   "oss-ofm-gateway.html",
+   "oss-rea.html",
+   "oss-release-downloader.html",
+   "oss-unslop.html",
    "oss.html",
-   "tuning.html",
-   "write-note.html"
+   "tuning.html"
   ],
-  "nav_items": 8,
+  "nav_items": 9,
   "orphans": [
-   "harness-bench.html",
    "local-pc.html",
    "tuning.html"
   ],
@@ -86,82 +107,10 @@
  },
  "issues": [
   {
-   "level": "error",
-   "kind": "dead-link",
-   "where": "harness-bench.html",
-   "detail": "<a href=\"deploy-report.html\"> 不存在"
-  },
-  {
-   "level": "error",
-   "kind": "dead-link",
-   "where": "harness-bench.html",
-   "detail": "<a href=\"harness-openwork.html\"> 不存在"
-  },
-  {
-   "level": "error",
-   "kind": "dead-link",
-   "where": "harness-bench.html",
-   "detail": "<a href=\"harness-cherry.html\"> 不存在"
-  },
-  {
-   "level": "error",
-   "kind": "dead-link",
-   "where": "harness-bench.html",
-   "detail": "<a href=\"harness-minimax.html\"> 不存在"
-  },
-  {
    "level": "warn",
    "kind": "dead-anchor",
    "where": "agent-arch.html",
    "detail": "index.html#method 锚点 #method 不存在"
-  },
-  {
-   "level": "warn",
-   "kind": "dead-anchor",
-   "where": "exam-papers.html",
-   "detail": "model-test.html#pitfalls 锚点 #pitfalls 不存在"
-  },
-  {
-   "level": "warn",
-   "kind": "dead-anchor",
-   "where": "note-kv-memory.html",
-   "detail": "model-test.html#context 锚点 #context 不存在"
-  },
-  {
-   "level": "warn",
-   "kind": "nav",
-   "where": "harness-bench.html",
-   "detail": "导航项与总览不一致 多['deploy-report.html'] 少[]"
-  },
-  {
-   "level": "warn",
-   "kind": "nav",
-   "where": "note-agent-terms.html",
-   "detail": "导航项与总览不一致 多['write-note.html'] 少[]"
-  },
-  {
-   "level": "warn",
-   "kind": "nav",
-   "where": "note-bench-run.html",
-   "detail": "导航项与总览不一致 多['write-note.html'] 少[]"
-  },
-  {
-   "level": "warn",
-   "kind": "nav",
-   "where": "note-kv-memory.html",
-   "detail": "导航项与总览不一致 多['write-note.html'] 少[]"
-  },
-  {
-   "level": "warn",
-   "kind": "nav",
-   "where": "write-note.html",
-   "detail": "导航项与总览不一致 多['write-note.html'] 少[]"
-  },
-  {
-   "level": "warn",
-   "kind": "orphan",
-   "where": "harness-bench.html",
-   "detail": "从总览页点不到（无入链）"
   },
   {
    "level": "warn",
@@ -443,6 +392,12 @@
    "level": "info",
    "kind": "nav",
    "where": "harness-bench.html",
+   "detail": "导航无 aria-current 高亮"
+  },
+  {
+   "level": "info",
+   "kind": "nav",
+   "where": "harness-minimax-replay.html",
    "detail": "导航无 aria-current 高亮"
   },
   {

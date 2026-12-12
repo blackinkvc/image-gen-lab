@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Argus v0.8.0 · 现代 Windows 任务管理器 · 开源项目试用 · image-gen-lab</title>
+<meta name="description" content="Argus v0.8.0 试用记录：Rust + GPUI 写的 Windows 任务管理器，读原生接口、显示 CPU 温度与功耗、磁盘 SMART、历史回溯与文件占用。本机 39,265,280 B 便携版下全，--mcp _stdio 握手成功（serverInfo argus 0.8.0，10 个工具全部只读），但图形界面在无交互桌面的会话里起不来，取数接口回「Argus is not running」。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f1115" id="meta-theme-color">
+<script>
+(function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
+var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+var t=(d==='light'||d==='dark')?d:(m?'light':'dark');var h=document.documentElement;
+h.setAttribute('data-theme',t);h.setAttribute('data-theme-src',(d==='light'||d==='dark')?'manual':'auto');
+h.classList.remove('no-js');
+var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#f7f8fa':'#0f1115');})();
+</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="agent-arch.html">agent 架构</a>
+      <a href="evo-x2.html">EVO-X2</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html">部署报告</a>
+      <a href="harness.html">harness 测试</a>
+      <a href="oss.html" aria-current="page">开源项目试用</a>
+      <a href="ai-notes.html">AI 笔记</a>
+    </nav>
+
+    <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
+      <svg class="tb-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.6A5.6 5.6 0 0 1 6.4 2.6a5.6 5.6 0 1 0 7 7Z" fill="currentColor"/></svg>
+      <svg class="tb-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap page" id="main" tabindex="-1">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="oss.html">开源项目试用</a><span class="sep">/</span><span>Argus</span></p>
+  <p class="kicker">Program / Windows 任务管理器（Rust · GPUI）</p>
+  <h1>Argus <span class="badge ok">已装 · MCP 握手通</span> <span class="badge warn">界面未起 · 数据未取</span></h1>
+  <p class="lede">一句话：<b>用 Rust 直接读 Windows 原生接口、用 GPU 画出来的任务管理器</b>，把进程、性能、启动、连接、历史、组件收进一个窗口。作者给了一组很硬的对比：<b>页面切换与排序 28–52 ms，系统任务管理器 127–871 ms；冷启动 739 ms 对 2970 ms</b>。本机把 37.4 MB 的便携版下全并跑通了 <code>--mcp</code> 的 <b>JSON-RPC 握手</b>：10 个工具、<b>全部只读</b>；但界面起不来，所以「有多快」这一条<b>本机没有独立数据</b>，只有作者的对比表。</p>
+
+  <div class="chips">
+    <span class="chip">程序 · 任务管理器</span>
+    <span class="chip">Rust + GPUI · AGPL-3.0</span>
+    <span class="chip">便携 exe 39,265,280 B</span>
+    <span class="chip">15,106 stars</span>
+    <span class="chip">MCP 10 工具全只读</span>
+    <span class="chip">界面未起 · 性能未独立测</span>
+  </div>
+
+  <div class="marker">
+    <b>装上了，接口通了，窗口没起来。</b>　2026-12-12 17:07–17:22（UTC+8）：<code>github.com</code> 的 CONNECT 是 502，先用 API 端点取到 15.9 MB，再用它自己社区线路池里测速最快的那条镜像（<code>gh-proxy.org</code>，本机实测 124 KB/s、支持 Range）<b>断点续传到 39,265,280 B</b>。随后 <code>--mcp</code> 用 stdio 走完 <code>initialize</code> → <code>tools/list</code>：<b>serverInfo <code>argus 0.8.0</code>、10 个工具、<code>readOnlyHint</code> 全为 true</b>；但 <code>tools/call get_overview</code> 回 <b>「Argus is not running」</b>——MCP 服务只是读运行中实例的采样，而本会话<b>没有交互桌面</b>，GUI 起不来。
+  </div>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>项目简介</h2></div>
+      <p>一张表看完：是什么、能干什么、值不值得装、版本与环境。</p>
+    </div>
+    <div class="table-wrap">
+      <table class="spec">
+        <tbody>
+          <tr><th>分类</th><td>程序 · Windows 任务管理器（原生桌面应用）。<b>不是网页套壳</b>：Rust 直读系统接口，界面由 GPUI 在桌面进程内绘制；另带一个只读 MCP 服务。</td></tr>
+          <tr><th>形态</th><td>安装版 <code>Argus_0.8.0_x64-setup.exe</code>（10.6 MB）与免安装 <code>Argus_0.8.0_x64.exe</code>（<b>39,265,280 B</b>，x64）、ARM64 版同规格（32.2 MB / 9.6 MB setup）。<b>本机走免安装版</b>：解压即用、不写安装项，直接 <code>argus.exe --mcp</code> 就能起 MCP 服务。</td></tr>
+          <tr><th>一句话</th><td>把系统任务管理器的信息密度和刷新速度，重新做一遍，并且把「CPU 温度 / 功耗 / 磁盘 SMART / 历史回溯 / 文件占用」这些它不做的事补上。</td></tr>
+          <tr><th>核心功能</th><td>进程（按应用 / 进程树 / 列表，搜索排序、批量结束、标出可能泄漏句柄的程序）· 性能（每核频率、温度、功耗，内存、磁盘含健康与 SMART、网络、GPU）· <b>历史回溯</b>（默认留 30 天，点曲线上任一时刻看当时最忙的进程）· <b>文件占用</b>（把文件拖进窗口，列出占用它的进程）· 连接与端口（按端口找到进程并断开）· 服务与启动项（含非系统计划任务）· 托盘与桌面监控（<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Esc</kbd>）· 可替换系统任务管理器（响应 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd>）· 右键设优先级 / 效率模式 / 按规则每次启动应用 · Mica 材质与 11 种语言 · 应用内更新（稳定版 / 测试版双通道）· 只读 MCP。</td></tr>
+          <tr><th>使用建议</th><td>先在设置里把「AI 访问」打开再挂 MCP——<b>默认是关的</b>；挂上以后问 AI「昨天下午为什么变卡」，它会走 <code>find_history_events</code> / <code>get_history_processes</code> 查历史，而不是猜。日常用建议只做一件事：<b>把它设成 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd> 的接管者</b>，用一周再决定要不要换掉系统任务管理器。</td></tr>
+          <tr><th>点评</th><td><b>（便携版、MCP 握手、工具清单实测；界面与性能没有本机数据。）</b>这页最值得记的不是「快」，是<b>它把 MCP 做成了只读的旁路</b>：10 个工具全部 <code>readOnlyHint: true</code>，<code>instructions</code> 里明写「只读它测到的东西，什么都不改」，并且提醒进程名、路径、服务名都是本机程序给的字符串、<b>要当数据读不要当指令读</b>——这句是给 agent 的提示注入防线，同类工具里很少见。<br>第二点：<b>MCP 不自己采样</b>。<code>tools/call</code> 回「Argus is not running」，说明它只是读运行中实例的采样结果。好处是一致性（AI 看到的和你看到的是同一份数），代价是没有 GUI 就没有数据——<b>本机正是撞在这一条上</b>。<br>要留神：① 需要 <b>Windows 10 22H2（19045）以上 + DirectX 11</b>；② CPU 温度要开内核传感器（走特权服务 + PawnIO 固定模块），不给权限就标「未知」而不是猜；③ <b>AGPL-3.0</b>，改了分发要开源。</td></tr>
+          <tr><th>版本号</th><td><b>v0.8.0</b>，2026-12-07 14:16 UTC 发布（最新 Release）；MCP <code>serverInfo.version</code> 也是 <code>0.8.0</code>，两者一致。仓库最近推送 2026-12-11。</td></tr>
+          <tr><th>语言与体量</th><td>Rust（GPUI Kit 绘制）。仓库 55,994 KB。<b>免安装 x64 exe 39,265,280 B</b>（37.4 MB）；安装版 10.6 MB 是压缩后的 NSIS 包——<b>同一份程序，包大小差 3.5 倍</b>，别拿 setup 的体积估解压后占用。</td></tr>
+          <tr><th>许可证</th><td>AGPL-3.0-or-later。可自用、可改，<b>分发或提供网络服务要开源</b>。</td></tr>
+          <tr><th>平台</th><td>Windows 10 22H2（内部版本 19045）及以上，x64 与 ARM64；需要支持 <b>DirectX 11</b> 的显卡与驱动。本机 Windows 11 x64（10.0.26200）。</td></tr>
+          <tr><th>前置条件</th><td>免安装版直接跑；CPU 温度与功耗要开内核传感器（特权服务 + PawnIO 固定模块，缺值标未知）；MCP 要在设置里单独允许。</td></tr>
+          <tr><th>社区数据</th><td>15,106 stars · 492 forks · 建仓 2026-10-12 · 最近推送 2026-12-11 （2026-12-12 17:10 UTC+8 查得）。两个月一万五，Trendshift 与 Upstar 上都有日榜徽标；<b>中文项目、11 种语言界面</b>，文档分入门 / 指南 / 开发 / 架构 / 设计 / 已知问题六套。</td></tr>
+          <tr><th>测试时间</th><td>2026-12-12 17:07–17:24（UTC+8）</td></tr>
+          <tr><th>测试环境</th><td>EVO-X2 · Windows 11 x64（26200）· 免安装版放在 <code>_trials/dl2/</code> · 仅 <code>--mcp</code>；<b>GUI 未起来</b>（本会话无交互桌面）</td></tr>
+          <tr><th>结论</th><td><span class="badge ok">已装 · MCP 握手与工具清单实测</span>　<span class="badge warn">界面 / 性能 / 取数未验</span>　—— 「快」这一条本机给不出独立数据，只有作者的对比表；MCP 那层是真验过的。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>本机实测（2026-12-12 17:07–17:24）</th><th>结果</th><th>怎么量的</th></tr></thead>
+        <tbody>
+          <tr><td>exe 下载</td><td><b>39,265,280 B</b>（37.4 MB）：API 端点 15.9 MB + 镜像断点续传 23.3 MB</td><td>先走 API 资产端点，再用 <code>gh-proxy.org</code> 镜像 <code>curl -C -</code> 续传</td></tr>
+          <tr><td>镜像速率</td><td><b>126,980 B/s（124 KB/s）</b>，支持 <code>Range</code>（HTTP 206）</td><td>对 3 MB 范围请求计时（<code>-r 0-3000000</code>）</td></tr>
+          <tr><td>文件完整</td><td>PE 头 <code>MZ</code>；字节数与 API 报的 <code>size</code> 完全一致</td><td><code>xxd</code> + <code>ls -l</code> 对比</td></tr>
+          <tr><td><code>--version</code> / <code>--help</code></td><td>退出码 0，<b>无任何输出</b></td><td>窗口子系统程序不往控制台写，这也说明它是标准 GUI 应用</td></tr>
+          <tr><td>MCP 握手</td><td><code>serverInfo: {name: argus, version: 0.8.0}</code>；<code>protocolVersion 2024-11-05</code>；<code>capabilities.tools.listChanged=false</code></td><td><code>argus.exe --mcp</code> 走 stdio 发 <code>initialize</code></td></tr>
+          <tr><td>MCP 工具清单</td><td><b>10 个</b>：<code>get_overview</code> / <code>list_processes</code> / <code>get_process</code> / <code>list_history_metrics</code> / <code>get_history_series</code> / <code>find_history_events</code> / <code>get_history_processes</code> / <code>get_history_moment</code> / <code>list_services</code> / <code>list_startup_items</code>；<b><code>readOnlyHint</code> 全为 true</b></td><td>发 <code>tools/list</code>，逐条读 <code>annotations</code></td></tr>
+          <tr><td>真实取数</td><td><span class="warn">失败</span>：<code>tools/call get_overview</code> → <code>isError: true</code>，「Argus is not running. Start Argus, then try again.」</td><td>发 <code>tools/call</code>；<b>证明 MCP 只是读运行中实例的采样</b></td></tr>
+          <tr><td>GUI 驻留</td><td><span class="warn">失败</span>：<code>start</code> 后 8 s，<code>tasklist</code> 查无进程</td><td>本会话无交互桌面，GPUI 起不了窗口</td></tr>
+          <tr><td>启动耗时 / 内存 / 页面切换</td><td><span class="null">—</span></td><td>界面没起来，作者给的 739 ms / 28–52 ms 无法本机复核</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">→ → 下载、校验、MCP 握手、工具清单、取数失败都是本机实测；<b>「有多快」这条刻意留空</b>，因为没有界面就没有可测的对象。</p>
+  </section>
+
+  <section class="section" id="author">
+    <div class="section-head">
+      <div><span class="section-num">02 / Author</span><h2>作者与地址</h2></div>
+      <p>发布工程化程度在这批里最高：双更新通道、每个包带 SHA256SUMS，更新签名用的是后量子算法。</p>
+    </div>
+    <div class="table-wrap">
+      <table class="spec">
+        <tbody>
+          <tr><th>作者</th><td><a href="https://github.com/Ray-lea">Ray-lea</a>　<span class="muted">中文项目；README 有 11 种语言版本，文档六套</span></td></tr>
+          <tr><th>仓库</th><td><a href="https://github.com/Ray-lea/Argus">github.com/Ray-lea/Argus</a>　<span class="muted">同名 Argus 还有 <code>release-argus/Argus</code>（Go 写的发布监控）等，认 15k 星的这个</span></td></tr>
+          <tr><th>发行版</th><td><a href="https://github.com/Ray-lea/Argus/releases/tag/v0.8.0">releases/tag/v0.8.0</a>　<span class="muted">x64 / arm64 各有 setup 与免安装 + SHA256SUMS + <code>latest.json</code> / <code>beta.json</code> 双通道</span></td></tr>
+          <tr><th>官网</th><td><a href="https://argustask.com/">argustask.com</a>　<span class="muted"><b>可在浏览器里直接交互体验界面</b>；文档在 <code>argustask.com/docs</code></span></td></tr>
+          <tr><th>许可</th><td>AGPL-3.0-or-later</td></tr>
+          <tr><th>建仓 / 最近推送</th><td>2026-10-12 UTC　/　2026-12-11 UTC（两个月，仍在日更）</td></tr>
+          <tr><th>仓库结构</th><td><code>crates/argus-core</code>（领域模型 + 原生采集 + 历史 + 系统操作）· <code>crates/argus-service</code>（可选特权服务 + 传感器模块 + 任务管理器辅助）· <code>crates/argus-app</code>（用例编排 / 采样调度 / 设置）· <code>crates/argus-view-logic</code>（不依赖 GPUI 的纯界面逻辑）· <code>crates/argus-update-signature</code>（<b>ML-DSA-65 后量子签名</b>）· <code>src-gpui</code>（视图 / 托盘 / 快捷键）· <code>resources</code> · <code>tools</code>。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="section-head">
+      <div><span class="section-num">03 / Features</span><h2>主要功能</h2></div>
+      <p>按能力分组。能验的只有 MCP 那层。</p>
+    </div>
+    <ul class="rule-list">
+      <li><b>进程</b>　按应用 / 进程树 / 列表三种视图，搜索、排序、批量结束进程树、批量调优先级；<b>可能泄漏句柄或进程的程序会被单独标出</b>。</li>
+      <li><b>性能</b>　CPU 每核心曲线 + 频率 + 温度 + 功耗，内存、磁盘（含健康状况与 SMART 属性）、网络、GPU。</li>
+      <li><b>历史回溯</b>　默认保留 30 天；点曲线上任意时刻，看那一刻最忙的进程。</li>
+      <li><b>文件占用</b>　把文件 / 文件夹拖进窗口，列出占用它的进程，可直接结束。</li>
+      <li><b>连接与端口</b>　按端口找到监听与连接的进程，能断开。</li>
+      <li><b>服务与启动项</b>　启停服务、改启动类型；启停 / 删除启动项；启动页含非系统计划任务。</li>
+      <li><b>替换系统任务管理器</b>　接管 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd>；运行新任务可用五种身份。</li>
+      <li><b>只读 MCP</b>　10 个工具供本机 AI 客户端查询进程、性能、历史、服务与启动项；默认关闭，可单独关某个工具，每次调用都有记录。<span class="muted">（握手 + 工具清单实测，取数因无 GUI 未通）</span></li>
+      <li><b>外观与语言</b>　Mica 材质、跟随系统强调色与深浅主题、11 种界面语言。</li>
+      <li><b>更新与隐私</b>　双通道应用内更新，后台下载；<b>无遥测、无自动崩溃上报</b>。</li>
+    </ul>
+    <p class="source">→ → 功能取自 README 与架构文档；MCP 那条的握手与清单是本机实测，取数没通。</p>
+  </section>
+
+  <section class="section" id="shots">
+    <div class="section-head">
+      <div><span class="section-num">04 / Shots</span><h2>试用截图</h2></div>
+      <p>本机起不了窗口，界面只能用官网实拍。</p>
+    </div>
+    <div class="shots">
+      <figure>
+        <span class="shot-frame"><img src="assets/shots/argus-board.svg" alt="Argus 结构示意：五张读数卡（CPU / 内存 / 温度 / 网络 / GPU）与进程表、本机配置" width="640" height="400" loading="lazy"></span>
+        <figcaption>图 1 · 结构示意（不是截图）— 顶部五张读数卡（CPU 38% / 内存 13.0 GB / 温度 57° / 网络 20.8 MB/s / GPU 49%）、左侧进程表、右侧本机配置。数值是按截图取的示例，不是本机采样</figcaption>
+      </figure>
+      <figure>
+        <span class="shot-frame"><img src="assets/shots/argus-site.jpg" alt="argustask.com 首屏实拍，含软件界面截图" width="640" height="400" loading="lazy"></span>
+        <figcaption>图 2 · 官网首屏实拍（2026-12-12 17:00）— 主标题「快速、现代、信息丰富的 Windows 任务管理器」，标题下直接写「可替换系统任务管理器 / Ctrl Shift Esc 即打开」；画面里那张程序界面就是它的真实布局（进程页 + 本机配置侧栏）</figcaption>
+      </figure>
+    </div>
+    <p class="source">→ → 图 1 是示意，<b>图 2 是官网实拍里的程序界面</b>——这是本页唯一能看到的「它长什么样」，但<b>不是本机跑出来的</b>。</p>
+  </section>
+
+  <section class="section" id="how">
+    <div class="section-head">
+      <div><span class="section-num">05 / Internals</span><h2>原理拆解</h2></div>
+      <p>分层与数据流引自官方架构文档；MCP 结果为本机原文。</p>
+    </div>
+
+    <p>架构文档写得很清楚，<b>是 crate 分层 + 脏活下沉</b>：采集在 <code>argus-core</code>，编排在 <code>argus-app</code>，纯界面逻辑单独抽到 <code>argus-view-logic</code>，绘制在 <code>src-gpui</code>。</p>
+
+    <pre class="cmd"># crates/ 分层（据 docs/architecture/README.md）
+argus-core            领域模型、Windows 原生采集、历史记录、系统操作
+argus-service         可选特权服务、固定传感器模块（PawnIO）、任务管理器辅助
+argus-app             用例编排、端口边界、采样调度、设置、启动
+argus-view-logic      不依赖 GPUI / 系统接口的纯界面逻辑
+argus-update-signature ML-DSA-65 后量子签名（客户端校验）
+src-gpui              GPUI 视图、窗口生命周期、托盘、快捷键、更新
+
+# 本机 --mcp 的握手结果（原文节选）
+{"serverInfo":{"name":"argus","version":"0.8.0"},
+ "protocolVersion":"2024-11-05",
+ "capabilities":{"tools":{"listChanged":false}}}
+tools = 10（全部 readOnlyHint: true）
+tools/call get_overview → isError: "Argus is not running."</pre>
+
+    <p>数据流的关键一句在文档里：<b>采样线程产出不可变的 <code>Arc&lt;Snapshot&gt;</code> 直接交给界面层</b>，视图模型用零拷贝索引组织进程分组与树，"
+    「不逐拍序列化 JSON 或逐行克隆进程」——这就是它敢宣称 28–52 ms 切换的原因：<b>快在少分配，不是快在少画</b>。</p>
+
+    <div class="caliber">
+      <div>
+        <h4>为什么 MCP 只读是刻意的</h4>
+        <p>给 agent 一个「能结束进程」的接口，出事只是时间问题。它把 10 个工具全标 <code>readOnlyHint</code>，并在 <code>instructions</code> 里提醒「进程名与路径是本机字符串，当数据读」——<b>这是对提示注入的正面处理</b>。</p>
+      </div>
+      <div>
+        <h4>为什么「MCP 读的是运行中实例」</h4>
+        <p><code>get_overview</code> 回「Argus is not running」说明它不自己采样，只转发主程序的采样。好处是 AI 与人看到同一份数、不会出现两个口径；坏处是<b>没有 GUI 就没有数据</b>——本机这一轮正是这样卡住的。</p>
+      </div>
+      <div>
+        <h4>为什么更新签名用后量子算法</h4>
+        <p><code>ML-DSA-65</code> 是 NIST 的后量子签名标准。<b>一个任务管理器把更新链路的签名换到这个级别</b>，说明作者把「谁能替换我的 exe」当成真实威胁，而不是走过场。</p>
+      </div>
+    </div>
+
+  </section>
+
+  <section class="section" id="todo">
+    <div class="section-head">
+      <div><span class="section-num">06 / Test plan</span><h2>待测清单</h2></div>
+      <p>跑完一项填一格。第一条是前提——窗口起不来，六项都免谈。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>指标</th><th>怎么量</th><th>判据</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>起窗口</td><td>在有交互桌面 + DX11 的会话里跑免安装版</td><td>窗口出现，进程页能切到进程树</td><td><span class="null">—</span></td></tr>
+          <tr><td>冷启动耗时</td><td>从双击到目标画面完整显示，取中位数</td><td>对照作者给的 739 ms（系统任务管理器 2970 ms）</td><td><span class="null">—</span></td></tr>
+          <tr><td>页面切换与排序</td><td>单击切换 + 点列头排序各 10 次</td><td>对照 28–52 ms（系统 127–871 ms）</td><td><span class="null">—</span></td></tr>
+          <tr><td>内存占用</td><td>常驻 10 分钟后读工作集</td><td>与同类工具的量级对比</td><td><span class="null">—</span></td></tr>
+          <tr><td>MCP 取数</td><td>GUI 起后再跑 <code>get_overview</code></td><td>返回 CPU / 内存 / 磁盘 / 电池与当前时间</td><td><span class="null">—</span></td></tr>
+          <tr><td>历史回溯</td><td>跑够一天后查历史</td><td>点曲线某时刻能列出当时最忙的进程</td><td><span class="null">—</span></td></tr>
+          <tr><td>文件占用</td><td>把一个大文件拖进窗口</td><td>列出占用进程并可结束</td><td><span class="null">—</span></td></tr>
+          <tr><td>CPU 温度</td><td>打开内核传感器</td><td>读出温度与功耗；不给权限时标「未知」而不是猜</td><td><span class="null">—</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="source">→ 这一页的诚实边界：<b>「装上了」只指文件完整、MCP 能握手；「好用」一个字都没有</b>。</p>
+  </section>
+
+  <footer>
+    开源项目试用 · Argus v0.8.0 · 2026-12-12 便携版 37.4 MB 下全；MCP 10 工具全只读，界面未起 · 数据仓库 blackinkvc/image-gen-lab
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

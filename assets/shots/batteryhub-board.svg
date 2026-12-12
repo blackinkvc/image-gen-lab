@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="BatteryHub 示意：Windows 任务栏右侧的电量读数，低电标红、充电亮闪电">
+  <rect width="320" height="200" fill="#161a21"/>
+  <rect x="0" y="0" width="320" height="24" fill="#1d222b"/>
+  <text x="10" y="15" font-family="ui-sans-serif,system-ui,sans-serif" font-size="7" fill="#8a93a6">无线外设电量 · 任务栏常驻</text>
+  <rect x="248" y="6" width="62" height="12" rx="3" fill="#22304a"/>
+  <text x="254" y="15" font-family="ui-monospace,Consolas,monospace" font-size="6" fill="#a8c2f0">350 KB</text>
+
+  <rect x="0" y="150" width="320" height="34" fill="#0f1319" stroke="#272d38"/>
+  <g font-family="ui-sans-serif,system-ui,sans-serif" font-size="7">
+    <rect x="6" y="158" width="14" height="14" rx="2" fill="#2b3240"/>
+    <text x="28" y="169" fill="#8a93a6">开始</text>
+    <rect x="66" y="158" width="14" height="14" rx="2" fill="#2b3240"/>
+    <text x="86" y="169" fill="#8a93a6">搜索</text>
+  </g>
+  <g font-family="ui-sans-serif,system-ui,sans-serif" font-size="7">
+    <text x="168" y="169" fill="#c8cfdd">🎧 30%</text>
+    <text x="206" y="169" fill="#6fcf97">🖱 93%</text>
+    <text x="246" y="169" fill="#e06c6c">⌨ 12%</text>
+    <text x="278" y="169" fill="#6fcf97">🎮 ✓</text>
+  </g>
+  <text x="8" y="196" font-family="ui-monospace,Consolas,monospace" font-size="5.5" fill="#5d6678">Shell_TrayWnd 的子窗口，放在通知区左侧</text>
+
+  <g font-family="ui-sans-serif,system-ui,sans-serif" font-size="6.5">
+    <text x="10" y="40" fill="#e8ebf2">本机 --dump 枚举到的设备</text>
+  </g>
+  <g font-family="ui-monospace,Consolas,monospace" font-size="6">
+    <rect x="8" y="46" width="304" height="96" rx="3" fill="#10141a" stroke="#272d38"/>
+    <text x="14" y="58" fill="#6b7488">VID:PID    IF  UsagePg:Usage  Product</text>
+    <text x="14" y="70" fill="#c8cfdd">0C45:800A   1  0001:0006      AULA F108Pro</text>
+    <text x="14" y="82" fill="#c8cfdd">0C45:800A   3  FF13:0001      AULA F108Pro</text>
+    <text x="14" y="94" fill="#c8cfdd">046D:C547   1  0001:0006      USB Receiver</text>
+    <text x="14" y="106" fill="#6fcf97">  蓝牙  MX Master 3 B  Windows 报 25%</text>
+    <text x="14" y="118" fill="#6b7488">  其它  ANKER AeroClip 2 / Divoom MiniToo</text>
+    <text x="14" y="132" fill="#5d6678">  只发只读查询 · 未知设备不写</text>
+  </g>
+
+  <g>
+    <rect x="8" y="152" width="0" height="0"/>
+  </g>
+  <g font-family="ui-sans-serif,system-ui,sans-serif" font-size="5.5" fill="#6b7488">
+    <text x="10" y="146" display="none">x</text>
+  </g>
+</svg>
