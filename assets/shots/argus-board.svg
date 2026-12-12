@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Argus 示意：顶部五张实时读数卡，下方进程表与右侧本机配置">
+  <rect width="320" height="200" fill="#161a21"/>
+  <rect x="0" y="0" width="320" height="18" fill="#1d222b"/>
+  <circle cx="9" cy="9" r="2.5" fill="#3b4354"/><circle cx="18" cy="9" r="2.5" fill="#3b4354"/><circle cx="27" cy="9" r="2.5" fill="#3b4354"/>
+  <text x="40" y="12" font-family="ui-sans-serif,system-ui,sans-serif" font-size="6.5" fill="#8a93a6">Argus</text>
+  <g font-family="ui-sans-serif,system-ui,sans-serif" font-size="6" fill="#6b7488">
+    <text x="72" y="12" fill="#a8c2f0">进程</text><text x="96" y="12">性能</text><text x="120" y="12">启动</text><text x="144" y="12">连接</text><text x="168" y="12">历史</text><text x="192" y="12">组件</text><text x="216" y="12">设置</text>
+  </g>
+  <rect x="236" y="4" width="78" height="11" rx="3" fill="#10141a" stroke="#272d38"/>
+  <text x="241" y="12" font-family="ui-monospace,Consolas,monospace" font-size="5.5" fill="#6b7488">搜索进程 / PID</text>
+
+  <g>
+    <rect x="8" y="26" width="60" height="34" rx="3" fill="#1d222b"/>
+    <text x="13" y="36" font-family="ui-sans-serif,system-ui,sans-serif" font-size="5.5" fill="#6b7488">CPU</text>
+    <text x="13" y="50" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" fill="#e8ebf2">38%</text>
+    <path d="M13 56 L23 54 L33 57 L43 52 L53 55 L63 53" stroke="#c98a6b" fill="none" stroke-width="1.2"/>
+  </g>
+  <g>
+    <rect x="72" y="26" width="60" height="34" rx="3" fill="#1d222b"/>
+    <text x="77" y="36" font-family="ui-sans-serif,system-ui,sans-serif" font-size="5.5" fill="#6b7488">内存</text>
+    <text x="77" y="50" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" fill="#e8ebf2">13.0</text>
+    <text x="106" y="50" font-family="ui-sans-serif,system-ui,sans-serif" font-size="6" fill="#6b7488">/32 GB</text>
+    <rect x="77" y="54" width="50" height="3" rx="1.5" fill="#2b3240"/><rect x="77" y="54" width="21" height="3" rx="1.5" fill="#2a78d6"/>
+  </g>
+  <g>
+    <rect x="136" y="26" width="60" height="34" rx="3" fill="#1d222b"/>
+    <text x="141" y="36" font-family="ui-sans-serif,system-ui,sans-serif" font-size="5.5" fill="#6b7488">温度</text>
+    <text x="141" y="50" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" fill="#e8ebf2">57°</text>
+    <path d="M141 56 L151 52 L161 58 L171 51 L181 57" stroke="#6fcf97" fill="none" stroke-width="1.2"/>
+  </g>
+  <g>
+    <rect x="200" y="26" width="56" height="34" rx="3" fill="#1d222b"/>
+    <text x="205" y="36" font-family="ui-sans-serif,system-ui,sans-serif" font-size="5.5" fill="#6b7488">网络</text>
+    <text x="205" y="50" font-family="ui-sans-serif,system-ui,sans-serif" font-size="9" fill="#e8ebf2">20.8</text>
+    <text x="232" y="50" font-family="ui-sans-serif,system-ui,sans-serif" font-size="5" fill="#6b7488">MB/s</text>
+    <path d="M205 56 L215 55 L225 57 L235 53 L245 56 L251 54" stroke="#6fcf97" fill="none" stroke-width="1.2"/>
+  </g>
+  <g>
+    <rect x="260" y="26" width="52" height="34" rx="3" fill="#1d222b"/>
+    <text x="265" y="36" font-family="ui-sans-serif,system-ui,sans-serif" font-size="5.5" fill="#6b7488">GPU</text>
+    <text x="265" y="50" font-family="ui-sans-serif,system-ui,sans-serif" font-size="9" fill="#e8ebf2">49%</text>
+    <path d="M265 56 L275 54 L285 58 L295 52 L305 56" stroke="#2a78d6" fill="none" stroke-width="1.2"/>
+  </g>
+
+  <g>
+    <rect x="8" y="66" width="212" height="126" rx="3" fill="#1d222b"/>
+    <line x1="8" y1="78" x2="220" y2="78" stroke="#272d38"/>
+    <g font-family="ui-sans-serif,system-ui,sans-serif" font-size="5.5" fill="#6b7488">
+      <text x="14" y="75">名称</text><text x="120" y="75">CPU</text><text x="150" y="75">内存</text><text x="180" y="75">磁盘</text>
+    </g>
+    <g font-family="ui-sans-serif,system-ui,sans-serif" font-size="5.5" fill="#c8cfdd">
+      <text x="14" y="90">System</text><text x="120" y="90">0.7%</text><text x="150" y="90">0.1 MB</text><text x="180" y="90">—</text>
+      <text x="14" y="102">explorer.exe</text><text x="120" y="102">1.0%</text><text x="150" y="102">146.2 MB</text><text x="180" y="102">0</text>
+      <text x="14" y="114">Google Chrome</text><text x="120" y="114">1.0%</text><text x="150" y="114">184.8 MB</text><text x="180" y="114">0.4</text>
+      <text x="14" y="126">node.exe</text><text x="120" y="126">0.1%</text><text x="150" y="126">98.2 MB</text><text x="180" y="126">0.2</text>
+      <text x="14" y="138">msedge.exe</text><text x="120" y="138">0.3%</text><text x="150" y="138">122.6 MB</text><text x="180" y="138">0.1</text>
+    </g>
+    <g font-family="ui-monospace,Consolas,monospace" font-size="5.5" fill="#6b7488">
+      <text x="14" y="156">可能泄漏句柄 · 单独标出</text>
+      <text x="14" y="170">文件占用 · 端口与连接 · 结束进程树</text>
+      <text x="14" y="184">Ctrl+Alt+Esc 随时显示 / 隐藏</text>
+    </g>
+  </g>
+  <g>
+    <rect x="226" y="66" width="86" height="126" rx="3" fill="#10141a" stroke="#272d38"/>
+    <text x="231" y="78" font-family="ui-sans-serif,system-ui,sans-serif" font-size="5.5" fill="#8a93a6">本机配置</text>
+    <g font-family="ui-monospace,Consolas,monospace" font-size="5.5" fill="#6b7488">
+      <text x="231" y="92">i5-13500HX</text>
+      <text x="231" y="104">14 核 · 20 线程</text>
+      <text x="231" y="118" fill="#8a93a6">32 GB DDR5</text>
+      <text x="231" y="132" fill="#6fcf97">CPU 温度 · 功耗</text>
+      <text x="231" y="144" fill="#6fcf97">磁盘 SMART</text>
+      <text x="231" y="162" fill="#c98a6b">MCP 只读</text>
+      <text x="231" y="174" fill="#6b7488">默认关闭</text>
+      <text x="231" y="186" fill="#6b7488">无遥测</text>
+    </g>
+  </g>
+</svg>
