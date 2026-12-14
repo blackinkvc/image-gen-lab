@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MoE 35B-A3B：Ollama 与 LM Studio 的速度对照 · 部署报告 DR-20261214-02</title>
+<meta name="description" content="同一份 Qwen3.6-35B-A3B（Q4_K_M）在两个壳上跑同一份 prompt：预填充 0.94–1.04×、解码 1.03–1.14×，判定基本持平。真正拉开差距的不是后端，是切换代价——切回 LM Studio 要 6 分 12 秒。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f1115" id="meta-theme-color">
+<script>
+(function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
+var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+var t=(d==='light'||d==='dark')?d:(m?'light':'dark');var h=document.documentElement;
+h.setAttribute('data-theme',t);h.setAttribute('data-theme-src',(d==='light'||d==='dark')?'manual':'auto');
+h.classList.remove('no-js');
+var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#f7f8fa':'#0f1115');})();
+</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="agent-arch.html">agent 架构</a>
+      <a href="evo-x2.html">EVO-X2</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html" aria-current="page">部署报告</a>
+      <a href="harness.html">harness 测试</a>
+      <a href="oss.html">开源项目试用</a>
+      <a href="ai-notes.html">AI 笔记</a>
+    </nav>
+
+    <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
+      <svg class="tb-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.6A5.6 5.6 0 0 1 6.4 2.6a5.6 5.6 0 1 0 7 7Z" fill="currentColor"/></svg>
+      <svg class="tb-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap page" id="main" tabindex="-1">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="deploy-report.html">部署报告</a><span class="sep">/</span><span>DR-20261214-02 MoE 双壳对照</span></p>
+  <p class="kicker">报告 DR-20261214-02 · 2026-12-14 13:28 → 14:03 实测 · ROCm 3 轮 / Vulkan 3 轮 · 另有 1 组交错未跑完</p>
+  <h1>MoE 35B-A3B：Ollama 与 LM Studio 的速度对照 <span class="badge ok">基本持平 0.94–1.14×</span> <span class="badge neutral">比 dense 快一个量级</span> <span class="badge bad">切换要 6 分钟</span></h1>
+  <p class="lede">dense 27B 那一轮里，ROCm 的预填充稳定快 13–22%；换到日常在用的 <b>MoE 35B-A3B</b>，这个优势<b>没了</b>——预填充 0.94–1.04×、
+  解码 1.03–1.14×，而且正负号在段与段之间翻转，幅度小于同一侧四分钟内的自然漂移。真正值得记的是另一件事：
+  <b>两个壳轮换一次，加载要 6 分 12 秒</b>，那一刻可用内存只剩 0.2 GB。选哪个壳，代价在切换，不在吞吐。</p>
+
+  <div class="marker">
+    <b>结论先行</b>　同一颗 <code>Qwen3.6-35B-A3B-Uncensored-Hauhaucs-Aggressive-Q4_K_M</code>（34.7B 总参 / 3B 激活）、
+    同一 ctx 32768、同一 prompt：预填充 <b>0.94–1.04×</b>、解码 <b>1.03–1.14×</b>、32k 首字 <b>Ollama 慢 1.2 秒</b>。
+    按事先写死的判定线（≥1.3 才算确实更快）判<b>基本持平</b>，<b>没有换后端的理由</b>，维持「日常 MoE 走 LM Studio、批跑走 Ollama」。
+    <b>绝对值才是这一轮的主角</b>：预填充 1,049–1,431 tok/s（dense 27B 是 277–361）、解码 52–70 tok/s（dense 是 11.2–12.1）。
+  </div>
+
+  <section class="section" id="why">
+    <div class="section-head">
+      <div><span class="section-num">00 / 为什么</span><h2>dense 那轮留下的判断，现在要验一遍</h2></div>
+      <p>上一份报告写过「MoE 测不出后端差」，但从没真测过。</p>
+    </div>
+    <p><a href="deploy-dense27b.html">DR-20261212-02</a> 的 00 节判断是：35B-A3B 是 MoE，每 token 只激活 3B，权重读取量也是 3B 量级，所以<b>两个后端吃的是同一份带宽，测不出后端差</b>——理由是「带宽相同则吞吐相同」。</p>
+    <p>这条推理有一个没验的环节：MoE 的<b>预填充</b>并不是带宽活，是路由加一堆小的 expert 矩阵乘，两者的内核效率未必一样；解码也不是纯带宽，expert 是随机挑的，访问局部性比 dense 差得多。所以「测不出」是个假设，不是结论。这一轮直接测它。</p>
+    <p class="source">测法沿用 dense 那一轮：同一份 GGUF、同一份 prompt、同一 ctx、服务端分段计时、每段带 nonce 打断前缀缓存。两端 <code>prompt_tokens</code> 逐段完全相等（1,357 / 5,311 / 21,142），分词器对齐，差 0%。</p>
+  </section>
+
+  <section class="section" id="record">
+    <div class="section-head">
+      <div><span class="section-num">01 / 记录</span><h2>实测：三段，两侧各三轮</h2></div>
+      <p>括号里是同段多轮的极差，不是误差棒。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:80px">段</th><th style="width:110px">后端</th><th>prompt_tokens</th><th>prefill tok/s</th><th>decode tok/s</th><th>TTFT</th></tr></thead>
+        <tbody>
+          <tr><td>8k</td><td>Vulkan</td><td>5,311</td><td>1,366　（1,366–1,410）</td><td>63.05　（63.05–63.06）</td><td>3.83 s</td></tr>
+          <tr><td>8k</td><td>ROCm</td><td>5,311</td><td><b>1,426</b>　（1,323–1,431）</td><td><b>66.83</b>　（62.04–67.88）</td><td>3.73 s</td></tr>
+          <tr><td>32k</td><td>Vulkan</td><td>21,142</td><td><b>1,152</b>　（1,149–1,159）</td><td>52.39　（52.29–58.77）</td><td><b>18.34 s</b></td></tr>
+          <tr><td>32k</td><td>ROCm</td><td>21,142</td><td>1,085　（1,049–1,096）</td><td><b>59.53</b>　（55.58–61.27）</td><td>19.49 s</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">表里是<b>中位数</b>。预热 2k 段（1,357 token）只用来把权重读进显存，不入表：Vulkan 1,130 / 67.35 / 1.20 s，ROCm 1,107 / 69.22 / 1.23 s。
+    Vulkan 第二轮 2k 出现过一次 <b>498.5 t/s / 44.22</b> 的离群（同段其它轮是 1,130 与 1,136），按「加载后首个请求正在补页」处理，不计入中位数。
+    每个后端只驻留一个模型，测前一侧显存清空。</p>
+
+    <h3 class="sub-kicker">01.1　比值</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:230px">ROCm ÷ Vulkan</th><th style="width:130px">倍数</th><th>读法</th></tr></thead>
+        <tbody>
+          <tr><td>prefill · 2k</td><td><b>0.98</b></td><td>短上下文持平</td></tr>
+          <tr><td>prefill · 8k</td><td><b>1.04</b></td><td>Ollama 略快，幅度 4%</td></tr>
+          <tr><td>prefill · 32k</td><td><b>0.94</b></td><td>Ollama 略慢，幅度 6%</td></tr>
+          <tr><td>decode · 2k</td><td><b>1.03</b></td><td>持平</td></tr>
+          <tr><td>decode · 8k</td><td><b>1.06</b></td><td>Ollama 略快</td></tr>
+          <tr><td>decode · 32k</td><td><b>1.01–1.14</b></td><td>同刻比 1.01，取中位数 1.14——这一格被漂移污染，见 03 节</td></tr>
+          <tr><td>TTFT · 32k</td><td><b>1.06</b></td><td>Ollama 慢 1.2 秒</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">和 dense 那一轮最大的区别不是数值大小，是<b>方向</b>：dense 的五项比值全部 ≥1（单向 1.13–1.22），MoE 的比值在 1 两侧来回穿。方向不稳说明这个差还没大到能当结论——它落在抖动里。</p>
+  </section>
+
+  <section class="section" id="verdict">
+    <div class="section-head">
+      <div><span class="section-num">02 / 判定</span><h2>对照事先写死的三条线</h2></div>
+      <p>线是跑之前拍的，与 dense 那一轮同一条。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:250px">线</th><th style="width:150px">实测</th><th>结论</th></tr></thead>
+        <tbody>
+          <tr><td>ROCm ≥ Vulkan × 1.3</td><td>最高 1.14</td><td><b>没到</b></td></tr>
+          <tr><td>落在 0.85–1.3</td><td class="null">命中</td><td><span class="badge neutral">基本持平</span>　MoE 不为此换后端</td></tr>
+          <tr><td>ROCm &lt; Vulkan × 0.85</td><td>最低 0.94</td><td>Vulkan 明显更好也不成立</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>所以 <a href="deploy-dense27b.html">DR-20261212-02</a> 那句「MoE 测不出后端差」<b>结论对、理由要改</b>。实测不是「测不出」，是<b>测出来了但差得不够</b>：预填充两侧各赢一段，解码 Ollama 稳定快 3–6%。真正让两边拉不开的是 MoE 的算法形状——每 token 只经 3B 权重，不管是 Vulkan 还是 ROCm 的 GEMM 都吃不满这台机器的带宽。</p>
+    <p class="source">粗算一下：3B 激活按 Q4_K_M 约 4.5 bit/权重折合约 <b>1.7 GB/token</b>，60 tok/s 对应约 <b>100 GB/s</b>；而 dense 那轮从 16.74 GB ÷ 0.084 s 反推出这台的有效带宽约 <b>199 GB/s</b>。也就是说 MoE 解码只用到一半带宽——剩下的差不在后端，在 expert 随机访问与 kernel 启动开销。<b>这是估算，不是实测值</b>。</p>
+  </section>
+
+  <section class="section" id="bigger">
+    <div class="section-head">
+      <div><span class="section-num">03 / 更值钱</span><h2>三件比后端差异更大的事</h2></div>
+      <p>后端差 6%，这三件事差 10% 到 6 分钟。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th class="num" style="width:44px">#</th><th style="width:170px">现象</th><th>证据</th><th style="width:210px">怎么读</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>同一侧的漂移比后端差更大</td><td>四分钟内 decode：ROCm 8k <b>66.83 → 62.04</b>（−7%）、32k <b>59.53 → 55.58</b>（−7%）；Vulkan 32k <b>58.77 → 52.39</b>（−11%）。同期可用内存从 16.8 GB 掉到 <b>0.2 GB</b>。</td><td>两个壳在<b>一起</b>变慢，不是谁落后。单轮 A/B 一定得出错结论——这也是 32k decode 那一格不敢定值的原因。</td></tr>
+          <tr><td class="num">2</td><td>冷缓存的代价是 38%</td><td>页面缓存被挤掉后同侧重测 32k：预填充 <b>675.9</b>（热态 1,049–1,096）、TTFT <b>31.28 s</b>（热态 19.30–20.49）。</td><td>权重没能留在页缓存里就要边推理边读盘。这台机器 21.7 GB 的模型贴着 31.6 GB 的内存上限，缓存是<b>抢来的，不是白给的</b>。</td></tr>
+          <tr><td class="num">3</td><td>切换一次要 6 分 12 秒</td><td>从 Ollama 切回 LM Studio，<code>lms load</code> 用了 <b>372.6 秒</b>（同一份权重本次首次加载是 32.58 秒）；期间提交量 <b>101.3 / 103.2 GB</b>。</td><td>决定「用哪个壳」的真实成本在这一项。吞吐差 6% 不值得多等 6 分钟，也解释了为什么日常只该常驻一边。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">第 3 条连带了这一轮的<b>未完成项</b>：原计划三组交错（同分钟内 A/B 交替，用配对差抵消漂移），第一组切到 LM Studio 后就撞上内存见底——<code>lms ps</code> 都要卡住，LM Studio 侧那一轮没拿到数据，第二、三组没开始，按 <b>stopped</b> 记，答案不从缺数据里补。</p>
+  </section>
+
+  <section class="section" id="vs-dense">
+    <div class="section-head">
+      <div><span class="section-num">04 / 对照</span><h2>同一台机器，dense 27B 与 MoE 35B-A3B 摆一起</h2></div>
+      <p>同样的测法、同样的 prompt，差的是模型形状。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:150px">项</th><th style="width:230px">dense 27B（16.74 GB）</th><th>MoE 35B-A3B（21.17 GB）</th></tr></thead>
+        <tbody>
+          <tr><td>预填充 8k</td><td>277–361 tok/s</td><td><b>1,323–1,431</b> 　约 <b>4 倍</b></td></tr>
+          <tr><td>解码</td><td>11.2–12.1 tok/s</td><td><b>52.4–70.3</b>　约 <b>5 倍</b></td></tr>
+          <tr><td>32k TTFT</td><td>67.8–76.3 s</td><td><b>18.3–20.2 s</b></td></tr>
+          <tr><td>32k 的 KV</td><td>2,048 MiB</td><td><b>640 MiB</b>（+ 递推状态 62.81 MiB）</td></tr>
+          <tr><td>ROCm ÷ Vulkan（预填充）</td><td>1.13–1.22，<b>单向领先</b></td><td>0.94–1.04，<b>正负翻转</b></td></tr>
+          <tr><td>ROCm ÷ Vulkan（解码）</td><td>1.00–1.02</td><td>1.03–1.14</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>为什么 dense 上 ROCm 的预填充能稳定快一成多，MoE 上就不行：dense 的预填充是 16.74 GB 权重乘一遍大矩阵，谁的内核能把 GEMM 跑满谁赢，ROCm 在这台 APU 上确实跑得更满；MoE 每 token 只过 3B，矩阵小、还要按路由走 expert，两端都卡在<b>小矩阵效率</b>上，后端差异被摊平了。</p>
+    <p class="source">KV 那一行是这一轮顺手拿到的：Ollama 日志给出 <code>llama_kv_cache: 640.00 MiB (32768 cells, 10 layers, f16)</code> 与 <code>llama_memory_recurrent: 62.81 MiB (40 layers)</code>。同样是 32k，MoE 只留 10 层的 K/V，所以 KV 只有 dense 27B 的三分之一——<b>这台机器上 32k 上下文的真正成本在权重，不在 KV</b>。</p>
+  </section>
+
+  <section class="section" id="setup">
+    <div class="section-head">
+      <div><span class="section-num">05 / 环境</span><h2>两边是怎么起的</h2></div>
+      <p>同一份 GGUF，两条不同的路。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>Vulkan 侧</dt><dd>LM Studio 0.4.28，<code>lms load qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive -c 32768 --gpu max --parallel 1 --ttl 3600</code>：<b>32.58 秒</b>加载，占 <b>19.71 GiB</b>，<code>n_ctx_slot = 32768</code>、<code>kv_unified = 'true'</code>。<br><small>同模型早先 <code>lms load</code> 报 <code>exitCode=5</code> 的两次都发生在 10:2x，与本轮无关。</small></dd></div>
+      <div><dt>ROCm 侧</dt><dd>Ollama 0.40.21，<code>ollama create</code> 从<b>同一份</b> GGUF 导入（43.6 秒，blob 按 sha256 去重、未新增磁盘）：<b>41/41 层</b>上 ROCm0（Radeon 8060S），<code>flash_attn = enabled</code>，<code>n_ctx_slot = 32768</code>，KV f16 640 MiB，模型缓冲区 21,749 MB 全在显存，<code>size_vram</code> 与 <code>size</code> 相等。<br><small>首次加载 14.77 秒，之后 0.01 秒（keep_alive 30 分钟）。</small></dd></div>
+      <div><dt>共同参数</dt><dd><code>ctx 32768</code> · <code>max_tokens 128</code> · <code>temperature 0</code> · 同一份 prompt（同 nonce）<br><small>口径：服务端分段计时（Ollama 的 <code>prompt_eval_duration</code> / <code>eval_duration</code>，llama.cpp 的 <code>prompt_ms</code> / <code>predicted_ms</code>），不用墙钟差值。</small></dd></div>
+      <div><dt>测试期间</dt><dd>同一时刻只有一个模型驻留；切换前会显式卸载另一侧，避免抢内存<br><small>本机 31.6 GB 可见内存，MoE 21.17 GB，两台权重轮换必然撞页面缓存。</small></dd></div>
+    </dl>
+    <p class="source">口径限制三条。① 与 dense 那轮同病：<b>「壳」与「后端」两个变量同时变</b>——LM Studio 的 llama.cpp-Vulkan 构建 对 Ollama 0.40.21 的 ROCm 后端，本机没有 ROCm 的 llama.cpp 构建，做不到单变量。② LM Studio 侧的 flash attention 状态取不到（它的日志不落 llama.cpp 标准输出；同一份日志里 10:39 那次 4B 加载出现过 <code>Flash Attention over K/V rows not supported, set to disabled</code>，本轮 MoE 没有这条告警），如果它实际是关的，Vulkan 侧的预填充会被低估。③ KV 精度两端都是 f16，但 Ollama 是 <code>kv_unified=false</code>、LM Studio 是 <code>true</code>，槽位粒度不同。</p>
+  </section>
+
+  <section class="section" id="after">
+    <div class="section-head">
+      <div><span class="section-num">06 / 收尾</span><h2>留在库里的东西</h2></div>
+      <p>测试前什么没开，测完就回什么状态。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:250px">动作</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>Ollama 里的 MoE 副本</td><td><b>保留</b> · <code>moe35-q4:latest</code> 20.3 GB，从同一份 GGUF 导入、按 sha 去重，批跑走 <code>:11434</code></td></tr>
+          <tr><td>Ollama 服务进程</td><td>已停 · 测试前托盘程序本来没开，测完 <code>ollama serve</code> 一并退出</td></tr>
+          <tr><td>LM Studio</td><td>已卸载全部模型 · 回到测试前的「无模型常驻」</td></tr>
+          <tr><td>磁盘</td><td>C: 131 GB 可用 · <code>~/.ollama/models</code> 44 GB（含 dense 27B 的 16.4 GB 与 MoE 的 20.3 GB）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">脚本与原始输出：<code>_work/densebench.py</code>（沿用，未改）、<code>_work/moe_pair.py</code>（本轮新增，交错配对用）、逐轮原文 <code>_work/moe-ollama-r1..r3.txt</code> / <code>_work/moe-lms-r1..r3.txt</code> / <code>_work/moe-pair.txt</code>、服务端日志 <code>_work/ollama-serve-moe.log</code>。</p>
+  </section>
+
+  <footer>
+    DR-20261214-02 MoE 35B-A3B 双壳对照 · 2026-12-14 13:28 → 14:03 · ROCm 3 轮 / Vulkan 3 轮 · 对象 <code>Qwen3.6-35B-A3B-Q4_K_M</code> 21.17 GB<br>
+    判定：预填充 <b>0.94–1.04×</b>、解码 <b>1.03–1.14×</b> → 基本持平，不换后端 · 切换代价 <b>6 分 12 秒</b> 才是真成本<br>
+    <a href="deploy-report.html">← 回部署报告</a> · <a href="deploy-dense27b.html">DR-20261212-02 dense 27B 后端对照</a> · <a href="deploy-ollama-params.html">DR-20261213-02 Ollama 五参数</a>
+  </footer>
+
+</main>
+
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

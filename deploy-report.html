@@ -46,8 +46,8 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 <main class="wrap page" id="main" tabindex="-1">
 
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><span>部署报告</span></p>
-  <p class="kicker">Deploy Report / 台账 · 最近入库 2026-12-14 10:45</p>
-  <h1>部署报告：本地 AI 工具的巡检记录 <span class="badge accent">14 份</span> <span class="badge neutral">26 个对象实跑</span></h1>
+  <p class="kicker">Deploy Report / 台账 · 最近入库 2026-12-14 14:03</p>
+  <h1>部署报告：本地 AI 工具的巡检记录 <span class="badge accent">15 份</span> <span class="badge neutral">27 个对象实跑</span></h1>
   <p class="lede">每次装完、改完、处置完，把这一次的巡检存成一份报告登记在下面。这一页只负责<b>登记</b>——时间、一句简介、结论；<b>点详情才打开那份报告全文</b>。</p>
 
   <section class="section" id="what">
@@ -75,6 +75,12 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <th class="c-verdict">结论</th>
         </tr></thead>
         <tbody>
+          <tr>
+            <td class="c-time"><time datetime="2026-12-14T14:03"><span class="d">12-14</span><span class="t">14:03</span></time></td>
+            <td class="c-doc"><div class="doc-id"><code>DR-20261214-02</code><span class="tag">部署</span><span class="tag">本地</span></div><b>MoE 35B-A3B：Ollama 与 LM Studio 的速度对照</b><span class="sub">ROCm 3 轮 / Vulkan 3 轮 · 8k / 32k · 同一 ctx 32768</span></td>
+            <td class="c-sum">同一颗 <code>Qwen3.6-35B-A3B-Q4_K_M</code>（34.7B 总参 / 3B 激活）两侧各跑三轮，<b>prompt_tokens 逐段完全相等</b>（1,357 / 5,311 / 21,142）。<b>预填充 0.94–1.04×、解码 1.03–1.14×</b>，比值在 1 两侧来回穿——与 dense 27B 那轮「ROCm 预填充单向快 13–22%」不同，按同一条线判<b>基本持平</b>，MoE 不换后端。绝对值才是主角：预填充 1,049–1,431 tok/s（dense 是 277–361）、解码 52–70（dense 11.2–12.1）、32k 首字 18.3–20.2 秒（dense 67.8–76.3），32k 的 KV 只 640 MiB（dense 2,048）。<b>比后端差更大的三件事</b>：同侧四分钟内 decode 掉 7–11%、冷缓存预填充 −38%（675.9 对 1,096）、<b>两个壳轮换一次 6 分 12 秒</b>（可用内存 0.2 GB）。交错配对原计划三组，第一组切回 LM Studio 后撞内存见底，记 <b>stopped</b>。</td>
+            <td class="c-verdict"><div class="v-line"><span class="badge ok">已判定</span><a class="more" href="deploy-moe-backend.html" aria-label="打开报告 DR-20261214-02 全文">详情<span class="ar" aria-hidden="true">→</span></a></div><span class="sub">0.94–1.14× · 未过 1.3</span></td>
+          </tr>
           <tr>
             <td class="c-time"><time datetime="2026-12-14T10:45"><span class="d">12-14</span><span class="t">10:45</span></time></td>
             <td class="c-doc"><div class="doc-id"><code>DR-20261214-01</code><span class="tag">部署</span><span class="tag">本地</span></div><b>提示链路、并发与助手配置：静默截断不存在</b><span class="sub">T2 / T3 / T4 + 助手配置 · 并发 4 槽 · 两路撞穿 KV 池</span></td>
@@ -188,7 +194,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
   </section>
 
   <footer>
-    部署报告台账 · 14 份 · 最近入库 2026-12-14 10:45 · 累计 26 个对象实跑<br>
+    部署报告台账 · 15 份 · 最近入库 2026-12-14 14:03 · 累计 27 个对象实跑<br>
     报告全文在详情页；方法与 12 类失败见 <a href="deploy-pitfalls.html">DR-20261210-02</a> · 现状清单见 <a href="evo-x2.html#agent">EVO-X2 04 节</a><br>
     <a href="index.html">← 回设备总览</a>
   </footer>
