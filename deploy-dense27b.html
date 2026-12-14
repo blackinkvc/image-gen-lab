@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dense 27B：Vulkan 与 ROCm 后端对照 · 部署报告 DR-20261212-02</title>
+<meta name="description" content="同一颗 dense 27B（Q4_K_M）在 Vulkan 与 ROCm 两个后端上，8k/32k 预填充与解码各测二到三轮：ROCm 预填充稳定快 13–22%，解码完全一致，两条预算被实测推翻。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f1115" id="meta-theme-color">
+<script>
+(function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
+var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+var t=(d==='light'||d==='dark')?d:(m?'light':'dark');var h=document.documentElement;
+h.setAttribute('data-theme',t);h.setAttribute('data-theme-src',(d==='light'||d==='dark')?'manual':'auto');
+h.classList.remove('no-js');
+var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#f7f8fa':'#0f1115');})();
+</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="agent-arch.html">agent 架构</a>
+      <a href="evo-x2.html">EVO-X2</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html" aria-current="page">部署报告</a>
+      <a href="harness.html">harness 测试</a>
+      <a href="oss.html">开源项目试用</a>
+      <a href="ai-notes.html">AI 笔记</a>
+    </nav>
+
+    <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
+      <svg class="tb-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.6A5.6 5.6 0 0 1 6.4 2.6a5.6 5.6 0 1 0 7 7Z" fill="currentColor"/></svg>
+      <svg class="tb-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap page" id="main" tabindex="-1">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="deploy-report.html">部署报告</a><span class="sep">/</span><span>DR-20261212-02 dense 27B 后端对照</span></p>
+  <p class="kicker">报告 DR-20261212-02 · 2026-12-13 01:37 → 02:05 实测 · Vulkan 3 轮 / ROCm 2 轮</p>
+  <h1>dense 27B：Vulkan 与 ROCm 的后端对照 <span class="badge ok">ROCm 快 13–22%</span> <span class="badge neutral">decode 完全一致</span> <span class="badge bad">两条预算被推翻</span></h1>
+  <p class="lede">「ROCm 比 Vulkan 快」这句话，现在有数字了：<b>预填充快 13–22%，解码一模一样</b>。
+  按事先写死的判定线（≥1.3 倍才算「确实更快」），这一轮判<b>基本持平</b>——方向对、幅度不够换后端。
+  但真正值钱的不是这个结论，是<b>两处被实测推翻的预算</b>：decode 不是 5–7 而是 11–12 tok/s，
+  预填充不是 90–150 而是 300。测量本身还踩了四个坑，都在 01 节。</p>
+
+  <div class="marker">
+    <b>结论先行</b>　同一颗 <code>Qwen3.5-27B-Q4_K_M</code>、同一上下文 32768、同一 prompt：ROCm（Ollama）预填充
+    <b>1.13–1.22×</b>，解码 <b>1.00–1.02×</b>，32k 首字少等 <b>8.5 秒</b>。
+    日常 35B（MoE）仍留 LM Studio；dense 大模型想省首字可以走 Ollama，但要接受它首次加载 12.4 秒。
+    <b>两条预算错了</b>：这台的有效内存带宽约 200 GB/s，不是 125。
+  </div>
+
+  <section class="section" id="why">
+    <div class="section-head">
+      <div><span class="section-num">00 / 为什么</span><h2>为什么必须换成 dense 才能测</h2></div>
+      <p>现役 35B-A3B 是 MoE，测的是同一份带宽，不是后端。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:170px">项</th><th style="width:250px">35B-A3B（MoE）</th><th>27B（dense）</th></tr></thead>
+        <tbody>
+          <tr><td>每 token 读多少</td><td>只激活 <b>3B</b>，权重读取量也是 3B 量级</td><td>全部 <b>16.74 GB</b> 都要读一遍</td></tr>
+          <tr><td>瓶颈在哪</td><td>内存带宽</td><td>解码仍是带宽；<b>预填充是纯算力</b></td></tr>
+          <tr><td>换后端能测出什么</td><td><b>测不出</b>：两个后端吃同一份带宽</td><td>预填充段能看出算力差</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">这条差别决定了这一轮的形状：如果 27B 也测不出差，那「换 Ollama 更快」在本机就归零，不必再试第三个模型。</p>
+  </section>
+
+  <section class="section" id="method">
+    <div class="section-head">
+      <div><span class="section-num">01 / 测法</span><h2>四个坑，每个都会安静地给出一个像样的数字</h2></div>
+      <p>第一次跑出来的 208 t/s 和 112,803 t/s，都是假的。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th class="num" style="width:44px">#</th><th style="width:180px">坑</th><th>症状</th><th style="width:260px">修法</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>只数 <code>content</code></td><td>27B 是思考模型，正文流在 <code>reasoning_content</code>。首测 decode 全是 <b>0.00</b>，而 TTFT 退化成「总时长」，prefill 被算成 <b>208 t/s</b>。</td><td>delta 里 <code>content</code> / <code>reasoning_content</code> / <code>reasoning</code> 任一有字就算首字与末字</td></tr>
+          <tr><td class="num">2</td><td>用墙钟差值分前后</td><td>prefill 和 decode 混在一起，只能靠首字时间切一刀；切不准就两头都错。</td><td>改用服务端 <code>timings</code>：<code>prompt_ms</code> 归预填充、<code>predicted_ms</code> 归解码</td></tr>
+          <tr><td class="num">3</td><td>三段 prompt 互为前缀</td><td>2k / 8k / 32k 是同一段填充文本不断截断，前一段正好是后一段的前缀。第二轮 32k 的 prefill 报到 <b>112,803 t/s</b>（0.19 秒）——那是整段命中缓存。</td><td>每段开头放一个<b>段号 + 轮次</b>的 nonce，前缀在第一两个 token 就断掉；两端用同一个 nonce，token 数仍可比</td></tr>
+          <tr><td class="num">4</td><td>照计划用 <code>--ctx 8192</code></td><td>32k 那段实测 <b>21,141 token</b>，8192 直接 400：<code>exceed_context_size_error</code>。计划写的「8k/32k」是按<b>字符</b>算的，不是 token。</td><td>两端统一 <code>--ctx 32768</code>，让 21k token 装得下；ctx 变了 KV 与显存一起变，但两边同变</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">这四条的共同形状和 <a href="deploy-bench-reflection.html">DR-20261211-05</a> 记的一样：<b>不报错，只给一个看着很真的数字</b>。第一次跑的 208 t/s 甚至比真值更像真的——真值是 300。</p>
+  </section>
+
+  <section class="section" id="record">
+    <div class="section-head">
+      <div><span class="section-num">02 / 记录</span><h2>实测：两个后端，五个轮次</h2></div>
+      <p>括号里是同段多轮的极差，不是误差棒。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:80px">段</th><th style="width:100px">后端</th><th>prompt_tokens</th><th>prefill tok/s</th><th>decode tok/s</th><th>TTFT</th></tr></thead>
+        <tbody>
+          <tr><td>8k</td><td>Vulkan</td><td>5,310</td><td>303.1　（299–306）</td><td>11.90　（11.58–12.04）</td><td>17.5 s</td></tr>
+          <tr><td>8k</td><td>ROCm</td><td>5,310</td><td><b>360.6</b>　（359–362）</td><td>11.91　（11.86–11.95）</td><td><b>14.7 s</b></td></tr>
+          <tr><td>32k</td><td>Vulkan</td><td>21,141</td><td>277.0　（275–278）</td><td>11.17　（11.23 / 11.17）</td><td>76.3 s</td></tr>
+          <tr><td>32k</td><td>ROCm</td><td>21,141</td><td><b>311.8</b>　（311–313）</td><td>11.42　（11.33–11.51）</td><td><b>67.8 s</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">预热 2k 段（1,356 token）也测了，只用来把权重读进显存，不入上表：Vulkan 303.7 / 12.00，ROCm 371.8 / 12.13。
+    32k 解码 Vulkan 出现过一次 <b>8.66</b> 的离群（第二轮），第三轮复现为 11.17，按偶发处理——一次就下结论会把 decode 写成「ROCm 快 32%」，那是假的。
+    每轮两端的 <b>prompt_tokens 完全相等</b>（5,310 / 21,141），分词器与模板对齐，差 0%，远好于 ±15% 的门槛。</p>
+
+    <h3 class="sub-kicker">02.1　比值</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:230px">ROCm ÷ Vulkan</th><th style="width:130px">倍数</th><th>读法</th></tr></thead>
+        <tbody>
+          <tr><td>prefill · 2k</td><td><b>1.22</b></td><td>短上下文差距最大，因为预填充占比最高</td></tr>
+          <tr><td>prefill · 8k</td><td><b>1.19</b></td><td>两次测量都是这个量级，不是单轮抖动</td></tr>
+          <tr><td>prefill · 32k</td><td><b>1.13</b></td><td>上下文越长差距越小：注意力部分占比上来了</td></tr>
+          <tr><td>decode · 三段</td><td><b>1.00–1.02</b></td><td>完全一致，符合「都吃同一份带宽」的预期</td></tr>
+          <tr><td>TTFT · 32k</td><td><b>0.89</b></td><td>省 8.5 秒，用户唯一能感觉到的那一项</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">五项里有四项落在判定线的「持平区」（0.85–1.3），只有短上下文预填充摸到边缘。方向在五个轮次里完全一致，所以不能写成「没差别」——准确的写法是<b>稳定但不够换后端</b>。</p>
+  </section>
+
+  <section class="section" id="verdict">
+    <div class="section-head">
+      <div><span class="section-num">03 / 判定</span><h2>对照事先写死的三条线</h2></div>
+      <p>判定线是跑之前写的，这一点比结果重要。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:250px">线</th><th style="width:150px">实测</th><th>结论</th></tr></thead>
+        <tbody>
+          <tr><td>ROCm prefill ≥ Vulkan × 1.3</td><td>1.13–1.22</td><td><b>没到</b></td></tr>
+          <tr><td>落在 0.85–1.3</td><td class="null">命中</td><td><span class="badge neutral">基本持平</span>　大 dense 模型不为此换后端</td></tr>
+          <tr><td>ROCm &lt; Vulkan × 0.85</td><td>不成立</td><td><span class="badge bad">Vulkan 更好</span> 也不成立</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><b>为什么 1.3 这条线现在看起来可疑</b>：它是跑之前拍的，理由是「差得明显才值得改日常配置」。实测落在 1.13–1.22——跨过了 1.1，没跨过 1.3。
+    真正该记的是：<b>换后端换来的不是「快 30%」，是「32k 首字少等 8.5 秒」</b>。代价是多一套 Ollama 模型副本、首次加载 12.4 秒、16.7 GB 磁盘。</p>
+    <p class="source">另一条预先挂着的判断也触发了：<b>「如果 ROCm decode 明显高于 7.5 tok/s，说明每 token 要读全部权重这个前提有误」</b>。实测两边都是 11–12，见 04 节。</p>
+  </section>
+
+  <section class="section" id="overturned">
+    <div class="section-head">
+      <div><span class="section-num">04 / 被推翻</span><h2>两条预算错了，错在哪</h2></div>
+      <p>预算写在同一张表里，就是为了这时候能用。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:180px">指标</th><th style="width:200px">预算</th><th style="width:140px">实测</th><th>差在哪</th></tr></thead>
+        <tbody>
+          <tr><td>decode tok/s</td><td>5–7（两边差 &lt;10%）</td><td><b>11.1–12.1</b></td><td>预算按 <b>125 GB/s</b> 算硬上限。实测 16.74 GB ÷ 0.084 s ≈ <b>199 GB/s</b>——这台的有效带宽接近 200，不是 125。<b>「每 token 读全部权重」这个前提成立，错的是带宽数字。</b></td></tr>
+          <tr><td>prefill tok/s（8k）</td><td>Vulkan 约 90–150</td><td><b>303</b></td><td>按 CPU 量级估的算力项。Vulkan 真的在 GPU 上算（65/65 层），差了一倍。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">这两条一起说明一件事：这套计划里凡是「按参数量 ÷ 带宽」推出来的数，都偏保守一倍左右。保守的预算会把好配置误判成不划算，所以它必须被推翻，而不是被「大致符合预期」带过。</p>
+  </section>
+
+  <section class="section" id="setup">
+    <div class="section-head">
+      <div><span class="section-num">05 / 环境</span><h2>两边是怎么起的，才算可比</h2></div>
+      <p>同一份权重文件，两条不同的路。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>Vulkan 侧</dt><dd>LM Studio 的运行时 <code>llama.cpp-win-x86_64-vulkan-avx2-2.86.1</code> <b>手动起</b>：<code>--ctx-size 32768 --n-gpu-layers 999999 --parallel 1 --flash-attn on --load-mode mmap</code>，KV <code>f16</code>。<br><small>为什么不用 <code>lms load</code>：见 06 节。</small></dd></div>
+      <div><dt>ROCm 侧</dt><dd>Ollama 0.40.21，<code>ollama create</code> 从同一份 GGUF 导入（40 秒），<b>65/65 层</b>上 ROCm0（Radeon 8060S），模型缓冲 15,273 MiB + KV 2,048 MiB，共 <b>17.23 GB</b>。<br><small>未设任何 <code>OLLAMA_*</code> 环境变量，KV 走默认 f16——与 Vulkan 侧同档。</small></dd></div>
+      <div><dt>共同参数</dt><dd><code>ctx 32768</code> · <code>max_tokens 128</code> · <code>temperature 0</code> · 同一份 prompt（nonce 相同）<br><small>口径：服务端分段计时，不用墙钟差值。</small></dd></div>
+      <div><dt>测试期间</dt><dd>显存里只有这一个模型，没有开视频或别的重活<br><small>Ollama 首次加载 12.38 秒单独记录，未计入 prefill。</small></dd></div>
+    </dl>
+    <p class="source">口径限定：两端不是「同一引擎换后端」，而是 <b>LM Studio 的 llama.cpp-Vulkan 构建</b> 对 <b>Ollama 0.40.21 的 ROCm 后端</b>——「壳」和「后端」两个变量同时变了。本机 LM Studio 运行时目录只有 avx2 / cuda / vulkan 三套构建，没有 ROCm，所以 Ollama 是这台上唯一能跑 ROCm 的入口。要单变量分离后端，得用同版本 llama.cpp 的 HIP 构建对 Vulkan 构建，本轮没做。</p>
+  </section>
+
+  <section class="section" id="side">
+    <div class="section-head">
+      <div><span class="section-num">06 / 附带发现</span><h2><code>lms load</code> 坏了，跟 GPU 无关</h2></div>
+      <p>这不是计划里的内容，是跑的时候被它挡住的。</p>
+    </div>
+    <div class="pit">
+      <h3>任何模型、任何上下文，<code>lms load</code> 都在 2 秒内 <code>exitCode=5</code></h3>
+      <p><code>Engine protocol runtime llama-server ... exited before becoming healthy</code>。27B 试过 <code>-c 8192</code>，35B 试过 <code>-c 65536</code> 与 <code>-c 32768 --gpu max</code>，全部同一个报错；同一时刻<b>手动起同一份 <code>llama-server.exe</code> 加载同一个 GGUF 一切正常</b>。</p>
+    </div>
+    <p>所以卡住的是 LM Studio 的<b>引擎拉起链</b>，不是显存、不是权重、不是 Vulkan。旧日志里 12-12 23:19 也出现过两次同样报错——早于这一轮。绕过的办法就是本页用的：直接从运行时目录起 <code>llama-server.exe</code>；日常用 35B 得从 GUI 加载。</p>
+    <p class="source">这条没修，只登记。下次动它先打印 <code>lms load</code> 传给引擎的完整命令行——手动那条能跑，差别就在被丢弃或写错的那几个参数上。</p>
+    <div class="pit">
+      <h3>2026-12-13 16:10 更正：<code>exit status 5</code> 有确定成因，不是「引擎链坏了」</h3>
+      <p>三小时后跑<a href="deploy-ollama-params.html">报告 03</a>时，<b>Ollama 用自己的 <code>llama-server.exe</code> 也报同一个 5</b>，日志给出直接原因：<code>msg="system memory" total="31.6 GiB" free="299.7 MiB"</code>——可用内存见底时，llama-server 连 <code>--list-devices</code> 都过不去就退出。</p>
+      <p>所以上面那句「卡住的是 LM Studio 的引擎拉起链」<b>给得太绝对，撤回</b>。现在站得住的是：<code>exit status 5</code> = <b>这个进程没起来</b>，而「没起来」至少有一种确定成因是内存不足（03 实测坐实）。02 这一轮为什么手动起能成功、<code>lms load</code> 却不行，仍<b>未定</b>——可能差在引擎申请的内存额度或几个被改写的参数，也可能当时后台另有占用，两种都还没有证据。</p>
+      <p class="source">更正依据：报告 03 第 05 节的四时刻占用表。原结论按规矩不删，保留在上面；判定从「引擎链坏了」下调为「成因未定，已知一种为内存不足」。</p>
+    </div>
+  </section>
+
+  <section class="section" id="after">
+    <div class="section-head">
+      <div><span class="section-num">07 / 收尾</span><h2>16.74 GB 已回收，35B 没能自动恢复</h2></div>
+      <p>收尾按计划走了，最后一步被 06 节的问题挡住。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:210px">动作</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td><code>ollama rm qwen35-27b:q4</code></td><td>done · 磁盘 195 → <b>210 GB</b>，回收 15.5 GB</td></tr>
+          <tr><td>停手动起的 Vulkan 服务</td><td>done · 无残留 <code>llama-server</code> 进程，显存回到基线 9.4 GB</td></tr>
+          <tr><td>重新加载 35B 日常使用</td><td><span class="badge bad">失败</span> · 与 06 节同一个 <code>exitCode=5</code>，<b>需要从 LM Studio GUI 手动加载</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">原始 GGUF 未动（<code>Qwen3.5-27B-Q4_K_M.gguf</code> 16.74 GB 仍在原位），Ollama 里那份副本已删。逐轮原始输出在 <code>_work/dense-27b-*.txt</code>，脚本 <code>_work/densebench.py</code> 的四处修正已入库。</p>
+  </section>
+
+  <footer>
+    DR-20261212-02 dense 27B 后端对照 · 2026-12-13 01:37 → 02:05 · Vulkan 3 轮 / ROCm 2 轮 · 对象 <code>Qwen3.5-27B-Q4_K_M</code> 16.74 GB<br>
+    判定：ROCm prefill <b>1.13–1.22×</b>，decode <b>1.00–1.02×</b> → 基本持平，不为此换后端 · 35B MoE 仍留 LM Studio<br>
+    <a href="deploy-report.html">← 回部署报告</a> · <a href="deploy-mlock-ctx.html">DR-20261212-01 上下文八档</a> · <a href="deploy-bench-reflection.html">DR-20261211-05 评测口径</a>
+  </footer>
+
+</main>
+
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

@@ -46,8 +46,8 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 <main class="wrap page" id="main" tabindex="-1">
 
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><span>部署报告</span></p>
-  <p class="kicker">Deploy Report / 台账 · 最近入库 2026-12-11 17:10</p>
-  <h1>部署报告：本地 AI 工具的巡检记录 <span class="badge accent">9 份</span> <span class="badge neutral">26 个对象实跑</span></h1>
+  <p class="kicker">Deploy Report / 台账 · 最近入库 2026-12-14 10:45</p>
+  <h1>部署报告：本地 AI 工具的巡检记录 <span class="badge accent">14 份</span> <span class="badge neutral">26 个对象实跑</span></h1>
   <p class="lede">每次装完、改完、处置完，把这一次的巡检存成一份报告登记在下面。这一页只负责<b>登记</b>——时间、一句简介、结论；<b>点详情才打开那份报告全文</b>。</p>
 
   <section class="section" id="what">
@@ -75,6 +75,36 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <th class="c-verdict">结论</th>
         </tr></thead>
         <tbody>
+          <tr>
+            <td class="c-time"><time datetime="2026-12-14T10:45"><span class="d">12-14</span><span class="t">10:45</span></time></td>
+            <td class="c-doc"><div class="doc-id"><code>DR-20261214-01</code><span class="tag">部署</span><span class="tag">本地</span></div><b>提示链路、并发与助手配置：静默截断不存在</b><span class="sub">T2 / T3 / T4 + 助手配置 · 并发 4 槽 · 两路撞穿 KV 池</span></td>
+            <td class="c-sum">计划骨架对，<b>三处前提不成立</b>。① 以为超窗会 200 静默截断，实测直连 1234 就是 400 <code>exceed_context_size_error</code>，服务端日志 <code>truncated = 0</code>，<b>A2 无可改对象</b>；② 并发槽位是 <b>4</b>，第 5 路才排队（5 路＝4×2.0s＋1×3.2s，8 路＝4×2.2s＋4×4.4s），计划期望「4 路必有一路翻倍」差一位；③ <code>exit status 5</code> 不止内存一种成因——<b>19.66 GB 空闲时仍加载失败</b>，真错是 <code>Vulkan survey did not provide device UUIDs</code>（驱动给的 UUID 是占位 <code>00000000c5…</code>），干干净净重启一次即恢复，<b>据此更正报告 03 的归因</b>。新数据：两路各 3.7 万 token<b>一起</b>撞穿 65,536 共享 KV 池（单路同样正文正常）；代理只覆盖闸门（0.03 s 中文提示），引擎非流式措辞未命中改写词表、流式错误是 HTTP 200 + <code>event: error</code> 根本够不到；分类器六种措辞判对四条，「原生超窗」与「流式中断」判错。A3 已验：JIT TTL <b>5m / 5m</b>。B 组：zlib 绑给 14 问答与 14 调研，三助手提示词各加「本机状态边界」「日期口径」两节，<code>integrity_check</code> ok。</td>
+            <td class="c-verdict"><div class="v-line"><span class="badge ok">已判定</span><a class="more" href="deploy-prompt-chain.html" aria-label="打开报告 DR-20261214-01 全文">详情<span class="ar" aria-hidden="true">→</span></a></div><span class="sub">3 项前提推翻 · 3 项待 GUI</span></td>
+          </tr>
+          <tr>
+            <td class="c-time"><time datetime="2026-12-13T16:10"><span class="d">12-13</span><span class="t">16:10</span></time></td>
+            <td class="c-doc"><div class="doc-id"><code>DR-20261213-02</code><span class="tag">部署</span><span class="tag">本地</span></div><b>Ollama 通道：五个默认值改完，能开到 65536 了吗</b><span class="sub">五项参数 + 上下文实测 · 27B 达 65536</span></td>
+            <td class="c-sum">五个 User 级变量全部生效：托盘通道的 server config 就是 <code>65536 / true / 30m0s / q8_0 / 1</code>，llama-server 实际 <code>flash_attn = enabled</code>、<code>K/V 各 q8_0 1088 MiB</code>；27B 在 65536 下 <b>65/65 层进 GPU</b>、每槽 <b>65536</b>、KV 只占 2176 MiB，<code>load 19.2 秒</code>；贴 9,341 字（5,176 token）问开头，答对。<b>三条前提被推翻</b>：0.40.21 默认上下文已是 <b>32768 不是 4096</b>；<code>num_ctx</code> 按模型原生长度<b>封顶</b>（0.5b 传 65536 只得 32768）；<b><code>exit status 5</code> 的真因是内存耗尽，不是引擎损坏</b>——报告 02 里对本机 <code>lms load</code> 的归因错了。另记：27B 与 ComfyUI 不能同驻（27.86 + 18.9 GB 超过 31.6 GB）。</td>
+            <td class="c-verdict"><div class="v-line"><span class="badge ok">已判定</span><a class="more" href="deploy-ollama-params.html" aria-label="打开报告 DR-20261213-02 全文">详情<span class="ar" aria-hidden="true">→</span></a></div><span class="sub">五项全生效 · 27B 与 ComfyUI 不能同驻</span></td>
+          </tr>
+          <tr>
+            <td class="c-time"><time datetime="2026-12-13T15:48"><span class="d">12-13</span><span class="t">15:48</span></time></td>
+            <td class="c-doc"><div class="doc-id"><code>DR-20261213-01</code><span class="tag">复盘</span><span class="tag">方法论</span></div><b>一次误判的复盘：把「没观察到」写成「不存在」</b><span class="sub">三处原文撤回 · 7 条规则 · 附录为复刻件</span></td>
+            <td class="c-sum">12-12 23:28 用「私有提交两态相同」判「关 mlock 不省内存」，错不在结论漂移、在尺子：<b>私有提交对 file-backed 页完全失明</b>，无内存压力时两态读数必然相同，读数相同不是结论。三层错——<b>选错指标</b>（该看 GPU <code>Total Committed</code> 与页身份）、<b>条件设错</b>（没制造内存压力就比两态）、<b>措辞越界</b>（把「没观察到第二份」写成「不存在第二份」）。根因四环：指标假设未检验、聚合计数器当分辨工具、单点结论直接入页、页面与源稿同步改写致原件丢失。<b>原件无快照可回取</b>，附录逐字复刻三处已撤回原文。</td>
+            <td class="c-verdict"><div class="v-line"><span class="badge warn">已复盘</span><a class="more" href="deploy-mlock-postmortem.html" aria-label="打开报告 DR-20261213-01 全文">详情<span class="ar" aria-hidden="true">→</span></a></div><span class="sub">原件为复刻 · 7 条规则</span></td>
+          </tr>
+          <tr>
+            <td class="c-time"><time datetime="2026-12-13T02:05"><span class="d">12-13</span><span class="t">02:05</span></time></td>
+            <td class="c-doc"><div class="doc-id"><code>DR-20261212-02</code><span class="tag">部署</span><span class="tag">本地</span></div><b>dense 27B：Vulkan 与 ROCm 的后端对照</b><span class="sub">Vulkan 3 轮 / ROCm 2 轮 · 8k / 32k · 同一 ctx 32768</span></td>
+            <td class="c-sum">同一颗 <code>Qwen3.5-27B-Q4_K_M</code> 两个后端跑同一份 prompt（ctx 32768、max_tokens 128、temperature 0），两端 <b>prompt_tokens 完全相等</b>（5,310 / 21,141），分词器对齐。<b>ROCm 预填充稳定快 13–22%</b>（2k 1.22×、8k 1.19×、32k 1.13×），<b>解码完全一致</b>（11.1–12.1 tok/s，1.00–1.02×），32k 首字少等 <b>8.5 秒</b>。按事先写死的线（≥1.3 才算更快）判<b>基本持平</b>：方向一致但幅度不够换后端，35B MoE 仍留 LM Studio。<b>两条预算被推翻</b>：decode 不是 5–7 而是 11–12（有效带宽约 199 而非 125 GB/s），8k 预填充不是 90–150 而是 303。测量本身踩了四个坑（只数 <code>content</code>、墙钟差值、前缀缓存把 32k 报成 112,803 t/s、ctx 8192 装不下 21k token），修法全在详情页。</td>
+            <td class="c-verdict"><div class="v-line"><span class="badge ok">已判定</span><a class="more" href="deploy-dense27b.html" aria-label="打开报告 DR-20261212-02 全文">详情<span class="ar" aria-hidden="true">→</span></a></div><span class="sub">1.13–1.22× · 未过 1.3</span></td>
+          </tr>
+          <tr>
+            <td class="c-time"><time datetime="2026-12-13T00:52"><span class="d">12-13</span><span class="t">00:52</span></time></td>
+            <td class="c-doc"><div class="doc-id"><code>DR-20261212-01</code><span class="tag">部署</span><span class="tag">本地</span></div><b>关掉 mlock 还回多少内存，这台机器最长能开多长上下文</b><span class="sub">四档层数扫描 + 每进程计数器直读 · 32k–256k 八档</span></td>
+            <td class="c-sum">关掉「保持模型在内存中」<b>一分内存也还不回来</b>，但原因不是开关没用，是那份内存压根没有第二份：全 CPU 时私有提交 1.43 GB（权重落在可回收的备用缓存里），全 GPU 时 21.06 GB，私有增量与显存增量<b>一比一</b>（+19.63 对 +20.04）；直读同一 pid 名下 GPU <code>Total Committed</code> 20.43 GB 加私有 21.06 GB 已超过 31.65 GB 可见物理内存，<b>只能是同一批页被记了两次账</b>。上限是模型的 256k、不是机器的：八档全通，256k 灌到 209,620 token 仍 25.7 tok/s，代价全在<b>首字</b>——灌满要等 638 秒。</td>
+            <td class="c-verdict"><div class="v-line"><span class="badge ok">已判定</span><a class="more" href="deploy-mlock-ctx.html" aria-label="打开报告 DR-20261212-01 全文">详情<span class="ar" aria-hidden="true">→</span></a></div><span class="sub">8 档全通 · 无第二份可还</span></td>
+          </tr>
           <tr>
             <td class="c-time"><time datetime="2026-12-11T17:10"><span class="d">12-11</span><span class="t">17:10</span></time></td>
             <td class="c-doc"><div class="doc-id"><code>DR-20261211-04</code><span class="tag">评测</span><span class="tag">本地</span><span class="tag">归档</span></div><b>96 题批次留档：与 240 题的逐模型位移</b><span class="sub">11 个可比模型 · 96 → 240 · 平均 −2.2 分</span></td>
@@ -158,7 +188,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
   </section>
 
   <footer>
-    部署报告台账 · 9 份 · 最近入库 2026-12-11 17:10 · 累计 26 个对象实跑<br>
+    部署报告台账 · 14 份 · 最近入库 2026-12-14 10:45 · 累计 26 个对象实跑<br>
     报告全文在详情页；方法与 12 类失败见 <a href="deploy-pitfalls.html">DR-20261210-02</a> · 现状清单见 <a href="evo-x2.html#agent">EVO-X2 04 节</a><br>
     <a href="index.html">← 回设备总览</a>
   </footer>

@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ollama 通道：五个默认值改完，能开到 65536 了吗 · 测试计划 03 · image-gen-lab</title>
+<meta name="description" content="五个 User 级环境变量全部生效：flash attention enabled、KV q8_0（27B 在 65536 下每槽只占 2176 MiB）、keep_alive 30 分钟、上下文到 65536、请求即加载。同时发现三条前提已过时：Ollama 0.40.21 默认上下文是 32768 不是 4096，且 num_ctx 按模型原生长度封顶；exit status 5 的真因是内存耗尽，不是引擎损坏。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f1115" id="meta-theme-color">
+<script>
+(function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
+var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+var t=(d==='light'||d==='dark')?d:(m?'light':'dark');var h=document.documentElement;
+h.setAttribute('data-theme',t);h.setAttribute('data-theme-src',(d==='light'||d==='dark')?'manual':'auto');
+h.classList.remove('no-js');
+var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#f7f8fa':'#0f1115');})();
+</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="agent-arch.html">agent 架构</a>
+      <a href="evo-x2.html">EVO-X2</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html" aria-current="page">部署报告</a>
+      <a href="harness.html">harness 测试</a>
+      <a href="oss.html">开源项目试用</a>
+      <a href="ai-notes.html">AI 笔记</a>
+    </nav>
+
+    <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
+      <svg class="tb-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.6A5.6 5.6 0 0 1 6.4 2.6a5.6 5.6 0 1 0 7 7Z" fill="currentColor"/></svg>
+      <svg class="tb-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap page" id="main" tabindex="-1">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="deploy-report.html">部署报告</a><span class="sep">/</span><span>报告 03 · Ollama 接入与参数</span></p>
+  <p class="kicker">报告 03 · 状态：<b>已结案</b>（12-13 15:56 → 16:10）· 五项参数 + 上下文实测 · 报错翻译按计划未做</p>
+  <h1>Ollama 通道：五个默认值改完，能开到 65536 了吗 <span class="badge ok">五项全生效</span> <span class="badge neutral">0.40.21 按模型封顶</span> <span class="badge bad">27B 与 ComfyUI 不能同驻</span></h1>
+  <p class="lede">参数这一层<b>全部成立</b>：五个 User 级变量写进注册表，托盘通道读到的 server config 就是 <code>65536 / true / 30m0s / q8_0 / 1</code>；llama-server 实际加载时 <code>flash_attn = enabled</code>、<code>K(q8_0) 1088 MiB + V(q8_0) 1088 MiB</code>；27B 在 65536 下 <b>65/65 层进 GPU</b>、每槽上下文 <b>65536</b>、<code>load 19.2 秒</code>；贴 9,341 字（5,176 token）后问开头第一句，答出「座钟停在三点十七分，钟面是橙色的」。<b>但计划里有三条前提已经过时</b>：0.40.21 的默认上下文是 <b>32768 不是 4096</b>，且 <code>num_ctx</code> 会<b>按模型原生长度封顶</b>（0.5b 传 65536 也只得 32768）；更关键的是 <b><code>exit status 5</code> 的真因是内存耗尽，不是引擎损坏</b>——上一轮把 <code>lms load</code> 判成「引擎链坏了」是错的。</p>
+
+  <section class="section" id="why">
+    <div class="section-head">
+      <div><span class="section-num">00 / 目的与前提</span><h2>要证明的是什么</h2></div>
+      <p>四个体验点，一改一验。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>原定四问</dt><dd>① 上下文 4096 → 65536，长文不再静默截断；② 5 分钟就卸载 → 30 分钟保活；③ Cherry 里选模型能自动加载；④ 报错能看懂。</dd></div>
+      <div><dt>实际改问</dt><dd>前两问照验；第三问用 API 等价验证（请求只写模型名，看 <code>load_duration</code>）；<b>第四问按计划跳过</b>——要加一层错误翻译代理，成本高于收益，原文第六节已写明不做。</dd></div>
+    </dl>
+    <p class="source">口径：只认 <b>llama-server 自己打印的加载参数</b>（<code>n_ctx_slot</code> / <code>flash_attn</code> / <code>type_k</code>），不认「环境变量设了就算」；<code>/api/ps</code> 的 <code>context_length</code> 只作旁证。所有数字取 12-13 15:56–16:10 这一轮，机器为 EVO-X2（31.6 GB 统一内存 / Radeon 8060S）。</p>
+  </section>
+
+  <section class="section" id="before">
+    <div class="section-head">
+      <div><span class="section-num">01 / 改前</span><h2>先量一遍默认值，别照抄计划</h2></div>
+      <p>计划写「现在只有 4096」——实测不是。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项</th><th>计划假设</th><th class="num">改前实测</th><th>依据</th></tr></thead>
+        <tbody>
+          <tr><td>上下文</td><td>4096</td><td class="num ok">32768</td><td>server config <code>OLLAMA_CONTEXT_LENGTH:0</code>，日志另打 <code>vram-based default context … default_num_ctx=32768</code></td></tr>
+          <tr><td>flash attention</td><td>关</td><td class="num">false</td><td>同上 config</td></tr>
+          <tr><td>KV 类型</td><td>f16</td><td class="num">空（即 f16）</td><td>同上 config</td></tr>
+          <tr><td>keep_alive</td><td>5m</td><td class="num">5m0s</td><td>同上 config</td></tr>
+          <tr><td>num_parallel</td><td>自动（曾开到 4）</td><td class="num">0（自动）</td><td>同上 config</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>0.40.x 起 Ollama 会<b>按可用显存自己算默认上下文</b>（这台报 <code>total_vram 43.9 GiB → 32768</code>），所以「默认 4096」这个说法已经属于旧版本。这一条不改判定（仍然要显式设），但它意味着<b>「不设会掉到 4096」的担心不存在了</b>——真实的风险换成了「不同客户端传不同 num_ctx 会反复重载」。</p>
+  </section>
+
+  <section class="section" id="vars">
+    <div class="section-head">
+      <div><span class="section-num">02 / 阶段 1</span><h2>五个变量，写入与生效是两件事</h2></div>
+      <p>写进注册表 ≠ 已经生效。</p>
+    </div>
+    <pre class="cmd"><code>[Environment]::SetEnvironmentVariable('OLLAMA_CONTEXT_LENGTH','65536','User')
+[Environment]::SetEnvironmentVariable('OLLAMA_KEEP_ALIVE','30m','User')
+[Environment]::SetEnvironmentVariable('OLLAMA_FLASH_ATTENTION','1','User')
+[Environment]::SetEnvironmentVariable('OLLAMA_KV_CACHE_TYPE','q8_0','User')
+[Environment]::SetEnvironmentVariable('OLLAMA_NUM_PARALLEL','1','User')
+# OLLAMA_VULKAN 不用设：核显本来就被丢弃（dropping integrated GPU），实际走 ROCm</code></pre>
+    <p>五条全部写入并逐条复核通过。接着遇到一个必须写下来的坑：</p>
+    <ul class="rule-list">
+      <li><b>① User 级变量对「已经开着的进程」不生效。</b>写完后直接重启托盘版 Ollama，它的 server config 仍是 <code>OLLAMA_CONTEXT_LENGTH:0 / FA false / 5m0s</code>——因为 Windows 子进程只继承父进程的环境块，不会去读注册表；而托盘是我从一个旧会话里拉起来的，继承的正是旧环境。<br>修法两选一：<b>从资源管理器/开始菜单启动</b>（explorer 收到过设置广播，会带新值），或在启动命令里显式带上同一组变量。本轮走的是后者，重起后 config 立刻变成 <code>65536 / true / 30m0s / q8_0 / 1</code>。</li>
+      <li><b>② 「重启 Ollama」这一步不可省。</b>变量只在进程启动时读一次，改了不重启等于没改；重启后 <code>/api/version</code> 正常、日志里能看到新 config 行，才算真的换了进程。</li>
+    </ul>
+    <p class="source">结论：注册表里已经是目标值，用户<b>重启一次电脑</b>后从开始菜单打开就是对的；本轮为了让验证立刻可做，服务是用显式环境启动的，两者读到的是同一组值。</p>
+  </section>
+
+  <section class="section" id="verify">
+    <div class="section-head">
+      <div><span class="section-num">03 / 阶段 2</span><h2>五项参数逐项对账</h2></div>
+      <p>看 llama-server 自己说的话。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>检查项</th><th class="num">改前</th><th class="num">改后实测</th><th>证据</th></tr></thead>
+        <tbody>
+          <tr><td>n_ctx（27B）</td><td class="num">—</td><td class="num ok">65536</td><td><code>llama_context: n_ctx = 65536</code></td></tr>
+          <tr><td>n_ctx_slot（27B）</td><td class="num">—</td><td class="num ok">65536</td><td><code>n_ctx_slot = 65536</code>，<code>-np 1</code></td></tr>
+          <tr><td>flash attention</td><td class="num">false</td><td class="num ok">enabled</td><td><code>llama_context: flash_attn = enabled</code>；命令行带 <code>--flash-attn on</code></td></tr>
+          <tr><td>KV 类型</td><td class="num">f16</td><td class="num ok">q8_0</td><td><code>K (q8_0): 1088.00 MiB, V (q8_0): 1088.00 MiB</code>；命令带 <code>--cache-type-k q8_0 --cache-type-v q8_0</code></td></tr>
+          <tr><td>KV 合计（65536）</td><td class="num">≈4.2 GB 量级</td><td class="num ok">2176 MiB</td><td><code>KV buffer size = 2176.00 MiB (65536 cells)</code></td></tr>
+          <tr><td>层数</td><td class="num">—</td><td class="num ok">65/65 进 GPU</td><td><code>offloaded 65/65 layers</code></td></tr>
+          <tr><td>keep_alive</td><td class="num">5m0s</td><td class="num ok">30m0s</td><td><code>/api/ps</code> 的 <code>expires_at</code> = 触发时刻 + 30 分钟</td></tr>
+          <tr><td>自动加载</td><td class="num">—</td><td class="num ok">请求即载 19.2 s</td><td><code>load_duration 19.22 s</code>，请求体只写模型名</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>KV 这一格值得单独说：<b>65,536 的窗口只占 2176 MiB</b>，比按 64 层 × f16 粗估的 8 GB 少一个数量级。原因是 GQA（每层 KV 头数远少于 Q 头）叠加 q8_0 再砍一半。<b>q8_0 在这里不是「省一点」，是「让 65536 从装不下变成装得下」</b>——这台机器的可用内存只够给 KV 腾两三个 GB。</p>
+  </section>
+
+  <section class="section" id="cap">
+    <div class="section-head">
+      <div><span class="section-num">04 / 阶段 3</span><h2>65536 不是想要就能要：按模型原生长度封顶</h2></div>
+      <p>0.40.21 的新行为，计划里没有。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>模型</th><th class="num">原生 context_length</th><th class="num">请求 num_ctx</th><th class="num">实际 n_ctx_slot</th><th>判定</th></tr></thead>
+        <tbody>
+          <tr><td><code>qwen2.5:0.5b</code></td><td class="num">32768</td><td class="num">不传</td><td class="num">32768</td><td>按默认</td></tr>
+          <tr><td><code>qwen2.5:0.5b</code></td><td class="num">32768</td><td class="num">65536</td><td class="num bad">32768</td><td><b>被封顶</b>，HTTP 200，无警告</td></tr>
+          <tr><td><code>qwen35-27b:q4</code></td><td class="num">262144</td><td class="num">65536</td><td class="num ok">65536</td><td>原生长度够，取到目标值</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>这解释了初测的困惑：用 0.5b 当探针验证 65536，日志却永远是 32768——<b>不是变量没送到，是模型本身只有 32k</b>。显式传 <code>num_ctx: 65536</code> 也一样，服务端照收、照样回 200，只在日志里安静地给 32768。<b>这类「不报错但没做到」的偏差，正是必须去日志里对账的理由。</b></p>
+    <p>所以 03 的「65536 与 LM Studio 对齐」这条，<b>对原生 ≥64k 的模型成立</b>（27B 实测 65536），对 32k 小模型不成立也不该成立。换模型时先看 <code>/api/tags</code> 里的 <code>context_length</code>，别指望一个全局变量把短上下文模型拉长。</p>
+
+    <h3>长文没掉：9,341 字问答</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th class="num">字符</th><th class="num">prompt_tokens</th><th class="num">prefill 耗时</th><th class="num">prefill 速率</th><th>回答</th></tr></thead>
+        <tbody>
+          <tr><td class="num">9,341</td><td class="num">5,176</td><td class="num">16.9 s</td><td class="num">306 tok/s</td><td class="num ok">座钟停在三点十七分，钟面是橙色的</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>构造方式：开头一句埋特征（「书房里的座钟停在三点十七分，钟面是橙色的」），后面接 320 段与标记无关的填充，末尾只问标记本身。模型答对，说明<b>第 5,176 个 token 之前的第一句完整在窗口里</b>。306 tok/s 与计划 02 那次 27B 的 311 对得上，属同一量级。</p>
+    <p class="source">附带发现：27B 默认输出思考过程，<code>num_predict 40</code> 时会被截在 thinking 里、拿不到答案；在 <code>/api/chat</code> 请求里带 <code>"think": false</code> 可以直出正文（本次就是这么拿到最终答案的）。</p>
+  </section>
+
+  <section class="section" id="mem">
+    <div class="section-head">
+      <div><span class="section-num">05 / 阶段 4</span><h2>比参数更难的是：谁在抢内存</h2></div>
+      <p><code>exit status 5</code> 的真因。</p>
+    </div>
+    <p>改前第一发请求就 500，Ollama 日志里是 <code>llama-server process has terminated: exit status 5</code>。上一轮在 02 报告里把这归成「LM Studio 引擎拉起链坏了」——<b>本轮证明那个归因是错的</b>，因为 Ollama 用自己的 <code>llama-server.exe</code> 也报同一个 5。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>时刻</th><th>占用者</th><th class="num">显存/内存</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>15:51</td><td>ComfyUI 跑 MiniMax H3 视频任务</td><td class="num">显存 26.46 GB</td><td class="num bad">0.5b 也起不来（free 仅 299.7 MiB）</td></tr>
+          <tr><td>16:00</td><td>4B（JIT 缓存）+ 35B 全 CPU 扫描脚本</td><td class="num">可用 0.41 GB</td><td class="num bad">同样 exit 5</td></tr>
+          <tr><td>16:05</td><td>两者都退出后</td><td class="num">可用 18.16 GB</td><td class="num ok">27B @65536 成功，load 19.2 s</td></tr>
+          <tr><td>16:07</td><td>ComfyUI 被守护进程重新拉起</td><td class="num">显存 27.86 GB</td><td class="num bad">27B 0.42 s 即退（free 13.5 GiB）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>命中日志的关键一行是 <code>msg="system memory" total="31.6 GiB" free="299.7 MiB"</code>——<b>可用内存见底时，llama-server 连 <code>--list-devices</code> 都过不去，直接以 5 退出</b>。所以 5 不是「引擎坏了」的代号，是「这个进程根本没起来」。真正的地板不是显存（43.9 GiB 一直空着），是 31.6 GB 的统一内存。</p>
+
+    <div class="pit">
+      <h3>2026-12-14 更正：<code>exit status 5</code> 不止「内存耗尽」一种成因</h3>
+      <p>本节上面写的「真因是内存耗尽，不是引擎损坏」<b>过窄，撤回为「5 只表示进程没起来，已知至少两种成因」</b>。同一天跑<a href="deploy-prompt-chain.html">报告 04</a>时撞到第二种：<b>可用内存 19.66 GB、GPU 专用仅 3.75 GB</b>，LM Studio 却连 4B 都加载不了，先报 <code>exitCode=5</code>，改用 CLI 拿到完整措辞——<code>llama-server Vulkan runtime supports UUID device selection, but the Vulkan survey did not provide device UUIDs.</code></p>
+      <p>当时同一份 <code>llama-server.exe</code> 手动加载同一个 4B 只要 2.4–3.0 秒就绪；逐版本换 2.80.1 / 2.81.0 / 2.83.0 / 2.86.0 / 2.86.1 全报同一句，中间还两次「突然又能加载」——说明<b>坏的是那一次实例的 Vulkan 探测状态，不是引擎版本</b>。探测结果里 UUID 是占位值 <code>00000000c50000000000000000000000</code>：AMD 驱动（26.11.2 LLPC）没给真实 deviceUUID，LM Studio 的启动器又认真校验它。干净重启一次 LM Studio 后 2.86.1 一次加载成功（2.73 s）。</p>
+      <p class="source">所以 02 报告当初那句「引擎拉起链坏了」在这类场景下并不算错，03 把它整个推翻也推过了头。正在站得住的说法：<b>5 ＝ 这个进程没起来</b>；内存见底会让它起不来，拿不到有效 UUID 也会。判据也不同——内存那种日志里有 <code>system memory free=…</code>，UUID 这种只有启动器的措辞。</p>
+    </div>
+    <p class="source">实际影响：这台机器上 <b>27B 与 ComfyUI 不能同驻</b>（27.86 + 18.9 GB 远超 31.6 GB）。ComfyUI 有守护脚本会自动重启，关掉它并不是「关一次就完」。想让 27B 可用，得先确认 ComfyUI 不在跑；日常对话仍建议小模型或走 LM Studio。</p>
+  </section>
+
+  <section class="section" id="record">
+    <div class="section-head">
+      <div><span class="section-num">06 / 记录表</span><h2>四个体验点，三通一不做</h2></div>
+      <p>照计划第七节的口径填。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>体验点</th><th class="num">改前</th><th class="num">改后</th><th>通过?</th></tr></thead>
+        <tbody>
+          <tr><td><code>n_ctx_slot</code></td><td class="num">32768（默认，非 4096）</td><td class="num">65536（27B）/ 32768（0.5b 封顶）</td><td class="num ok">是</td></tr>
+          <tr><td>flash attention</td><td class="num">false</td><td class="num">enabled</td><td class="num ok">是</td></tr>
+          <tr><td>KV 类型</td><td class="num">f16</td><td class="num">q8_0</td><td class="num ok">是</td></tr>
+          <tr><td>Cherry 选模型 → 自动加载</td><td class="num">需手点</td><td class="num">请求即载（19.2 s）</td><td class="num ok">是（API 等价）</td></tr>
+          <tr><td>贴 1 万字后能答开头</td><td class="num">答不出</td><td class="num">答对（5,176 token）</td><td class="num ok">是</td></tr>
+          <tr><td>6 分钟后仍驻留</td><td class="num">5 分钟卸载</td><td class="num">到期 +30 分钟</td><td class="num ok">是</td></tr>
+          <tr><td>模型没下载时的提示准确</td><td class="num">—</td><td class="num">未做（计划第六节标为可选）</td><td class="num">不做</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">「Cherry 选模型」这一格是 API 等价验证：请求体里只写模型名、不给任何加载指令，服务端自己把模型读进显存并回 <code>load_duration</code>，这正是 Cherry 走的那条路（它只调 <code>/api/tags</code> 与 <code>/api/chat</code>）。GUI 点击没有复现，因为 Cherry 的窗口无法脚本驱动。</p>
+  </section>
+
+  <section class="section" id="rollback">
+    <div class="section-head">
+      <div><span class="section-num">07 / 收尾</span><h2>回滚与留档</h2></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>想做什么</th><th>怎么做</th></tr></thead>
+        <tbody>
+          <tr><td>全部还原默认</td><td>五个变量逐个 <code>[Environment]::SetEnvironmentVariable('OLLAMA_X',$null,'User')</code>，然后重启 Ollama</td></tr>
+          <tr><td>只关 KV 量化</td><td>删 <code>OLLAMA_KV_CACHE_TYPE</code>，回 f16（65536 的 KV 会从 2176 MiB 涨到约 4.2 GB）</td></tr>
+          <tr><td>单窗口改双窗口</td><td><code>OLLAMA_NUM_PARALLEL=2</code>；每多一槽就多一份 KV，别让它自动开</td></tr>
+          <tr><td>删掉 27B 副本</td><td><code>ollama rm qwen35-27b:q4</code>（占 15.5 GB，本轮为验证 65536 建的）</td></tr>
+          <tr><td>查原始日志</td><td><code>_work/ollama-serve-03.log</code>（含 config、llama-server 命令行、KV 分配）与 <code>%LOCALAPPDATA%\Ollama\server.log</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">报错翻译（计划第六节）本轮没做，仍是已知缺口：Ollama 的「内存不足」「槽位占满」经 Cherry 分类器只会变成「服务器错误，请稍后重试」。要做就得上代理翻译 <code>/api/chat</code>，与 LM Studio 那条 <code>:1235</code> 同思路，属另一份计划。</p>
+  </section>
+
+  <footer>
+    报告 03 · Ollama 接入与参数 · 2026-12-13 15:56 – 16:10 实测 · <b>结论：五项参数全部生效；0.40.21 按模型原生长度封顶；27B 与 ComfyUI 不能同驻</b>（原写「exit status 5 是内存耗尽，不是引擎损坏」，12-14 已更正为「5 只表示进程没起来，已知内存耗尽与 Vulkan UUID 两种成因」）<br>
+    源稿：工作区 <code>reports/2026-12-12-本地大模型/测试计划-03-Ollama接入与参数.md</code> · 服务日志 <code>_work/ollama-serve-03.log</code> · 模型 <code>qwen2.5:0.5b</code>、<code>qwen35-27b:q4</code>（从 <code>Qwen3.5-27B-Q4_K_M.gguf</code> 导入）<br>
+    相关：<a href="deploy-dense27b.html">报告 02</a>（dense 27B 双后端） · <a href="deploy-mlock-ctx.html">报告 01</a>（mlock 与 256k 上限） · <a href="evo-x2.html#hardware">EVO-X2 硬件</a> · <a href="deploy-report.html">报告台账</a><br>
+    <a href="index.html">← 回设备总览</a>
+  </footer>
+
+</main>
+
+<script src="assets/site.js" defer></script>
+</body>
+</html>

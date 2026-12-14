@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一次误判的复盘：把「没观察到」写成「不存在」 · 报告 02 · image-gen-lab</title>
+<meta name="description" content="关 mlock 的结论如何被推翻：三层错（选错指标 / 条件设错 / 措辞越界）、根因（用手边有什么数代替什么数能证伪）、发现时间线、原错误文件逐字复刻（页面与源稿均未入版本控制，无快照可回取），以及七条可复用规则。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f1115" id="meta-theme-color">
+<script>
+(function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
+var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+var t=(d==='light'||d==='dark')?d:(m?'light':'dark');var h=document.documentElement;
+h.setAttribute('data-theme',t);h.setAttribute('data-theme-src',(d==='light'||d==='dark')?'manual':'auto');
+h.classList.remove('no-js');
+var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#f7f8fa':'#0f1115');})();
+</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="agent-arch.html">agent 架构</a>
+      <a href="evo-x2.html">EVO-X2</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html" aria-current="page">部署报告</a>
+      <a href="harness.html">harness 测试</a>
+      <a href="oss.html">开源项目试用</a>
+      <a href="ai-notes.html">AI 笔记</a>
+    </nav>
+
+    <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
+      <svg class="tb-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.6A5.6 5.6 0 0 1 6.4 2.6a5.6 5.6 0 1 0 7 7Z" fill="currentColor"/></svg>
+      <svg class="tb-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap page" id="main" tabindex="-1">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="deploy-report.html">部署报告</a><span class="sep">/</span><span>报告 02 · 误判复盘</span></p>
+  <p class="kicker">报告 02 · 复盘 · 2026-12-12 23:28 写下 → 12-13 14:40 推翻 → 15:40 定案</p>
+  <h1>一次误判的复盘：把「没观察到」写成「不存在」 <span class="badge bad">无效实验</span> <span class="badge neutral">7 条规则</span> <span class="badge neutral">原件为复刻</span></h1>
+  <p class="lede">错的是方法，不是数字。读数全部真实，方向甚至也碰对了（确实关掉不省），但论证方式无效——<b>一个在构造上注定出零结果的实验，拿它去否证一个假设，等于什么都没做</b>。这次把三层错、根因、发现路径、以及那三处已撤回的原文全部摊开，连同「原件没有快照」这个自身的缺口。</p>
+
+  <div class="marker">
+    <b>这份报告的位置</b>　改正后的实测结论在 <a href="deploy-mlock-ctx.html">报告 01</a>；本页只讲「错在哪、怎么发现的、以后怎么不犯」。<br>
+    <b>原件是复刻件</b>：涉及的两个页面当时都是 <code>untracked</code>、<code>reports/</code> 也不在版本控制内，没有 git 快照可回取。附录按会话编辑记录逐字复原——这本身是第七条教训。
+  </div>
+
+  <section class="section" id="claim">
+    <div class="section-head">
+      <div><span class="section-num">00 / 错在哪句话</span><h2>两句听起来差不多，性质完全不同</h2></div>
+      <p>差这一步，后续建议就会走向反面。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>原话</dt><dd>「关掉『保持模型在内存中』<b>不省内存，只买保险</b>。私有提交两态都是 24.31 GB，可用内存只多 0.8 GB。」</dd></div>
+      <div><dt>正确说法</dt><dd>「<b>没有第二份副本，所以无所谓省不省。</b>那 20 GB 是同一批物理页被两个计数器各记了一次账，显存不释放它就不动。」</dd></div>
+      <div><dt>性质差异</dt><dd>前者是<b>对这个开关的否定</b>，后者是<b>对问题本身的重构</b>。前者会导向「关掉吧，能省 21 GB」的反面建议；后者会导向「这个开关管的是内存紧张时肯不肯让位」。</dd></div>
+      <div><dt>存续期</dt><dd>12-12 23:28 写下，同步到站点页、台账行、源稿三处；12-13 14:40 被层数扫描推翻；15:40 用计数器直读定案。三处全部撤回重写。</dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="errors">
+    <div class="section-head">
+      <div><span class="section-num">01 / 三层错</span><h2>指标、条件、措辞</h2></div>
+      <p>三层是连锁的，根在第一层。</p>
+    </div>
+
+    <h3>第一层 · 选错了指标</h3>
+    <p><code>PrivateMemorySize64</code>（私有提交）<b>按定义不含 file-backed 映射页</b>。而 <code>mlock</code> 锁的恰恰是 mmap 的文件页。用它判断「mlock 有没有锁住 21 GB 文件页」，等于用一把<b>没有刻度的尺子</b>——读数「差 0」不是测量结果，是这个指标的定义域之外。</p>
+    <p class="source">这一层错在事后被同一组数据直接演示出来了：全 CPU 加载时，机器上躺着 20.9 GB 权重文件、备用缓存 12.99 GB 主要是它，<b>而私有提交只报 1.43 GB</b>。</p>
+
+    <h3>第二层 · 条件设错了</h3>
+    <p><code>mlock</code> 只在<b>系统要换出页</b>时才产生行为差别。测的时候机器一条内存压力都没有，两态的页都安安稳稳待着，读数当然一样。<b>这个实验在设计上就注定了测不出差别。</b>拿必然相同的结果去证否，不构成否证——它只说明「在这个条件下两者没有可观测差异」，而这句话对回答「能不能让出内存」没有信息量。</p>
+
+    <h3>第三层 · 措辞越界</h3>
+    <p>把「<b>没观察到释放</b>」写成「<b>不省内存</b>」。前者是「这一刻的观测」，后者是「机制上的不存在」。而我自己定的规矩正是「结论必须绑条件」——<b>规则是我写的，破的是我</b>。</p>
+
+    <div class="pit">
+      <h3>还有一层，是心理上的</h3>
+      <p>那个 <b>差 0</b> 太干净了。真实测量通常有噪声，突然出现一个完全一致的値，第一反应该是怀疑测量方法，而不是庆祝假设被证否。<b>干净得反常的数字，先当异常看。</b></p>
+    </div>
+  </section>
+
+  <section class="section" id="root">
+    <div class="section-head">
+      <div><span class="section-num">02 / 根因</span><h2>用「手边有什么数」代替了「什么数能证伪」</h2></div>
+      <p>三条错是同一个动机的连锁反应：省事。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>环节</th><th>该问的问题</th><th>实际做的</th></tr></thead>
+        <tbody>
+          <tr><td>选指标</td><td>若 mlock 真锁了 21 GB，<b>哪个计数器会变</b>？</td><td>选了手边最方便的那个（<code>Get-Process</code> 一行）</td></tr>
+          <tr><td>设条件</td><td>若假设为真，<b>什么条件下才看得见差别</b>？</td><td>在零压力下测，差别被条件本身抹平</td></tr>
+          <tr><td>下判断</td><td>读数相同，<b>能排除什么、不能排除什么</b>？</td><td>直接当成「假设不成立」</td></tr>
+          <tr><td>写结论</td><td>证据支持<b>哪一级措辞</b>？</td><td>连跳两级，从「没看到」到「不存在」</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>第一条是根，后三条是它的连锁反应。<b>选指标的动机是省事，不是可证伪</b>——这就是根因的全部。</p>
+  </section>
+
+  <section class="section" id="timeline">
+    <div class="section-head">
+      <div><span class="section-num">03 / 发现路径</span><h2>用户绕开了我选错的那个指标</h2></div>
+      <p>这是这次能纠出来的直接原因。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th class="num">时间</th><th>谁</th><th>发生了什么</th></tr></thead>
+        <tbody>
+          <tr><td class="num">12-12 23:28</td><td>我</td><td>写下「不省内存」，同步到页面、台账、源稿三处</td></tr>
+          <tr><td class="num">12-13 14:0x</td><td>用户</td><td>质疑：<b>「开着的时候 cpu 和 gpu 各 20 多 G，关掉之后空出来的 20 G 不就能放上下文了？」</b>并附截图，称同一模型占了两遍</td></tr>
+          <tr><td class="num">14:1x</td><td>我</td><td>先反驳，随即自查：64 GB 为何只见 31.65 GB → 确认 32.4 GB 被 BIOS 切给核显、两池互不借用；承认「那 24.3 GB 究竟是什么，我还没确认」</td></tr>
+          <tr><td class="num">14:40</td><td>我</td><td>层数扫描四档 → 增量一比一、全 CPU 档私有仅 1.43 GB → 「第二份副本」被推翻；同时确认用户「两边都有占用」的观察是对的</td></tr>
+          <tr><td class="num">15:00</td><td>我</td><td>判定：<b>B 段是无效实验，不是否定结果</b>；页面加「更正」块</td></tr>
+          <tr><td class="num">15:40</td><td>我</td><td>补每进程计数器直读 + 算术约束 → 定案：同一批页两次记账</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><b>用户的质疑方式是结构性的</b>：他指着「两个池子各占 20 多 G」这个总账问「为什么不能挪」，而不是跟我争那个计数器。<b>他绕开了我选错的那个指标。</b>反过来看，如果当时争论停留在「私有提交到底降没降」，这个错会一直留在页面上。</p>
+  </section>
+
+  <section class="section" id="original">
+    <div class="section-head">
+      <div><span class="section-num">04 / 附录</span><h2>原错误文件（复刻）</h2></div>
+      <p>三处已撤回的原文，逐字复原。</p>
+    </div>
+
+    <p class="source"><b>来源说明</b>：<code>deploy-mlock-ctx.html</code> 与 <code>deploy-report.html</code> 当时都是 <b>untracked</b>，<code>reports/</code> 目录也不在版本控制内，<b>没有 git 快照可回取</b>。以下按本次会话的编辑记录逐字复原，非原文文件拷贝。</p>
+
+    <h3>A · 源稿 md：阶段 B 判定段与期望列</h3>
+    <pre class="cmd"><code>| --load-mode        | mmap+mlock | ______ | 无 mlock |
+| 私有提交            | 28.86 GB   | ______ | 降到 2–6 GB |
+| GPU 专用显存        | 25.55 GB   | ______ | 基本不变（±0.5） |
+| 系统缓存            | 0.45 GB    | ______ | 升到 15 GB 以上 |
+| 可用内存            | ≈0 MB      | ______ | 15–22 GB |
+| prefill tok/s（0.5 填充） | ______ | ______ | 变化 &lt;5% |
+| decode tok/s（0.5 填充）  | ______ | ______ | 变化 &lt;5% |
+
+**判定**：私有提交降下来、可用内存升上来、两个速度指标几乎不动 → 通过。
+这是"白占内存"的证据链：省了内存，没付速度代价。
+
+**若私有提交没降**：开关没真关，或 LM Studio 版本把这个选项移到别处
+（部分版本叫 `Unload model from memory`）。去命令行确认，不要相信界面。</code></pre>
+    <p><b>错误在哪</b>：期望值本身（2–6 GB / 15 GB / 15–22 GB）建立在「有一份可省的副本」这个<b>未验证的前提</b>上；判定条件选了「私有提交降下来」这个<b>看不见 mlock 作用对象</b>的指标。也就是说，<b>计划阶段就已经把尺子选错了</b>，不是跑到中途才错的。</p>
+
+    <h3>B · 站点页：标题、页头、02 节结论</h3>
+    <pre class="cmd"><code>&lt;title&gt;关 mlock 不省内存，上下文上限是模型给的 256k · 测试计划 01&lt;/title&gt;
+
+&lt;h1&gt;关掉 mlock 还回多少内存，这台机器最长能开多长上下文
+  &lt;span class="badge bad"&gt;不省内存&lt;/span&gt;
+  &lt;span class="badge ok"&gt;8 档全通&lt;/span&gt;
+  &lt;span class="badge warn"&gt;3 格首测 OOM，重测过&lt;/span&gt;&lt;/h1&gt;
+
+&lt;p class="lede"&gt;两个问题都答了。&lt;b&gt;① 关掉「保持模型在内存中」不省内存&lt;/b&gt;：
+私有提交两态都是 24.31 GB，可用内存只多 0.8 GB——它买的是「内存紧张时肯让位」的保险。&lt;/p&gt;
+
+&lt;h3&gt;结论：这个开关不省内存，只买保险&lt;/h3&gt;
+&lt;p&gt;&lt;b&gt;私有提交两态完全相同：24.31 GB 对 24.31 GB，差 0.&lt;/b&gt; 可用内存从 0.6 涨到
+1.4 GB（+0.8），系统缓存反而从 0.18 掉到 0.11，备用缓存全程只有 0.39 GB。&lt;/p&gt;
+&lt;p&gt;机制上讲得通：&lt;code&gt;mlock&lt;/code&gt; 是「不许把这些页换出」的保险，不是「多占一份」。
+Windows 在没有内存压力时不会主动把 mmap 的模型页赶出去，所以开与不开看起来一模一样。
+&lt;b&gt;「关掉就能白省 21 GB」这个前提，在本机不成立。&lt;/b&gt;&lt;/p&gt;
+
+页脚： · &lt;b&gt;A / B 已测（B 结论：不省内存），C 待跑&lt;/b&gt;</code></pre>
+    <p><b>错误在哪</b>：<code>badge bad</code> 的「不省内存」把一句无条件判断放进了最显眼的位置。更要紧的是正文第二段<b>已经写出了正确机制</b>（「没有内存压力时不会主动赶出去」），却被用来<b>支撑</b>错误结论，而不是<b>质疑</b>它——<b>证据和结论方向相反，我却让它去帮结论</b>。</p>
+
+    <h3>C · 台账行：DR-20261212-01</h3>
+    <pre class="cmd"><code>&lt;b&gt;关 mlock 与上下文上限：八档全通，开关不省内存&lt;/b&gt;
+&lt;span class="sub"&gt;8 档 × 2 填充 · 3 格首测 OOM 重测过&lt;/span&gt;
+
+三段跑完（12-12 22:41 → 12-13 00:52），两个问题都有答案。
+&lt;b&gt;① 关掉 mlock 不省内存&lt;/b&gt;：同二进制、同参数、只换 --load-mode，
+&lt;b&gt;私有提交 24.31 GB ↔ 24.31 GB&lt;/b&gt;，可用内存 0.6 → 1.4 GB，
+模型页既没换出也没释放——这开关买的是「内存紧张时肯让位」的保险，不是日常省 21 GB。</code></pre>
+    <p><b>错误在哪</b>：台账是最被信任的一层，摘要会被单独引用。这里把「差 0」当成结论的第一句，等于把一个空结果包装成了发现。</p>
+  </section>
+
+  <section class="section" id="fix">
+    <div class="section-head">
+      <div><span class="section-num">05 / 改正</span><h2>措辞分三级，不许跳级</h2></div>
+      <p>同一件事的三种写法，最后一句才是能出门的。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>层级</th><th>能说什么</th><th>本次的答案</th></tr></thead>
+        <tbody>
+          <tr><td>观测</td><td>在条件下看到了什么</td><td>「无内存压力时，开 / 关两态私有提交均为 24.31 GB」</td></tr>
+          <tr><td>推断</td><td>数据支持什么机制</td><td>「该指标看不见 file-backed 页，此读数不能用于判断 mlock」</td></tr>
+          <tr><td>结论</td><td>绑条件、可证伪</td><td>「全 GPU 时权重不在 file cache 中，mlock 锁无可锁；其真实作用需在有压力条件下验证」</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>最后一句才是「关掉不省」的正确写法——<b>它绑定了「全 GPU」这个条件，并交代了未验证的部分。</b>原表述把条件全丢了。</p>
+  </section>
+
+  <section class="section" id="rules">
+    <div class="section-head">
+      <div><span class="section-num">06 / 规则</span><h2>七条，可以拿去用在别的测试上</h2></div>
+      <p>每条都对着一次实际的坑。</p>
+    </div>
+
+    <ul class="rule-list">
+      <li><b>先问可证伪性再选指标。</b>若假设为真，哪个计数器会变？变多少？答不出来就不要开跑。</li>
+      <li><b>测一个「条件下才有差别」的机制，必须先造出那个条件。</b>无压力测 mlock、无并发测锁、无长上下文测 KV，都是同一个坑。</li>
+      <li><b>相关性不是同一性。</b>增量一比一只能证明同步。要证明同一，得读「谁拥有这个分配」或「页的身份」，或者用物理总量做算术约束。</li>
+      <li><b>干净得反常的数字先怀疑方法。</b>差 0、恰好翻倍、误差恒小于 1%，都先当异常看。</li>
+      <li><b>单次失败不能判上限。</b>本次三格 OOM 重测全过；反例（224k / 256k 反而通过）比失败本身更有信息量。</li>
+      <li><b>措辞分级：观测 / 推断 / 结论，不许跳级。</b>尤其禁止「没观察到」→「不存在」。</li>
+      <li><b>结论落地的同时留快照。</b>页面 untracked、源稿无版本控制，导致这次错误结论<b>无法回取原件</b>，只能复刻。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="gaps">
+    <div class="section-head">
+      <div><span class="section-num">07 / 缺口</span><h2>这份复盘自己还没补上的</h2></div>
+      <p>写完整，包括对自己不利的。</p>
+    </div>
+    <ul class="rule-list">
+      <li><b>原件无快照</b>：页面与 <code>reports/</code> 均未纳入版本控制，附录的原件是复刻件。</li>
+      <li><b>「mlock 到底值多少」仍未量化</b>：本报告只纠正了表述，没回答「内存紧张时它值多少」。需要压力测试：mlock 开 / 关各吃 15–20 GB，各 ≥3 次取中位数。</li>
+      <li><b>页级身份未验</b>：RamMap 未安装，物理页是 File-backed 还是 Private 未做页级确认；结论靠「设备分配不可换出 + 物理总量」的算术约束成立。</li>
+      <li><b>同类风险点未排查</b>：本系列其余报告（dense27B 后端对照、Ollama 接入）在计划阶段是否也选了「看不见作用对象」的指标，尚未回看。</li>
+    </ul>
+  </section>
+
+  <footer>
+    报告 02 · 误判复盘 · 2026-12-12 23:28 → 12-13 15:40 · <b>三处原文已撤回，附录为复刻件</b><br>
+    源稿：工作区 <code>reports/2026-12-13-本地大模型/报告-02-误判复盘.md</code> · 相关报告 <a href="deploy-mlock-ctx.html">报告 01 · mlock 与内存记账</a><br>
+    背景知识见 <a href="agent-arch.html#memory">agent 架构 08 节 · 加载模式与内存记账</a> · <a href="deploy-report.html">报告台账</a>
+  </footer>
+
+</main>
+
+  <script src="assets/site.js" defer></script>
+</body>
+</html>
