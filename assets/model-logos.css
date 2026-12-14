@@ -52,3 +52,8 @@ table.lb tbody tr[data-src="cloud"] .m-logo {
 table.lb .c-src { width: 124px; text-align: center; white-space: nowrap; }
 
 table.lb .m-spec .src-badge { margin-left: 5px; vertical-align: 1px; }
+table.lb .m-gen {
+  margin-left: 5px; padding: 0 4px; vertical-align: 1px;
+  font-size: 10px; font-weight: 700; letter-spacing: .04em;
+  border: 1px solid currentColor; border-radius: 3px; opacity: .55;
+}

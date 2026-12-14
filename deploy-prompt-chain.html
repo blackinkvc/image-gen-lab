@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>提示链路、并发与助手配置 · 报告 04 · image-gen-lab</title>
+<meta name="description" content="三项计划前提被推翻：LM Studio 0.4.28 的超窗不是 200 静默截断而是 400 硬拒（日志 truncated = 0）；并发槽位是 4，第 5 路才开始排队；exit status 5 不止内存耗尽一种成因。实测并发 4 槽、两路 6.5 万字一起撞穿共享 KV 池、Cherry 分类器六种措辞的判定，并把 zlib 绑给两个助手。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f1115" id="meta-theme-color">
+<script>
+(function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
+var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+var t=(d==='light'||d==='dark')?d:(m?'light':'dark');var h=document.documentElement;
+h.setAttribute('data-theme',t);h.setAttribute('data-theme-src',(d==='light'||d==='dark')?'manual':'auto');
+h.classList.remove('no-js');
+var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#f7f8fa':'#0f1115');})();
+</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="agent-arch.html">agent 架构</a>
+      <a href="evo-x2.html">EVO-X2</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html" aria-current="page">部署报告</a>
+      <a href="harness.html">harness 测试</a>
+      <a href="oss.html">开源项目试用</a>
+      <a href="ai-notes.html">AI 笔记</a>
+    </nav>
+
+    <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
+      <svg class="tb-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.6A5.6 5.6 0 0 1 6.4 2.6a5.6 5.6 0 1 0 7 7Z" fill="currentColor"/></svg>
+      <svg class="tb-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap page" id="main" tabindex="-1">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="deploy-report.html">部署报告</a><span class="sep">/</span><span>报告 04 · 提示链路与并发</span></p>
+  <p class="kicker">报告 04 · 状态：<b>已结案</b>（12-14 09:46 → 10:45）· 4 处改动 · 3 项前提推翻 · 3 项待你在 GUI 点一次</p>
+  <h1>提示链路、并发与助手配置 <span class="badge bad">静默截断不存在</span> <span class="badge neutral">并发 4 槽</span> <span class="badge ok">TTL 5m 已生效</span> <span class="badge warn">exit 5 另有成因</span></h1>
+  <p class="lede">计划的骨架是对的，但有<b>三处前提在这台机器上不成立</b>。最要紧的一处：LM Studio 0.4.28 在超窗时<b>根本不静默截断</b>——直连 1234 直接回 400 <code>exceed_context_size_error</code>，服务端日志写着 <code>truncated = 0</code>。所以 A2「把静默截断改成硬拒」这件事没有对象可改。另外两处是并发槽位（是 4，第 5 路才排队，不是「4 路必有一路翻倍」）和 <code>exit status 5</code>（内存耗尽只是其中一种成因，本轮撞到另一种）。真正拿到的新数据是三组：带 nonce 的并发阶梯、两路长文撞穿共享 KV 池、Cherry 分类器对六种措辞的判定。</p>
+
+  <section class="section" id="goal">
+    <div class="section-head">
+      <div><span class="section-num">00 / 目的与前提</span><h2>这一轮要回答什么</h2></div>
+      <p>四问，两问已答，一问前提没了，一问受阻。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>原定四问</dt><dd>① 超窗能不能变成一句人话（A2 / T2）；② 两个窗口到底能真并行几路（T3）；③ 报错分类器判得对不对（T4）；④ 助手手里有没有工具、日期口径对不对（B1–B3）。</dd></div>
+      <div><dt>实际答法</dt><dd>① 改成「先证明静默截断存在」——结果不存在，改答引擎怎么拒；② 照测，但**必须打断前缀缓存**，否则测的是缓存不是并发；③ 用 Cherry 自带分类函数逐条喂真实文案；④ 直接改 sqlite 并回读校验。</dd></div>
+    </dl>
+    <p class="source">口径：只认引擎与服务端日志自己打印的数字（<code>prompt_tokens</code> / <code>truncated</code> / <code>n_ctx_slot</code>），不认客户端计时。机器 EVO-X2（31.6 GB 统一内存 / Radeon 8060S），LM Studio 0.4.28+2，被测 <code>qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive</code>（21.17 GB / ctx 65,536 / parallel 4）。</p>
+  </section>
+
+  <section class="section" id="t2">
+    <div class="section-head">
+      <div><span class="section-num">01 / T2</span><h2>静默截断：不存在的那个 200</h2></div>
+      <p>计划要抓的「悄悄丢前半段」，抓不到。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>正文规模</th><th class="num">实际 token</th><th>直连 1234</th><th>经代理 1235</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td class="num">180,000 字符</td><td class="num">40,010</td><td class="num ok">200 · 38.8 s</td><td class="muted">—</td><td>装得下，正常作答</td></tr>
+          <tr><td class="num">270,000 字符</td><td class="num">60,010</td><td class="num ok">200 · 73.2 s</td><td class="muted">—</td><td><b>仍然装得下</b>（65,536 内），此前的 <code>finish=length</code> 是撞了 <code>max_tokens 16</code></td></tr>
+          <tr><td class="num">360,000 字符</td><td class="num">80,010</td><td class="num bad">400 · 0.19 s</td><td class="num bad">400 · 0.03 s</td><td>两边都硬拒，措辞不同</td></tr>
+          <tr><td class="num">540,000 字符</td><td class="num">120,010</td><td class="num bad">400 · 0.22 s</td><td class="num bad">400 · 0.02 s</td><td>同上</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>两边各说什么</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>路径</th><th>回的正文（原文节选）</th><th>判定</th></tr></thead>
+        <tbody>
+          <tr><td>直连 1234</td><td><code>request (80010 tokens) exceeds the available context size (65536 tokens), try increasing it</code> · type <code>exceed_context_size_error</code></td><td class="num bad">英文硬拒</td></tr>
+          <tr><td>经代理 1235</td><td><code>Context length exceeded: estimated 79208 tokens &gt; 61440 (window 65536, reserve 4096)</code>＋一句「Cherry will show this as 对话上下文过长」</td><td class="num ok">0.03 s 前置拦截</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>服务端日志给了定论：两次超窗都写着 <code>stop processing: n_tokens = 40025, truncated = 0</code>——<b><code>truncated</code> 恒为 0，说明它从来没截过</b>。所以 A2 那把「Context Overflow Policy → Stop at limit」的开关<b>本轮没有可改的对象</b>：引擎已经是硬拒了。GUI 里这个策略有三档（<code>rollingWindow</code> / <code>truncateMiddle</code> / <code>stopAtLimit</code>），也有可能是只管应用内对话、不管 OpenAI 兼容接口——但两种情况都不影响结论：<b>经 API 这条路已经不会静默丢内容</b>。</p>
+    <p class="source">这一节的教训和计划 02 那次同源：第一版用 6,000 次重复（27 万字符）就以为抓到了截断，其实 <code>prompt_tokens 60,010</code> 还在窗口内，<code>finish=length</code> 只是输出被 <code>max_tokens 16</code> 截住。**要证明输入被砍，必须让输入真的超窗**，然后看 <code>prompt_tokens</code> 是「停在某个天花板」还是「直接报错」。</p>
+  </section>
+
+  <section class="section" id="t3">
+    <div class="section-head">
+      <div><span class="section-num">02 / T3</span><h2>并发：槽位是 4，不是「4 路就挤」</h2></div>
+      <p>第一轮测出来 2 路比 1 路还快——那是缓存。</p>
+    </div>
+    <p>首批六组用同一句「只回复 OK」，结果 1 路 0.87 s、<b>2 路 0.41 s</b>、3 路 0.58 s、4 路 0.69 s、6 路 1.06 s。六路同时变快只能有一个解释：<b>同一份提示在共享前缀缓存里被复用</b>，测的是缓存命中，不是并行。改成每路带唯一 nonce、输出拉到 64 token 重测，才是真实形状。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th class="num">路数</th><th class="num">A 轮总耗时</th><th class="num">B 轮总耗时</th><th>单路耗时分布</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td class="num">1.25 s</td><td class="num">1.12 s</td><td>1.3 / 1.1</td><td>单路基线</td></tr>
+          <tr><td class="num">2</td><td class="num">1.56 s</td><td class="num">1.39 s</td><td>两路同完成</td><td class="num ok">真并行</td></tr>
+          <tr><td class="num">4</td><td class="num">1.94 s</td><td class="num">1.99 s</td><td>四路全在 2.0 s</td><td class="num ok">四个槽刚好占满，没人排队</td></tr>
+          <tr><td class="num">5</td><td class="muted">—</td><td class="num">3.18 s</td><td>4×2.0 s ＋ 1×3.2 s</td><td class="num warn">第 5 路开始排队</td></tr>
+          <tr><td class="num">6</td><td class="num">3.55 s</td><td class="num">3.49 s</td><td>4×2.1 s ＋ 2×3.5 s</td><td class="num warn">整齐两批</td></tr>
+          <tr><td class="num">8</td><td class="muted">—</td><td class="num">4.38 s</td><td>4×2.2 s ＋ 4×4.4 s</td><td class="num warn">两批，第二批翻倍</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>计划期望「4 路时有一路翻倍」——<b>差了一位</b>。实测 4 路完全同时返回，<b>第 5 路才是第一个被排队的</b>：5 路里四路 2.0 s、一路 3.2 s；8 路正好切成 4＋4 两批，第二批耗时就等于两倍。<b>所以「打开就卡住」的判断线是第 5 个并发请求，不是第 4 个。</b>另外：超槽位不会报错，只是排队，表现是一直转圈——这条计划写对了。</p>
+  </section>
+
+  <section class="section" id="kv">
+    <div class="section-head">
+      <div><span class="section-num">03 / T3 附加</span><h2>两个窗口不会串任务，但会抢同一份 KV</h2></div>
+      <p>参数是 <code>--kv-unified</code>：4 个槽共用 65,536 的池。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>场景</th><th class="num">每路正文</th><th class="num">每路 token</th><th class="num">合计</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>两路中长文</td><td class="num">29,341 字符</td><td class="num">17,129</td><td class="num">34,258</td><td class="num ok">两路都完成（28.0 s / 27.8 s）</td></tr>
+          <tr><td>两路长文</td><td class="num">64,861 字符</td><td class="num">37,849</td><td class="num">75,698</td><td class="num bad">两路<b>一起</b>报 <code>Context size has been exceeded.</code>（36.4 s）</td></tr>
+          <tr><td>单路对照</td><td class="num">64,861 字符</td><td class="num">37,849</td><td class="num">37,849</td><td class="num ok">正常（38.2 s）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>三行合起来才有意义：<b>单路 3.7 万 token 能跑，两路各 3.7 万就跑不了</b>——不是谁超了单槽上限，是两份加起来超过了 65,536 的共享池。而且不是「后来者被拒」，是<b>两路一起失败</b>。所以「同时开两个窗口」在短问题上没问题（各自 slot、各自对话，任务不会串），<b>在长文档上就是互相挤</b>；这也解释了为什么有时两个窗口一起变笨。</p>
+    <p class="source">旁证：那次超池的报错措辞是 <code>Context size has been exceeded.</code>（外面套了一层 HTTP 400 + code 500），正是计划 T4 里「原生超窗」那一格要测的原文，在真实场景里出现了。</p>
+  </section>
+
+  <section class="section" id="settings">
+    <div class="section-head">
+      <div><span class="section-num">04 / A3 · A2</span><h2>改了两处设置，一处验成、一处无事可做</h2></div>
+      <p>JIT 保活 3600 → 300 秒。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项</th><th>改前</th><th>改后</th><th>验证</th></tr></thead>
+        <tbody>
+          <tr><td><code>jitModelTTL.ttlSeconds</code></td><td class="num">3600</td><td class="num">300</td><td class="num ok"><code>lms ps</code> TTL 列 ＝ <b>5m / 5m</b></td></tr>
+          <tr><td>A2 溢出策略</td><td>—</td><td class="muted">未改</td><td class="num warn">引擎本来硬拒，无可改对象（见 01 节）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>改法按计划：先完全退出 LM Studio（它会用内存里的旧值覆盖文件），改 <code>~/.lmstudio/settings.json</code> 的 <code>ttlSeconds</code>，校验 JSON，再启动。备份留在 <code>settings.json.bak-20261214</code>。</p>
+    <p>一个反直觉的细节：<b>显式 <code>lms load</code> 的模型，TTL 列是空的</b>；只有<b>被请求 JIT 拉起来</b>的模型才吃这个设置（实测一次 API 请求触发加载后，<code>lms ps</code> 立刻显示 <code>5m / 5m</code>）。所以这条设置管的是「打开就自动加载的那个模型多久自己退」，不管手动锁定的实例。</p>
+
+    <div class="pit">
+      <h3>顺带撞到一个更硬的故障：<code>exit status 5</code> 不止内存一种成因</h3>
+      <p>改设置过程中，LM Studio 忽然<b>任何模型都加载不了</b>：先是 <code>exited before becoming healthy. exitCode=5</code>，改用 CLI 后拿到完整措辞——<code>llama-server Vulkan runtime supports UUID device selection, but the Vulkan survey did not provide device UUIDs.</code></p>
+      <p>当时<b>可用内存 19.66 GB、GPU 专用仅 3.75 GB</b>，与「内存耗尽」这个解释完全不符；同一份 <code>llama-server.exe</code> 手动加载同一个 4B 只要 2.4–3.0 秒就绪（带 <code>--mmproj</code> 也正常）。逐版本试遍 2.80.1 / 2.81.0 / 2.83.0 / 2.86.0 / 2.86.1，全部报同一句；其间穿插两次「突然又能加载」，说明<b>坏的是一次实例的 Vulkan 探测状态，不是某个引擎版本</b>。最后<b>干净重启一次 LM Studio</b>，2.86.1 一次加载成功（2.73 s）。</p>
+      <p>探测结果里确实有 UUID，但它是占位值：<code>00000000c50000000000000000000000</code>——AMD 驱动（26.11.2 LLPC）没给出真实 deviceUUID，llama.cpp 造了一个，而 LM Studio 的启动器认真校验它。</p>
+      <p class="source">这条更正 <a href="deploy-ollama-params.html">报告 03</a>：那里写「<code>exit status 5</code> 的真因是内存耗尽，不是引擎损坏」。准确说法是——<b>5 只表示「这个进程没起来」</b>，已知至少两种成因：内存见底，和 Vulkan 探测拿不到有效 UUID。报告 02 当初说「引擎拉起链坏了」在这类场景下反而不算错。</p>
+    </div>
+  </section>
+
+  <section class="section" id="a6">
+    <div class="section-head">
+      <div><span class="section-num">05 / A6</span><h2>代理坐上主链路，但只覆盖一条路</h2></div>
+      <p>Cherry 的本地服务商地址从 1234 改到 1235。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>改在哪</dt><dd><code>user_provider</code> 表里 <code>provider_id = lmstudio</code> 那条，<code>endpoint_configs</code> 原为 <b>null</b>（走应用内置默认 <code>:1234</code>），改为 <code>{"openai-chat-completions": {"baseUrl": "http://127.0.0.1:1235/v1"}}</code>。</dd></div>
+      <div><dt>为什么不是改 app.asar</dt><dd>只动一个数据库字段，Cherry 升级不丢；改包体会在下次更新被覆盖。</dd></div>
+    </dl>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>路径</th><th>谁在处理</th><th>实测</th><th>日志</th></tr></thead>
+        <tbody>
+          <tr><td>请求超 <code>窗口 − 4096 = 61,440</code></td><td>代理闸门</td><td class="num ok">400 · 0.02–0.03 s ＋ 中文提示</td><td><code>GUARD</code></td></tr>
+          <tr><td>引擎自己报超窗（非流式）</td><td>本应交由改写</td><td class="num bad">原样透传</td><td><code>PASS</code></td></tr>
+          <tr><td>引擎自己报超窗（<b>流式</b>）</td><td>改写够不到</td><td class="num bad">HTTP <b>200</b> ＋ <code>event: error</code></td><td>不改写</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>第二行原因很具体：代理的改写词表里写的是 <code>context size has been exceeded</code>，而引擎这一版回的是 <code>request (N tokens) exceeds the available context size (M tokens)</code>——<b>两个句子只有词干对上</b>，所以没命中。第三行更根本：流式请求出错时 HTTP 状态是 <b>200</b>，错误塞在 SSE 的 <code>event: error</code> 里，而代理只在非 200 时改写，<b>永远碰不到它</b>。</p>
+    <p>好消息是这条缺口在实际配置下很少暴露：窗口 65,536 大于闸门 61,440，<b>闸门总是先响</b>，轮不到引擎自己报错。只有「模型实际上下文小于代理窗口参数」时才会露出来——正是计划坑清单里写的那个参数不一致问题，本轮用 8,192 的小上下文模型复现了。要补也很简单：把 <code>exceeds the available context size</code> 加进 <code>RULES</code>；流式那条得改成看 SSE 事件，代价大得多。</p>
+  </section>
+
+  <section class="section" id="t4">
+    <div class="section-head">
+      <div><span class="section-num">06 / T4</span><h2>分类器：六种措辞，四条判对</h2></div>
+      <p>用的是 Cherry 自带的 <code>classifyErrorCategory</code>，不猜。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>场景</th><th>上游原文</th><th>落到的分类</th><th>判定</th></tr></thead>
+        <tbody>
+          <tr><td>闸门改写</td><td><code>Context length exceeded: estimated 89108 tokens &gt; 61440</code></td><td><code>context_length</code></td><td class="num ok">对</td></tr>
+          <tr><td>原生超窗</td><td><code>Context size has been exceeded.</code></td><td><code>bad_request</code></td><td class="num bad">错，只显示「请求失败（HTTP 400）」</td></tr>
+          <tr><td>引擎真实回包</td><td><code>request (80010 tokens) exceeds the available context size (65536 tokens)</code></td><td><code>context_length</code></td><td class="num ok">对（计划没列，真实撞到的）</td></tr>
+          <tr><td>llama.cpp 另一种</td><td><code>the prompt is too long: 70000 &gt; 65536</code></td><td><code>context_length</code></td><td class="num ok">对</td></tr>
+          <tr><td>Exa 内容审核</td><td><code>web_search_exa error (403): unsafe content</code></td><td><code>permission</code></td><td class="num bad">错，读成「没权限」</td></tr>
+          <tr><td>流被掐</td><td><code>The stream was interrupted before completion</code></td><td><code>bad_request</code>（带 400）／<code>unknown</code>（不带状态）</td><td class="num bad">错，只有连写 <code>stream interrupted</code> 才判 <code>stream</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>两个错判的性质不同。<b>「原生超窗」可以靠改写救</b>——把上游措辞翻成 <code>Context length exceeded</code> 就行，代理本来就是干这个的（现在缺一条词）。<b>「流被掐」救不了顺手</b>：分类函数匹配的是连写的 <code>stream interrupted</code>，而真实消息是 <code>The stream was interrupted</code>，中间多一个 <code>was</code> 就不命中；这条得改分类函数或改上游文案。</p>
+    <p>顺带确认几个别的词：<code>fetch failed</code> → <code>network</code>、<code>net::ERR_CONNECTION_RESET</code> → <code>stream</code>、<code>stream closed</code> → <code>stream</code>。也就是说网络类判得挺准，<b>只有「超窗」和「审核」两个语义需要人话翻译</b>。</p>
+    <p class="source">Exa 那条再记一次：审核是对 query 本身做的，同一句话重发永远 403。不是网络、不是权限、不是会员，只能换措辞。</p>
+  </section>
+
+  <section class="section" id="b">
+    <div class="section-head">
+      <div><span class="section-num">07 / B 组</span><h2>助手：把工具接上，把口径写死</h2></div>
+      <p>先备份、再改、改完 <code>integrity_check</code>。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项</th><th>改前</th><th>改后</th><th>回读校验</th></tr></thead>
+        <tbody>
+          <tr><td>B1 · 14 联网问答｜35B 主力</td><td class="num">2 个（Exa、开放下载）</td><td class="num ok">3 个（＋ zlib）</td><td class="num ok">已确认</td></tr>
+          <tr><td>B1 · 14 联网调研｜资料管家</td><td class="num bad">0 个（裸跑）</td><td class="num ok">1 个（zlib）</td><td class="num ok">已确认</td></tr>
+          <tr><td>B2 · 本机状态边界</td><td>无</td><td class="num ok">三助手各 ＋ 一节</td><td class="num ok">14 / 17 / 18 各 1,836 → 2,103 字</td></tr>
+          <tr><td>B3 · 日期口径</td><td>无</td><td class="num ok">同上</td><td class="num ok">「六、」「七、」两节都在</td></tr>
+          <tr><td>库完整性</td><td class="muted">—</td><td class="muted">—</td><td class="num ok"><code>PRAGMA integrity_check</code> = ok</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><code>zlib · Z-Library 搜索下载</code> 这个服务本来就是 <code>is_active = 1</code>——<b>服务启用了，只是没绑给助手</b>。所以模型答「本机没连 zlib」不是幻觉：它手里真的没有 <code>search_books</code> / <code>download_book</code>。绑上之后工具清单里就会有。</p>
+    <div class="pit">
+      <h3>但有一处冲突要你定：提示词不许它用这两个工具</h3>
+      <p>14 / 17 / 18 三个助手的提示词里写着「<b>只用 <code>read_link</code>、<code>web_search_exa</code>、<code>web_fetch_exa</code> 三个工具：只读、不下载、不写盘；不要找别的工具</b>」。B1 又给 14 号绑了 zlib 的下载工具。<b>结果是工具清单里有、按提示词却不该用。</b></p>
+      <p>我没有擅自改这条硬约束——它管的是「别乱写盘」，比「能不能下书」重要得多。你要的话我给 14 号加一句限定：只有用户明确说「找书 / 下书」时才允许用 zlib 那两个工具，其余仍只用三个只读工具。</p>
+    </div>
+  </section>
+
+  <section class="section" id="accept">
+    <div class="section-head">
+      <div><span class="section-num">08 / 验收</span><h2>计划那七条，现在什么状态</h2></div>
+      <p>四条可脚本验、三条要你在界面点。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th class="num">#</th><th>检查</th><th>状态</th><th>实测／说明</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td><code>lms ps</code> TTL 是 5m 量级</td><td class="num ok">通过</td><td><code>5m / 5m</code>（JIT 加载后）</td></tr>
+          <tr><td class="num">2</td><td>Cherry 发长文出现「上下文过长」</td><td class="num warn">待你点</td><td>代理层已验证会 400 ＋ 中文提示，界面呈现需你看一眼</td></tr>
+          <tr><td class="num">3</td><td><code>errfix.log</code> 有 gate 与 rewrite</td><td class="num warn">一半</td><td><code>GUARD</code> 有两条（79,208 / 118,808 token）；<code>REWRITE</code> 未触发，原因见 05 节</td></tr>
+          <tr><td class="num">4</td><td>直连 1234 超窗不再 200 静默截断</td><td class="num ok">通过</td><td>400 <code>exceed_context_size_error</code>，日志 <code>truncated = 0</code></td></tr>
+          <tr><td class="num">5</td><td>并发 2 路 ≈0.9 s 真并行</td><td class="num ok">通过（数值不同）</td><td>带 nonce 实测 1.4–1.6 s 两路同完成；原 0.87/0.41 s 是缓存假象</td></tr>
+          <tr><td class="num">6</td><td>问 14 号工具清单出现 <code>search_books</code></td><td class="num warn">待你点</td><td>绑定已在库里确认；工具清单在会话建立时注入，需新会话</td></tr>
+          <tr><td class="num">7</td><td>抽 3 条旧问答看日期是否分开</td><td class="num warn">待你点</td><td>提示词已写入「七、日期口径」，需重问那 3 条</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>另外有一件事这轮没做，也不该悄悄做掉：<b>A2 那把开关没动</b>。要动它得在 GUI 里点，而它在 API 路径上不会产生任何可观察差异。如果你仍想让它与直觉一致（比如担心应用内对话会截断），在 LM Studio 右侧模型设置里把 Context Overflow Policy 切到 <code>Stop at limit</code> 即可，回滚就是切回 <code>truncateMiddle</code>。</p>
+  </section>
+
+  <footer>
+    报告 04 · 提示链路、并发与助手配置 · 2026-12-14 09:46 – 10:45 实测 · <b>结论：静默截断不存在（引擎本就硬拒）；并发槽位 4、第 5 路排队；两路 6.5 万字一起撞穿共享 KV 池；代理只覆盖闸门这条；exit status 5 不止内存一种成因</b><br>
+    源稿：工作区 <code>reports/2026-12-12-本地大模型/测试计划-04-提示链路并发与助手配置.md</code> · 原始输出 <code>_work/t2-run1-A2前.txt</code>、<code>_work/t3-run3-nonce.txt</code>、<code>_work/t4-run1.txt</code>、<code>_work/errfix/errfix.log</code><br>
+    相关：<a href="deploy-report.html">报告台账</a> · <a href="deploy-ollama-params.html">报告 03</a>（本条更正其 exit status 5 归因） · <a href="deploy-dense27b.html">报告 02</a>（同一类前缀缓存坑） · <a href="deploy-mlock-ctx.html">报告 01</a><br>
+    <a href="index.html">← 回设备总览</a>
+  </footer>
+
+</main>
+
+<script src="assets/site.js" defer></script>
+</body>
+</html>

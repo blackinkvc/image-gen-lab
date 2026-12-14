@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>那 20 GB 不是副本：mlock、显存与 256k 上限 · 测试计划 01 · image-gen-lab</title>
+<meta name="description" content="关掉「保持模型在内存中」还回不了内存，因为并不存在第二份：全 CPU 时私有提交 1.43 GB、全 GPU 时 21.06 GB，两个增量与显存增量一比一（+19.63 对 +20.04），那 20 GB 就是显存在系统侧的账。另含 32k–256k 八档全通、256k 灌 20.9 万 token 仍 25.7 tok/s、首字 638 秒，以及三格偶发 Vulkan OOM 的复测。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f1115" id="meta-theme-color">
+<script>
+(function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
+var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+var t=(d==='light'||d==='dark')?d:(m?'light':'dark');var h=document.documentElement;
+h.setAttribute('data-theme',t);h.setAttribute('data-theme-src',(d==='light'||d==='dark')?'manual':'auto');
+h.classList.remove('no-js');
+var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#f7f8fa':'#0f1115');})();
+</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="agent-arch.html">agent 架构</a>
+      <a href="evo-x2.html">EVO-X2</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html" aria-current="page">部署报告</a>
+      <a href="harness.html">harness 测试</a>
+      <a href="oss.html">开源项目试用</a>
+      <a href="ai-notes.html">AI 笔记</a>
+    </nav>
+
+    <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
+      <svg class="tb-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.6A5.6 5.6 0 0 1 6.4 2.6a5.6 5.6 0 1 0 7 7Z" fill="currentColor"/></svg>
+      <svg class="tb-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap page" id="main" tabindex="-1">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="deploy-report.html">部署报告</a><span class="sep">/</span><span>报告 01 · 关 mlock 与上下文上限</span></p>
+  <p class="kicker">报告 01 · 状态：<b>已结案</b>（12-12 22:41 → 12-13 15:40）· 四档层数扫描 + 每进程计数器直读 · q8_0 延伸未跑</p>
+  <h1>关掉 mlock 还回多少内存，这台机器最长能开多长上下文 <span class="badge bad">没有第二份可还</span> <span class="badge ok">8 档全通</span> <span class="badge neutral">四档扫描 + 计数器直读</span></h1>
+  <p class="lede">两个问题都答了，而且连在一起。<b>① 关掉「保持模型在内存中」一分内存也还不回来</b>——但原因不是「开关没用」，是<b>那份内存压根没有第二份</b>。扫层数验证：全 CPU 时私有提交只有 <b>1.43 GB</b>（权重落在可回收的备用缓存里），全 GPU 时 <b>21.06 GB</b>，而私有增量与显存增量<b>一比一</b>（+19.63 对 +20.04）。相关性还不够，于是补了一遍<b>直读</b>：同一 pid 名下 GPU <code>Total Committed</code> 20.43 GB、私有提交 21.06 GB，两者相加 36.6 GB 已超过 31.65 GB 的可见物理内存——<b>只能是同一批页被记了两次账</b>，不是副本。<b>② 上限是模型的 256k，不是机器的</b>：八档全通，256k 灌到 209,620 token 仍有 25.7 tok/s，20 tok/s 的拐点线一直没碰到；真正的代价在<b>首字</b>，256k 灌满要等 <b>638 秒</b>。途中三格首测挂在 Vulkan 显存分配上，重测全过——偶发，不是天花板。</p>
+
+  <section class="section" id="why">
+    <div class="section-head">
+      <div><span class="section-num">00 / 目的与前提</span><h2>要证明的是什么</h2></div>
+      <p>只改两个开关，别的都不动。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>问题一 · mlock</dt><dd>现在 64k 窗口把模型锁在内存里：<b>实测私有提交 30.79 GB、可用内存只剩 3.1 GB</b>（经 LM Studio 代理测的旧基线）。原本想证明的是「关掉之后省下的是白占的内存」——<b>这一条已经被 B 段推翻</b>：两态私有提交完全相同，详见 02 节。</dd></div>
+      <div><dt>问题二 · 上下文</dt><dd>从 32k 到 256k（模型上限）八档，逐档量 decode 与 prefill。要找到<b>可用上限</b>（第一个不合格档的前一档）与<b>效率拐点</b>（decode 掉到 20 tok/s 以下）。</dd></div>
+      <div><dt>风险</dt><dd>低。只改「保持模型在内存中」和 Context Length 两项，随时可改回。代价只有一条：关掉 mlock 后若模型被卸载、页缓存又被占走，下次加载多花 7–15 秒读盘。</dd></div>
+      <div><dt>唯一的纪律</dt><dd><b>跑这个测试时不要跑别的长任务。</b>可用内存与页缓存的读数会被任何后台程序污染，一档错了整条阶梯都得重跑。</dd></div>
+    </dl>
+
+    <h3>前置检查</h3>
+    <pre class="cmd"><code># 1. 当前 llama-server 的加载模式与上下文
+Get-CimInstance Win32_Process -Filter "Name='llama-server.exe'" | ForEach-Object { $_.CommandLine }
+
+# 2. 系统侧私有提交 + GPU 侧专用显存
+Get-Process -Name llama-server | Select-Object Id,@{n='PrivateGB';e={[math]::Round($_.PrivateMemorySize64/1GB,2)}}
+(Get-Counter '\GPU Adapter Memory(*)\Dedicated Usage' -ErrorAction SilentlyContinue).CounterSamples |
+  Where-Object {$_.CookedValue -gt 500MB} | ForEach-Object { "{0} = {1:N2} GB" -f $_.InstanceName,($_.CookedValue/1GB) }
+
+# 3. 系统提交量与可用内存
+$os = Get-CimInstance Win32_OperatingSystem
+"可见内存 {0:N1} GB / 可用 {1:N1} GB" -f ($os.TotalVisibleMemorySize/1MB), ($os.FreePhysicalMemory/1MB)</code></pre>
+    <p>确认三件事：命令行里<b>有</b> <code>--load-mode mmap+mlock</code>、私有提交在 <b>30 GB 上下</b>、可用内存只剩<b>几 GB</b>。三条都对，从阶段 A 开始；已经有哪条不对，说明状态已经改过，直接跳到对应的阶段——<b>别用改过的状态当基线</b>。（这三条的具体数值以本机当时读数为准，2026-12-12 实测为 30.79 GB / 3.1 GB。）</p>
+  </section>
+
+  <section class="section" id="stage-a">
+    <div class="section-head">
+      <div><span class="section-num">01 / 阶段 A</span><h2>基线：mlock 开着，64k 窗口</h2></div>
+      <p>不改任何设置，先把这个状态钉成基准。</p>
+    </div>
+    <pre class="cmd"><code>cd "C:/Users/pamphile/WorkBuddy/spaces/2026_12_10_01-07-56"
+python _work/ctxbench.py --ctx 65536 --fill 0.5 --label "A-基线-64k" --out 128
+python _work/ctxbench.py --ctx 65536 --fill 0.8 --label "A-基线-64k" --out 128</code></pre>
+    <h3>实测 · 2026-12-12 22:41–22:42</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>测次</th><th class="num">prompt_tokens</th><th class="num">TTFT</th><th class="num">prefill</th><th class="num">decode</th><th>finish</th></tr></thead>
+        <tbody>
+          <tr><td>fill 0.5</td><td class="num">32,791</td><td class="num">34.08 s</td><td class="num">962.1 tok/s</td><td class="num ok">52.4 tok/s</td><td><code>length</code></td></tr>
+          <tr><td>fill 0.8</td><td class="num">52,438</td><td class="num">63.18 s</td><td class="num">830.0 tok/s</td><td class="num ok">47.9 tok/s</td><td><code>length</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>两测都是<b>冷 prefill</b>（每次运行给 prompt 加唯一盐，见下面第 ② 条）。<code>finish=length</code> 是探针要求的 128 token 用尽，不是截断事故——这一档要看的是 TTFT 与 prefill，decode 由「同前缀两次、取差值」单独算出。</p>
+
+    <h3>内存四项（同一状态下取）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项</th><th>取法</th><th class="num">旧账</th><th class="num">A 实测</th></tr></thead>
+        <tbody>
+          <tr><td>私有提交</td><td><code>Get-Process llama-server</code> → PrivateMemorySize64</td><td class="num">28.86 GB</td><td class="num">30.79 GB</td></tr>
+          <tr><td>GPU 专用显存</td><td><code>Get-Counter '\GPU Adapter Memory(*)\Dedicated Usage'</code></td><td class="num">25.55 GB</td><td class="num">25.48 GB</td></tr>
+          <tr><td>系统缓存 Cache Bytes</td><td><code>Get-Counter '\Memory\Cache Bytes'</code></td><td class="num">0.45 GB</td><td class="num">0.45 GB</td></tr>
+          <tr><td>可用内存</td><td><code>$os.FreePhysicalMemory</code></td><td class="num">≈0</td><td class="num">3.1 GB</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">「旧账」是计划写的时候记下的量级，按规矩不删不改；<b>B 段的比较基准用「A 实测」这一列</b>，不是旧账。私有提交比旧账高 1.9 GB、可用内存不是 0 而是 3.1 GB——这两处偏差足够让「降到 2–6 GB」「升到 15–22 GB」的判定线失去精度，所以判定线本身就是下一步要校正的对象。</p>
+
+    <h3>跑出来之后，四处与计划不同</h3>
+    <ul class="rule-list">
+      <li><b>① 中文不是 0.5 token/字，是 0.66。</b>首跑按 0.5 生成文本，<code>fill 0.5</code> 实际灌到 <b>43,250 token</b>（等于 0.66 填充）；<code>fill 0.8</code> 生成 104,856 字 → <b>69,183 token</b>，直接撞破 65,536 窗口，服务端回 <code>exceed_context_size_error</code> 400。这类偏差不会报错说「你标定错了」，只会在 0.8 那一档安静地失败一次。修法：脚本改成用 400 / 900 字两段样本取斜率自动标定，本模型实测 <b>0.660 token/字</b>；改正后 prompt_tokens 32,791 / 52,438，与目标差 &lt;0.05%。</li>
+      <li><b>② 前缀缓存会把 prefill 抬成假数。</b>填充串是同一段文字循环，52k 的 prompt 正好包含上一次 32k 的全部内容，于是那一测报出 <b>2,860 tok/s</b>；同条件加盐冷跑是 <b>830 tok/s</b>，差 3.4 倍。修法：每次运行在开头插一个唯一盐，强制冷 prefill。三行受污染的记录没有删，移到 <code>_work/ctxbench-作废行.csv</code> 留证。</li>
+      <li><b>③ 预算表的「预期实测」是按「灌满整档」算的。</b>KV 读取量取决于<b>已灌入</b>多少 token，不是窗口开多大：fill 0.5 只读 32k 的 KV、fill 0.8 读 52k，所以读数理应高于表里 38–42 那一列（实测 52.4 / 47.9）。<b>C 段判读一律同 fill 横比</b>，不要拿 fill 0.8 的数去对 fill 1.0 的预期。</li>
+      <li><b>④ decode 已略超预算上限。</b>32k 处 52.4 tok/s，比预算 51 高；52k 处 47.9，比按 52k KV 折算的 43.5 高约 10%。说明 125 GB/s 这个有效带宽估低了，或者 MoE 激活比 1.815 GB 少——两种都会让后面每一档的预期值偏低，判定线「低 3 倍才算不合格」不受影响，但「低 1.3 倍以内算合格」会变得更宽松。</li>
+    </ul>
+    <p>四条里有三条是<b>测法</b>问题，不是被测对象的问题。这也正是这一阶段值得先跑一遍的理由：把这些错留在 64k 基线里，总比带到 256k 最后一档才发现要好。</p>
+  </section>
+
+  <section class="section" id="stage-b">
+    <div class="section-head">
+      <div><span class="section-num">02 / 阶段 B</span><h2>关掉 mlock，同样的 64k 复测</h2></div>
+      <p>只改一个开关，别的参数一个字不动。</p>
+    </div>
+
+    <h3>怎么关（今晚实际走的路）</h3>
+    <p>计划里写的是 LM Studio 面板：右侧加载面板 → 高级设置 → 关掉 <b>「保持模型在内存中」</b>（<code>Keep Model in Memory</code>）→ 重新加载。这条路今晚<b>走不通</b>，换成直连后端，理由如下。</p>
+    <p class="source">界面原文：「即使模型卸载到 GPU 也预留系统内存。提高性能但需要更多的系统 RAM」——作用确实是<b>预留</b>而非加速，所以关掉后速度本该几乎不动。</p>
+    <div class="pit">
+      <h3>两个卡点，都不是「配置写错了」</h3>
+      <p><b>① CLI 没有这个开关。</b> <code>lms load</code> 只有 <code>--gpu</code> / <code>-c</code> / <code>--parallel</code> / <code>--ttl</code>，<code>lms --help</code> 里没有任何 settings 子命令，<code>settings.json</code>、<code>.internal/*.json</code>、<code>config-presets/</code> 里也都找不到这个键——它只在 GUI 面板里。面板自动化不了，于是改成<b>同一份 llama.cpp 二进制直连</b>：参数逐字抄 LM Studio 给 35B 的那条命令行，只把 <code>--load-mode mmap+mlock</code> 换成 <code>mmap</code>（脚本 <code>_work/serve_mlock_test.sh</code>）。<br>
+      <b>② 从 shell 启 LM Studio 会静默失败。</b> 本机 shell 里有 <code>ELECTRON_RUN_AS_NODE=1</code>，Electron 应用一启动就退化成裸 node：进程立刻退出、退出码 0、日志一个字不写，看起来像「应用崩了」。加 <code>env -u ELECTRON_RUN_AS_NODE</code> 才正常起来。这条坑同样适用于 Cherry Studio。</p>
+    </div>
+
+    <h3>先做一组直连对照，把「代理层」这个变量摘掉</h3>
+    <p>阶段 A 是经 LM Studio 的 1234 代理测的，直连是另一条路径。所以先在同一台机器上用直连、<b>mlock 仍开着</b>跑一遍（记作 A2），确认直连与代理的差有多大：prefill 962.1 → 948.9、830.0 → 822.1（差 1–2%，可接受），decode 52.4 → 56.6、47.9 → 51.2（差 8%，落在噪声带上，见下面判定）。<b>B 与 A2 才是单变量对比</b>：同二进制、同参数、同端口路径，只差 <code>--load-mode</code>。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>指标</th><th class="num">A2 直连 · mlock on</th><th class="num">B 直连 · mmap</th><th>计划期望</th></tr></thead>
+        <tbody>
+          <tr><td><code>--load-mode</code></td><td class="num"><code>mmap+mlock</code></td><td class="num ok"><code>mmap</code></td><td>无 <code>mlock</code> ✓</td></tr>
+          <tr><td>私有提交</td><td class="num">24.31 GB</td><td class="num bad">24.31 GB</td><td>降到 2–6 GB ✗</td></tr>
+          <tr><td>GPU 专用显存</td><td class="num">27.01 GB</td><td class="num">26.56 GB</td><td>基本不变 ✓</td></tr>
+          <tr><td>系统缓存 Cache Bytes</td><td class="num">0.18 GB</td><td class="num bad">0.11 GB</td><td>升到 15 GB 以上 ✗</td></tr>
+          <tr><td>可用内存</td><td class="num">0.6 GB</td><td class="num bad">1.4 GB</td><td>15–22 GB ✗</td></tr>
+          <tr><td>prefill tok/s（fill .5）</td><td class="num">948.9</td><td class="num">947.5</td><td>变化 &lt;5% ✓</td></tr>
+          <tr><td>decode tok/s（fill .5）</td><td class="num">56.6</td><td class="num">52.2</td><td>变化 &lt;5% ✗（−8%）</td></tr>
+          <tr><td>prefill tok/s（fill .8）</td><td class="num">822.1</td><td class="num">806.9</td><td>变化 &lt;5% ✓</td></tr>
+          <tr><td>decode tok/s（fill .8）</td><td class="num">51.2</td><td class="num">46.8</td><td>变化 &lt;5% ✗（−9%）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">两态都是「跑完两测之后」取的内存读数，取法一致。<code>--load-mode</code> 已回读命令行确认是 <code>mmap</code>、整条命令行里再无 <code>mlock</code>。</p>
+
+    <h3>结论：那 21 GB 不是副本，是同一批页被记了两次账</h3>
+    <p>两态私有提交完全相同（24.31 GB 对 24.31 GB），但「相同」本身证明不了任何事——得先知道<b>那 21 GB 到底是什么</b>。办法是扫 <code>--n-gpu-layers</code>：把权重逐层从 GPU 挪回 CPU，看私有提交跟不跟着变。四档只加载、不推理（ctx 8192，把 KV 压到 0.2 GB 以下）：</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th><code>--n-gpu-layers</code></th><th class="num">私有提交</th><th class="num">GPU 专用显存</th><th class="num">可用内存</th><th class="num">备用缓存</th></tr></thead>
+        <tbody>
+          <tr><td>0（全 CPU）</td><td class="num ok">1.43 GB</td><td class="num">4.64 GB</td><td class="num">15.45 GB</td><td class="num">15.44 GB</td></tr>
+          <tr><td>8</td><td class="num">5.47 GB</td><td class="num">8.81 GB</td><td class="num">12.38 GB</td><td class="num">12.36 GB</td></tr>
+          <tr><td>24</td><td class="num">12.98 GB</td><td class="num">16.50 GB</td><td class="num">6.24 GB</td><td class="num">6.23 GB</td></tr>
+          <tr><td>999999（全 GPU）</td><td class="num">21.06 GB</td><td class="num">24.68 GB</td><td class="num">0.62 GB</td><td class="num">0.62 GB</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>以全 CPU 那档为基线，减出来的增量是：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>挪到 GPU 的层数</th><th class="num">私有提交增量</th><th class="num">显存增量</th><th class="num">差</th></tr></thead>
+        <tbody>
+          <tr><td>8</td><td class="num">+4.04 GB</td><td class="num">+4.17 GB</td><td class="num">0.13</td></tr>
+          <tr><td>24</td><td class="num">+11.55 GB</td><td class="num">+11.86 GB</td><td class="num">0.31</td></tr>
+          <tr><td>全部</td><td class="num">+19.63 GB</td><td class="num">+20.04 GB</td><td class="num">0.41</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><b>两个增量一比一，差值只有 0.1–0.4 GB。</b>每往 GPU 多放 1 GB 权重，私有提交就多 1 GB、可用内存就少 1 GB。<b>只有同一批物理页被两个计数器各记一次账才会这样</b>——若是两份独立副本，私有提交在「全 CPU」时也该有 20 GB，而它只有 <b>1.43 GB</b>。</p>
+    <p>全 CPU 那档反过来最能说明问题：权重走 mmap，<b>落在备用缓存里（15.44 GB，随时可回收）</b>，进程私有只有 1.43 GB。也就是说 llama.cpp 全程<b>从不复制权重</b>，所谓「CPU 侧还有一份权重副本」并不存在。</p>
+
+    <h3>第二遍：不推断，把两个账本并排读出来</h3>
+    <p>上面那一遍给的是<b>相关性</b>——增量一比一，只能证明「同步」，证不了「同一」。「两份真副本」和「一份被记两次」在聚合计数器上长得分毫不差，差值 0.1–0.4 GB 就是这套方法的分辨率下限。要分开它们得读<b>分配的所有者</b>：每进程的 WDDM 计数 <code>\GPU Process Memory(pid_N)\Total Committed</code>，和同一 pid 的 <code>PrivateMemorySize64</code> 并排。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>同一个 pid 的两侧</th><th class="num">全 GPU<br><code>pid 46576</code></th><th class="num">全 CPU<br><code>pid 40596</code></th></tr></thead>
+        <tbody>
+          <tr><td>GPU <code>Total Committed</code>（记在该进程名下）</td><td class="num">20.43 GB</td><td class="num">0.36 GB</td></tr>
+          <tr><td>该进程私有提交</td><td class="num">21.06 GB</td><td class="num">1.43 GB</td></tr>
+          <tr><td>该进程工作集</td><td class="num">16.17 GB</td><td class="num">3.77 GB</td></tr>
+          <tr><td>系统备用缓存</td><td class="num">0.52 GB</td><td class="num">12.99 GB</td></tr>
+          <tr><td>系统可用内存</td><td class="num">0.68 GB</td><td class="num">13.11 GB</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>两态用同一个可执行文件、同一条命令行、同一个 <code>--ctx-size 8192</code>，只换 <code>--n-gpu-layers</code>。读出来两件事：</p>
+    <ul class="rule-list">
+      <li><b>GPU 那 20 GB 就记在这个进程名下</b>——不必猜「是不是别的东西占的」，<code>Total Committed 20.43 GB</code> 是 llama-server 自己的账，适配器总量 27.54 GB 里它占绝对主体。</li>
+      <li><b>同一 pid 的私有提交与 GPU 账同步涨落</b>：私有 1.43 → 21.06、GPU 0.36 → 20.43。两根线一起走，稳定差 0.6 GB，那是进程自身的堆与栈。</li>
+    </ul>
+
+    <p><b>然后是一条算得死的约束：</b>全 GPU 时那 20.40 GB 是设备分配，<b>必须物理常驻、不能换出到磁盘</b>；同进程工作集另有 16.17 GB。两者相加 <b>36.6 GB</b>，而 Windows 可见物理内存只有 <b>31.65 GB</b>。若它们是两份独立的物理页，这个状态根本装不下。<b>只能是同一批页，被「进程私有提交」与「GPU 专用显存」各记了一次账。</b>这一步是算术，不是推断。</p>
+
+    <p class="source">B 段那个错误的成因，也在同一组数里：全 CPU 时这台机器上躺着 20.9 GB 的权重文件，备用缓存 12.99 GB 主要是它（懒 mmap 只读进被触碰的页，故不全），<b>而进程私有提交只报 1.43 GB</b>。私有提交对 file-backed 页完全失明——拿它判断 mlock 锁没锁住文件页，等于用一把没有刻度的尺子。备用缓存两次跑出 15.44 与 12.99 GB，差异来自按需读入，不是测量不稳。</p>
+
+    <h3>三个问题，三个答案</h3>
+    <ul class="rule-list">
+      <li><b>关 mlock 能还回 20 GB 吗？</b> 不能。没有第二份可以还——那 20 GB 就是显存里那份权重在系统侧的账，显存不释放，它就不动。</li>
+      <li><b>空出来的能拿去放上下文吗？</b> 更不能。它本身就是权重占的物理页，让出去等于把权重赶出显存。</li>
+      <li><b>CPU 可用为什么接近 0？</b> 不是被副本挤的，是显存那 20 GB 在 Windows 账面上同时算进了进程私有提交：31.6 GB 的池扣掉 21 GB 的账，只剩 0.62 GB。</li>
+    </ul>
+    <p class="source">这也解释了 mlock 开与关为什么一模一样：它管的是「file-backed 页许不许换出」，而全 GPU 时权重页压根不在 file cache 里（备用缓存 0.62 GB），锁无可锁。</p>
+
+    <div class="pit">
+      <h3>更正：B 段原来的结论是错的</h3>
+      <p>B 段当时写的是「这个开关不省内存，只买保险」，依据是「私有提交两态相同」。那个推理不成立，有三层错：<b>① 选错了指标</b>——私有提交按定义不含 file-backed 页，而 mlock 锁的恰恰是它；<b>② 条件设错了</b>——mlock 只在系统要换出页时才产生差别，无内存压力时两态读数相同是<b>必然</b>，这个实验在构造上就注定出零结果，零结果不构成否证；<b>③ 措辞越界</b>——把「没观察到释放」写成「不省内存」。</p>
+      <p>根因可以归结成一句：<b>用「手边有什么数」代替了「什么数能证伪」。</b>正确说法是「没有第二份，所以无所谓省不省」，而这一句要靠上面那组直读的算术约束才立得住，不靠「两态相同」。<b>完整复盘（三层错、发现路径、三处已撤回原文）见 <a href="deploy-mlock-postmortem.html">报告 02</a>。</b></p>
+    </div>
+    <p class="source">关于 decode 的 −8% / −9%：同一条件是 A2 56.6 对 B 52.2。但「mlock 开着」的两次测量本身是 52.4（经代理）与 56.6（直连），同样差 8%。所以这个差<b>落在现有噪声带内，不能判「关掉 mlock 会掉速」</b>。要判速必须有 ≥3 次重复、取中位数——这一步留到 C 段一起做。</p>
+  </section>
+
+  <section class="section" id="stage-c">
+    <div class="section-head">
+      <div><span class="section-num">03 / 阶段 C</span><h2>上下文阶梯：32k → 256k</h2></div>
+      <p>核心部分。<b>八档已跑完</b>：每档重启一次服务，只改 <code>--ctx-size</code>。</p>
+    </div>
+
+    <h3>怎么跑：换成脚本，每档重启一次</h3>
+    <p>面板那套「改 Context Length → 重载」没法脚本化，改成 <code>_work/run_ctx_ladder.py</code>：逐档起一次 llama-server（只有 <code>--ctx-size</code> 变）、等 <code>/health</code>、读四项读数、跑两个 fill、把结果写 <code>_work/ctx-ladder*.jsonl</code>。起服务的参数与 02 节那份脚本同源，<code>--load-mode mmap</code>。</p>
+    <pre class="cmd"><code># 八档一次跑完（32k → 256k）
+python _work/run_ctx_ladder.py
+# 失败的格子单独重测，写另一份 jsonl，避免覆盖
+python _work/run_ctx_ladder.py --ctx 131072,163840,196608 --out _work/ctx-ladder-retry.jsonl</code></pre>
+
+    <h3>实测：八档全部跑通</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>档位</th><th class="num">灌入 .5 → token</th><th class="num">TTFT .5</th><th class="num">prefill .5</th><th class="num">decode .5</th><th class="num">灌入 .8 → token</th><th class="num">TTFT .8</th><th class="num">prefill .8</th><th class="num">decode .8</th><th class="num">显存</th></tr></thead>
+        <tbody>
+          <tr><td>32k</td><td class="num">16,414</td><td class="num">15.7 s</td><td class="num">1049.0</td><td class="num ok">60.5</td><td class="num">26,238</td><td class="num">26.3 s</td><td class="num">999.6</td><td class="num ok">55.4</td><td class="num">25.5 GB</td></tr>
+          <tr><td>64k</td><td class="num">32,788</td><td class="num">33.7 s</td><td class="num">974.4</td><td class="num ok">57.5</td><td class="num">52,435</td><td class="num">63.2 s</td><td class="num">830.3</td><td class="num ok">50.7</td><td class="num">26.2 GB</td></tr>
+          <tr><td>96k</td><td class="num">49,161</td><td class="num">58.9 s</td><td class="num">834.2</td><td class="num ok">50.4</td><td class="num">78,633</td><td class="num">116.6 s</td><td class="num">674.1</td><td class="num ok">43.1</td><td class="num">25.9 GB</td></tr>
+          <tr><td>128k</td><td class="num">65,535</td><td class="num">92.1 s</td><td class="num">711.4</td><td class="num ok">46.5</td><td class="num">104,857</td><td class="num">189.6 s</td><td class="num">553.0</td><td class="num ok">37.9</td><td class="num">30.0 GB</td></tr>
+          <tr><td>160k</td><td class="num">81,916</td><td class="num">125.7 s</td><td class="num">651.9</td><td class="num ok">42.7</td><td class="num">131,062</td><td class="num">274.7 s</td><td class="num">477.0</td><td class="num ok">34.1</td><td class="num">29.9 GB</td></tr>
+          <tr><td>192k</td><td class="num">98,295</td><td class="num">167.8 s</td><td class="num">585.7</td><td class="num ok">38.3</td><td class="num">157,264</td><td class="num">371.0 s</td><td class="num">423.8</td><td class="num ok">31.8</td><td class="num">29.6 GB</td></tr>
+          <tr><td>224k</td><td class="num">114,655</td><td class="num">214.1 s</td><td class="num">535.5</td><td class="num ok">35.7</td><td class="num">183,424</td><td class="num">493.4 s</td><td class="num">371.8</td><td class="num ok">28.1</td><td class="num">29.6 GB</td></tr>
+          <tr><td>256k</td><td class="num">131,030</td><td class="num">269.0 s</td><td class="num">487.2</td><td class="num ok">34.0</td><td class="num">209,620</td><td class="num">637.7 s</td><td class="num">328.7</td><td class="num ok">25.7</td><td class="num">29.7 GB</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">表里的速度单位是 tok/s（CSV 里另存 ms/token）。「灌入 token」是服务端回的 <code>prompt_tokens</code>，与目标差 &lt;0.1%，没有一档被截断。<b>可用内存全程 0.5–2.6 GB，没有趋势</b>（32k 时就只剩 0.6 GB）——这是 31.6 GB 机器上跑 21 GB 模型的常态，不是窗口变大的后果。显存在 128k 后跳到 30 GB 并走平，说明权重与 KV 都进了显存，没有层留在 CPU（也没有出现速度塌陷）。</p>
+
+    <div class="pit">
+      <h3>三个格子首测挂了，重测全过 —— 这是偶发，不是上限</h3>
+      <p>八档首轮里有 <b>128k 的 fill .8、160k 的 fill .5、192k 的 fill .5</b> 三格失败：前两格是服务端 500 <code>vk::Device::allocateMemory: ErrorOutOfDeviceMemory</code>，第三格直接连接被重置（服务进程死了，进程私有提交从 25.04 GB 掉到 0.73 GB）。可紧接着的 <b>224k 与 256k 两档两测全过</b>——上限不可能在 160k，然后到 224k 又活过来。<b>单独重测这三格，三格全过。</b></p>
+      <p>所以这不是「窗口开到哪就不行」，而是 <b>Vulkan 分配偶发失败</b>：显存侧总占用 29.6–30.0 GB，离 46.9 GB 还远，失败只发生在构建计算图的瞬间——当时 LM Studio 界面、Cherry Studio 等一批吃 GPU 的程序都在跑。操作建议：<b>长窗口跑批前关掉其它 GPU 程序；某一档挂了先重测一次再判「不合格」</b>，否则会把偶发当成天花板，把推荐值白白砍掉一半。</p>
+    </div>
+
+    <h3>预算被实测推翻的地方</h3>
+    <p>同一张预算表对照实测（都取 fill .8，即最接近「灌满」的那次）：32k 预算 45–50、实测 <b>55.4</b>；64k 预算 38–42、实测 <b>50.7</b>；256k 预算 16–19、实测 <b>25.7</b>。三档一致偏高 15–35%，说明 <b>125 GB/s 这个有效带宽估低了</b>，或者 MoE 每 token 激活量比 1.815 GB 少。另一个偏差在预判「效率拐点」：按预算 224k 就该掉到 20 tok/s，实测最低才 25.7。</p>
+    <p class="source">预算表留在上面不删——它是推算的原件，删了就看不出错在哪。这张表的正确用法是<b>排序</b>（哪档更慢），不是<b>数值</b>（慢多少）。</p>
+
+    <h3>判定线实况</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>现象</th><th>八档里出现了吗</th></tr></thead>
+        <tbody>
+          <tr><td><code>prompt_tokens</code> 明显低于预期</td><td><span class="badge ok">没有</span> 八档全部 ≈目标值，差 &lt;0.1%</td></tr>
+          <tr><td>加载失败 / 开窗口就 OOM</td><td><span class="badge ok">没有</span> 八档全部加载成功，19–37 s</td></tr>
+          <tr><td>GPU 层被挤到 CPU</td><td><span class="badge ok">没有</span> 显存 29.6–30.0 GB 走平，速度无塌陷</td></tr>
+          <tr><td>decode 比预算低 3 倍</td><td><span class="badge ok">没有</span> 反而全部高于预算</td></tr>
+          <tr><td>生成中卡顿几十秒</td><td><span class="badge ok">没有</span> 但 256k 的<b>首字要等 638 s</b>，属于 prefill 本身慢，不是换页</td></tr>
+          <tr><td><b>计划外</b>：Vulkan 分配偶发失败</td><td><span class="badge warn">出现 3 格</span> 重测全过，判为环境抖动</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>附：推算原件（八档预算）</h3>
+    <p>KV 按 <b>20 KiB/token</b>（f16）估；每 token 读取量 = 1.815 GB 权重（MoE 激活 3B）+ KV；有效带宽按 <b>125 GB/s</b> 反推上限。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>档位</th><th class="num">KV f16</th><th class="num">每 token 读</th><th class="num">理论 decode</th><th class="num">预期实测</th><th class="num">显存合计</th></tr></thead>
+        <tbody>
+          <tr><td>32k</td><td class="num">0.63 GB</td><td class="num">2.44 GB</td><td class="num">51 tok/s</td><td class="num">45–50</td><td class="num">≈24 GB</td></tr>
+          <tr><td>64k（当前）</td><td class="num">1.25 GB</td><td class="num">3.07 GB</td><td class="num">41 tok/s</td><td class="num">38–42</td><td class="num">≈25 GB</td></tr>
+          <tr><td>96k</td><td class="num">1.88 GB</td><td class="num">3.69 GB</td><td class="num">34 tok/s</td><td class="num">31–34</td><td class="num">≈26 GB</td></tr>
+          <tr><td>128k</td><td class="num">2.50 GB</td><td class="num">4.32 GB</td><td class="num">29 tok/s</td><td class="num">26–29</td><td class="num">≈27 GB</td></tr>
+          <tr><td>160k</td><td class="num">3.13 GB</td><td class="num">4.94 GB</td><td class="num">25 tok/s</td><td class="num">22–25</td><td class="num">≈28 GB</td></tr>
+          <tr><td>192k</td><td class="num">3.75 GB</td><td class="num">5.57 GB</td><td class="num">22 tok/s</td><td class="num">20–22</td><td class="num">≈29 GB</td></tr>
+          <tr><td>224k</td><td class="num">4.38 GB</td><td class="num">6.19 GB</td><td class="num">20 tok/s</td><td class="num">18–20</td><td class="num">≈30 GB</td></tr>
+          <tr><td>256k（模型上限）</td><td class="num">5.00 GB</td><td class="num">6.82 GB</td><td class="num">18 tok/s</td><td class="num">16–19</td><td class="num">≈31 GB</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">显存侧可用 <b>43.7 GiB ≈ 46.9 GB</b>，所以<b>显存不是瓶颈</b>——256k 的 31 GB 也装得下。真正的约束在 CPU 侧：mlock 关掉之前，256k 会直接撞墙（21 + 5 + 缓冲 &gt; 31.6 GB 可见内存）；关掉之后才谈得上去试。<b>这张表是推算，不是实测</b>。「预期实测」那一列按<b>灌满整档</b>（fill≈1.0）算，而 KV 读取量取决于已灌入的 token 数——fill .5 只读一半、fill .8 读八成，读数必然高于该列（A 段实测 52.4 / 47.9 对预算 38–42 就是这个原因）。<b>C 段一律同 fill 横比。</b></p>
+
+  </section>
+
+  <section class="section" id="verdict">
+    <div class="section-head">
+      <div><span class="section-num">04 / 结论口径</span><h2>三段结论，只填一个</h2></div>
+      <p>三个数用处不同，别混成一句「最长能开 256k」。</p>
+    </div>
+    <ul class="rule-list">
+      <li><b>可用上限 = 256k（模型硬上限），不是机器的上限。</b>八档全部加载成功并跑通两测，连 256k 灌到 <b>209,620 token</b> 也出了数（prefill 328.7、decode 25.7）。显存 29.6–30.0 GB 走平、可用内存 0.5–2.6 GB 无趋势——<b>这台机器装得下模型给的最大窗口</b>，代价全在时间上。</li>
+      <li><b>效率拐点 = 没出现。</b>decode 的最低点是 256k 的 <b>25.7 tok/s</b>，一路没碰到 20 tok/s 那条线。原来按预算以为 224k 就掉到 20，实测把这条线整个抬走了。</li>
+      <li><b>推荐日常值 = 由「等首字」定，不是由 decode 定。</b>decode 从 60 掉到 26 只是「字出得慢一点」，真正难受的是 prefill：灌到 <b>64k 等 63 s、96k 等 117 s、128k 等 190 s、256k 等 638 s</b>（十分钟）。按这个排：<b>日常 64k</b>（agent 会话、代码问答够用，等一分钟）；<b>长文档批量 128k</b>（等三分钟，可接受）；160k 以上只在「一次读完整本书、愿意等 5–10 分钟」时用。</li>
+    </ul>
+    <p>还有一条没被回答：关掉 mlock 到底<b>能还回多少内存</b>。B 段只证明了「不主动放」，要逼出上限得做内存压力测试（起一个吃 15–20 GB 的进程，看模型页会不会被换出、decode 会不会塌）。这一项留着，属于下一个测试的题目。</p>
+  </section>
+
+  <section class="section" id="q8">
+    <div class="section-head">
+      <div><span class="section-num">05 / 可选延伸</span><h2>q8_0 的 KV：上限保住、速度拉回</h2></div>
+      <p>阶梯跑完再决定要不要做，只测两档。</p>
+    </div>
+    <p>接 02 节的直连办法：起服务时加 <code>--cache-type-k q8_0 --cache-type-v q8_0</code>（面板里叫 <b>KV Cache Quantization</b>），其余参数不动，只测 <b>128k</b> 与 <b>256k</b> 两档。预算：KV 减半后 256k 的 KV 只有 2.5 GB，每 token 读 4.32 GB → 理论 <b>29 tok/s</b>。也就是「q8_0 的 256k ≈ f16 的 128k」在速度上等价，但窗口翻倍。</p>
+    <p class="source">代价：极长上下文下质量有轻微下降（通常体现在长文档细节回忆）。判断方法：用同一段长文问「第 3 段的数字是多少」，与 f16 对比一次即可，不额外造题。</p>
+  </section>
+
+  <section class="section" id="rollback">
+    <div class="section-head">
+      <div><span class="section-num">06 / 收尾</span><h2>回滚与留档</h2></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>想做什么</th><th>怎么做</th></tr></thead>
+        <tbody>
+          <tr><td>回到 64k</td><td>面板改 Context Length 回 <code>65536</code>；直连则 <code>_work/serve_mlock_test.sh mmap 61743</code>（脚本里就是 65536）</td></tr>
+          <tr><td>恢复 mlock</td><td>打开「保持模型在内存中」，重载</td></tr>
+          <tr><td>恢复 f16 KV</td><td>KV Cache Quantization 改回默认</td></tr>
+          <tr><td>查历史记录</td><td><code>type _work\ctxbench.csv</code>（每档一行，含目标/实测 token、TTFT、decode）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">关掉 mlock <b>没有任何内存收益</b>，这点已由 02 节的四档层数扫描结案：那 20 GB 是显存账在系统侧的同一批页，不是可以省掉的副本。这个开关只影响一件事——内存紧张时模型页许不许被换出（换出后的代价是下次用到要读盘，7–15 秒）。</p>
+  </section>
+
+  <footer>
+    报告 01 · 关 mlock 与上下文上限 · 2026-12-12 22:41 – 12-13 15:40 实测 · <b>结论：没有第二份副本（同一批页两次记账，直读证实）；上限 256k；拐点未出现；代价在首字</b><br>
+    源稿：工作区 <code>reports/2026-12-12-本地大模型/测试计划-01-关mlock与上下文上限.md</code> · 脚本 <code>_work/ctxbench.py</code> · 起服务 <code>_work/serve_mlock_test.sh</code> · 阶梯 <code>_work/run_ctx_ladder.py</code> · 层数扫描 <code>_work/run_ngl_sweep.py</code> · 直读 <code>_work/direct-read.json</code> · 层数扫描 <code>_work/run_ngl_sweep.py</code> · 记录 <code>_work/ctxbench.csv</code>、<code>_work/ctx-ladder*.jsonl</code> 与 <code>_work/ngl-sweep.jsonl</code><br>
+    相关：<a href="evo-x2.html#hardware">EVO-X2 硬件</a>（显存与内存） · <a href="evo-x2.html#perf">性能实测</a> · <a href="model-test.html#method">模型测试</a>（统一的 32k 口径） · <a href="deploy-report.html">报告台账</a><br>
+    <a href="index.html">← 回设备总览</a>
+  </footer>
+
+</main>
+
+<script src="assets/site.js" defer></script>
+</body>
+</html>

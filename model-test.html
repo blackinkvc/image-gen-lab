@@ -182,7 +182,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           </tr>
           <tr data-key="c-hunyuan" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
             <td class="c-rank">5</td>
-            <td class="c-model"><span class="m-logo" data-b="hy" aria-hidden="true">HY</span><span class="m-txt"><span class="m-name">hunyuan-chat</span><span class="m-spec">云端 · 未公开权重 · 混元 · 240 题全卷</span></span></td>
+            <td class="c-model"><span class="m-logo" data-b="hy" aria-hidden="true">HY</span><span class="m-txt"><span class="m-name">hunyuan-chat <span class="m-gen">HY3</span></span><span class="m-spec">云端 · 未公开权重 · 混元 · 240 题全卷</span></span></td>
             <td class="c-src"><span class="src-badge" data-src="cloud" title="混元上一代 chat：Hy3 起与燧原协同设计（百万 token 输入 1 元 / 输出 4 元），Hy4 起主力转昇腾 950DT">云端<span class="hw">@昇腾/燧原</span></span></td>
             <td class="c-score" data-val="83.3">83.3</td>
             <td data-val="11.50">11.5 s</td>
@@ -504,9 +504,9 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <span>hy4flash-free 90.8 对 qwen3.5-27B 78.8；十家云端全部在 79.6 以上，本地十五个只有两个过 74。</span>
     </div>
     <div>
-      <dt>唯一拉开的能力</dt>
+      <dt>差距最大的一卷</dt>
       <dd>AIME 竞赛数学</dd>
-      <span>Qwen4 IQ4_XS 14/20 居本地首位，qwen3.5-27B 9/20，minicpm 0/20；云端 hy4flash 18/20。12 卷里只有这一卷的差距完全来自能力。</span>
+      <span>Qwen4 IQ4_XS 14/20 居本地首位，qwen3.5-27B 9/20，minicpm 0/20；云端 hy4flash 18/20。这是 12 卷里差距最大的一卷，但差距不可全信：300 题中 124 题达到 3,072 token 输出上限、答案未写出，这 124 题正确率为 0。</span>
     </div>
   </dl>
   <p class="doc-meta">测于 2026-12-11 04:06–08:40（本地）· 02:50–04:56（云端）　·　Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存　·　本地 15 个完成 + 1 个权重损坏 + 1 个运行时不支持　·　本地批已在台账登记为 <a href="deploy-report.html">DR-20261211-03</a></p>
@@ -677,7 +677,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
             <td data-val="50">50</td><td data-val="90">90</td><td data-val="95">95</td><td data-val="85">85</td><td data-val="80">80</td><td data-val="90">90</td><td data-val="95">95</td><td data-val="90">90</td><td data-val="90">90</td><td data-val="90">90</td><td data-val="65">65</td><td data-val="100">100</td><td class="c-score" data-val="85.0">85.0</td>
           </tr>
           <tr data-key="c-hunyuan" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
-            <td class="c-model"><span class="m-logo" data-b="hy" aria-hidden="true">HY</span><span class="m-txt"><span class="m-name">hunyuan-chat</span><span class="m-spec">未公开 · <span class="src-badge" data-src="cloud">云端</span></span></span></td>
+            <td class="c-model"><span class="m-logo" data-b="hy" aria-hidden="true">HY</span><span class="m-txt"><span class="m-name">hunyuan-chat <span class="m-gen">HY3</span></span><span class="m-spec">未公开 · <span class="src-badge" data-src="cloud">云端</span></span></span></td>
             <td data-val="45">45</td><td data-val="95">95</td><td data-val="95">95</td><td data-val="95">95</td><td data-val="90">90</td><td data-val="95">95</td><td data-val="85">85</td><td data-val="60">60</td><td data-val="95">95</td><td data-val="80">80</td><td data-val="65">65</td><td data-val="100">100</td><td class="c-score" data-val="83.3">83.3</td>
           </tr>
           <tr data-key="c-dsv4pro" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
@@ -1122,7 +1122,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           </div>
           <div class="panel">
             <h3>Qwen4 的分数是关思考下的下限</h3>
-            <p>本榜统一带 <code>reasoning_effort:"none"</code>，而 Qwen4 官方是默认推理的模型。关掉思考对它伤害可能比前两代大：IQ4_XS 的 AIME 反而最高（14/20），说明推理能力在，只是被口径关掉了。</p>
+            <p>本榜统一带 <code>reasoning_effort:"none"</code>，而 Qwen4 官方是默认推理的模型。关掉思考对它伤害可能比前两代大。它的 AIME 最高（14/20）有一半是话短换来的：四个变体只有 2–4 题达到 3,072 token 上限，而 Qwen3 代是 6–15 题，所以它在 AIME 上的领先主要由截断量决定，不能直接读成推理更强。</p>
           </div>
           <div class="panel">
             <h3>格式服从不等于知识</h3>
@@ -1132,23 +1132,24 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
         <p class="section-note">检索卷的 70 分极差来自协议收尾，不是检索能力：mock 检索把答案原文喂回后，四个 Qwen4 变体里两个继续发 <code>{"tool":"web_search"}</code> 停不下来（IQ4_XS 14/20、SC117 12/20 的失败属此类），另两个干脆不查就编（IQ3_M 5/20 未调用工具）。同结构下 3.5 / 3.6 两代都是 20/20。疑点在回灌方式：第一轮工具调用以纯文本 assistant 消息写回，而非原生 <code>tool_call</code>，这一差异对新一代模型的伤害更大——属测法缺陷，不计入能力差距。</p>
 
-        <h3 style="margin-top:18px">思考开关：只有 2 个模型 × 6 卷做过对照</h3>
+        <h3 style="margin-top:18px">思考开关：只有 2 个模型 × 6 卷 × 8 题做过对照</h3>
         <p class="section-note">本页 25 行的分数<b>没有一行是「思考打开」的成绩</b>。本地 15 个全部带 <code>reasoning_effort:"none"</code>、单次采样跑完；云端 10 家按各自默认，其中 <code>hy4std</code> 已确认关不掉思考（AIME 有 6 题把预算耗在草稿上、正文为空判 0），<code>hy4flash-free</code> 的输出量也远超同级（239,553 token），其余 8 家未单独标定。</p>
-        <p class="section-note">开思考的对照只做过一轮，范围是 <b>2 个模型 × 6 卷</b>。同一批题、同一上限（AIME 提到 4,096），唯一变量是 <code>reasoning_effort</code>。</p>
+        <p class="section-note">开思考的对照只做过一轮，范围是 <b>2 个模型 × 6 卷 × 8 题（idx 0–7）</b>。同一批题、同一上限（AIME 提到 4,096），唯一变量是 <code>reasoning_effort</code>。开思考这侧只跑了前 8 题，所以下表两组必须用同样的 8 题对比，不能拿 20 题的比例去比。</p>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>试卷</th><th class="num">A · qwen3.6-35B 关</th><th class="num">A 开</th><th class="num">B · huihui-3.5-35B 关</th><th class="num">B 开</th><th>规律</th></tr></thead>
+            <thead><tr><th>试卷（均为前 8 题）</th><th class="num">A · qwen3.6-35B 关</th><th class="num">A 开</th><th class="num">B · huihui-3.5-35B 关</th><th class="num">B 开</th><th>净变化</th></tr></thead>
             <tbody>
-              <tr><td>法律</td><td class="num">80.0%</td><td class="num ok">87.5%</td><td class="num">75.0%</td><td class="num">75.0%</td><td>A +7.5，B 持平</td></tr>
-              <tr><td>心理</td><td class="num">85.0%</td><td class="num ok">87.5%</td><td class="num">80.0%</td><td class="num ok">87.5%</td><td>两边都小涨</td></tr>
-              <tr><td>MMLU-Pro（十选一）</td><td class="num warn">45.0%</td><td class="num ok">62.5%</td><td class="num warn">40.0%</td><td class="num ok">75.0%</td><td>两边都大涨，B 多 20 点</td></tr>
-              <tr><td>工具调用</td><td class="num warn">65.0%</td><td class="num bad">50.0%</td><td class="num warn">65.0%</td><td class="num bad">50.0%</td><td>两边都 −15，一分不差</td></tr>
-              <tr><td>联网检索</td><td class="num">100%</td><td class="num bad">87.5%</td><td class="num">100%</td><td class="num">100%</td><td>A −12.5，B 持平</td></tr>
-              <tr><td>AIME 2026</td><td class="num">50.0%</td><td class="num bad">0.0%</td><td class="num warn">30.0%</td><td class="num bad">0.0%</td><td>两边归零，都是没写完</td></tr>
+              <tr><td>法律</td><td class="num">7/8</td><td class="num">7/8</td><td class="num">7/8</td><td class="num">6/8</td><td>A 持平，B −1</td></tr>
+              <tr><td>心理</td><td class="num">7/8</td><td class="num">7/8</td><td class="num">7/8</td><td class="num">7/8</td><td>都持平</td></tr>
+              <tr><td>MMLU-Pro（十选一）</td><td class="num warn">4/8</td><td class="num">5/8</td><td class="num warn">3/8</td><td class="num ok">6/8</td><td>A +1，B +3</td></tr>
+              <tr><td>工具调用</td><td class="num warn">4/8</td><td class="num">4/8</td><td class="num warn">4/8</td><td class="num">4/8</td><td>都持平</td></tr>
+              <tr><td>联网检索</td><td class="num">8/8</td><td class="num">7/8</td><td class="num">8/8</td><td class="num">8/8</td><td>A −1，B 持平</td></tr>
+              <tr><td>AIME 2026</td><td class="num bad">0/8</td><td class="num bad">0/8</td><td class="num bad">0/8</td><td class="num bad">0/8</td><td>都是没写完</td></tr>
+              <tr><td><b>合计</b></td><td class="num">30/48</td><td class="num">30/48</td><td class="num">29/48</td><td class="num ok">31/48</td><td>A 持平，B +2</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="source">逐题明细与耗时、思考字数见 <a href="exam-papers.html#think">十二张试卷 · 05 思考开关</a>。AIME 开思考后 8 道题的 <code>reasoning_tokens</code> 都在 3,940–3,977、<code>completion_tokens</code> 正好 4,096、正文 0 字——0 分是「没写完」，不是「算错」。</p>
+        <p class="source">本节表格在 12-11 20:00 重算过：此前「关」列用 20 题分母、「开」列用 8 题分母，两列题不同、分母也不同，据此得出的「工具 −15 分」「法律 +7.5 分」等结论已作废。<br>逐题明细与耗时、思考字数见 <a href="exam-papers.html#think">十二张试卷 · 05 思考开关</a>。AIME 开思考后 8 道题的 <code>reasoning_tokens</code> 都在 3,940–3,977、<code>completion_tokens</code> 正好 4,096、正文 0 字——0 分是「没写完」，不是「算错」。</p>
         <div class="panel">
           <h3>没做的部分，写在这里</h3>
           <p>除上表两个模型，<b>其余 13 个本地模型没有开思考数据</b>；<b>云端 10 家全部没有</b>（接口侧不可控，只能接受各家默认）。卷也只覆盖 6 张：<b>历史、政治、金融、投资、GSM8K、ARC-C 这 6 卷没做开思考对照</b>。所以本页任何一行都不能读成「这个模型思考打开能拿多少」；Qwen4 尤其如此——它默认推理，本榜是逆着它的默认跑的。</p>
@@ -1189,11 +1190,81 @@ python memprobe.py --alias ALIAS</pre>
         <p class="source">显存部分的测法（冷加载、A/B/A/B 复测、PrivateUsage 口径）在 <a href="ai-notes.html">上下文与 KV 显存实测</a>。</p>
       </div>
     </details>
+    <p class="source">本节口径有四处已知缺陷：AIME 截断按 0 计、工具卷 7 题题面缺 gold 参数、检索卷 20 题全可答、公开题未做污染校正。逐条证据与外部对照见 <a href="deploy-bench-reflection.html"><b>DR-20261211-05 评测口径反思</b></a>。</p>
+  </section>
+
+  <section class="section" id="history">
+    <div class="section-head">
+      <div><span class="section-num">05 / History</span><h2>历史测试</h2></div>
+      <p>本页的 25 行是 6 批测试累积出来的。一批一行，点开看测了什么、用了哪些模型、花了多久，以及这批数据能不能拿来排名。</p>
+    </div>
+
+    <details class="fold">
+      <summary><b>#01</b> · 12-06 · 通用卷 274 题 · 5 个本地 · 1 h 36 min · <span class="badge ok">成立</span></summary>
+      <div class="fold-body">
+        <p>第一批只做通用卷：MMLU 114 题、GSM8K 60 题、ARC-C 100 题，5 个本地模型顺序跑完，合计 5,747 秒。最慢 qwen3.5-27B 48.5 分钟，最快 qwen3.5-4B 8.9 分钟。</p>
+        <p>模型：qwen3.5-27B · qwen3-30B-A3B erotic · qwen3-8B · qwen3.5-4B · gemma-4-26B-A4B heretic。</p>
+        <p class="source">判定：数据成立，但口径与本页不同——全是通用卷，分数整体偏高（27B 93.4），不可与 12 卷榜直接比较。逐卷见 <a href="#method">04 测法</a>「另一套口径」。</p>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary><b>#02</b> · 12-09 · 12 卷 × 前 8 题 · 15 个本地 · 耗时未记录 · <span class="badge ok">成立</span></summary>
+      <div class="fold-body">
+        <p>第一次上 12 卷结构，每卷只取前 8 题，共 96 题/模型。抽样种子固定 <code>SEED=42</code>，与后来的 240 题批同序，所以 96 题是本批的严格前缀，前 8 题逐字相同。</p>
+        <p>用途：给 240 题批做基线，逐模型对差。11 个可比模型平均 −2.2 分，方向一致，与「后 12 题更难」相符；名次只在 4B 一档翻动。</p>
+        <p class="source">判定：成立，可逐模型对差。缺耗时记录，是本表唯一没留下时间的批次。完整对照见 <a href="deploy-batch-96.html">DR-20261211-04</a>。</p>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary><b>#03</b> · 12-11 04:06–08:40 · 12 卷 × 20 题 · 15 个本地 · 4 h 34 min · <span class="badge warn">部分成立</span></summary>
+      <div class="fold-body">
+        <p>本页总榜的本地一半。3,600 次请求：四个 Qwen4 变体 57 分钟，十个旧模型重跑 3 h 37 min。统一 <code>ctx 32768</code>、<code>temperature 0</code>、<code>reasoning_effort:"none"</code>、每题一次采样。</p>
+        <p><b>三卷的数据不能用：</b></p>
+        <ul class="rule-list">
+          <li><b>AIME</b>：300 题里 124 题达到 3,072 token 输出上限、答案没有写出，这 124 题正确率为 0；该卷只能当下限读，不能当能力读。</li>
+          <li><b>工具调用</b>：20 题里有 7 题的题面不含 gold 所需的参数——例如「I need to create a new user account」要求姓名、邮箱、密码，题面一个都没有。15 个模型在这 7 题上全错，其余 13 题几乎全对，卷面实际只反映题目可答率。</li>
+          <li><b>联网检索</b>：20 题全部可在题目自带的语料里找到答案，判分只看 gold 的词是否出现在正文，抄一句即过。四个 Qwen4 变体因为输出 <code>{"tool":"web_search"}</code> 被判 0，是判分方式问题，不是检索能力。</li>
+        </ul>
+        <p>其余 9 卷（法律、历史、政治、心理、金融、投资、MMLU-P、GSM8K、ARC）可用；其中 GSM8K、历史、ARC 已接近上限，区分度很低。</p>
+        <p class="source">判定：部分成立。知识卷与 MMLU-P 可用于排名；AIME、工具、检索三卷不可用于世代对比，也不可用于本地/云端对比。复现命令见 <a href="#method">04 测法</a>。</p>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary><b>#04</b> · 12-11 02:50 起 · 12 卷 × 20 题 · 10 家云端 · 3 进程并行 · <span class="badge ok">成立</span></summary>
+      <div class="fold-body">
+        <p>同一套题、同一顺序搬到云端，每卷 20 题，10 家跑满 2,400 题。与本地用同一份判分函数，<code>idx</code> 与本地批完全对齐，跨文件按 <code>model|suite|idx</code> 去重。</p>
+        <p>代价：19 道题被网关 502 打断，重跑补齐；<code>hy4-preview-x</code> 换四组参数都在首个 token 前被拒，判为不可测，分母记 10。总消耗 223.14 积分 / 5.52 元。</p>
+        <p class="source">判定：成立。工具卷在云端同样是 12–13/20，与本地遇到的是同一批题目缺陷，反过来证明该卷对两边都没有区分度。详见 <a href="deploy-cloud-20.html">DR-20261211-02</a>。</p>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary><b>#05</b> · 12-11 · 思考开关对照 · 2 模型 × 6 卷 × 8 题 · <span class="badge bad">已作废</span></summary>
+      <div class="fold-body">
+        <p>唯一一次控制思考变量的对照：同一批题、同一上限，只改 <code>reasoning_effort</code>（AIME 上限提到 4,096）。开思考这侧只跑了前 8 题。</p>
+        <p><b>作废原因：</b>当时把「关思考」的 20 题比例与「开思考」的 8 题比例并排放，两列题目数不同、分母也不同，据此得出的「工具调用 −15 分」「法律 +7.5 分」等结论全部不成立。12-11 20:00 已按同样的 8 题重算：A 净 0、B +2，只有 MMLU-P 上开思考有增益。</p>
+        <p class="source">判定：已作废，仅保留重算后的同 8 题结果。见 <a href="#method">04 测法</a>「思考开关」，逐题明细在 <a href="exam-papers.html#think">十二张试卷</a>。</p>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary><b>#06</b> · 12-11 · 背题探针 · 未跑 · <span class="badge neutral">未闭环</span></summary>
+      <div class="fold-body">
+        <p>12 卷用的都是公开题（AIME 2026、C-Eval、CMMLU、FinEval、MMLU-Pro、GSM8K、ARC-C），存在训练集污染的可能。探针设计成扰动题面、看答案是否跟着变，但还没跑。</p>
+        <p class="source">判定：未闭环。本页所有分数都不含污染校正，见 <a href="deploy-contamination.html">DR-20261211-01</a>。</p>
+      </div>
+    </details>
+
+    <p class="section-note" style="margin-top:14px">harness 的三家壳对比（OpenWork / mcode / Cherry）不属模型卷，记在 <a href="harness.html">harness 测试</a>，不计入本页分数。</p>
+    <p class="section-note" style="margin-top:10px">这 6 批的口径都还没做过外部对照。#03 的截断、#05 的分母、#06 的污染，已在 <a href="deploy-bench-reflection.html"><b>DR-20261211-05</b></a> 里逐条审计，并把「哪些结论要撤回」判定完。</p>
   </section>
 
   <section class="section" id="appendix">
     <div class="section-head">
-      <div><span class="section-num">05 / Appendix</span><h2>细节与待补项</h2></div>
+      <div><span class="section-num">06 / Appendix</span><h2>细节与待补项</h2></div>
       <p>过程记录与待办另页存放。</p>
     </div>
 
