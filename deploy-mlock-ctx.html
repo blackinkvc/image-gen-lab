@@ -315,7 +315,7 @@ python _work/run_ctx_ladder.py --ctx 131072,163840,196608 --out _work/ctx-ladder
       <li><b>效率拐点 = 没出现。</b>decode 的最低点是 256k 的 <b>25.7 tok/s</b>，一路没碰到 20 tok/s 那条线。原来按预算以为 224k 就掉到 20，实测把这条线整个抬走了。</li>
       <li><b>推荐日常值 = 由「等首字」定，不是由 decode 定。</b>decode 从 60 掉到 26 只是「字出得慢一点」，真正难受的是 prefill：灌到 <b>64k 等 63 s、96k 等 117 s、128k 等 190 s、256k 等 638 s</b>（十分钟）。按这个排：<b>日常 64k</b>（agent 会话、代码问答够用，等一分钟）；<b>长文档批量 128k</b>（等三分钟，可接受）；160k 以上只在「一次读完整本书、愿意等 5–10 分钟」时用。</li>
     </ul>
-    <p>还有一条没被回答：关掉 mlock 到底<b>能还回多少内存</b>。B 段只证明了「不主动放」，要逼出上限得做内存压力测试（起一个吃 15–20 GB 的进程，看模型页会不会被换出、decode 会不会塌）。这一项留着，属于下一个测试的题目。</p>
+    <p>还有一条没被回答：关掉 mlock 到底<b>能还回多少内存</b>。B 段只证明了「不主动放」，要逼出上限得做内存压力测试（起一个吃 15–20 GB 的进程，看模型页会不会被换出、decode 会不会塌）。<b>12-14 已补测</b>，见 05.5 节——结论是<b>压不进去，所以也值不了多少</b>。</p>
   </section>
 
   <section class="section" id="q8">
@@ -325,6 +325,30 @@ python _work/run_ctx_ladder.py --ctx 131072,163840,196608 --out _work/ctx-ladder
     </div>
     <p>接 02 节的直连办法：起服务时加 <code>--cache-type-k q8_0 --cache-type-v q8_0</code>（面板里叫 <b>KV Cache Quantization</b>），其余参数不动，只测 <b>128k</b> 与 <b>256k</b> 两档。预算：KV 减半后 256k 的 KV 只有 2.5 GB，每 token 读 4.32 GB → 理论 <b>29 tok/s</b>。也就是「q8_0 的 256k ≈ f16 的 128k」在速度上等价，但窗口翻倍。</p>
     <p class="source">代价：极长上下文下质量有轻微下降（通常体现在长文档细节回忆）。判断方法：用同一段长文问「第 3 段的数字是多少」，与 f16 对比一次即可，不额外造题。</p>
+  </section>
+
+  <section class="section" id="pressure">
+    <div class="section-head">
+      <div><span class="section-num">05.5 / 补测</span><h2>mlock 到底值多少：压不进去，也就值不了多少</h2></div>
+      <p>12-14 补测，两套卸载配置 × 各 3 次。</p>
+    </div>
+    <p>计划写的是「mlock 开 / 关各吃 15–20 GB，各 ≥3 次取中位数」。实测第一件事就没做到：<b>加载 19.71 GB 权重后，可用内存只剩 0.2–0.3 GB</b>；压力进程吃到 1 GB 就撞上「avail &lt; 1 GB」的门槛。这台机器在跑着模型时<b>没有余量可压</b>。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>配置</th><th>加载后可用</th><th>压力吃到</th><th>decode 基线 → 压力中 → 释放后</th><th>相对</th></tr></thead>
+        <tbody>
+          <tr><td>全 GPU（<code>ngl 999999 / n-cpu-moe 0</code>，ctx 65536）</td><td class="num">0.20 GB</td><td class="num">1 GB</td><td class="num">65.0 → 64.6 → 64.7</td><td class="num">−1%</td></tr>
+          <tr><td>MoE 16 层上 CPU · <b>mmap+mlock</b></td><td class="num">0.26 GB</td><td class="num">1 GB</td><td class="num">39.2 → 38.5 → 40.2</td><td class="num">−2%</td></tr>
+          <tr><td>MoE 16 层上 CPU · <b>mmap</b></td><td class="num">0.26 GB</td><td class="num">1 GB</td><td class="num">39.1 → 37.9 → 39.8</td><td class="num">−3%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>三组都在噪声内——同配置的轮间极差本身就有 ±10%（mlock 三次基线 32.8 / 39.2 / 40.9）。<b>mmap 那一侧没有出现「模型页被换出、decode 塌掉」的现象</b>：MoE 的 39.1 → 37.9 只掉了 3%，而真正换页时这类数字会掉到个位数。</p>
+    <p>为什么值 0，两条理由：<b>①</b> 全 GPU 时，主机侧的 mmap 页根本不参与推理，权重在 GPU 分配里，换不换页都不影响 decode——65.0 对 64.6 就是这个结果；<b>②</b> 部分层上 CPU 时，正在被逐 token 访问的页本来就在工作集里，压力只能挤掉空闲的页缓存（standby），挤不掉它们；要挤掉得让系统真正开始换页，而那时整台机器已经不能用了。</p>
+    <div class="marker">
+      <b>结论</b>　报告 02 里那句「关掉不省内存，只买保险」可以再进一步：<b>这份保险的赔付额在这台机器上约等于 0</b>——因为在内存真正见底之前，系统先撑不住了。
+    </div>
+    <p class="source">边界：本轮压力只到 1 GB，不是计划里的 15–20 GB；结论对「21 GB 权重 + 31.65 GB 可见内存」这一组合成立。4B 这类加载后余量仍有 25 GB 的模型，是唯一能把这条测干净的配置，本轮没跑。原始记录 <code>_work/mlock-pressure.jsonl</code>，脚本 <code>_work/mlock_pressure_test.py</code>。</p>
   </section>
 
   <section class="section" id="rollback">
@@ -346,8 +370,8 @@ python _work/run_ctx_ladder.py --ctx 131072,163840,196608 --out _work/ctx-ladder
   </section>
 
   <footer>
-    报告 01 · 关 mlock 与上下文上限 · 2026-12-12 22:41 – 12-13 15:40 实测 · <b>结论：没有第二份副本（同一批页两次记账，直读证实）；上限 256k；拐点未出现；代价在首字</b><br>
-    源稿：工作区 <code>reports/2026-12-12-本地大模型/测试计划-01-关mlock与上下文上限.md</code> · 脚本 <code>_work/ctxbench.py</code> · 起服务 <code>_work/serve_mlock_test.sh</code> · 阶梯 <code>_work/run_ctx_ladder.py</code> · 层数扫描 <code>_work/run_ngl_sweep.py</code> · 直读 <code>_work/direct-read.json</code> · 层数扫描 <code>_work/run_ngl_sweep.py</code> · 记录 <code>_work/ctxbench.csv</code>、<code>_work/ctx-ladder*.jsonl</code> 与 <code>_work/ngl-sweep.jsonl</code><br>
+    报告 01 · 关 mlock 与上下文上限 · 2026-12-12 22:41 – 12-13 15:40 实测 · 12-14 补压力测试 · <b>结论：没有第二份副本（同一批页两次记账，直读证实）；上限 256k；拐点未出现；代价在首字</b><br>
+    源稿：<a href="deploy-report.html">报告 01</a> 见 <code>reports/2026-12-13-本地大模型/报告-01-mlock与内存记账.md</code> · 过程 <code>reports/2026-12-12-本地大模型/测试计划-01-关mlock与上下文上限.md</code> · 12-14 补测 <code>_work/mlock_pressure_test.py</code>、<code>_work/mlock-pressure.jsonl</code> · 脚本 <code>_work/ctxbench.py</code> · 起服务 <code>_work/serve_mlock_test.sh</code> · 阶梯 <code>_work/run_ctx_ladder.py</code> · 层数扫描 <code>_work/run_ngl_sweep.py</code> · 直读 <code>_work/direct-read.json</code> · 层数扫描 <code>_work/run_ngl_sweep.py</code> · 记录 <code>_work/ctxbench.csv</code>、<code>_work/ctx-ladder*.jsonl</code> 与 <code>_work/ngl-sweep.jsonl</code><br>
     相关：<a href="evo-x2.html#hardware">EVO-X2 硬件</a>（显存与内存） · <a href="evo-x2.html#perf">性能实测</a> · <a href="model-test.html#method">模型测试</a>（统一的 32k 口径） · <a href="deploy-report.html">报告台账</a><br>
     <a href="index.html">← 回设备总览</a>
   </footer>
