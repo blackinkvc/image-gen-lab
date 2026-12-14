@@ -223,7 +223,9 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <footer>
     DR-20261212-02 dense 27B 后端对照 · 2026-12-13 01:37 → 02:05 · Vulkan 3 轮 / ROCm 2 轮 · 对象 <code>Qwen3.5-27B-Q4_K_M</code> 16.74 GB<br>
-    判定：ROCm prefill <b>1.13–1.22×</b>，decode <b>1.00–1.02×</b> → 基本持平，不为此换后端 · 35B MoE 仍留 LM Studio<br>
+    判定：ROCm prefill <b>1.13–1.22×</b>，decode <b>1.00–1.02×</b> → 基本持平，不为此换后端<br>
+    源稿：工作区 <code>reports/2026-12-13-本地大模型/报告-03-dense27B后端对照.md</code> · 逐轮输出 <code>_work/dense-27b-*.txt</code><br>
+    <b>12-14 更正</b>：原写「35B MoE 仍留 LM Studio」已失效——后端全量切 Ollama 后，MoE 由请求即载管理，本条对照结论（两端持平）不变<br>
     <a href="deploy-report.html">← 回部署报告</a> · <a href="deploy-mlock-ctx.html">DR-20261212-01 上下文八档</a> · <a href="deploy-bench-reflection.html">DR-20261211-05 评测口径</a>
   </footer>
 
