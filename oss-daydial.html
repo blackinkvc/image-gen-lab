@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DayDial v0.4.1 · Windows 原生屏幕时间记录 · 开源项目试用 · image-gen-lab</title>
+<meta name="description" content="DayDial v0.4.1 试用记录：Rust + Direct2D 写的 Windows 原生屏幕时间与专注复盘工具，单文件 2.19 MiB、MIT、19 stars。本机实测：Inno 安装器 /VERYSILENT 22.9 s 装完、全程零 UAC；面板窗口 0.19 s 出来且完整渲染（浅色记录 / 深色节律）；托盘守护工作集 1,796 KB；CLI 三个命令 90–112 ms。含简介表、安装实测、作者地址、功能清单、三张截图、按 crate 的原理拆解与待测清单。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f1115" id="meta-theme-color">
+<script>
+(function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
+var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+var t=(d==='light'||d==='dark')?d:(m?'light':'dark');var h=document.documentElement;
+h.setAttribute('data-theme',t);h.setAttribute('data-theme-src',(d==='light'||d==='dark')?'manual':'auto');
+h.classList.remove('no-js');
+var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#f7f8fa':'#0f1115');})();
+</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="agent-arch.html">agent 架构</a>
+      <a href="evo-x2.html">EVO-X2</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html">部署报告</a>
+      <a href="harness.html">harness 测试</a>
+      <a href="oss.html" aria-current="page">开源项目试用</a>
+      <a href="ai-notes.html">AI 笔记</a>
+    </nav>
+
+    <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
+      <svg class="tb-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.6A5.6 5.6 0 0 1 6.4 2.6a5.6 5.6 0 1 0 7 7Z" fill="currentColor"/></svg>
+      <svg class="tb-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap page" id="main" tabindex="-1">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="oss.html">开源项目试用</a><span class="sep">/</span><span>DayDial</span></p>
+  <p class="kicker">Program / screen-time tracker</p>
+  <h1>DayDial <span class="badge ok">v0.4.1 · 装上就能跑</span> <span class="badge ok">零 UAC</span></h1>
+  <p class="lede">纯 Rust + <b>Direct2D</b> 手写的 Windows 屏幕时间与专注复盘工具，不用 Electron、不用 WebView2、不联网。
+  一个 2.19 MiB 的 exe 里装着两套东西：托盘常驻的采集守护，和按需弹出的仪表盘——关掉面板，图形栈内存全部归还。
+  采的是「前台窗口 + 标题」，靠标题把 VS Code 工作区、终端目录、常见站点认出来，再按你自己定的规则归到项目里。</p>
+
+  <div class="chips">
+    <span class="chip">程序 · 非 skill 非 MCP</span>
+    <span class="chip">Rust + Direct2D 原生 Win32</span>
+    <span class="chip">MIT</span>
+    <span class="chip">19 stars · 0 open issue</span>
+    <span class="chip">单文件 2.19 MiB · 装完 6.5 MB</span>
+  </div>
+
+  <div class="marker">
+    <b>这批里第一个「装、起、画」全通的项目。</b>　2026-12-14 13:29–13:45（UTC+8）在 EVO-X2 / Windows 11 上跑完：
+    官网清单口径的 <code>SHA256SUMS.txt</code> 到手后逐字节校验一致；<b>Inno 安装器 <code>/VERYSILENT</code> 22.9 s 装完、全程没弹 UAC</b>，
+    装到 <code>%LOCALAPPDATA%\Programs\DayDial</code>；<b>面板窗口 0.19 s 出现且立即可见</b>（类名 <code>DayDialPanelClass</code>），
+    浅色「记录」与深色「节律」两个视图都完整渲染（图 1、图 2）；<b>托盘守护稳态工作集 1,796 KB</b>。
+  </div>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>项目简介</h2></div>
+      <p>一张表看完：是什么、能干什么、值不值得装、版本与环境。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="spec">
+        <tbody>
+          <tr><th>分类</th><td>程序 · 屏幕时间 / 专注计时 · 桌面原生。<b>不是 skill，不是 MCP</b>，没有 agent 工具循环，也没有可被模型调用的接口——它自己就是一个记录器加一个仪表盘，外加一套同步输出的 CLI。</td></tr>
+          <tr><th>形态</th><td><b>单文件双进程</b>：同一个 <code>daydial.exe</code> 既是托盘守护（<code>--silent</code>），也是按需面板（<code>--panel</code>），两者用 <code>WM_APP_*</code> 消息做轻量 IPC。安装器是 <b>Inno Setup</b> 的 per-user 包（免管理员），另发一个 1.12 MB 的便携 ZIP；还有一条 <code>install.ps1</code> 一键装/升级/卸载。</td></tr>
+          <tr><th>一句话</th><td>把 ActivityWatch / RescueTime 那类「自动记录你干了什么」的能力，压成一个 2 MB 的 exe，数据只落本机。</td></tr>
+          <tr><th>核心功能</th><td>自动采集前台窗口与标题 · 按标题/进程把活动归并成<b>项目</b>（VS Code 工作区、终端目录、常见站点）· 今日时间轴（按类别上色）· <b>深度专注</b>判定与当日目标 · 20 周热力图与分时节律曲线 · 每周专注分布 · 3:2 分享卡导出（PNG / SVG，带脱敏）· 桌面常驻浮条（按需浮现）· 离线补录 <code>log</code> 与事后纠偏 <code>annotate</code> · Markdown 日报/周报 · JSON / CSV / Markdown / SVG / PNG 导出 · 全文本地检索 · 备份 ZIP · 只读健康诊断 <code>doctor</code>。</td></tr>
+          <tr><th>使用建议</th><td>直接装 GUI 版（<code>DayDial-Setup-0.4.1-x64.exe</code>，2.81 MB，免管理员）。<b>装完它会自己写 <code>HKCU\...\Run\DayDial</code> 开机自启</b>（<code>--silent</code>），不想留着就去设置里关；<b>装完立刻记的是「真活动」不是演示数据</b>，想先看长什么样就用 <code>--demo</code>（20 周假数据、绝不写盘）。桌面版之前两次翻车（FlowDesk 白窗、Readest 深灰）都是 Tauri + WebView2 那层，这个项目不碰 WebView2，所以本机是好的。</td></tr>
+          <tr><th>点评</th><td>这是本批里<b>工程量最实</b>的一个：41 个 <code>.rs</code> 文件、4 个 crate，源码 3.1 MB 压成 2.19 MiB 的 exe；静态导入只有 Win32 系统 DLL，<b>D2D1 / DWrite / WIC 全是 <code>LoadLibraryExW(..., LOAD_LIBRARY_SEARCH_SYSTEM32)</code> 按需加载</b>，所以托盘守护进程里一个图形 DLL 都不驻留——这是它能做到 1.7 MB 工作集的真原因，不是「优化得好」。<br>我也把它的自检跑了一遍（<code>--self-test</code>）：<code>dll_isolation=PASS</code>、<code>daemon_priv_mb=2.9</code>、<code>panel_priv_mb=53.9</code>、<code>after_close_priv_mb=2.9</code>、<code>views_rendered=33</code>。作者 README 那句「关窗归还 100% 图形内存」在数值上是站得住的（面板私用从 53.9 掉回 2.9 MB）。<br>弱点也一样清楚：<b>它只认 Windows</b>（Win32 钩子 + D2D），没有多机同步、没有云账号，19 个 star 意味着基本是单人项目——好处是代码风格统一、没有委员会痕迹，坏处是 <code>CHANGELOG</code> 里 0.4.x 三天连发两版，接口还在动。</td></tr>
+          <tr><th>版本号</th><td><b>v0.4.1</b>　·　2026-12-13 17:39 UTC 发布（<code>CHANGELOG</code> 里写 2026-12-14）；本机测的就是这一版。仓库最近推送 2026-12-14 03:55 UTC，<b>晚于发版</b>。</td></tr>
+          <tr><th>语言与体量</th><td>Rust <b>100%</b>（GitHub 语言统计），仓库 <b>7,244 KB</b>；<b>41 个 <code>.rs</code> 文件</b>，四个 crate：<code>daydial-ui</code> 1.22 MB · <code>daydial-core</code> 975 KB · <code>daydial-app</code> 521 KB · <code>daydial-collector</code> 473 KB。产物：安装包 <b>2,950,864 B</b>、便携 ZIP <b>1,178,214 B</b>、里面 <code>daydial.exe</code> <b>2,300,416 B</b>。</td></tr>
+          <tr><th>许可证</th><td><b>MIT</b>（仓库根 <code>LICENSE</code> 1,065 B，GitHub 元信息 <code>spdx_id: MIT</code>）。另有 <code>PRIVACY.md</code>（11.5 KB）与 <code>SECURITY.md</code>，写得比多数小项目认真。</td></tr>
+          <tr><th>平台</th><td>Windows 10 / 11 x64。<b>只有 Windows</b>——核心里直接用 <code>SetWinEventHook</code>、<code>DwmSetWindowAttribute</code>、<code>RegisterHotKey</code>、D2D，没有跨平台抽象层。本机 Windows 11 x64 实测。</td></tr>
+          <tr><th>前置条件</th><td><b>什么都不用装</b>：无 .NET、无 VC++ 运行库、无 WebView2、无浏览器插件。打包目标 <code>x86_64-pc-windows-gnu</code> + LTO + <code>strip</code>。装 GUI 版<u>不需要</u>管理员（本机 <code>/VERYSILENT</code> 全程无 UAC）。</td></tr>
+          <tr><th>社区数据</th><td><b>19 stars</b> · 0 forks · <b>0 open issues</b> · 建仓 2026-12-02　<span class="muted">（2026-12-14 13:29 UTC+8 查得）</span>；v0.4.1 产物下载：setup 12 次、ZIP 9 次。</td></tr>
+          <tr><th>测试时间</th><td>2026-12-14 13:29–13:45（UTC+8）</td></tr>
+          <tr><th>测试环境</th><td>EVO-X2 · Windows 11 x64 · 3840×2160 @225% 缩放（216 dpi）· Python 3.13 + ctypes 抓窗口</td></tr>
+          <tr><th>结论</th><td><span class="badge ok">下载校验一致</span>　<span class="badge ok">免提权 22.9 s 装完</span>　<span class="badge ok">面板 0.19 s 起且渲染正常</span>　<span class="badge ok">守护 1.8 MB</span>　—— 四条都是本机实测；口径差异与没测的写在 <a href="#how">05 待核</a>、<a href="#todo">06 待测</a>。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>本机安装实测（2026-12-14）</th><th>数值</th><th>怎么量的</th></tr></thead>
+        <tbody>
+          <tr><td>安装包</td><td>2,950,864 B（2.81 MB）</td><td>Releases <code>DayDial-Setup-0.4.1-x64.exe</code>；SHA-256 <code>ed91394f78f07b4e…</code></td></tr>
+          <tr><td>便携 ZIP</td><td>1,178,214 B（1.12 MB）· 内含 <code>daydial.exe</code> 2,300,416 B</td><td><code>daydial-v0.4.1-windows-x64.zip</code>；SHA-256 <code>82eb7f1bb4d63ab4…</code></td></tr>
+          <tr><td>官方校验</td><td class="ok"><b>一致</b>：两个包的 SHA-256 与 <code>SHA256SUMS.txt</code>（192 B）逐字符相同</td><td>下载后本地 <code>sha256sum</code> 对比官方清单——<b>这批项目里唯一自带校验清单的</b></td></tr>
+          <tr><td>下载通路</td><td>API 资产地址 + <code>Accept: application/octet-stream</code>，8 路 Range：安装包 <b>8.4 s / 344 KB·s⁻¹</b>；ZIP 64.2 s / 18 KB·s⁻¹（一段超时重试拖慢）</td><td><code>dl.py</code>（分段并发 + Content-Range 探测 + 长度/哈希校验）；小包上并发收益有限，见 06 的坑</td></tr>
+          <tr><td>安装器类型</td><td><b>Inno Setup</b>（包内 <code>Inno Setup</code> ×4、<code>Nullsoft/NSIS</code> ×0）</td><td>字节串扫描——所以 <code>/S</code> 对它无效，要用 Inno 的参数</td></tr>
+          <tr><td>静默安装</td><td class="ok"><b>rc=0，22.9 s，全程无 UAC</b></td><td><code>DayDial-Setup-0.4.1-x64.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART</code></td></tr>
+          <tr><td>装在哪</td><td><code>%LOCALAPPDATA%\Programs\DayDial</code>，目录 <b>6,636 KB</b></td><td><code>daydial.exe</code> 2,300,416 + <code>unins000.exe</code> 4,386,932 + 三份文档</td></tr>
+          <tr><td>注册表</td><td><code>HKCU\…\Uninstall\{B9D3A61E-…}_is1</code> → DayDial / 0.4.1 / Yanagi42 / 6585 KB / <code>NoModify=1 NoRepair=1</code></td><td>PowerShell 读 Uninstall 键；无 HKLM 项，确认是 per-user</td></tr>
+          <tr><td>自启动</td><td class="warn"><b>装完就写</b> <code>HKCU\…\Run\DayDial</code> = <code>daydial.exe --silent</code></td><td>读 Run 键看到——<b>这是行为，不是缺陷，但不想要得自己去关</b></td></tr>
+          <tr><td>快捷方式</td><td>开始菜单 + 桌面各一个 <code>DayDial.lnk</code></td><td>列目录</td></tr>
+          <tr><td>装后二进制</td><td>与便携版 <b>同一 SHA-256</b>（<code>4fd8c1d93c181307…</code>）</td><td>说明安装器只解包、不做二次编译</td></tr>
+          <tr><td>面板启动</td><td class="ok"><b>0.19 s</b> 出现窗口，<code>IsWindowVisible=1</code> 且立即为真</td><td>50 ms 一轮 <code>EnumWindows</code> 到出现为止；类名 <code>DayDialPanelClass</code></td></tr>
+          <tr><td>窗口尺寸</td><td>逻辑 1110×752　→　物理 <b>2498×1692</b>（225% 缩放）</td><td>先 <code>SetProcessDpiAwarenessContext(-4)</code> 再 <code>GetWindowRect</code>，否则拿到虚拟化尺寸会裁掉右边</td></tr>
+          <tr><td>面板内存</td><td>65,636 → 66,184 KB（工作集，含 20 周演示数据）</td><td><code>GetProcessMemoryInfo</code>；作者自检的私用峰值 <code>53.9 MB</code></td></tr>
+          <tr><td>守护内存</td><td class="ok"><b>1,796 → 1,808 KB</b> 稳态，页面文件 3,012 KB</td><td><code>--silent</code> 起守护后 1/3/6/11 s 四次读数</td></tr>
+          <tr><td>关窗归还</td><td>自检 <code>after_close_priv_mb=2.9</code>（面板期 53.9）</td><td><code>--self-test</code> 输出：<code>DAYDIAL_SELF_TEST_OK … dll_isolation=PASS … views_rendered=33</code></td></tr>
+          <tr><td>CLI 延迟</td><td><code>--version</code> 112 ms · <code>doctor</code> 90 ms · <code>status</code> 93 ms</td><td>bash 计时包住进程启动+输出到管道；<b>比作者标的 &lt;40 ms 慢一倍</b>，见 05 口径</td></tr>
+          <tr><td>数据目录</td><td><code>%LOCALAPPDATA%\DayDial</code>：<code>config.json</code> 1,196 B · <code>live_state.json</code> 396 B · <code>daemon_runtime.json</code> 127 B · <code>events/</code>（首次为空）</td><td>装完首次运行即建，字段可读：采集去抖 1500 ms、深度门槛 1500 s、日目标 7200 s</td></tr>
+          <tr><td>采集是否真在工作</td><td class="ok">是：<code>live_state</code> 当时记到 <code>app=daydial-setup-0.4.1-x64.tmp / name="Setup/Uninstall"</code>，today 15 s</td><td>直接读它自己写的实时状态文件——<b>比看界面可信</b></td></tr>
+          <tr><td>离屏渲染</td><td><code>--capture &lt;dir&gt; --demo</code> 一次产出 12 个文件（含 3 个 SVG 分享卡）</td><td>这份能力很少见：不用截屏就能批量出全组视觉图，图 3 就是这么来的</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">→ 时间与内存都是单次测量；面板内存含 20 周演示数据，比日常真实库更大。安装与卸载都算过——<code>unins000.exe</code> 与 <code>daydial.exe</code> 同目录，卸载走标准 Inno 流程。</p>
+  </section>
+
+  <section class="section" id="author">
+    <div class="section-head">
+      <div><span class="section-num">02 / Author</span><h2>作者与地址</h2></div>
+      <p>个人项目，2026-12-02 建仓，两周发了 5 个版本。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="spec">
+        <tbody>
+          <tr><th>作者</th><td><a href="https://github.com/Yanagi42">Yanagi42</a>　<span class="muted">个人账号；安装器里的 Publisher 也是这个名</span></td></tr>
+          <tr><th>仓库</th><td><a href="https://github.com/Yanagi42/daydial">github.com/Yanagi42/daydial</a></td></tr>
+          <tr><th>发行版</th><td><a href="https://github.com/Yanagi42/daydial/releases/tag/v0.4.1">releases/tag/v0.4.1</a>　<span class="muted">三个产物：setup / 便携 ZIP / SHA256SUMS.txt</span></td></tr>
+          <tr><th>安装脚本</th><td><code>install.ps1</code>（16.6 KB）　<code>irm https://raw.githubusercontent.com/Yanagi42/daydial/main/install.ps1 | iex</code>　<span class="muted">本机没用这条——GitHub raw 在本机不通，且我已经下到包了</span></td></tr>
+          <tr><th>文档</th><td><code>README.md</code>（25 KB，中英双语）· <code>README_EN.md</code> · <code>CHANGELOG.md</code>（35.7 KB）· <code>PRIVACY.md</code>（11.5 KB）· <code>SECURITY.md</code> · <code>AGENTS.md</code>（5.2 KB，给 coding agent 看的仓库约定）</td></tr>
+          <tr><th>版本节奏</th><td>0.2.1（12-03）→ 0.3.0（12-09）→ 0.3.1（12-11）→ 0.4.0（12-13）→ <b>0.4.1（12-13）</b>，<b>两周 5 版</b></td></tr>
+          <tr><th>v0.4.1 改了什么</th><td>中英界面热切换 · 自动校准 UI 缩放（<code>1.12×</code>，跟随 Win11 辅助功能字号，<code>WM_SETTINGCHANGE</code> 实时生效）· 内置分类可隐藏/恢复、内置规则可停用/删除 + 批量操作 · Privacy Mode 扩展到自定义分类名与 ASCII slug（UI / CLI / Markdown / CSV / JSON 全链脱敏）</td></tr>
+          <tr><th>仓库结构</th><td><code>crates/</code> 四个 crate · <code>docs/</code> · <code>packaging/</code> · <code>scripts/</code> · 顶层 <code>Cargo.toml</code> / <code>install.ps1</code> / 五份说明文档。<b>没有 CI 产物之外的 Web 前端、没有 node_modules</b>。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="section-head">
+      <div><span class="section-num">03 / Features</span><h2>主要功能</h2></div>
+      <p>作者自述打底；我本机点过 / 看过的标「实测」。</p>
+    </div>
+
+    <ul class="rule-list">
+      <li><b>自动采集</b>　独立 64 KiB 栈线程只订阅 <code>EVENT_SYSTEM_FOREGROUND</code> 与 <code>EVENT_OBJECT_NAMECHANGE</code>，回调 &lt;2 µs 入队，1.5 s 去抖 + 5 s 防饥饿提交 + 跨午夜切片。<span class="muted">（实测：<code>live_state.json</code> 记到当前前台程序与标题，today 秒数在涨）</span></li>
+      <li><b>项目归并</b>　按窗口标题识别 IDE 工作区、终端目录、常见站点（含 Win11 Edge 的零宽字符清理），再按自定义规则归档。<span class="muted">（实测：演示数据里 <code>daydial-rs</code> 一行标出「VS Code · 终端 · Bilibili · GitHub」四个来源）</span></li>
+      <li><b>今日时间轴</b>　按类别上色的色块条，08:00–20:00 一屏看完，缺口就是离开。<span class="muted">（实测：图 1）</span></li>
+      <li><b>深度专注</b>　连续专注 ≥1500 s 才计深度、宽限 90 s；出当日目标与占活跃比。<span class="muted">（实测：图 1 的 <code>4h 42m / 65%</code> 与「较前日 −11m」）</span></li>
+      <li><b>20 周热力图 + 节律曲线</b>　按周×星期取色（越深越专注），下方给「分时专注节律」与「每周专注分布」两个图。<span class="muted">（实测：图 2，浅/深双主题都对）</span></li>
+      <li><b>桌面浮条（capsule）</b>　按需浮现的轻量胶囊：专注倒计时、当日深度、分心提醒、敏感项目上锁、暂停态。<span class="muted">（图 3 是它自己 <code>--capture</code> 出的状态表，不是桌面实拍）</span></li>
+      <li><b>3:2 分享卡</b>　导出 PNG / SVG，带脱敏开关；SVG 是矢量，直接可发。</li>
+      <li><b>离线补录与纠偏</b>　<code>log</code> 手补一段活动（<code>--from 14:00 --to 14:45 --cat media_meeting</code>）、<code>annotate</code> 非破坏性改分类或加备注——改的是覆盖层，不撕原始记录。</li>
+      <li><b>报告</b>　Markdown 日报 / 周报 / 任意区间复盘，<code>--lang zh|en</code>、<code>--copy</code> 直接进剪贴板。</li>
+      <li><b>导出</b>　JSON / CSV / Markdown / 矢量 SVG / 高清 PNG。</li>
+      <li><b>本地检索</b>　历史活动与备注全文搜（<code>search</code>），可限定天数或区间、可开脱敏。</li>
+      <li><b>AFK 判定</b>　锁屏 / 息屏 / 休眠立刻切段；键鼠空闲用无符号差值避开 49.7 天 <code>GetTickCount</code> 回绕；空闲 60 s 后惰性查音频电平，后台听歌不会把编辑器算成活跃。</li>
+      <li><b>备份与诊断</b>　<code>backup</code> 打包本地数据与配置成标准 ZIP；<code>doctor</code> 只读体检（体积、数据目录、守护状态、采集开关、零联网隔离）。<span class="muted">（实测：<code>doctor</code> 90 ms 出全表，含 <code>Isolation: Pure local, zero network crates/DLLs</code>）</span></li>
+      <li><b>隐私</b>　默认零联网、零插件；浏览器域名统计要手动开 UIA 地址栏读取（默认关，只取主机名、不碰 DOM）。<span class="muted">（静态导入层复核：exe 内无 <code>ws2_32 / winhttp / wininet / urlmon</code> 字样）</span></li>
+    </ul>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>产物</th><th>大小</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>DayDial-Setup-0.4.1-x64.exe</code></td><td>2,950,864 B</td><td>Inno Setup，<b>per-user 免管理员</b>，中英向导；推荐安装方式</td></tr>
+          <tr><td><code>daydial-v0.4.1-windows-x64.zip</code></td><td>1,178,214 B</td><td>便携版：<code>daydial.exe</code> + 两份 README + CHANGELOG + LICENSE，解压即用</td></tr>
+          <tr><td><code>SHA256SUMS.txt</code></td><td>192 B</td><td>上面两个包的校验值；本机两个都比对通过</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">→ 大小取自产物字节数；下载量为 v0.4.1 单版累计值（13:29 UTC+8）。</p>
+  </section>
+
+  <section class="section" id="shots">
+    <div class="section-head">
+      <div><span class="section-num">04 / Shots</span><h2>试用截图</h2></div>
+      <p>图 1、图 2 是本机桌面实拍（<code>PrintWindow</code>，物理 2498×1692，225% 缩放），带的是它内置的 20 周演示数据；图 3 是它自己离屏渲染的状态表。</p>
+    </div>
+
+    <div class="shots">
+      <figure class="span-2">
+        <span class="shot-frame"><img src="assets/shots/daydial-today-light.png" alt="DayDial 记录视图（浅色）：顶部三项指标 活跃时长 7h17m、深度专注 4h42m、最长连续 87m，中间彩色时间轴，下方项目排行与应用排行" width="2498" height="1692" loading="lazy"></span>
+        <figcaption>图 1 · 记录视图（本机实拍，浅色 Warm Paper）— 三个指标 + 按类别上色的时间轴 + 项目/应用两张排行；项目行里直接把来源列出来（<code>VS Code · 终端 · Bilibili · GitHub</code>），右侧「档案」是给项目配规则和档期的入口</figcaption>
+      </figure>
+      <figure class="span-2">
+        <span class="shot-frame"><img src="assets/shots/daydial-rhythm-dark.png" alt="DayDial 节律视图（深色）：左侧 20 周专注热力图按周与星期着色，右上一日卡片，下方分时专注节律曲线与每周专注分布堆叠柱" width="2498" height="1692" loading="lazy"></span>
+        <figcaption>图 2 · 节律视图（本机实拍，深色 Obsidian）— 20 周热力图按「周 × 星期」着色，鼠标位那格有描边；右侧抽一天看当日卡片；下面两条曲线分别是「分时专注节律」和「每周专注分布」（深度 / 常规 / 分心三段堆叠）</figcaption>
+      </figure>
+      <figure class="span-2">
+        <span class="shot-frame"><img src="assets/shots/daydial-capsule-sheet.png" alt="DayDial 浮条状态表：浅色与深色两列，各列出专注倒计时、当日深度、分心提醒、连续用屏、敏感项目、暂停、经典活跃、极简胶囊共六种状态，底部 hover 卡" width="1200" height="759" loading="lazy"></span>
+        <figcaption>图 3 · 桌面浮条全状态（应用自身 <code>--capture</code> 离屏渲染，非桌面实拍）— 左右两列是同一组状态的浅 / 深两套配色：专注倒计时 14:28、当日深度 1h42m/2h、分心提醒 18m、敏感项目上锁 47m、暂停 28m、极简胶囊 14:28；这图说明「按需浮现」有几种面孔</figcaption>
+      </figure>
+    </div>
+    <p class="source">→ 图 1 / 图 2 是 225% 缩放下的物理像素，页面上按容器缩放显示。演示数据是它内置的确定性 20 周样本（<code>--demo</code>，零写入），不是我两周的真实活动；我的真实数据只有装完到截图那几分钟——<code>events/</code> 里还是空的。</p>
+  </section>
+
+  <section class="section" id="how">
+    <div class="section-head">
+      <div><span class="section-num">05 / Internals</span><h2>原理拆解</h2></div>
+      <p>按四个 crate 与 README 的「底层设计」拆；口径有出入的地方单独列出来。</p>
+    </div>
+
+    <p>一句话：<b>一个 exe，两副身子，靠「按需加载图形栈」把内存压到 1.8 MB</b>。
+    <code>--silent</code> 走 <code>daemon_host.rs</code>（托盘 + 采集 + IPC 服务端，不碰 D2D）；
+    <code>--panel</code> 走 <code>panel_host.rs</code>（起独立面板窗口，<code>LoadLibraryExW</code> 现取 <code>d2d1.dll</code> / <code>dwrite.dll</code>，画完退出把内存还给系统）。
+    两个进程之间只有 <code>WM_APP_*</code> 消息和磁盘上的 <code>live_state.json</code>，没有 socket、没有数据库服务。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>模块</th><th>体量</th><th>职责</th><th>从这里能看出</th></tr></thead>
+        <tbody>
+          <tr><td><code>crates/daydial-collector/</code></td><td>473 KB · <code>engine.rs</code> 255 KB 最大</td><td><code>hook.rs</code>（<code>SetWinEventHook</code> 窄范围订阅）· <code>afk.rs</code>（三信号离开判定）· <code>uwp.rs</code>（<code>ApplicationFrameHost</code> 下钻取真实 PID）· <code>title.rs</code>（标题→工作区/目录/站点）· <code>uia.rs</code>（可选的地址栏主机名）</td><td>采集层的四个现实坑它都正面处理了：事件洪峰、UWP 虚壳 PID、提权窗口读不到、深夜误计</td></tr>
+          <tr><td><code>crates/daydial-core/</code></td><td>975 KB · <code>analytics.rs</code> 220 KB · <code>storage.rs</code> 204 KB · <code>rules.rs</code> 153 KB</td><td>模型、归并、规则引擎、分析、报告、分享卡 SVG、备份、隐私脱敏、确定性演示数据、<code>mini_regex</code></td><td>业务全在 core，<b>可单测</b>——这也是它 275 个测试能跑起来的前提；<code>mini_regex.rs</code> 说明它连正则都不想拉依赖</td></tr>
+          <tr><td><code>crates/daydial-ui/</code></td><td>1.22 MB · <code>panel/projects.rs</code> 301 KB · <code>today.rs</code> 247 KB · <code>capsule.rs</code> 132 KB</td><td><code>d2d.rs</code>（D2D/DWrite 封装）· 四个面板视图（today / rhythm / projects / share）· <code>popover.rs</code> / <code>search.rs</code> · <code>theme.rs</code>（Warm Paper / Obsidian）· <code>widgets.rs</code></td><td>界面是手画的 Direct2D，不是 HTML：所以没有 Chromium、没有 100 MB 基线，也所以<b>没有 WebView2 那一层的坑</b></td></tr>
+          <tr><td><code>crates/daydial-app/</code></td><td>521 KB · <code>cli.rs</code> 123 KB · <code>daemon_host.rs</code> 180 KB · <code>panel_host.rs</code> 165 KB</td><td><code>main.rs</code> 入口与子命令分发 · <code>ipc.rs</code> 消息 · <code>capture.rs</code> 离屏出图 · <code>self_test.rs</code> 自检</td><td>CLI 和 GUI 共享同一套 core——<b>所以 <code>doctor</code> / <code>status</code> 报的数跟面板是一份</b></td></tr>
+          <tr><td><code>packaging/</code> · <code>scripts/</code></td><td>Inno <code>.iss</code> 等</td><td>per-user 安装器、便携包、<code>install.ps1</code></td><td>安装器不带任何垃圾：装完就 exe + 文档 + unins</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="source">→ 文件名与字节数取自仓库 git tree（41 个 <code>.rs</code>、4 个 crate）；职责描述来自 README「底层设计」与文件名，<b>没有逐个函数读</b>。</p>
+
+    <div class="flow">daydial.exe（同一个二进制，两种入口）
+   │
+   ├─ --silent / 开机自启 ──▶ daemon_host.rs ──▶ collector（WinEventHook + 64 KiB 泵线程）
+   │                              │                  │
+   │                              │                  └─▶ 1.5 s 去抖 → 5 s 防饥饿 → 午夜切片
+   │                              ├─▶ DayDial\events\*.jsonl · live_state.json · crash.log
+   │                              └─▶ 托盘 + RegisterHotKey + capsule（CPU-SDF 画，不加载 D2D）
+   │
+   ├─ --panel ──────────────▶ panel_host.rs ──LoadLibraryExW──▶ d2d1.dll / dwrite.dll / windowscodecs
+   │                              └─ 读 live_state + events，画完退出 → 图形栈内存全部归还（53.9 → 2.9 MB）
+   │
+   └─ today|summary|report|export|search|log|annotate|status|doctor|backup|purge
+                                  └─ 同一套 core，同步输出，支持 --json / --privacy / 管道</div>
+
+    <div class="caliber">
+      <div>
+        <h4>取舍 1 · 不用 WebView2，也不用 Electron</h4>
+        <p>换来 2.19 MiB 的体积和 1.8 MB 的常驻内存，代价是所有控件手写：<code>d2d.rs</code> 8.6 万字节、<code>widgets.rs</code> 11.2 万字节、<code>projects.rs</code> 30 万字节——<b>UI 是这个仓库最大的单体</b>。同时换来一件事：本机前两次 Tauri 项目都卡在 WebView2，这个项目完全没有那层。</p>
+      </div>
+      <div>
+        <h4>取舍 2 · 双进程 + 文件当 IPC</h4>
+        <p>守护和面板分成两个进程，面板崩了不影响采集，关面板就真把图形内存还回去。代价是交互要走 <code>WM_APP_*</code> 消息 + 一份 <code>live_state.json</code>，时序得自己兜（也因此有了 <code>daemon_runtime.json</code> 和 <code>crash.log</code> 这两个排障文件）。</p>
+      </div>
+      <div>
+        <h4>取舍 3 · 只做 Windows，只做本地</h4>
+        <p>采集手段全押在 Win32 上，没有跨平台抽象，所以它能用上 <code>ApplicationFrameHost</code> 下钻、<code>DwmSetWindowAttribute</code> 这类系统专有能力；代价是永远只有 Windows 一份，也没有跨机同步——想要多机汇总，得自己拿 <code>export</code> 或 <code>backup</code> 去接。</p>
+      </div>
+    </div>
+
+    <div class="pit">
+      <h3>口径差异与待核，别直接抄 README</h3>
+      <p>① <b>面板内存对不上</b>：README 表写「25.1–33.0 MB」，本机自检输出 <code>panel_priv_mb=53.9</code>、我测的工作集 65.6 MB。三个数不是一个口径（私用 / 工作集 / 带 20 周演示数据），<b>我并列记录，不合并</b>；
+      ② <b>CLI 延迟</b>：作者标 <code>&lt;40 ms</code>，本机 <code>--version</code> 112 ms、<code>status</code> 93 ms。我量的是「进程启动 + 输出到管道」，比纯逻辑耗时会大一截，<b>不能直接说他虚标</b>；
+      ③ <b>「275 / 275 测试通过」未复核</b>：本机没有 Rust 工具链，这条只能照抄作者声明；
+      ④ <b>单文件字节数</b>：README 写 <code>2,304,000 B</code>，实际 <code>2,300,416 B</code>——差 3,584 B，属于文档没跟着重打包更新。</p>
+    </div>
+  </section>
+
+  <section class="section" id="todo">
+    <div class="section-head">
+      <div><span class="section-num">06 / Test plan</span><h2>待测清单</h2></div>
+      <p>跑完一项填一格。判据写在跑之前，避免事后找理由。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>指标</th><th>怎么量</th><th>判据</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>采集准确性（本机真实使用）</td><td>正常用一天，第二天用 <code>today</code> / <code>report</code> 与手记对账</td><td>主要应用时长偏差 &lt; 10%，不出现整夜活跃</td><td class="null">—</td></tr>
+          <tr><td>UWP / 提权窗口</td><td>开一个 Microsoft Store 应用与一个管理员权限程序各 10 min</td><td>两个都能归到真实 exe，不落成 <code>ApplicationFrameHost</code></td><td class="null">—</td></tr>
+          <tr><td>隐私脱敏</td><td>按 <code>Ctrl+Alt+P</code> 切 Privacy Mode，再导出 CSV / JSON / 分享卡</td><td>项目名与备注全被替换，无原文残留</td><td class="null">—</td></tr>
+          <tr><td>浮条实际行为</td><td>设置 dock 四角、自动隐藏、全屏隐藏各试一遍</td><td>不出现在全屏视频上方；多显示器下落在指定屏</td><td class="null">—</td></tr>
+          <tr><td>深度专注判定</td><td>连续写代码 30 min 中间不切窗，再看阈值与宽限</td><td>≥1500 s 才计深度；短暂切窗（&lt;90 s）不断档</td><td class="null">—</td></tr>
+          <tr><td>长尾内存</td><td>守护挂 24 h，每小时读一次工作集</td><td>不随时间线性增长；无 <code>crash.log</code> 增长</td><td class="null">—</td></tr>
+          <tr><td>卸载干净度</td><td>走 <code>unins000.exe</code></td><td>程序目录、注册表、自启动、快捷方式四项全清；<code>%LOCALAPPDATA%\DayDial</code> 数据留不留按提示</td><td class="null">—</td></tr>
+          <tr><td>275 单测复核</td><td>装 Rust 工具链跑 <code>cargo test --workspace --all-targets</code></td><td>与 README 的 275/275 一致</td><td class="null">—</td></tr>
+          <tr><td>高 DPI / 多屏</td><td>225% 与 100% 两种缩放、双屏拖动面板</td><td>字号与命中区域跟随，不出现半像素模糊</td><td class="null">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>复跑方式（我这个环境里怎么装、怎么截）</h3>
+    <p>本机 <code>github.com</code> 直连不通，走 API 资产地址并补上 <code>Accept: application/octet-stream</code>；小包也开 8 段并发，注意某段超时会把平均速率拖到 20 KB/s 以下。</p>
+    <pre class="cmd">cd _work/daydial
+python dl.py "https://api.github.com/repos/Yanagi42/daydial/releases/assets/875654671" \
+    DayDial-Setup-0.4.1-x64.exe 8          # 分段 + Content-Range 探测 + 长度/哈希校验
+sha256sum DayDial-Setup-0.4.1-x64.exe      # 与官方 SHA256SUMS.txt 对：ed91394f…
+
+./DayDial-Setup-0.4.1-x64.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART   # Inno，不是 /S
+python measure.py "…/portable/daydial.exe" --args "--panel --demo --allow-multiple"
+python shot.py daydial.exe shots/panel.png  # 先 SetProcessDpiAwarenessContext(-4)，否则被裁
+daydial.exe --self-test --allow-multiple    # 自带自检：dll_isolation / 内存归还
+daydial.exe --capture shots/cap --demo      # 离屏出全组视觉图，不用截屏</pre>
+    <p class="source">→ 三个坑：<b>① 安装器是 Inno Setup，<code>/S</code> 无效</b>，要 <code>/VERYSILENT /SUPPRESSMSGBOXES /NORESTART</code>；
+    <b>② 225% 缩放下截 Win32 窗口必须先声明 DPI 感知</b>，否则 <code>GetWindowRect</code> 给的是虚拟化尺寸，<code>PrintWindow</code> 会把右边裁掉（我第一次抓到的就是 1110×752 的残缺图）；
+    <b>③ 别用 <code>| head</code> 截断它的 CLI 输出</b>——管道提前关闭会让它写 stdout 失败，它老实往 <code>crash.log</code> 里记一条 <code>os error 232</code>，看着像崩了，其实是我的管道。我这次就留下了一条。</p>
+
+    <p class="source">→ 跑完把 01 表的结论改掉，并把待测表逐格填上；口径见 <a href="oss.html#anatomy">开源项目试用 · 详情页写什么</a>。</p>
+  </section>
+
+  <footer>
+    开源项目试用 · DayDial v0.4.1 · 下载校验、安装、面板渲染与守护内存实测 2026-12-14 · 数据仓库 blackinkvc/image-gen-lab
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

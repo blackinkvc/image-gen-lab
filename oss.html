@@ -47,7 +47,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><span>开源项目试用</span></p>
   <p class="kicker">Open source trials / one page per project</p>
-  <h1>开源项目试用 <span class="badge ok">10 条已跑通</span> <span class="badge warn">5 条待补</span></h1>
+  <h1>开源项目试用 <span class="badge ok">11 条已跑通</span> <span class="badge warn">5 条待补</span></h1>
   <p class="lede">装过的 skill、接过的 MCP、跑起来的桌面程序，一条一个详情页。简介做成表，横向能比；作者和地址单列，不用翻仓库；
   功能配截图，原理按源码模块拆。测过的填数字，没测的写破折号，先登记后补测。</p>
 
@@ -208,6 +208,15 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
         </span>
         <span class="entry-arrow">→</span>
       </a>
+      <a class="entry shot-row" href="oss-daydial.html">
+        <span class="entry-no">16</span>
+        <span class="thumb"><img src="assets/shots/daydial-board.svg" alt="DayDial 仪表盘：时间轴色块、指标卡与 20 周热力图示意" width="320" height="200" loading="lazy"></span>
+        <span class="entry-body">
+          <b>DayDial <span class="badge ok">装上就能跑</span> <span class="badge ok">零 UAC</span></b>
+          <span>程序 · Rust + <b>Direct2D</b> 手写的 Windows 屏幕时间与专注复盘，单文件 2.19 MiB、零联网、<b>不碰 WebView2</b>。<b>v0.4.1</b> · MIT · 19 stars。两个包 SHA-256 与官方 <code>SHA256SUMS.txt</code> 一致；Inno <b><code>/VERYSILENT</code> 22.9 s 装完、全程无 UAC</b>（<code>%LOCALAPPDATA%\Programs\DayDial</code>，6.5 MB）；<b>面板 0.19 s 出窗且完整渲染</b>（浅色记录 / 深色节律），托盘守护稳态 <b>1,796 KB</b>，CLI 90–112 ms。</span>
+        </span>
+        <span class="entry-arrow">→</span>
+      </a>
     </div>
 
     <p class="source">→ 详情页字段与口径见下方 02；测完一条补一条，不预填空页。</p>
@@ -260,11 +269,11 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     </div>
 
     <ul class="rule-list">
-      <li><b>已跑通（10 条）：</b><a href="oss-flowdesk.html">FlowDesk v2.7.2</a>（Web 版出周报，桌面版白窗待核）· <a href="oss-jiangshan.html">江山时序 v1.6.0</a>（线上实拍 2 张、深链接已验，本地克隆失败）· <a href="oss-rea.html">rea 7.1.0</a>（全局 157 MB、230 子命令、capabilities 通）· <a href="oss-misterdownload.html">Mister Download Manager v0.5.2</a>（两条路径都装了：安装包 3.7 s 免提权；CLI 1.29 MB / 1.01 s / 17 段；MCP 6 工具）· <a href="oss-ofm-gateway.html">Our Free Model 网关</a>（26 模型、auto 真出字）· <a href="oss-release-downloader.html">Release 下载助手 v1.7.2</a>（自测 52 s，20 条线路仅 3 条可用）· <a href="oss-batteryhub.html">BatteryHub v1.1.2</a>（<code>--list</code> 读到 G705 33%）· <a href="oss-mu-ebook-scout.html">mu-ebook-scout v1.4.0</a>（155 s / 10 源 / 6 源失败）· <a href="oss-argus.html">Argus v0.8.0</a>（MCP 10 工具全只读，界面未起）· <a href="oss-readest.html">Readest v0.12.26</a>（Web 版导入 EPUB 读完 3 章；桌面版安装包要管理员、便携版窗口不显示）。</li>
+      <li><b>已跑通（11 条）：</b><a href="oss-flowdesk.html">FlowDesk v2.7.2</a>（Web 版出周报，桌面版白窗待核）· <a href="oss-jiangshan.html">江山时序 v1.6.0</a>（线上实拍 2 张、深链接已验，本地克隆失败）· <a href="oss-rea.html">rea 7.1.0</a>（全局 157 MB、230 子命令、capabilities 通）· <a href="oss-misterdownload.html">Mister Download Manager v0.5.2</a>（两条路径都装了：安装包 3.7 s 免提权；CLI 1.29 MB / 1.01 s / 17 段；MCP 6 工具）· <a href="oss-ofm-gateway.html">Our Free Model 网关</a>（26 模型、auto 真出字）· <a href="oss-release-downloader.html">Release 下载助手 v1.7.2</a>（自测 52 s，20 条线路仅 3 条可用）· <a href="oss-batteryhub.html">BatteryHub v1.1.2</a>（<code>--list</code> 读到 G705 33%）· <a href="oss-mu-ebook-scout.html">mu-ebook-scout v1.4.0</a>（155 s / 10 源 / 6 源失败）· <a href="oss-argus.html">Argus v0.8.0</a>（MCP 10 工具全只读，界面未起）· <a href="oss-readest.html">Readest v0.12.26</a>（Web 版导入 EPUB 读完 3 章；桌面版安装包要管理员、便携版窗口不显示）· <a href="oss-daydial.html">DayDial v0.4.1</a>（22.9 s 零 UAC 装完、0.19 s 出窗并渲染、守护 1.8 MB）。</li>
       <li><b>装了但没验效果（1 条）：</b><a href="oss-unslop.html">unslop</a> —— 17 文件 1.5 MB 装进 skills 目录，判据与流程读得通，<b>但一次真实改版还没跑过</b>，所以不给结论。</li>
       <li><b>没装成（3 条）：</b><a href="oss-craft-anything.html">Craft Anything</a>（MSI 报 1925 → 1603，要管理员；改走便携版）· <a href="oss-anymodelbot.html">AnyModelBot</a>（192.8 MB 安装包 29 min 只下到 84 MB）· <a href="oss-captae.html">Captae v0.5.0</a>（Windows 安装包 155.4 MB，按 30 KB/s 要 88 min；三条公共代理全超时）。<b>没装成也照样建页</b>，因为「包多大、链路多快、断在哪」对下一个人有用。</li>
       <li><b>已登记未测（1 条）：</b><a href="oss-githalo.html">GitHalo v0.9.12</a> —— 装包、截图、量内存与 diff 耗时，结果直接填进详情页的 01 表与 06 表。</li>
-      <li><b>共同卡点：</b>这两批 14 条里 4 条没到「能用」（3 条没装成 + 1 条装了没验），原因只有两个——<b>这条链路到 GitHub 约 10–50 KB/s</b>，超过 60 MB 的产物基本过不去；<b>本会话没有交互桌面</b>，所有 GUI 程序（Argus / BatteryHub / FlowDesk / Readest）都起不来窗口，只能验到命令行那层；其中两个 Tauri + WebView2 的程序（FlowDesk 白、Readest 深灰）<b>窗口都建出来了、就是不画</b>，说明卡的是 WebView2 这一层而不是某个 app。要复跑先换出口，再换一个有桌面的会话。</li>
+      <li><b>共同卡点（2026-12-14 修订）：</b>这两批 15 条里 5 条没到「能用」，原因收敛成两个——<b>到 GitHub 的链路约 10–50 KB/s</b>，超过 60 MB 的产物基本过不去；<b>走 WebView2 的壳画不出内容</b>（FlowDesk 白窗、Readest 深灰，窗口都建出来了、就是不画）。<b>此前写「本会话没有交互桌面」是错的</b>：DayDial（Rust + Direct2D 原生 Win32，不用 WebView2）0.19 s 建窗、<code>IsWindowVisible=1</code> 且完整渲染，说明桌面会话正常，<b>卡的是 WebView2 这一层，不是 GUI 本身</b>。要复跑先换下载出口；WebView2 那层仍待核。</li>
       <li><b>一条经验：</b>同一条 Release 的不同文件通路不一样（MDM 的 setup 恒 502、portable 直连 200）；直连不通时先试 <b><code>gh-proxy.org</code></b>——本轮它在自测里跑出 124 KB/s 且支持 Range 续传，Argus 的 23 MB 就是靠它续完的。</li>
     </ul>
 

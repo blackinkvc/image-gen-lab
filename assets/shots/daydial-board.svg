@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="DayDial 仪表盘：今日时间轴色块、指标卡与 20 周热力图示意">
+  <rect width="320" height="200" fill="#fbfaf7"/>
+  <rect x="0" y="0" width="320" height="18" fill="#f2f0ea"/>
+  <circle cx="9" cy="9" r="3.2" fill="none" stroke="#1b7a5e" stroke-width="1.6"/>
+  <circle cx="9" cy="9" r="1.1" fill="#1b7a5e"/>
+  <rect x="17" y="6.5" width="26" height="5" rx="2" fill="#2b2a27"/>
+  <rect x="52" y="6.5" width="12" height="5" rx="2" fill="#c9c6be"/>
+  <rect x="70" y="6.5" width="12" height="5" rx="2" fill="#ddd9d0"/>
+  <rect x="250" y="4.5" width="26" height="9" rx="4.5" fill="#eceae4"/>
+  <rect x="288" y="4.5" width="26" height="9" rx="4.5" fill="#1b7a5e" opacity=".16"/>
+
+  <!-- 指标卡 -->
+  <rect x="10" y="26" width="150" height="52" rx="5" fill="#fff" stroke="#e7e4dc"/>
+  <rect x="18" y="33" width="26" height="4" rx="2" fill="#b9b5ac"/>
+  <text x="18" y="56" font-family="system-ui,sans-serif" font-size="16" font-weight="700" fill="#2b2a27">7h 17m</text>
+  <rect x="18" y="63" width="52" height="3" rx="1.5" fill="#dcd8d0"/>
+  <rect x="18" y="69" width="34" height="3" rx="1.5" fill="#e8e5de"/>
+  <rect x="86" y="46" width="1" height="26" fill="#eeece5"/>
+  <rect x="96" y="33" width="30" height="4" rx="2" fill="#b9b5ac"/>
+  <text x="96" y="56" font-family="system-ui,sans-serif" font-size="16" font-weight="700" fill="#1b7a5e">4h 42m</text>
+  <rect x="96" y="63" width="46" height="3" rx="1.5" fill="#dcd8d0"/>
+  <rect x="96" y="69" width="28" height="3" rx="1.5" fill="#e8e5de"/>
+
+  <!-- 时间轴 -->
+  <rect x="168" y="26" width="142" height="52" rx="5" fill="#fff" stroke="#e7e4dc"/>
+  <rect x="176" y="33" width="22" height="4" rx="2" fill="#b9b5ac"/>
+  <rect x="294" y="32" width="8" height="4" rx="2" fill="#dcd8d0"/>
+  <g>
+    <rect x="176" y="42" width="9" height="20" rx="1.5" fill="#3f6f95"/>
+    <rect x="186" y="42" width="4" height="20" rx="1.5" fill="#c2584a"/>
+    <rect x="191" y="42" width="7" height="20" rx="1.5" fill="#c98a2e"/>
+    <rect x="199" y="42" width="12" height="20" rx="1.5" fill="#3f6f95"/>
+    <rect x="212" y="42" width="5" height="20" rx="1.5" fill="#3f6f95" opacity=".7"/>
+    <rect x="218" y="42" width="14" height="20" rx="1.5" fill="#3f6f95"/>
+    <rect x="233" y="42" width="4" height="20" rx="1.5" fill="#c98a2e"/>
+    <rect x="238" y="42" width="11" height="20" rx="1.5" fill="#3f6f95"/>
+    <rect x="250" y="42" width="6" height="20" rx="1.5" fill="#c2584a"/>
+    <rect x="257" y="42" width="9" height="20" rx="1.5" fill="#3f6f95" opacity=".72"/>
+    <rect x="267" y="42" width="8" height="20" rx="1.5" fill="#c98a2e" opacity=".85"/>
+  </g>
+  <line x1="176" y1="66" x2="302" y2="66" stroke="#efede6"/>
+
+  <!-- 左：项目排行 -->
+  <rect x="10" y="86" width="150" height="104" rx="5" fill="#fff" stroke="#e7e4dc"/>
+  <rect x="18" y="93" width="20" height="4" rx="2" fill="#b9b5ac"/>
+  <g font-family="system-ui,sans-serif" font-size="6" fill="#6b675f">
+    <circle cx="21" cy="109" r="2.4" fill="#1b7a5e"/>
+    <rect x="28" y="107" width="46" height="4" rx="2" fill="#3b3936"/>
+    <rect x="88" y="107" width="20" height="4" rx="2" fill="#1b7a5e" opacity=".55"/>
+    <circle cx="21" cy="125" r="2.4" fill="#c98a2e"/>
+    <rect x="28" y="123" width="38" height="4" rx="2" fill="#3b3936"/>
+    <rect x="88" y="123" width="12" height="4" rx="2" fill="#c98a2e" opacity=".55"/>
+    <circle cx="21" cy="141" r="2.4" fill="#3f6f95"/>
+    <rect x="28" y="139" width="30" height="4" rx="2" fill="#3b3936"/>
+    <rect x="88" y="139" width="8" height="4" rx="2" fill="#3f6f95" opacity=".5"/>
+    <circle cx="21" cy="157" r="2.4" fill="#8d7a5e"/>
+    <rect x="28" y="155" width="24" height="4" rx="2" fill="#3b3936"/>
+    <rect x="88" y="155" width="6" height="4" rx="2" fill="#8d7a5e" opacity=".5"/>
+    <circle cx="21" cy="173" r="2.4" fill="#6b675f"/>
+    <rect x="28" y="171" width="18" height="4" rx="2" fill="#3b3936"/>
+    <rect x="88" y="171" width="4" height="4" rx="2" fill="#6b675f" opacity=".45"/>
+  </g>
+
+  <!-- 右：20 周热力图 -->
+  <rect x="168" y="86" width="142" height="104" rx="5" fill="#fff" stroke="#e7e4dc"/>
+  <rect x="176" y="93" width="36" height="4" rx="2" fill="#b9b5ac"/>
+  <rect x="286" y="92" width="16" height="6" rx="3" fill="#e9f3ee"/>
+  <g>
+    <rect x="180" y="106" width="8" height="8" rx="1.4" fill="#cfe6dc"/>
+    <rect x="191" y="106" width="8" height="8" rx="1.4" fill="#93c9b3"/>
+    <rect x="202" y="106" width="8" height="8" rx="1.4" fill="#4f9d7e"/>
+    <rect x="213" y="106" width="8" height="8" rx="1.4" fill="#1b7a5e"/>
+    <rect x="224" y="106" width="8" height="8" rx="1.4" fill="#93c9b3"/>
+    <rect x="235" y="106" width="8" height="8" rx="1.4" fill="#4f9d7e"/>
+    <rect x="246" y="106" width="8" height="8" rx="1.4" fill="#cfe6dc"/>
+    <rect x="257" y="106" width="8" height="8" rx="1.4" fill="#4f9d7e"/>
+    <rect x="268" y="106" width="8" height="8" rx="1.4" fill="#1b7a5e"/>
+
+    <rect x="180" y="117" width="8" height="8" rx="1.4" fill="#93c9b3"/>
+    <rect x="191" y="117" width="8" height="8" rx="1.4" fill="#4f9d7e"/>
+    <rect x="202" y="117" width="8" height="8" rx="1.4" fill="#1b7a5e"/>
+    <rect x="213" y="117" width="8" height="8" rx="1.4" fill="#93c9b3"/>
+    <rect x="224" y="117" width="8" height="8" rx="1.4" fill="#4f9d7e"/>
+    <rect x="235" y="117" width="8" height="8" rx="1.4" fill="#1b7a5e"/>
+    <rect x="246" y="117" width="8" height="8" rx="1.4" fill="#4f9d7e"/>
+    <rect x="257" y="117" width="8" height="8" rx="1.4" fill="#cfe6dc"/>
+    <rect x="268" y="117" width="8" height="8" rx="1.4" fill="#4f9d7e"/>
+
+    <rect x="180" y="128" width="8" height="8" rx="1.4" fill="#4f9d7e"/>
+    <rect x="191" y="128" width="8" height="8" rx="1.4" fill="#1b7a5e"/>
+    <rect x="202" y="128" width="8" height="8" rx="1.4" fill="#93c9b3"/>
+    <rect x="213" y="128" width="8" height="8" rx="1.4" fill="#4f9d7e"/>
+    <rect x="224" y="128" width="8" height="8" rx="1.4" fill="#cfe6dc"/>
+    <rect x="235" y="128" width="8" height="8" rx="1.4" fill="#4f9d7e"/>
+    <rect x="246" y="128" width="8" height="8" rx="1.4" fill="#1b7a5e"/>
+    <rect x="257" y="128" width="8" height="8" rx="1.4" fill="#4f9d7e"/>
+    <rect x="268" y="128" width="8" height="8" rx="1.4" fill="#93c9b3"/>
+
+    <rect x="180" y="139" width="8" height="8" rx="1.4" fill="#1b7a5e"/>
+    <rect x="191" y="139" width="8" height="8" rx="1.4" fill="#4f9d7e"/>
+    <rect x="202" y="139" width="8" height="8" rx="1.4" fill="#cfe6dc"/>
+    <rect x="213" y="139" width="8" height="8" rx="1.4" fill="#4f9d7e"/>
+    <rect x="224" y="139" width="8" height="8" rx="1.4" fill="#1b7a5e"/>
+    <rect x="235" y="139" width="8" height="8" rx="1.4" fill="#93c9b3"/>
+    <rect x="246" y="139" width="8" height="8" rx="1.4" fill="#4f9d7e"/>
+    <rect x="257" y="139" width="8" height="8" rx="1.4" fill="#1b7a5e"/>
+    <rect x="268" y="139" width="8" height="8" rx="1.4" fill="#cfe6dc"/>
+
+    <rect x="180" y="150" width="8" height="8" rx="1.4" fill="#4f9d7e"/>
+    <rect x="191" y="150" width="8" height="8" rx="1.4" fill="#93c9b3"/>
+    <rect x="202" y="150" width="8" height="8" rx="1.4" fill="#1b7a5e"/>
+    <rect x="213" y="150" width="8" height="8" rx="1.4" fill="#cfe6dc"/>
+    <rect x="224" y="150" width="8" height="8" rx="1.4" fill="#4f9d7e"/>
+    <rect x="235" y="150" width="8" height="8" rx="1.4" fill="#1b7a5e"/>
+    <rect x="246" y="150" width="8" height="8" rx="1.4" fill="#93c9b3"/>
+    <rect x="257" y="150" width="8" height="8" rx="1.4" fill="#4f9d7e"/>
+    <rect x="268" y="150" width="8" height="8" rx="1.4" fill="#1b7a5e"/>
+    <rect x="279" y="150" width="8" height="8" rx="1.4" fill="none" stroke="#1b7a5e" stroke-width="1.2"/>
+  </g>
+  <g fill="#e3dfd7">
+    <rect x="180" y="163" width="8" height="3" rx="1.5"/>
+    <rect x="180" y="170" width="8" height="3" rx="1.5"/>
+  </g>
+  <rect x="196" y="163" width="46" height="3" rx="1.5" fill="#dcd8d0"/>
+  <rect x="196" y="170" width="34" height="3" rx="1.5" fill="#e8e5de"/>
+  <rect x="250" y="166" width="14" height="3" rx="1.5" fill="#cfe6dc"/>
+  <rect x="268" y="166" width="14" height="3" rx="1.5" fill="#4f9d7e"/>
+</svg>
