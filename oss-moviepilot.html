@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MoviePilot v3.3.4 · NAS 媒体库自动化 · 开源项目试用 · image-gen-lab</title>
+<meta name="description" content="MoviePilot v3.3.4 试用记录：12,294 stars 的 NAS 媒体库自动化工具（订阅→搜索→下载→整理→刮削→通知），官方推荐 Docker。本机没有 Docker，走源码模式：Python 3.14.3 + uv 0.13.15 + 176 个依赖（venv 506 MB）+ 前端 dist 40.2 MB，后端 17.3 s 起、驻留 370 MB，登录与四个页面全部渲染。含简介表、安装实测、作者地址、功能清单、四张截图、按模块拆解，以及 Windows 上四个平台缺口怎么补。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f1115" id="meta-theme-color">
+<script>
+(function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
+var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+var t=(d==='light'||d==='dark')?d:(m?'light':'dark');var h=document.documentElement;
+h.setAttribute('data-theme',t);h.setAttribute('data-theme-src',(d==='light'||d==='dark')?'manual':'auto');
+h.classList.remove('no-js');
+var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#f7f8fa':'#0f1115');})();
+</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="agent-arch.html">agent 架构</a>
+      <a href="evo-x2.html">EVO-X2</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html">部署报告</a>
+      <a href="harness.html">harness 测试</a>
+      <a href="oss.html" aria-current="page">开源项目试用</a>
+      <a href="ai-notes.html">AI 笔记</a>
+    </nav>
+
+    <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
+      <svg class="tb-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.6A5.6 5.6 0 0 1 6.4 2.6a5.6 5.6 0 1 0 7 7Z" fill="currentColor"/></svg>
+      <svg class="tb-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap page" id="main" tabindex="-1">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="oss.html">开源项目试用</a><span class="sep">/</span><span>MoviePilot</span></p>
+  <p class="kicker">Self-hosted media automation</p>
+  <h1>MoviePilot <span class="badge ok">v3.3.4 · 源码模式跑起来</span> <span class="badge warn">流水线未验</span></h1>
+  <p class="lede">NAS 圈里那套「订阅一部剧，剩下交给机器」的自托管服务：FastAPI 后端 + Vue 3 前端 + 一个站点适配的原生扩展，
+  把 <b>订阅 → 站点搜索 → 交给下载器 → 重命名入库 → 通知媒体服务器刷新</b> 串成一条流水线。
+  官方口径是 Docker，本机没有 Docker，所以走源码模式：Python 3.14 + uv 装 176 个依赖，前端 dist 自己铺，缺的三个平台件手工补。</p>
+
+  <div class="chips">
+    <span class="chip">程序 · 自托管 Web 服务</span>
+    <span class="chip">Python + FastAPI / Vue 3</span>
+    <span class="chip">GPL-3.0</span>
+    <span class="chip">12,294 stars · 25 open issues</span>
+    <span class="chip">venv 506 MB + 前端 55 MB</span>
+  </div>
+
+  <div class="marker">
+    <b>「装、起、登录、画出来」四关全过；「流水线」一条没验。</b>　2026-12-14 17:50–17:57（UTC+8）在 EVO-X2 / Windows 11 上：
+    <b>后端 17.3 s 起到 ready</b>（进程起 → 首条日志 9.1 s 是 176 个包的导入，首条日志 → startup complete 8.0 s 是装配），
+    <b>驻留 370.4 MB</b>；前端壳 50.2 MB；<code>/api/v1/dashboard/statistic</code> <b>9.1 ms</b>；
+    浏览器登录 admin 后仪表盘、设置、探索、站点四个页面全部渲染正常（图 1–4）。
+    <b>但</b>没有站点账号、没有下载器、没有媒体服务器——搜索、下载、整理、刮削、通知<b>一个环节都没跑过</b>，所以不给「能用」的结论。
+  </div>
+
+  <section class="section" id="spec">
+    <div class="section-head">
+      <div><span class="section-num">01 / Spec</span><h2>项目简介</h2></div>
+      <p>一张表看完：是什么、值不值得装、本机怎么装、装完什么状态。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="spec">
+        <tbody>
+          <tr><th>分类</th><td>程序 · 自托管 Web 服务 · NAS 媒体库自动化。<b>不是 skill，不是 MCP</b>——但它自带 Agent 能力，还对外开了一个 MCP 端点 <code>/api/v1/mcp</code>（作者自述，本机未验）。</td></tr>
+          <tr><th>形态</th><td><b>三层拼起来</b>：① FastAPI 后端（Python ≥3.14，uvicorn 起在 3001）；② 前端静态包（Vue 3 构建产物，官方用一个 Node 小壳 <code>service.js</code> 做静态 + <code>/api</code> 反代，起在 3000）；③ <b>站点适配原生扩展</b>（<code>sites.cp314-win_amd64.pyd</code> + <code>user.sites.v3.bin</code>，按 Python 版本和平台单独发布）。另有 Docker 镜像 <code>jxxghp/moviepilot-v3</code> 把三层 + nginx 打包好。</td></tr>
+          <tr><th>一句话</th><td>把「手动去 PT/BT 站找种、丢进 qBittorrent、改好名字、让 Emby 刷新」这套动作，变成一条有订阅、有过滤、有重试的自动流水线，跑在自己的机器上。</td></tr>
+          <tr><th>核心功能</th><td>作者自述：订阅（电影 / 剧集 / 音乐，含洗版与优先级）· 多站点搜索与过滤（做种数、体积、促销、分辨率、制作组）· 下载器接管（qBittorrent / Transmission / Aria2 等）· 硬链接 / 软链接整理入库并重命名 · 刮削（TMDB / 豆瓣 / Bangumi / AniList / MusicBrainz）· 媒体服务器刷新（Emby / Jellyfin / Plex）· 消息通知（Telegram / 微信 / 飞书 / 钉钉 / Slack / Discord / 邮件）· 插件市场 · 工作流 · 目录监控 · 内置智能体与 MCP 端点。</td></tr>
+          <tr><th>使用建议</th><td><b>有 Docker 就上 Docker</b>，一条 compose 解决三层 + nginx + 资源包，官方 Wiki 也是这么写的。没有 Docker 才考虑源码模式：<b>Linux / macOS 有官方 <code>bootstrap-local.sh</code> + <code>moviepilot</code> CLI</b>；<b>Windows 上要自己补四个口子</b>（见 05 的坑），我这次就是硬补的。别指望它能开箱即用——它是个「基础设施型」服务，站点、下载器、媒体服务器都得你自己先有。</td></tr>
+          <tr><th>点评</th><td>工程成熟度<b>明显高于这批里的小项目</b>：1,273 个 <code>.py</code>、44 个集成模块目录、52 个 API 端点文件、自带 alembic 迁移、自带 <code>doctor</code> 体检、自带 CLI 管理生命周期、还顺手把 <code>skills/</code> 目录开放给外部 agent 用。<br>代价也在这里：<b>176 个依赖、506 MB 虚拟环境、370 MB 常驻内存</b>，装一次要跨过 Python 3.14 + uv 0.12.5 + Node 三道版本门槛。它更像「装一个服务」而不是「试一个小工具」，<b>没有真实媒体库的人试不出它的价值</b>——我这次只验到了外壳。<br>另一个观察：v3 把资源包从代码里彻底剥出来（<code>sites.*.pyd</code> 按 CPython 版本 × 平台发布，共 21 个文件），好处是升级后端不用重编扩展，坏处是<b>少一个文件就直接起不来</b>，报错还是 <code>ModuleNotFoundError: No module named 'app.application.site.sites'</code>，不看源码根本猜不到是资源没装。</td></tr>
+          <tr><th>版本号</th><td><b>v3.3.4</b>　·　后端 2026-12-13 23:45 UTC 发布，前端 <code>v3.3.4</code> 2026-12-12 01:06 UTC 发布（<code>dist.zip</code> 42,116,311 B，257 次下载）；本机测的就是这一版。仓库最近推送 2026-12-14 07:14 UTC，<b>晚于发版</b>。</td></tr>
+          <tr><th>语言与体量</th><td>GitHub 语言统计：<b>Python 40.27 MB</b> · Shell 132 KB · Dockerfile 14.9 KB · PowerShell 14.7 KB · JavaScript 12.7 KB · C 9.6 KB（C 是 <code>native/fts5_cjk</code> 那个中文全文索引扩展）。仓库 <b>104,348 KB</b>；<b>1,273 个 <code>.py</code></b>，<code>app/</code> 25.0 MB、<code>scripts/</code> 1.48 MB、<code>skills/</code> 1.09 MB、<code>database/</code>（alembic）707 KB。</td></tr>
+          <tr><th>许可证</th><td><b>GPL-3.0</b>（<code>LICENSE</code> 35,149 B，GitHub 元信息 <code>spdx_id: GPL-3.0</code>）。<b>改动后分发要开源</b>，自用无影响。</td></tr>
+          <tr><th>平台</th><td>官方：Docker（<code>linux/amd64</code>、<code>arm64</code>，群晖 / 威联通 / unRAID 都在用）。源码模式：Linux / macOS 有官方脚本；<b>Windows 只在「程序能跑」这一层被支持</b>——本地 CLI 的 Node 运行时下载只认 darwin / linux（<code>_node_platform()</code> 里 Windows 直接抛错），资源包倒是发布了 <code>sites.cp31x-win_amd64.pyd</code>。本机 Windows 11 x64 实测。</td></tr>
+          <tr><th>前置条件</th><td><b>Python ≥3.14</b>（<code>requires-python = "&gt;=3.14"</code>）· <b>uv ≥0.12.5</b>（锁文件用新版 TOML 写法，老 uv 解析不了）· Node（前端壳，本机 22.23.4）· 站点资源包 · 想真用还得有：站点账号、下载器、媒体服务器。本机<b>没有 Docker</b>，所以走的是源码模式。</td></tr>
+          <tr><th>社区数据</th><td><b>12,294 stars</b> · 1,582 forks · <b>25 open issues</b> · 建仓 2023-05-31　<span class="muted">（2026-12-14 17:57 UTC+8 查得）</span></td></tr>
+          <tr><th>测试时间</th><td>2026-12-14 17:50–17:57（UTC+8）</td></tr>
+          <tr><th>测试环境</th><td>EVO-X2 · Windows 11 x64 · Python 3.14.3（uv 托管）· uv 0.13.15 · Node 22.23.4 · 无 Docker · 1600×1000 无头 Chrome 截图</td></tr>
+          <tr><th>结论</th><td><span class="badge ok">后端 17.3 s 起到 ready</span>　<span class="badge ok">登录 + 四页渲染</span>　<span class="badge ok">API 9.1 ms</span>　<span class="badge warn">流水线 0 环节验证</span>　<span class="badge warn">Windows 需手工补 4 处</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>本机安装实测（2026-12-14）</th><th>数值</th><th>怎么量的</th></tr></thead>
+        <tbody>
+          <tr><td>安装路径</td><td><b>源码模式</b>（官方 Docker 镜像未用）</td><td>本机 <code>docker</code> 不存在，<code>bootstrap-local.sh</code> 是 bash + Linux 依赖，直接按脚本读出来的步骤手工执行</td></tr>
+          <tr><td>源码包</td><td>11 MB · codeload 直连 <b>78 s</b></td><td><code>codeload.github.com/.../tar.gz/refs/tags/v3.3.4</code>（<code>github.com/.../archive/</code> 这条在本机不通）</td></tr>
+          <tr><td>前端包</td><td><b>42,116,311 B</b>（40.2 MB）· 993 个文件 · 解压 54.5 MB</td><td>API 资产地址 + <code>Accept: application/octet-stream</code>；<code>dist/version.txt</code> 写着 <code>v3.3.4</code>，与后端版本对齐</td></tr>
+          <tr><td>Python</td><td>3.14.3（uv 下载安装 <b>9.97 s</b>）</td><td><code>uv python install 3.14</code>；本机原有 3.11 / 3.12 / 3.13 都不够</td></tr>
+          <tr><td>uv 版本门槛</td><td class="warn">本机 0.10.12 <b>解析不了</b> pyproject → 换 0.13.15</td><td>老 uv 报 <code>TOML parse error at line 167 … invalid type: map, expected a string</code>；官方文档要求 ≥0.12.5</td></tr>
+          <tr><td>后端依赖</td><td class="ok"><b>176 个包</b> · venv <b>506 MB</b></td><td><code>uv sync --no-sources --no-dev --no-install-project</code>，16 分 50 秒（含 PyPI 下载 + 本地编 <code>crcmod</code>）</td></tr>
+          <tr><td>四个纯源码包</td><td class="warn"><code>oss2</code> / <code>anitopy</code> / <code>http-ece</code> / <code>pinyin2hanzi</code> 手工出 wheel</td><td>它们只有 sdist，uv 构建时 <code>bdist_wheel</code> 收尾 <code>rmtree</code> 55–63 个文件触发本机删除护栏；改用 <code>setup.py bdist_wheel -k</code> 出 wheel 再 <code>uv pip install</code></td></tr>
+          <tr><td>brotli 依赖</td><td class="warn">指向 GitHub archive，本机直连<b>超时</b></td><td><code>[tool.uv.sources] brotli = { url = "…/google/brotli/archive/0ed4268a….tar.gz" }</code>（只在 free-threaded 组）→ 用 <code>--no-sources</code> 绕过</td></tr>
+          <tr><td>站点资源包</td><td><b>2 个文件</b>：<code>user.sites.v3.bin</code> 831,544 B + <code>sites.cp314-win_amd64.pyd</code> 439,296 B</td><td>官方 <code>install-resources</code> 走 <code>archive/main.zip</code> 60 s 超时；改用 GitHub Blob API 单独取，<code>--resource-dir</code> 装进 <code>app/application/site/</code></td></tr>
+          <tr><td>缺资源的后果</td><td class="warn">后端起不来</td><td><code>ModuleNotFoundError: No module named 'app.application.site.sites'</code>，栈顶在 <code>app/chain/download/submission.py</code></td></tr>
+          <tr><td>初始化</td><td>1 个 SQLite 库 + alembic 迁移 + <code>API_TOKEN</code> + 超管 <code>admin</code></td><td><code>local_setup.py init --skip-resources --superuser admin</code>；日志里跑完了通知模板迁移等 6 个迁移脚本</td></tr>
+          <tr><td>启动耗时</td><td class="ok"><b>≈17.3 s</b>（进程起 17:51:22 → ready 17:51:39.3）</td><td>拆开看：导入 176 个包 <b>9.1 s</b>；装配（数据库 / 定时器 / 插件 / 命令服务 / 工作流）<b>8.0 s</b>，其中定时器 965 ms、插件备份恢复 620 ms</td></tr>
+          <tr><td>后端内存</td><td class="ok"><b>370.4 MB</b> 工作集 / 346.1 MB 私用</td><td><code>Get-Process</code>；仪表盘自己也报「内存使用 350.70 MB / 31.65 GB（1.1%）」——同一份数</td></tr>
+          <tr><td>前端内存</td><td><b>50.2 MB</b> 工作集 / 56.5 MB 私用</td><td>Node 22 跑 <code>service.js</code>（零依赖静态 + 反代壳）</td></tr>
+          <tr><td>API 延迟</td><td><code>dashboard/statistic</code> <b>9.1 ms</b> · <code>/api/v1/user/</code> <b>11.6 ms</b> · <code>system/versions</code> 569 ms / 344,944 B</td><td><code>curl -w</code> 带 JWT；<code>versions</code> 慢是因为它把 GitHub Release 全量列表整包吐回来</td></tr>
+          <tr><td>登录链路</td><td class="ok"><code>POST /api/v1/login/access-token</code> 回 JWT（<code>super_user: true</code>）</td><td>表单 <code>username/password</code>；前端用同一接口，登录后跳 <code>#/dashboard</code></td></tr>
+          <tr><td>端口</td><td>后端 <b>3001</b>（uvicorn，绑 0.0.0.0）· 前端 <b>3000</b>（<code>NGINX_PORT</code> 沿用官方变量名）</td><td><code>/health/ready</code> 返回 200 即 ready</td></tr>
+          <tr><td>日志编码</td><td class="warn">中文在 GBK 控制台重定向后乱码，文件日志正常</td><td><code>&gt; backend.log</code> 落盘后中文变 <code>鍚�鐢ㄧ敓鍛藉懆鏈�</code>，英文部分正常；<code>config/logs/moviepilot.log</code>（49 KB）本身是 UTF-8，中文可读——排障优先看后者</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">→ 时间、内存、延迟都是单次测量；内存取进程稳态读数（起完 5 分钟后），不含浏览器。176 个包里有 4 个是我手工编的 wheel，其余来自 PyPI。</p>
+  </section>
+
+  <section class="section" id="author">
+    <div class="section-head">
+      <div><span class="section-num">02 / Author</span><h2>作者与地址</h2></div>
+      <p>2023-05 建仓，两年半长到 1.2 万星，是这个赛道里最活跃的一支。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="spec">
+        <tbody>
+          <tr><th>作者</th><td><a href="https://github.com/jxxghp">jxxghp</a>　<span class="muted">个人账号；项目基于 NAStool 部分代码重新设计</span></td></tr>
+          <tr><th>仓库</th><td><a href="https://github.com/jxxghp/MoviePilot">github.com/jxxghp/MoviePilot</a></td></tr>
+          <tr><th>发行版</th><td><a href="https://github.com/jxxghp/MoviePilot/releases/tag/v3.3.4">releases/tag/v3.3.4</a>　<span class="muted">前端另有独立仓库与版本号：<a href="https://github.com/jxxghp/MoviePilot-Frontend">MoviePilot-Frontend</a></span></td></tr>
+          <tr><th>镜像</th><td><code>jxxghp/moviepilot-v3</code>（V3 独立镜像）；V2 与旧版仍叫 <code>jxxghp/moviepilot</code> / <code>moviepilot-v2</code></td></tr>
+          <tr><th>文档</th><td><a href="https://wiki.movie-pilot.org">wiki.movie-pilot.org</a> · 官网 <a href="https://movie-pilot.org">movie-pilot.org</a> · REST API <a href="https://api.movie-pilot.org">api.movie-pilot.org</a> · 仓库内 <code>docs/</code>（v2→v3 变化、PostgreSQL 部署、本地开发环境、测试、站点 API 接入、MCP API）</td></tr>
+          <tr><th>配套仓库</th><td><a href="https://github.com/jxxghp/MoviePilot-Frontend">-Frontend</a>（Vue 3）· <a href="https://github.com/jxxghp/MoviePilot-Plugins">-Plugins</a>（官方插件市场）· <a href="https://github.com/jxxghp/MoviePilot-Resources">-Resources</a>（站点适配二进制，21 个文件）· <a href="https://github.com/jxxghp/MoviePilot-Rust">-Rust</a>（<code>moviepilot-rust</code>，PyPI 有 cp314-win_amd64 wheel）· <a href="https://github.com/jxxghp/MoviePilot-Wiki">-Wiki</a> · <a href="https://github.com/jxxghp/MoviePilot-App">-App</a></td></tr>
+          <tr><th>版本节奏</th><td>建仓 2023-05-31 → 2026-12-14 已推送 1,000+ 次；v3.3.4 与前端同日对齐；<b>发版后 8 小时仓库又有推送</b>，属于「主干一直在动」的节奏</td></tr>
+          <tr><th>免责声明</th><td>README 明确写「仅用于学习交流，请勿在任何国内平台宣传该项目」——用不用、怎么用，风险自负</td></tr>
+          <tr><th>仓库结构</th><td><code>app/</code>（25.0 MB，1,273 个 <code>.py</code>）· <code>docker/</code>（Dockerfile + 12 个 shell）· <code>database/</code>（alembic 迁移）· <code>scripts/</code>（<code>local_setup.py</code> 177 KB 一个文件扛下安装/初始化/更新）· <code>skills/</code>（给外部 agent 的 skill 文档）· <code>native/fts5_cjk</code>（中文全文索引 C 扩展）· <code>frontend-dist/</code>（只放 <code>.gitkeep</code>，构建时从 Release 拉）</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="section-head">
+      <div><span class="section-num">03 / Features</span><h2>主要功能</h2></div>
+      <p>作者自述打底；我本机点过 / 看到的标「实测」，只到外壳这一层。</p>
+    </div>
+
+    <ul class="rule-list">
+      <li><b>订阅</b>　电影 / 剧集 / 音乐三类，支持洗版（同片更高规格自动替换）、优先级、缺失集补齐。<span class="muted">（页面有「电影 / 电视剧 / 音乐」三个入口，未加订阅）</span></li>
+      <li><b>多站点搜索与过滤</b>　一次搜多站，按做种数、体积、促销、分辨率、制作组、H&amp;R 过滤；站点适配在原生扩展里，按 Python 版本发布。<span class="muted">（站点管理页是 404 空态——没加站点，所以搜索链路未验）</span></li>
+      <li><b>下载器接管</b>　qBittorrent / Transmission / Aria2 等，按「默认下载器」决定谁接活。<span class="muted">（设置页有「下载器」区块，只有一个 + 号，未配置）</span></li>
+      <li><b>整理入库</b>　硬链接 / 软链接 / 复制 / 移动，按命名规则重命名，支持多目录与分类。<span class="muted">（侧栏有「媒体整理 / 文件管理」，未跑）</span></li>
+      <li><b>刮削</b>　TMDB / 豆瓣 / Bangumi / AniList / MusicBrainz / Fanart / IMDb / 豆瓣音乐等多源。<span class="muted">（<code>app/modules/</code> 下 44 个集成目录里，元数据源是其中一批：<code>themoviedb</code> / <code>douban</code> / <code>bangumi</code> / <code>anilist</code> / <code>imdb</code> / <code>fanart</code> / <code>lrclib</code> …；实测：探索页数据源下拉列出了 TheMovieDb / 豆瓣 / Bangumi / AniList / MusicBrainz 五个）</span></li>
+      <li><b>媒体服务器刷新</b>　Emby / Jellyfin / Plex，入库后通知刷新，可选只刷单库。<span class="muted">（未配服务器）</span></li>
+      <li><b>消息通知</b>　Telegram / 微信 / 飞书 / 钉钉 / Slack / Discord / 邮件 / Web Push；v3 把通知模板做成了 Jinja 语法并可迁移。<span class="muted">（初始化日志里跑过 <code>f2a6c8e1d903_notification_content_native</code>：已转换 4 场景）</span></li>
+      <li><b>插件与工作流</b>　插件市场一键装；工作流把「搜索 → 过滤 → 下载 → 整理」编排成可视化流程。<span class="muted">（插件页空态「暂无数据，请从插件市场安装插件」）</span></li>
+      <li><b>智能体 + MCP</b>　内置 Agent 可用自然语言调用系统工具做搜索、订阅、排障；对外开 <code>/api/v1/mcp</code> 给其它 MCP 客户端。<span class="muted">（设置页「智能助手」未启用，要先配模型）</span></li>
+      <li><b>CLI 管理</b>　<code>moviepilot start / stop / restart / status / logs / doctor / config / update / startup</code>，还有 <code>moviepilot agent "帮我分析最近一次搜索失败"</code>。<span class="muted">（本机用 <code>scripts/local_setup.py</code> 子命令代替，CLI 是它的 bash 包装）</span></li>
+      <li><b>诊断</b>　<code>doctor</code> 体检 + <code>--deep</code>；<code>doctor --json</code> 给机器读。<span class="muted">（未跑）</span></li>
+      <li><b>中文全文索引</b>　<code>native/fts5_cjk</code> 自带 SQLite FTS5 中文分词扩展，装依赖时按需编译。<span class="muted">（<code>install-cjk</code> 本次未跑，历史检索暂走 trigram / LIKE 回退）</span></li>
+    </ul>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>产物</th><th>大小</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>源码 <code>v3.3.4.tar.gz</code></td><td>11 MB</td><td>不含前端 dist（<code>frontend-dist/</code> 只有一个 <code>.gitkeep</code>）</td></tr>
+          <tr><td>前端 <code>dist.zip</code></td><td>42,116,311 B</td><td>993 个文件，解压 54.5 MB；<code>assets/</code> 下 446 个 chunk</td></tr>
+          <tr><td>资源包（本机取到的两个）</td><td>1,270,840 B</td><td><code>user.sites.v3.bin</code> 831,544 + <code>sites.cp314-win_amd64.pyd</code> 439,296</td></tr>
+          <tr><td>虚拟环境</td><td>506 MB / 176 包</td><td>其中 <code>moviepilot-rust</code> 5.39 MB（cp314-win_amd64 wheel）</td></tr>
+          <tr><td>Docker 镜像</td><td class="null">—</td><td>本机没有 Docker，没拉镜像，<b>镜像体积无本机数据</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">→ 大小取自产物字节数与目录统计；镜像一行留空，不拿别人跑出来的数字充数。</p>
+  </section>
+
+  <section class="section" id="shots">
+    <div class="section-head">
+      <div><span class="section-num">04 / Shots</span><h2>试用截图</h2></div>
+      <p>四张都是本机实拍：无头 Chrome 1600×1000，登录后按路由抓；不是官网图。</p>
+    </div>
+
+    <div class="shots">
+      <figure class="span-2">
+        <span class="shot-frame"><img src="assets/shots/moviepilot-login.png" alt="MoviePilot v3.3.4 登录页：中间一张卡片，用户名、密码、保持登录、紫色登录按钮，底部写 © 2026 MoviePilot v3.3.4" width="1600" height="1000" loading="lazy"></span>
+        <figcaption>图 1 · 登录页 — 一个卡片、两个输入框、一个按钮，右上角 CN/简体中文 切换；底部 <code>© 2026 MoviePilot v3.3.4</code> 是版本号的第二处来源（第一处是 <code>dist/version.txt</code>），两处一致</figcaption>
+      </figure>
+      <figure class="span-2">
+        <span class="shot-frame"><img src="assets/shots/moviepilot-dashboard.png" alt="MoviePilot 仪表盘：左侧导航（仪表盘、搜索结果、推荐、探索、电影、电视剧、音乐、工作流、日历、下载管理、媒体整理、文件管理、插件、站点管理、用户管理），中间存储空间 0.00 B、媒体统计四项为 0、实时速率 0、内存使用 350.70 MB、CPU 0%，右侧近期整理空态、后台任务列表与快捷操作" width="1600" height="1000" loading="lazy"></span>
+        <figcaption>图 2 · 仪表盘（登录后落地页）— 左栏 15 个入口分四组（发现 / 订阅 / 整理 / 系统）；中间四张卡：存储 <code>0.00 B</code>、媒体统计电影/剧集/剧集/音乐各 <code>0</code>、实时速率 <code>0.00 B/s</code>、<b>内存使用 350.70 MB / 31.65 GB（1.1%）</b>；右侧「后台任务」里推荐缓存显示 <code>2/75</code> 进行中——<b>说明定时任务真的在跑</b>，只是没有数据源</figcaption>
+      </figure>
+      <figure class="span-2">
+        <span class="shot-frame"><img src="assets/shots/moviepilot-setting.png" alt="MoviePilot 设置页：顶部七个标签（系统、储存与整理、站点、资源规则、搜索与下载、订阅、消息与交互），基础设置里有访问域名、背景壁纸、壁纸轮换、API 令牌、GitHub Token、智能助手配置，下面有下载器区块" width="1600" height="1000" loading="lazy"></span>
+        <figcaption>图 3 · 设置 / 系统 — 七个标签页；这一屏能看到 <b>API 令牌</b>（初始化时生成，外部程序调 API 用）、GitHub Token（未连接）、智能助手（未启用）、下载器（空，只有一个 + 号）。<b>这一页基本就是「装完还需要配什么」的清单</b></figcaption>
+      </figure>
+      <figure class="span-2">
+        <span class="shot-frame"><img src="assets/shots/moviepilot-discover.png" alt="MoviePilot 探索页：顶部数据源 TheMovieDb 豆瓣 Bangumi AniList MusicBrainz，下面类型、排序、风格、语言、评分筛选，内容区是转圈的加载点" width="1600" height="1000" loading="lazy"></span>
+        <figcaption>图 4 · 探索 — 数据源切换 + 类型 / 排序 / 风格 / 语言 / 评分五排筛选都渲染出来了，<b>但内容区一直在转圈</b>：TMDB 那条要出网，本机没有配代理。<b>这不是 bug，是我这边网络条件不够</b>——把它记成「筛选器可用、取数未验」</figcaption>
+      </figure>
+    </div>
+    <p class="source">→ 四张图都是 <code>Emulation.setDeviceMetricsOverride</code> 定到 1600×1000 后整屏抓的，没有拼接、没有裁剪。侧栏在四张图里都在，可以对照着看导航结构。</p>
+  </section>
+
+  <section class="section" id="how">
+    <div class="section-head">
+      <div><span class="section-num">05 / Internals</span><h2>原理拆解</h2></div>
+      <p>按仓库目录读；Windows 上踩到的四个口子单独列出来——这部分比功能清单有用。</p>
+    </div>
+
+    <p>一句话：<b>一个 FastAPI 后端 + 一个静态前端 + 一个按 Python 版本编译的站点扩展</b>，三层各自独立升级。
+    业务全部走 <code>app/chain/</code> 里的「链」（搜索链、下载链、整理链、订阅链、媒体服务器链），
+    每个链再调 <code>app/modules/</code> 下对应集成的实现——所以加一个下载器只要加一个 module 目录，不用动链。
+    前端是纯静态，靠一个小 Node 壳做静态服务 + <code>/api</code> 反代；Docker 镜像里这一步换成了 nginx。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>模块</th><th>体量</th><th>职责</th><th>从这里能看出</th></tr></thead>
+        <tbody>
+          <tr><td><code>app/modules/</code></td><td><b>197 文件 · 5.2 MB · 44 个集成目录</b></td><td>每个外部系统一个目录：<code>indexer</code>（705 KB，站点搜索）· <code>filemanager</code>（582 KB）· <code>themoviedb</code>（538 KB）· <code>telegram</code>（241 KB）· <code>emby</code> / <code>jellyfin</code> / <code>plex</code> / <code>douban</code> / <code>bangumi</code> / <code>anilist</code> / <code>feishu</code> / <code>dingtalk</code> / <code>discord</code> / <code>ugreen</code> …</td><td>「加集成 = 加目录」是它的扩展模型；<code>_base/</code> 225 KB 是所有集成的公共基类</td></tr>
+          <tr><td><code>app/chain/</code></td><td>链式业务层</td><td><code>search</code> · <code>download</code> · <code>transfer</code> · <code>subscribe</code> · <code>mediaserver</code> · <code>agent</code> · <code>recognition</code> · <code>music</code> …</td><td>业务顺序写死在链里，<b>可单测、可换实现</b>；<code>download/submission.py</code> 就是它去 import <code>app.application.site.sites</code> 的地方——也是缺资源时的报错点</td></tr>
+          <tr><td><code>app/api/endpoints/</code></td><td><b>52 个端点文件</b></td><td>FastAPI 路由：<code>system</code> · <code>dashboard</code> · <code>site</code> · <code>subscribe</code> · <code>download</code> · <code>media</code> · <code>plugin</code> · <code>user</code> · <code>mcp</code> …</td><td>前后端契约就是这 52 个文件；<code>/health/ready</code> 单独一条给进程探活</td></tr>
+          <tr><td><code>app/startup/</code></td><td><b>42 文件 · 451 KB</b></td><td>生命周期装配：数据库 → 文件日志 → 后台任务 → 定时器 → 插件 → 命令服务 → 工作流</td><td><b>17 s 启动时间里 8 s 在这一层</b>，日志逐条打耗时，好定位</td></tr>
+          <tr><td><code>app/runtime/</code> · <code>app/domain/</code> · <code>app/schemas/</code></td><td>94 文件 1.41 MB · 45 文件 904 KB · 56 文件 876 KB</td><td>运行时设置、领域模型、Pydantic 契约</td><td>schema 层比 domain 层还大——接口数量多，属于「面铺得宽」的项目</td></tr>
+          <tr><td><code>native/fts5_cjk/</code></td><td>C 扩展 716 KB 目录</td><td>SQLite FTS5 中文分词，<code>install-cjk</code> 按需编译</td><td>中文检索是它自己补的短板，不是靠 LIKE</td></tr>
+          <tr><td><code>scripts/local_setup.py</code></td><td><b>177 KB 单文件</b></td><td><code>install-deps</code> / <code>install-frontend</code> / <code>install-resources</code> / <code>init</code> / <code>setup</code> / <code>update</code> / <code>uninstall</code> / <code>startup</code> 全部实现</td><td><b>本机所有操作都是它的子命令</b>；README 那条 <code>curl … | bash</code> 只是把参数转给它</td></tr>
+          <tr><td><code>docker/</code></td><td>Dockerfile 14.9 KB + 12 个 shell</td><td><code>entrypoint.sh</code> 23.5 KB · <code>update.sh</code> 26.2 KB · nginx 模板 · supervisord</td><td>官方主推路径；<b>本机没用上</b></td></tr>
+          <tr><td>前端 <code>dist</code></td><td>55 MB 铺开 · 446 个 chunk</td><td>Vue 3 + Vuetify 风格组件；<code>#/dashboard</code> · <code>#/setting</code> · <code>#/discover</code> · <code>#/site</code> 等 21 条路由</td><td>纯静态，<b>不吃 Node 服务端渲染</b>——所以那个 Node 壳只做静态 + 反代，50 MB 内存</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="source">→ 文件名与字节数取自解压后的源码树；职责描述来自目录命名与 README / docs，<b>没有逐函数读</b>。</p>
+
+    <div class="flow">浏览器 :3000 ──▶ service.js（Node，静态 + 反代）
+                 │  /api/*  /cookiecloud/*
+                 ▼
+            uvicorn :3001 ──▶ FastAPI（app/api/endpoints 52 个文件）
+                 │
+                 ├─▶ app/chain/    搜索链 · 下载链 · 整理链 · 订阅链 · 媒体服务器链
+                 │        └─▶ app/modules/  44 个集成（indexer / qbittorrent / emby / telegram …）
+                 │                 └─▶ sites.cp314-win_amd64.pyd + user.sites.v3.bin（站点适配，原生扩展）
+                 │
+                 ├─▶ SQLite（config/user.db，WAL）+ alembic 迁移（database/）
+                 ├─▶ app/startup/  定时器 / 插件 / 命令服务 / 工作流（启动 8 s 在这一层）
+                 └─▶ /api/v1/mcp   给外部 MCP 客户端</div>
+
+    <div class="caliber">
+      <div>
+        <h4>取舍 1 · 资源包从代码里剥出来</h4>
+        <p>站点适配编成 <code>sites.cp314-win_amd64.pyd</code> 这类按 CPython 版本 × 平台发布的二进制（Resources 仓库里 21 个），后端升级不用重编扩展。代价是<b>版本必须对齐、少一个文件就起不来</b>，而且报错信息完全指不到「资源没装」这件事。</p>
+      </div>
+      <div>
+        <h4>取舍 2 · 前后端彻底分离</h4>
+        <p>前端纯静态、后端纯 API，所以 Docker 里塞 nginx、本地塞一个 40 行的 Node 壳、或者丢到任意 CDN 都能跑。代价是多一层反代要自己维护——官方 <code>service.js</code> 用 express + express-http-proxy，我这次换成了零依赖版本，行为一致。</p>
+      </div>
+      <div>
+        <h4>取舍 3 · Docker 优先，源码模式是二等公民</h4>
+        <p>官方文档第一句就是「推荐优先使用 Docker」，本地 CLI 的 Node 运行时下载只实现了 darwin / linux。所以 Windows 用户要么装 Docker Desktop，要么像我这样自己补四个口子——<b>这不是 bug，是没投入</b>。</p>
+      </div>
+    </div>
+
+    <div class="pit">
+      <h3>Windows 源码模式踩到的四个口子（复跑必看）</h3>
+      <p>① <b>uv 版本</b>：本机 0.10.12 直接解析不了 <code>pyproject.toml</code>（第 167 行 <code>package = { name = "langgraph-sdk" }</code> 是表不是字符串），报 <code>invalid type: map, expected a string</code>；要 ≥0.12.5，我用 0.13.15。<br>
+      ② <b>两个依赖取不到</b>：<code>brotli</code> 的 source 指向 <code>github.com/…/archive/&lt;sha&gt;.tar.gz</code>（本机不通）→ <code>--no-sources</code>；<code>oss2</code> / <code>anitopy</code> / <code>http-ece</code> / <code>pinyin2hanzi</code> 只有 sdist，uv 构建时收尾 <code>rmtree</code> 55–63 个文件被本机删除护栏拦下 → 手工 <code>setup.py bdist_wheel -k</code> 出 wheel 再装。<br>
+      ③ <b><code>install-frontend</code> 在 Windows 上必失败</b>：<code>_node_platform()</code> 只映射 darwin / linux，Windows 直接 <code>RuntimeError</code>。自己下 <code>dist.zip</code> 铺进 <code>public/</code>，再写一个 <code>service.js</code> 即可（本机 40 行，只依赖 <code>node:http</code>）。<br>
+      ④ <b><code>install-resources</code> 走 archive/main.zip</b>，60 s 超时。改用 Blob API 单独取那两个文件，<code>--resource-dir</code> 指过去。缺它的症状是 <code>ModuleNotFoundError: No module named 'app.application.site.sites'</code>，<b>报错完全指不到资源</b>。</p>
+    </div>
+  </section>
+
+  <section class="section" id="todo">
+    <div class="section-head">
+      <div><span class="section-num">06 / Test plan</span><h2>待测清单</h2></div>
+      <p>跑完一项填一格。判据写在跑之前，避免事后找理由。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>指标</th><th>怎么量</th><th>判据</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>Docker 路径</td><td>装 Docker Desktop，跑官方 compose</td><td>三层一次起，镜像体积与内存有本机数</td><td class="null">—</td></tr>
+          <tr><td>站点搜索</td><td>加一个 PT 站（Cookie 登录），订阅一部剧</td><td>能搜出结果并按规则过滤；失败有明确错误</td><td class="null">—</td></tr>
+          <tr><td>下载 → 整理</td><td>接 qBittorrent，跑完整链路</td><td>种子进下载器、完成后按规则重命名入库、无残留</td><td class="null">—</td></tr>
+          <tr><td>刮削准确度</td><td>入库 10 部中英混合片名</td><td>TMDB / 豆瓣命中 ≥8，标题年份正确</td><td class="null">—</td></tr>
+          <tr><td>媒体服务器刷新</td><td>接 Emby，入库后看是否自动刷新单库</td><td>新片 30 s 内出现在 Emby</td><td class="null">—</td></tr>
+          <tr><td>通知</td><td>配 Telegram，触发一次订阅完成</td><td>模板渲染无残留 <code>{{ }}</code>，中文正常</td><td class="null">—</td></tr>
+          <tr><td>内置 Agent / MCP</td><td>配模型后问「最近一次搜索为什么失败」；再握手 <code>/api/v1/mcp</code></td><td>能取到真实日志并给结论；MCP 工具列表非空</td><td class="null">—</td></tr>
+          <tr><td>长时内存</td><td>挂 24 h，每小时读一次工作集</td><td>不随时间线性增长；定时任务不堆积</td><td class="null">—</td></tr>
+          <tr><td>中文全文索引</td><td>跑 <code>moviepilot install cjk</code> 再搜中文标题</td><td>扩展编译成功，检索走 FTS5 而非 LIKE</td><td class="null">—</td></tr>
+          <tr><td>升级路径</td><td><code>moviepilot update all</code> 从 3.3.4 到下一版</td><td>配置与数据库不丢，资源包跟着换版本</td><td class="null">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>复跑方式（我这个环境里怎么装、怎么截）</h3>
+    <p>没有 Docker 才这么干。<b>有 Docker 的话，一条 compose 就够了，下面这些都不需要。</b></p>
+    <pre class="cmd">cd _work/moviepilot
+curl -sL -o mp.tar.gz https://codeload.github.com/jxxghp/MoviePilot/tar.gz/refs/tags/v3.3.4
+# uv 必须 ≥0.12.5（本机旧的 0.10.12 解析不了 pyproject）；3.14 由 uv 下载
+uv python install 3.14
+uv sync --no-sources --no-dev --no-install-project \        # --no-sources 绕开不通的 brotli git 源
+  --no-install-package oss2 --no-install-package anitopy \
+  --no-install-package http-ece --no-install-package pinyin2hanzi
+# 这四个只有 sdist，uv 构建收尾会被本机删除护栏拦，手工出 wheel：
+(cd wheels/oss2-2.19.1 && ../../bw/Scripts/python.exe setup.py bdist_wheel -k)
+uv pip install --python venv/Scripts/python.exe wheels/*.whl
+
+# 前端：官方 install-frontend 在 Windows 必失败，自己铺
+curl -sL -H "Accept: application/octet-stream" -o dist.zip \
+  https://api.github.com/repos/jxxghp/MoviePilot-Frontend/releases/assets/878830739
+unzip -q dist.zip -d _dist && cp -r _dist/dist/. src/public/ && cp service.local.js src/public/service.js
+
+# 资源包：只取当前平台这两个，缺了后端起不来
+#   user.sites.v3.bin（831,544 B）+ sites.cp314-win_amd64.pyd（439,296 B）
+venv/Scripts/python.exe scripts/local_setup.py install-resources --resource-dir res
+venv/Scripts/python.exe scripts/local_setup.py init --skip-resources \
+  --superuser admin --superuser-password ********
+
+# 起：后端 3001，前端 3000
+CONFIG_DIR=… PORT=3001 venv/Scripts/python.exe -m app.main &
+cd public && PORT=3001 NGINX_PORT=3000 node service.js &
+curl -s http://127.0.0.1:3001/health/ready        # 200 即 ready
+node shot.js shots                                 # 无头 Chrome：登录页 → 表单登录 → 仪表盘/设置</pre>
+    <p class="source">→ 三个坑：<b>① 官方 CLI 的 bash 包装只是参数转发</b>，真正干活的是 <code>scripts/local_setup.py</code>，直接调它更省事；
+    <b>② 资源包必须在 <code>init</code> 之后、起服务之前就位</b>，否则第一次启动就死在 import；
+    <b>③ 日志重定向到文件会乱码</b>（GBK 控制台），排障时用 <code>PYTHONIOENCODING=utf-8</code> 或直接看 <code>config/logs/</code> 里的文件日志。</p>
+
+    <p class="source">→ 跑完把 01 表的结论改掉，并把待测表逐格填上；口径见 <a href="oss.html#anatomy">开源项目试用 · 详情页写什么</a>。</p>
+  </section>
+
+  <footer>
+    开源项目试用 · MoviePilot v3.3.4 · 源码模式安装、启动、登录与四页渲染实测 2026-12-14 · 数据仓库 blackinkvc/image-gen-lab
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>
