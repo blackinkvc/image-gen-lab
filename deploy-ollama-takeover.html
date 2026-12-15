@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>后端全量切 Ollama：LM Studio 停用，Cherry 原配置靠同名模型接管 · 部署报告 DR-20261214-03</title>
+<meta name="description" content="12-14 晚全量切到 Ollama：Cherry 只改 provider 两处，16 条模型靠 Ollama 同名别名/导入接管，二次对齐后留 11 条；LM Studio 停用，磁盘清出 119 GiB。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f1115" id="meta-theme-color">
+<script>
+(function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
+var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+var t=(d==='light'||d==='dark')?d:(m?'light':'dark');var h=document.documentElement;
+h.setAttribute('data-theme',t);h.setAttribute('data-theme-src',(d==='light'||d==='dark')?'manual':'auto');
+h.classList.remove('no-js');
+var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#f7f8fa':'#0f1115');})();
+</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="agent-arch.html">agent 架构</a>
+      <a href="evo-x2.html">EVO-X2</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html" aria-current="page">部署报告</a>
+      <a href="harness.html">harness 测试</a>
+      <a href="oss.html">开源项目试用</a>
+      <a href="ai-notes.html">AI 笔记</a>
+    </nav>
+
+    <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
+      <svg class="tb-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.6A5.6 5.6 0 0 1 6.4 2.6a5.6 5.6 0 1 0 7 7Z" fill="currentColor"/></svg>
+      <svg class="tb-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap page" id="main" tabindex="-1">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="deploy-report.html">部署报告</a><span class="sep">/</span><span>DR-20261214-03 Ollama 全量切换与 Cherry 接管</span></p>
+  <p class="kicker">报告 DR-20261214-03 · 状态：<b>已切换</b>（12-14 17:10 → 17:55）· Cherry 改 2 处 · 模型 16 → 11 条 · LM Studio 停用</p>
+  <h1>后端全量切 Ollama：LM Studio 停用，Cherry 原配置靠同名模型接管 <span class="badge ok">原配置可用</span> <span class="badge neutral">16 → 11 条模型</span> <span class="badge warn">清出 119 GiB</span></h1>
+  <p class="lede">MoE 双壳对照判了「基本持平」之后，用户拍板不再留两套：<b>本地模型全部走 Ollama，LM Studio 停用、模型文件不留</b>。棘手的是 Cherry Studio 里那 16 条配好的模型条目、7 个活跃助手、5 条默认设置——它们写的都是 LM Studio 的 <code>model_id</code>。做法是 <b>provider 只改两处</b>（端点改到 <code>11434/v1</code>、显示名改掉），再在 Ollama 里<b>建同名模型</b>让旧配置原样命中：3 个零拷贝别名 + 12 个从原 GGUF 导入。随后二次对齐删掉 5 条 Ollama 跑不了的、把上下文窗口按 <code>min(原生, 65536)</code> 重写。实测 11 条全部可用。</p>
+
+  <div class="marker">
+    <b>结论先行</b>　Cherry 的 <code>lmstudio</code> provider 只动 <code>endpoint_configs</code> 与 <code>name</code> 两个字段（<code>provider_id</code> 仍叫 <code>lmstudio</code>，助手/默认设置里的 <code>lmstudio::</code> 引用一条没改）；
+    16 条 <code>user_model</code> 对齐后留 <b>11 条</b>，7 个活跃助手只引用其中 3 个（<code>qwen3.6-35b</code> ×4、<code>huihui-35b</code> ×2、<code>qwen3-30b</code> ×1），<b>零受影响</b>。
+    被删的 5 条里，2 条 LLaDA 是 Ollama 算不了 logits，1 条 4b-heretic 权重与张量形状对不上，2 条本来就没文件/隐藏。
+    LM Studio 停用：1234 关、1235 代理停，<code>~/.lmstudio/models</code> 只留 LLaDA 两个目录（12.6 GiB），其余 18 个目录 119 GiB 删除，C: 可用 <b>64.9 → 184.1 GiB</b>。
+  </div>
+
+  <section class="section" id="before">
+    <div class="section-head">
+      <div><span class="section-num">00 / 改前</span><h2>切换前这套是什么样</h2></div>
+      <p>两套栈并存：日常 MoE 走 LM Studio，批跑走 Ollama。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>Cherry 侧</dt><dd>provider <code>lmstudio</code>，显示名「LM Studio」，端点 <code>http://127.0.0.1:1235/v1</code>（12-14 上午 A6 实验从内置默认 1234 改到 errfix 代理 1235）；<b>16 条 user_model</b>、7 个活跃助手、5 条默认设置全部指向 <code>lmstudio::&lt;model_id&gt;</code>。</dd></div>
+      <div><dt>后端</dt><dd>LM Studio 0.4.28+2 监听 1234（原用途）；errfix 代理 1235 → 1234；Ollama 0.40.21 监听 11434，已按 <a href="deploy-ollama-params.html">DR-20261213-02</a> 配好五项参数（ctx 65536 / q8_0 / flash / 30m / parallel 1），且已有 <code>qwen35-27b:q4</code> 与 <code>moe35-q4</code> 两个副本。</dd></div>
+    </dl>
+    <p class="source">切换前快照：<code>_work/cherry-backup/cherrystudio-20261214-1717-before-switch.sqlite</code>。16 条模型里真正已跑起来的是「LM Studio + GGUF」那套；上下文窗口写的是模型原生值或旧值（<code>qwen3.5-4b</code> 只写 8192，<code>qwen3.6-35b</code> 写 262144），跟统一后的 65536 不一致。</p>
+  </section>
+
+  <section class="section" id="change">
+    <div class="section-head">
+      <div><span class="section-num">01 / 改动</span><h2>Cherry 只改两处，其它一律不动</h2></div>
+      <p>改库前先关 Cherry，改完经资源管理器拉起。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:190px">对象</th><th>改前</th><th>改后</th></tr></thead>
+        <tbody>
+          <tr><td><code>user_provider.endpoint_configs</code></td><td><code>{"openai-chat-completions":{"baseUrl":"http://127.0.0.1:1235/v1"}}</code></td><td><code>{"openai-chat-completions":{"baseUrl":"http://127.0.0.1:11434/v1"}}</code></td></tr>
+          <tr><td><code>user_provider.name</code></td><td>LM Studio</td><td>Ollama（原 LM Studio 配置）</td></tr>
+          <tr><td><code>user_provider.provider_id</code></td><td><code>lmstudio</code></td><td><b>不变</b>（改了会断掉助手与默认设置里的引用）</td></tr>
+          <tr><td>16 条 <code>user_model</code></td><td colspan="2">不动（后续对齐见 03 节）</td></tr>
+          <tr><td>7 个活跃助手 / 5 条默认设置</td><td colspan="2"><b>一条未动</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <pre class="cmd"><code># 流程：CloseMainWindow → 不退则强杀 → 备份 → UPDATE → explorer.exe 拉起
+ep = {"openai-chat-completions": {"baseUrl": "http://127.0.0.1:11434/v1"}}
+cur.execute("update user_provider set endpoint_configs=?, name=?, updated_at=? where provider_id='lmstudio'",
+            (json.dumps(ep, ensure_ascii=False), 'Ollama（原 LM Studio 配置）', int(time.time()*1000)))</code></pre>
+    <p class="source">备份三份在 <code>_work/cherry-backup/</code>：<code>1713</code>（改前）、<code>1717-before-switch</code>（切换前）、<code>1755-before-align</code>（二次对齐前）。坑：从会话里直接前台启动 Cherry 的进程会被会话 job 收尾杀掉，必须用 <code>Start-Process explorer.exe '"&lt;exe&gt;"'</code> 拉起。</p>
+  </section>
+
+  <section class="section" id="takeover">
+    <div class="section-head">
+      <div><span class="section-num">02 / 接管</span><h2>原配置还能用，是因为 Ollama 里建了同名模型</h2></div>
+      <p>3 个零拷贝别名 + 12 个从 LM Studio 原 GGUF 导入。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:300px">Cherry 的 model_id</th><th style="width:170px">Ollama 来源</th><th>方式 / 说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive</code></td><td>别名 ← <code>moe35-q4</code></td><td><b>零拷贝</b> · 4 个活跃助手用它（01/14/15/19）</td></tr>
+          <tr><td><code>qwen3.5-27b</code></td><td>别名 ← <code>qwen35-27b:q4</code></td><td><b>零拷贝</b> · <a href="deploy-dense27b.html">dense 对照</a>导入的副本</td></tr>
+          <tr><td><code>llada-8b-instruct</code></td><td>别名 ← <code>llada-q8</code></td><td>零拷贝 · 但推理报错，见 03 节（已删）</td></tr>
+          <tr><td><code>qwen3.5-4b</code> / <code>qwen3.5-4b-aggressive</code></td><td>导入</td><td>各一个 GGUF</td></tr>
+          <tr><td><code>qwen3.5-4b-heretic</code></td><td>导入</td><td>加载即错，见 03 节（已删）</td></tr>
+          <tr><td><code>huihui-qwen3.5-35b-a3b-abliterated</code></td><td>导入</td><td>2 个活跃助手用它（09/18）</td></tr>
+          <tr><td><code>qwen3-30b-a3b-abliterated-erotic-i1</code></td><td>导入</td><td>1 个活跃助手用它（17）</td></tr>
+          <tr><td><code>huihui-neohorse-1-4b-abliterated</code></td><td>导入</td><td>quick / translate / compress / fallback 默认模型</td></tr>
+          <tr><td><code>gemma-4-26b-a4b-it-heretic</code></td><td>导入</td><td>单个 GGUF</td></tr>
+          <tr><td><code>minicpm-v-2_6</code></td><td>导入</td><td><b>视觉</b>：Modelfile 两行 <code>FROM</code>（模型 + <code>mmproj</code>）→ capabilities 含 vision</td></tr>
+          <tr><td><code>deepseek-v4-pro-qwen3.5-9b-uncensored-heretic</code></td><td>导入</td><td><b>视觉</b>：同样两行 <code>FROM</code>（主模型 + <code>mmproj</code>）</td></tr>
+          <tr><td><code>text-embedding-bge-m3</code></td><td>导入</td><td>嵌入模型 · 实测输出 <b>1024 维</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>视觉模型的写法有一个坑：<code>PARAMETER mmproj &lt;path&gt;</code> 会被 Ollama 报 <code>unknown parameter</code>；必须写成两行 <code>FROM</code>（先模型 GGUF，再 mmproj GGUF），创建后模型的 <code>capabilities</code> 自动带上 vision。</p>
+    <p class="source">Modelfile 在 <code>_work/modelfiles/</code> 与 <code>_work/modelfile.*</code>，别名文件 <code>_work/alias.moe35</code> / <code>alias.27b</code> / <code>alias.llada</code>（内容就是 <code>FROM &lt;已有 tag&gt;</code>）。导入是<b>复制不是硬链</b>：Ollama 19 个 tag 里只有 16 份独立存储（3 个别名指向同一 blob），但 <code>~/.ollama</code> 仍从 <b>44 GB 涨到 127 GB</b>。</p>
+  </section>
+
+  <section class="section" id="align">
+    <div class="section-head">
+      <div><span class="section-num">03 / 二次对齐</span><h2>16 → 11 条：删 5 条、重写窗口、补能力位</h2></div>
+      <p>用户一句「都改下」，把与实际不符的条目一次清掉。</p>
+    </div>
+    <h3 class="sub-kicker">03.1　实测结果：11 条能用，5 条删掉</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:260px">模型</th><th style="width:100px">结果</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>11 条最终保留（见 02 节表，去 llada）</td><td><span class="badge ok">出字</span></td><td>4b / 4b-aggressive / 27b / huihui-35b / qwen3-30b / neohorse / gemma-4-26b / deepseek-9b / minicpm-v / qwen3.6-35b + bge-m3（1024 维）全部实测</td></tr>
+          <tr><td><code>llada-8b-instruct</code> / <code>llada-8b-instruct-i1</code></td><td><span class="badge bad">跑不了</span></td><td><code>the current context does not support logits computation</code>（LLaDA 是扩散式非自回归模型，与 Ollama 的算路不兼容）</td></tr>
+          <tr><td><code>qwen3.5-4b-heretic</code></td><td><span class="badge bad">跑不了</span></td><td>加载报 <code>attn_qkv</code> expected 10240 got 8192；LM Studio 12-09 日志里同样失败，不是切换引入的</td></tr>
+          <tr><td><code>qwen/qwen3.5-35b-a3b</code></td><td><span class="badge neutral">未建</span></td><td>条目本来就 <code>is_hidden=1</code>，Ollama 无对应</td></tr>
+          <tr><td><code>text-embedding-nomic-embed-text-v1.5</code></td><td><span class="badge neutral">无文件</span></td><td>本机找不到 GGUF，本来也没在用</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">另有 <code>qwen3-8b</code> 从 LM Studio GGUF 导入到 Ollama 供测试用，不在 Cherry 16 条内。删除的条目只动了 Cherry 库（备份见 01 节），不影响 Ollama 侧已建的 tag。</p>
+
+    <h3 class="sub-kicker">03.2　context_window：按 min(模型原生, 65536) 重写</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:330px">模型</th><th class="num">改前</th><th class="num">改后</th></tr></thead>
+        <tbody>
+          <tr><td>qwen3.6-35b / huihui-35b / qwen3.5-27b</td><td class="num">262144 / 40960 / 40960</td><td class="num ok">65536</td></tr>
+          <tr><td>qwen3.5-4b / 4b-aggressive / neohorse / gemma-4-26b / deepseek-9b</td><td class="num">8192 / 8192 / 32768 / 32768 / 8192</td><td class="num ok">65536</td></tr>
+          <tr><td>qwen3-30b-a3b-abliterated-erotic-i1</td><td class="num">32768</td><td class="num ok">40960</td></tr>
+          <tr><td>minicpm-v-2_6</td><td class="num">32768</td><td class="num">32768（保留）</td></tr>
+          <tr><td>text-embedding-bge-m3</td><td class="num">空</td><td class="num ok">8192</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>口径是 <code>min(模型原生, OLLAMA_CONTEXT_LENGTH=65536)</code>，不搞一刀切：<code>qwen3-30b</code> 原生只到 40960 就写 40960，<code>minicpm-v</code> 32768，<code>bge-m3</code> 8192。<code>/api/ps</code> 实测加载后 <code>num_ctx = 65536</code>，与写库值一致。</p>
+
+    <h3 class="sub-kicker">03.3　能力位与命名</h3>
+    <ul class="rule-list">
+      <li><code>huihui-neohorse-1-4b-abliterated</code>：capabilities <code>[]</code> → <code>["function-call","reasoning"]</code>。</li>
+      <li><code>qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive</code>：补 <code>reasoning</code>（原来只有 <code>function-call</code>）。</li>
+      <li><code>text-embedding-bge-m3</code> 显示名改「BGE-M3（Ollama 中文嵌入）」，标识保持 <code>lmstudio::text-embedding-bge-m3</code> 不动。</li>
+      <li>7 个活跃助手只引用 <code>qwen3.6-35b</code>（4 个）、<code>huihui-35b</code>（2 个）、<code>qwen3-30b</code>（1 个）——<b>这三条都保留在册</b>，助手映射零改动。</li>
+    </ul>
+    <p class="source">另记一条不属本次改动但影响体感：Cherry 全局 <code>chat.context_settings.truncate_threshold = 50000</code>，小于 65536——长对话会先在 50k 截断，不会撞到模型窗口上限；compress 模型仍是 <code>neohorse</code>。</p>
+  </section>
+
+  <section class="section" id="retire">
+    <div class="section-head">
+      <div><span class="section-num">04 / 停用</span><h2>LM Studio 退出：只留 LLaDA，清出 119 GiB</h2></div>
+      <p>「lm 里面不留」执行到磁盘。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:230px">对象</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>LM Studio 服务</td><td>1234 端口关闭；errfix 代理 1235 已停（此前 A6 实验加的代理链路一并作废）</td></tr>
+          <tr><td><code>~/.lmstudio/models</code></td><td>18 个目录 / <b>119 GiB</b> 删除；只留 LLaDA 两个目录（<b>12.6 GiB</b>），留作 LLada 自己的 8091/8092 通道</td></tr>
+          <tr><td>磁盘</td><td>C: 可用 <b>64.9 → 184.1 GiB</b></td></tr>
+          <tr><td><code>~/.ollama</code></td><td><b>44 → 127 GB</b>（19 tag / 16 份独立存储；导入复制而非硬链）</td></tr>
+          <tr><td><code>~/.lmstudio/quarantine-20261106</code></td><td>19 GB · <b>未动</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><b>回收站的坑</b>：<code>shutil.rmtree</code> 在 Windows 上把文件送进 <code>C:\$Recycle.Bin\&lt;SID&gt;</code>，磁盘空间不释放（free 卡在 64.9 GiB）。按 <code>$R*</code> 目录里文件名匹配出 13 个目录、逐个永久删掉之后，空间才真正回到 184.1 GiB。<code>$I*</code> 索引文件按 offset 24 UTF-16LE 解路径没匹配上，直接按 <code>$R*</code> 内容判断。</p>
+    <p class="source">独立的 <code>llada-local</code>（8091）与 <code>llada2-local</code>（8092）provider 未动——LLaDA 走自己的 llama-server，与 Ollama 无关。Ollama 服务当前由 CLI <code>serve</code> 会话进程 + 经 explorer 拉起的 <code>ollama app.exe</code> 托盘共同维持；重启后从开始菜单启动即可（User 级环境变量已固化）。</p>
+  </section>
+
+  <section class="section" id="verdict">
+    <div class="section-head">
+      <div><span class="section-num">05 / 判定与遗留</span><h2>「原配置还能用吗」的答案与边界</h2></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:250px">问题</th><th>结论</th></tr></thead>
+        <tbody>
+          <tr><td>Cherry 原配置还能用吗</td><td><b>能</b>。靠 Ollama 同名模型命中，不用重建助手；16 条里 11 条可用，5 条删掉</td></tr>
+          <tr><td>7 个活跃助手受影响吗</td><td><b>没有</b>。只引用 qwen3.6-35b / huihui-35b / qwen3-30b 三条，全部保留</td></tr>
+          <tr><td>后端差还要留两套吗</td><td><b>不留</b>。<a href="deploy-moe-backend.html">DR-20261214-02</a> 判基本持平（0.94–1.14×），全量切 Ollama</td></tr>
+          <tr><td>LLaDA 类模型</td><td>Ollama 跑不了（logits 计算不兼容），只能继续走 8091/8092 的独立 llama-server；LM Studio 侧留两个目录以备回退</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>边界与遗留三条：① Cherry 里 <code>provider_id</code> 仍是 <code>lmstudio</code>，显示名改了，属于「数据库外改」——Cherry 大版本升级若重置 provider 表，需要按 01 节重做一次；② <code>huihui-qwen3.5-35b-a3b-abliterated</code> 在 Ollama 里同时有 <code>:latest</code> 与 <code>:16k</code> 两个 tag，Cherry 写的是不带 tag 的名字，命中 <code>:latest</code>；③ Ollama 里仍留着已从 Cherry 删掉的 4 个 tag（llada ×2、4b-heretic、qwen2.5:0.5b 探针）与 <code>moe35-q4</code> 等别名源，未清。</p>
+  </section>
+
+  <footer>
+    DR-20261214-03 后端全量切 Ollama · 2026-12-14 17:10 → 17:55 · Cherry provider 改 2 处 · 模型 16 → 11 条<br>
+    依据：12-14 切换过程记录 · 备份 <code>_work/cherry-backup/</code>（1713 / 1717-before-switch / 1755-before-align）· Modelfile <code>_work/modelfiles/</code>、<code>_work/alias.*</code><br>
+    <a href="deploy-report.html">← 回部署报告</a> · <a href="deploy-moe-backend.html">DR-20261214-02 MoE 双壳对照</a> · <a href="deploy-ollama-params.html">DR-20261213-02 Ollama 五参数</a>
+  </footer>
+
+</main>
+
+  <script src="assets/site.js" defer></script>
+</body>
+</html>
