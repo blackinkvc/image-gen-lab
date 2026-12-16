@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="llmfit 结构示意：硬件探测条、模型适配排行表与右侧详情面板">
+  <rect width="320" height="200" fill="#fbfaf7"/>
+  <rect x="0" y="0" width="320" height="18" fill="#f2f0ea"/>
+  <path d="M9 5.6 13.4 9 9 12.4 4.6 9Z" fill="#6d4bc7"/>
+  <rect x="19" y="6.5" width="34" height="5" rx="2" fill="#2b2a27"/>
+  <rect x="58" y="6.5" width="12" height="5" rx="2" fill="#c9c6be"/>
+  <rect x="250" y="4.5" width="26" height="9" rx="4.5" fill="#eceae4"/>
+  <rect x="282" y="4.5" width="30" height="9" rx="4.5" fill="#6d4bc7" opacity=".16"/>
+
+  <!-- 标题 -->
+  <text x="10" y="34" font-family="system-ui,sans-serif" font-size="8.5" font-weight="700" fill="#2b2a27">llmfit</text>
+  <text x="42" y="34" font-family="system-ui,sans-serif" font-size="6.5" fill="#8d887e">one command · what runs on your hardware</text>
+
+  <!-- 硬件探测条 -->
+  <rect x="10" y="42" width="300" height="34" rx="4" fill="#fff" stroke="#e7e4dc"/>
+  <g font-family="system-ui,sans-serif" font-size="5.4" fill="#8d887e">
+    <text x="17" y="52">CPU</text>
+    <text x="100" y="52">RAM</text>
+    <text x="170" y="52">GPU</text>
+    <text x="252" y="52">BACKEND</text>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="6.2" font-weight="700" fill="#2b2a27">
+    <text x="17" y="65">RYZEN AI MAX+ 395</text>
+    <text x="17" y="72" font-size="5" font-weight="400" fill="#8d887e">32 cores</text>
+    <text x="100" y="65">64 GB</text>
+    <text x="100" y="72" font-size="5" font-weight="400" fill="#8d887e">unified</text>
+    <text x="170" y="65">8060S</text>
+    <text x="170" y="72" font-size="5" font-weight="400" fill="#8d887e">256 GB/s</text>
+    <text x="252" y="65">Vulkan</text>
+    <text x="252" y="72" font-size="5" font-weight="400" fill="#8d887e">×0.55</text>
+  </g>
+
+  <!-- 排行表 -->
+  <rect x="10" y="82" width="206" height="110" rx="4" fill="#fff" stroke="#e7e4dc"/>
+  <rect x="16" y="88" width="26" height="4" rx="2" fill="#b9b5ac"/>
+  <rect x="48" y="88" width="70" height="4" rx="2" fill="#b9b5ac"/>
+  <rect x="128" y="88" width="30" height="4" rx="2" fill="#b9b5ac"/>
+  <rect x="166" y="88" width="34" height="4" rx="2" fill="#b9b5ac"/>
+  <line x1="16" y1="96" x2="210" y2="96" stroke="#eceae4"/>
+
+  <g font-family="system-ui,sans-serif" font-size="5.6" fill="#5d5850">
+    <g>
+      <rect x="16" y="101" width="194" height="12" rx="2" fill="#f4f1fa"/>
+      <circle cx="21" cy="107" r="2.4" fill="#3f7a5c"/>
+      <text x="27" y="109" fill="#2b2a27" font-weight="700">Qwen3.5-4B</text>
+      <text x="128" y="109" fill="#6d4bc7" font-weight="700">12.7 t/s</text>
+      <text x="168" y="109">Q8_0 · 19%</text>
+    </g>
+    <g>
+      <circle cx="21" cy="121" r="2.4" fill="#3f7a5c"/>
+      <text x="27" y="123">DeepSeek-R1-Qwen3-8B</text>
+      <text x="128" y="123" fill="#6d4bc7">17.2 t/s</text>
+      <text x="168" y="123">Q8_0 · 16%</text>
+    </g>
+    <g>
+      <circle cx="21" cy="135" r="2.4" fill="#3f7a5c"/>
+      <text x="27" y="137">QwenPU 13.4B</text>
+      <text x="128" y="137" fill="#6d4bc7">10.5 t/s</text>
+      <text x="168" y="137">Q8_0 · 25%</text>
+    </g>
+    <g>
+      <circle cx="21" cy="149" r="2.4" fill="#c98a2e"/>
+      <text x="27" y="151">Qwen3.5-35B-A3B</text>
+      <text x="128" y="151" fill="#6d4bc7">35.6 t/s</text>
+      <text x="168" y="151">Q8_0 · 60%</text>
+    </g>
+    <g>
+      <circle cx="21" cy="163" r="2.4" fill="#3f7a5c"/>
+      <text x="27" y="165">Qwen3.5-27B</text>
+      <text x="128" y="165" fill="#6d4bc7">5.1 t/s</text>
+      <text x="168" y="165">Q8_0 · 46%</text>
+    </g>
+    <g>
+      <circle cx="21" cy="177" r="2.4" fill="#b4553f"/>
+      <text x="27" y="179">MedFound-176B</text>
+      <text x="128" y="179" fill="#b4553f">1.6 t/s</text>
+      <text x="168" y="179">169%</text>
+    </g>
+  </g>
+
+  <!-- 右侧详情面板 -->
+  <rect x="222" y="82" width="88" height="110" rx="4" fill="#fff" stroke="#e7e4dc"/>
+  <rect x="228" y="89" width="42" height="4" rx="2" fill="#b9b5ac"/>
+  <rect x="228" y="98" width="76" height="16" rx="3" fill="#f4f1fa" stroke="#d9cff2"/>
+  <text x="233" y="108" font-family="system-ui,sans-serif" font-size="5.4" fill="#6d4bc7">llama.cpp · GPU · Q8_0</text>
+  <rect x="228" y="119" width="34" height="3" rx="1.5" fill="#e8e5de"/>
+  <rect x="228" y="126" width="52" height="3" rx="1.5" fill="#e8e5de"/>
+  <rect x="228" y="133" width="44" height="3" rx="1.5" fill="#e8e5de"/>
+  <rect x="228" y="146" width="76" height="14" rx="3" fill="#fff" stroke="#e7e4dc"/>
+  <text x="233" y="155" font-family="system-ui,sans-serif" font-size="5.2" fill="#8d887e">VRAM  min 18.6 GB</text>
+  <rect x="228" y="164" width="76" height="14" rx="3" fill="#fff" stroke="#e7e4dc"/>
+  <text x="233" y="173" font-family="system-ui,sans-serif" font-size="5.2" fill="#8d887e">est. 10.1 tok/s</text>
+</svg>
