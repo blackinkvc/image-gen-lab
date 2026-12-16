@@ -46,8 +46,8 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 <main class="wrap page" id="main" tabindex="-1">
 
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><span>部署报告</span></p>
-  <p class="kicker">Deploy Report / 台账 · 最近入库 2026-12-14 17:55</p>
-  <h1>部署报告：本地 AI 工具的巡检记录 <span class="badge accent">17 份</span> <span class="badge neutral">27 个对象实跑</span></h1>
+  <p class="kicker">Deploy Report / 台账 · 最近入库 2026-12-16 17:38</p>
+  <h1>部署报告：本地 AI 工具的巡检记录 <span class="badge accent">18 份</span> <span class="badge neutral">27 个对象实跑</span></h1>
   <p class="lede">每次装完、改完、处置完，把这一次的巡检存成一份报告登记在下面。这一页只负责<b>登记</b>——时间、一句简介、结论；<b>点详情才打开那份报告全文</b>。</p>
 
   <section class="section" id="what">
@@ -75,6 +75,12 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <th class="c-verdict">结论</th>
         </tr></thead>
         <tbody>
+          <tr>
+            <td class="c-time"><time datetime="2026-12-16T17:38"><span class="d">12-16</span><span class="t">17:38</span></time></td>
+            <td class="c-doc"><div class="doc-id"><code>DR-20261216-01</code><span class="tag">部署</span><span class="tag">本地</span><span class="tag">踩坑</span></div><b>书籍下载 19 号定版 huihui 35B：36.6 s 出表，9B 是误换</b><span class="sub">biblio-mcp 10 工具 + 元工具 · 主表 7 轮 · 19 / 20 号</span></td>
+            <td class="c-sum">biblio-mcp 扩到 10 个工具（加 <code>book_dossier</code>、下载作者 / 相关书、开文件夹服务），新配置走元工具两步调用：19 / 20 号在新提示词下实跑主表 7 轮。同一份加严后的 a19 提示词、同一输入《三体》刘慈欣：19 号在 <code>huihui-qwen3.5-35b-a3b-abliterated</code> 上 <b>36.6 s</b> 正确输出两张表 + 三选一，9B 要 <b>60.5 s</b>（<b>1.65×</b>）→ 按 16:11 事前写下的功能线判<b>够换</b>。另一件更该记：16:35 以「35B 装不下」把 19 号改成 9B 是<b>误换</b>——只凭另一支 35B 变体的一次 OOM + CPU 回退失败，而 18 号在用的 huihui 35B 一直 100% GPU。20 号最终态未测。</td>
+            <td class="c-verdict"><div class="v-line"><span class="badge ok">够换</span><a class="more" href="deploy-biblio-config.html" aria-label="打开报告 DR-20261216-01 全文">详情<span class="ar" aria-hidden="true">→</span></a></div><span class="sub">36.6 s vs 60.5 s · 1.65×</span></td>
+          </tr>
           <tr>
             <td class="c-time"><time datetime="2026-12-14T17:55"><span class="d">12-14</span><span class="t">17:55</span></time></td>
             <td class="c-doc"><div class="doc-id"><code>DR-20261214-03</code><span class="tag">部署</span><span class="tag">本地</span></div><b>后端全量切 Ollama：LM Studio 停用，Cherry 原配置靠同名模型接管</b><span class="sub">Cherry 改 2 处 · 模型 16 → 11 条 · LM Studio 清出 119 GiB</span></td>
@@ -206,7 +212,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
   </section>
 
   <footer>
-    部署报告台账 · 17 份 · 最近入库 2026-12-14 17:55 · 累计 27 个对象实跑<br>
+    部署报告台账 · 18 份 · 最近入库 2026-12-16 17:38 · 累计 27 个对象实跑<br>
     报告全文在详情页；方法与 12 类失败见 <a href="deploy-pitfalls.html">DR-20261210-02</a> · 现状清单见 <a href="evo-x2.html#agent">EVO-X2 04 节</a><br>
     <a href="index.html">← 回设备总览</a>
   </footer>

@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>书籍下载 19 号定版 huihui 35B：36.6 s 出表，9B 60.5 s · 部署报告 DR-20261216-01</title>
+<meta name="description" content="同一份加严后的 a19 提示词、同一输入《三体》：19 号在 huihui-qwen3.5-35b-a3b-abliterated 上 36.6 s 输出两张表与三选一，9B 要 60.5 s（1.65×）。同轮复盘：16:35 的「换成 9B」是拿错模型导致的误换——18 号在用的 huihui 35B 一直 100% GPU 可跑。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f1115" id="meta-theme-color">
+<script>
+(function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
+var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+var t=(d==='light'||d==='dark')?d:(m?'light':'dark');var h=document.documentElement;
+h.setAttribute('data-theme',t);h.setAttribute('data-theme-src',(d==='light'||d==='dark')?'manual':'auto');
+h.classList.remove('no-js');
+var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#f7f8fa':'#0f1115');})();
+</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="agent-arch.html">agent 架构</a>
+      <a href="evo-x2.html">EVO-X2</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html" aria-current="page">部署报告</a>
+      <a href="harness.html">harness 测试</a>
+      <a href="oss.html">开源项目试用</a>
+      <a href="ai-notes.html">AI 笔记</a>
+    </nav>
+
+    <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
+      <svg class="tb-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.6A5.6 5.6 0 0 1 6.4 2.6a5.6 5.6 0 1 0 7 7Z" fill="currentColor"/></svg>
+      <svg class="tb-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap page" id="main" tabindex="-1">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="deploy-report.html">部署报告</a><span class="sep">/</span><span>DR-20261216-01 书籍下载 19 号定版</span></p>
+  <p class="kicker">报告 DR-20261216-01 · 2026-12-16 16:11 → 17:38 实测 · 19 / 20 号 · 主表 7 轮（9B 3 · 35B 2 · direct 2）</p>
+  <h1>书籍下载 19 号定版 huihui 35B：36.6 s 出表，比 9B 快 1.65× <span class="badge ok">够换 1.65×</span> <span class="badge warn">9B 是误换</span> <span class="badge neutral">20 号最终态未测</span></h1>
+  <p class="lede">12-15 晚已确认：Cherry 2.2.8 会把 biblio 的 7 个工具折叠成 <code>tool_search / tool_inspect / tool_invoke</code> 三个元工具。12-16 这一轮把 biblio-mcp 扩到 <b>10 个工具</b>并加豆瓣抓取、书单汇总和开文件夹服务，要回答两件事：<b>19 / 20 号在新配置（10 个工具 + 元工具两步调用）下能不能跑通</b>、<b>19 号该绑哪个模型</b>。中途 16:35 以「35B 装不下」为由把 19 号换成 9B，17:35 用户指出 18 号在用的 huihui 35B 一直正常——真测后 35B 加严提示词 <b>36.6 s</b> 正确出表，9B 要 <b>60.5 s</b>。</p>
+
+  <div class="marker">
+    <b>结论先行</b>　同一份加严后的 a19 提示词、同一输入《三体》刘慈欣：19 号在 <code>huihui-qwen3.5-35b-a3b-abliterated</code>（21,169,118,140 B，Q4_K_M）上 <b>36.6 s</b> 输出真实的两张表与三选一，9B 为 <b>60.5 s</b>——<b>1.65×</b>，少 23.9 s。按 16:11 用户事先写下的功能验收线，这是<b>「够换」</b>档（9B 为「稳定但不够换」）；速度数值阈值测前未写死，本页不补设。<br>
+    另一件更该记住：<b>16:35 的「换成 9B」不是测出来的</b>——只拿到 <code>qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive</code> 的一次 OOM 加一次 CPU 回退失败，就写了「35B 跑不起来」；而 18 号在用的 huihui 35B 一直 <b>100% GPU</b> 在跑。
+  </div>
+
+  <section class="section" id="ask">
+    <div class="section-head">
+      <div><span class="section-num">00 / 提问</span><h2>要回答两件事，中途还误换了一次模型</h2></div>
+      <p>12-15 晚的遗留：7 工具版本的元工具测试 5 次都没成功下载。</p>
+    </div>
+    <p>12-15 晚已确认：Cherry 2.2.8 会把 biblio 的 7 个工具折叠成 <code>tool_search / tool_inspect / tool_invoke</code> 三个元工具，且原服务显示名过长导致 7 个 wire id 被截成同一前缀；当时把 <code>mcp_server.name</code> 改成 <code>biblio</code> 并重写了 20 号提示词，但 20 号的元工具测试（21:10–21:26）5 次都没有成功下载。12-16 这一轮要回答的是：<b>新配置（10 个工具 + 元工具两步调用）下 19 / 20 号到底能不能跑通</b>，以及 <b>19 号该绑哪个模型</b>。</p>
+    <p>16:11 用户写下分工：<b>20 号</b>「发书名直接下载，下载完点一下打开所在文件夹」；<b>19 号</b>「发书名 → 书籍简介、作者简介、作者其他的所有书、相关书籍 → 展示后三选一」，16:36 追加「相关书籍也要有简介，列个表格」。为支撑这个分工，本轮在 biblio-mcp 里新增 <code>book_dossier</code>、<code>download_author_books</code>、<code>download_related_books</code> 三个工具（共 10 个），新增豆瓣抓取（<code>src/douban.ts</code>）、书单汇总（<code>src/dossier.ts</code>）和本机开文件夹服务（<code>src/openfolder.ts</code>，<code>127.0.0.1:17321/f</code>）。</p>
+    <p>中途出了岔子：16:11 时 19 号库里绑的是 <code>lmstudio::qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive</code>，排查它的加载失败后，<b>16:35 把 19 号改成了 9B</b>（<code>deepseek-v4-pro-qwen3.5-9b-uncensored-heretic</code>）。17:15 用户问「为什么换成 9B」，17:35 指出「18 号明明运行得很好」。于是本轮后半段实际在比对：19 号用 huihui 35B-A3B 能不能跑、跑得怎样、为什么当初会写成 9B。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:150px">侧</th><th>模型（<code>ollama list</code> / <code>/api/tags</code>）</th><th style="width:200px">架构 / 参数 / 量化</th><th class="num" style="width:150px">大小（字节）</th></tr></thead>
+        <tbody>
+          <tr><td><b>19 号现值</b></td><td><code>huihui-qwen3.5-35b-a3b-abliterated:latest</code></td><td><code>qwen35moe</code> / 34.7B / Q4_K_M</td><td class="num">21,169,118,140</td></tr>
+          <tr><td>19 号对比</td><td><code>deepseek-v4-pro-qwen3.5-9b-uncensored-heretic:latest</code></td><td><code>qwen35</code> / 9.0B / Q4_K_M</td><td class="num">6,547,277,749</td></tr>
+          <tr><td>19 号 16:11 旧值</td><td><code>qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive:latest</code></td><td><code>qwen35moe</code> / 34.7B / Q4_K_M</td><td class="num">21,166,758,140</td></tr>
+          <tr><td>20 号</td><td><code>qwen3.5-4b:latest</code></td><td><code>qwen35</code> / 4.2B / Q4_K_M</td><td class="num">2,707,513,813</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="env">
+    <div class="section-head">
+      <div><span class="section-num">01 / 环境</span><h2>壳、库、模型与测法</h2></div>
+      <p>19 号这一轮只换模型与提示词版本，机器与壳不动。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>机器</dt><dd>EVO-X2 / Radeon 8060S 核显；<b>64 GB 统一内存</b>（Windows 可见 31.6 GB）<br><small>口径来自用户 12-16 18:25 更正，见 04 节；报告 04 记 31.65 GB</small></dd></div>
+      <div><dt>壳 / 模型运行</dt><dd>Cherry Studio 2.2.8（exe FileVersion 2.2.8）；Ollama <b>0.40.21</b>（<code>ollama --version</code>）；Cherry 里 provider <code>lmstudio</code> 显示名「Ollama（原 LM Studio 配置）」，baseUrl <code>http://127.0.0.1:11434/v1</code></dd></div>
+      <div><dt>库 / MCP</dt><dd><code>%APPDATA%\CherryStudio\Data\cherrystudio.sqlite</code>（只读查询）；<code>biblio-mcp</code> 1.1.0（<code>package.json</code>）+ 本地改动；Cherry 日志上报 <code>serverVersion: "1.0.0"</code>（与 package.json 不一致，以 package.json 为准）；Node v22.23.4</dd></div>
+      <div><dt>MCP 配置</dt><dd><code>mcp_server.id=biblio-books</code>，<code>name=biblio</code>，<code>command=C:\Program Files\nodejs\node.exe</code>，<code>args=["C:\\Users\\pamphile\\mcp-servers\\biblio-mcp\\dist\\index.js"]</code>，<code>timeout=1500</code>，<code>is_active=1</code>，<code>is_trusted=1</code><br><small>env：<code>BIBLIO_TIMEOUT_MS=12000</code>、<code>BIBLIO_DOWNLOAD_TIMEOUT_MS=540000</code>、<code>BIBLIO_DOWNLOAD_ATTEMPTS=4</code>、<code>BIBLIO_BATCH_CONCURRENCY=3</code>、<code>BIBLIO_LIBGEN_MIRRORS=https://libgen.gl</code>、<code>BIBLIO_ZLIB_MIRRORS=""</code>、<code>BIBLIO_ANNAS_MIRRORS=""</code>（空串 = 禁用）</small></dd></div>
+      <div><dt>19 号助手</dt><dd><code>4ff63fc2-690c-4ff1-8a7a-bab31ada4540</code>，<code>model_id=lmstudio::huihui-qwen3.5-35b-a3b-abliterated</code>，prompt <b>2,538 字符</b>（<code>a19-prompt.txt</code>），<code>temperature 0.2 / topP 0.9 / maxTokens 8192 / maxToolCalls 20 / mcpMode auto</code>，绑定 <code>biblio-books</code></dd></div>
+      <div><dt>20 号助手</dt><dd><code>ba39ead3-940f-428d-89da-dd602c25f889</code>，<code>model_id=lmstudio::qwen3.5-4b</code>，prompt <b>1,617 字符</b>（<code>a20-prompt.txt</code>），<code>temperature 0.2 / topP 0.9 / maxTokens 4096 / maxToolCalls 16 / mcpMode auto</code></dd></div>
+      <div><dt>加载实测</dt><dd><code>/api/ps</code>（18:4x）：<code>huihui-qwen3.5-35b-a3b-abliterated:latest</code>，<code>size = size_vram = 21,909,618,031 B</code>（<b>100% GPU</b>），<code>context_length=65536</code>，<code>quantization_level=Q4_K_M</code></dd></div>
+      <div><dt>采样 / 工具面</dt><dd><code>temperature 0.2</code>、<code>max_tokens 4096</code>、<code>tool_choice auto</code>，系统提示 = <code>a19-prompt.txt</code>，<code>MAX_TURNS</code> 默认 12；10 个工具，JSON schema <b>5,944 字符 ≈ 1,651 token</b>（改名前的 7 工具版 4,289 字符 ≈ 1,191 token）</dd></div>
+    </dl>
+    <p><b>测法。</b><code>test-19.mjs</code> 起本地 biblio stdio 子进程，再以 OpenAI 兼容接口直调 Ollama <code>http://127.0.0.1:11434/v1/chat/completions</code>；<code>meta</code> 模式只给模型三个元工具（<code>tool_search / tool_inspect / tool_invoke</code>），复刻 Cherry 2.2.8 的元工具折叠路径，执行时按 Cherry 同样规则算 wire id（如 <code>book_dossier</code> = <code>mcp__biblio__bookDossier_9e62ae440ee6f28646e5</code>），未 inspect 就 invoke 会返回 <code>hasn't been inspected yet</code> 报错。tokens = 各轮 <code>usage.prompt_tokens + completion_tokens</code> 累加。</p>
+    <pre class="cmd"><code># 改库前：杀 Cherry、备份 sqlite（含 wal/shm），确认进程为 0
+taskkill //F //IM "Cherry Studio.exe"
+cp cherrystudio.sqlite cherrystudio.sqlite.bak-35b-20261216-173812
+# 编译、跑测试
+cd C:/Users/pamphile/mcp-servers/biblio-mcp &amp;&amp; npx tsc -p tsconfig.json
+MAX_TURNS=4 node test-19.mjs meta "《三体》 刘慈欣"                       # 默认 9B
+MAX_TURNS=4 MODEL="huihui-qwen3.5-35b-a3b-abliterated:latest" node test-19.mjs meta "《三体》 刘慈欣"</code></pre>
+    <p class="source">备份：<code>bak-v2-20261216-163503</code>（16:35 写 9B 前）、<code>bak-table-20261216-163849</code>（16:38 表格版阶段）、<code>bak-35b-20261216-173812</code>（17:38 切回 huihui 35B 前）；均在 <code>%APPDATA%\CherryStudio\Data\</code>。Cherry 当时的 <code>user_model</code> 里这 4 个模型 <code>context_window=65536</code>，<code>max_output_tokens</code>：huihui 35B 8192、9B 8192、4B 4096。</p>
+  </section>
+
+  <section class="section" id="runs">
+    <div class="section-head">
+      <div><span class="section-num">02 / 记录</span><h2>主表 7 轮：9B 出表 60.5 s，huihui 35B 加严后 36.6 s</h2></div>
+      <p>同一份输入《三体》刘慈欣；只在同一提示词版本下才可比。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th class="num" style="width:40px">#</th><th style="width:82px">时刻</th><th style="width:104px">模型</th><th style="width:66px">模式</th><th>输入（后续）</th><th class="num" style="width:64px">工具调用</th><th class="num" style="width:96px">tokens（累计）</th><th class="num" style="width:72px">耗时 s</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>16:32:05</td><td>9B</td><td>meta</td><td>《三体》 刘慈欣</td><td class="num">2</td><td class="num">9,342</td><td class="num">80.4</td><td>正确，旧版格式（列表、相关书无简介）</td></tr>
+          <tr><td class="num">2</td><td>16:33:13</td><td>9B</td><td>meta</td><td>道祖是克苏鲁（回「2」）</td><td class="num">4</td><td class="num">14,317</td><td class="num">63.5</td><td>正确：第 6 轮下载 1 本 1,447,642 B，回「点一下打开下载文件夹」链接（<code>http://127.0.0.1:17321/f</code>）</td></tr>
+          <tr><td class="num">3</td><td>16:33:36</td><td>9B</td><td>direct</td><td>《三体》 刘慈欣</td><td class="num">4</td><td class="num">14,404</td><td class="num">19.9</td><td>失败：4 次调用全报 <code>Tool … not found</code>（direct 分支工具名未解析）</td></tr>
+          <tr><td class="num">4</td><td>16:34:58</td><td>9B</td><td>direct</td><td>《三体》 刘慈欣</td><td class="num">1</td><td class="num">10,771</td><td class="num">77.9</td><td>输出正确（旧版格式）；direct 不是 Cherry 实际路径</td></tr>
+          <tr><td class="num">5</td><td>16:38:46</td><td>9B</td><td>meta</td><td>《三体》 刘慈欣</td><td class="num">2</td><td class="num">9,996</td><td class="num">60.5</td><td>正确：两张表 + 相关书简介 + 三选一</td></tr>
+          <tr><td class="num">6</td><td>17:36:37</td><td>huihui 35B</td><td>meta</td><td>《三体》 刘慈欣</td><td class="num">1</td><td class="num">4,473</td><td class="num">21.3</td><td><b>失败</b>：跳过 <code>tool_inspect</code>，<code>tool_invoke</code> 首次即报错；未重试，直接编造（2006 年 / 评分 9.4 / 5 本其他书 / 4 本相关书）</td></tr>
+          <tr><td class="num">7</td><td>17:38:05</td><td>huihui 35B</td><td>meta</td><td>《三体》 刘慈欣</td><td class="num">2</td><td class="num">10,324</td><td class="num">36.6</td><td>正确：首轮报错后按提示重试，输出两张表 + 三选一</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">说明与离群轮。① <b>第 1 轮（80.4 s）</b>比第 5 轮（60.5 s）慢 19.9 s，输出格式也不是表格：第 1 轮用的是切换前（16:35 备份）的列表式提示词，第 5 轮是 16:37 表格化版，两轮不可直接比。② <b>第 3、4 轮</b>是脚本的 <code>direct</code> 分支（把 wire id 直接当函数名列表），第 3 轮 4 次调用全部未解析，第 4 轮补丁后 1 次调用成功；Cherry 2.2.8 在工具 schema 超上下文 10% 时会折叠成元工具，实际走 <code>meta</code>，故两轮不入对比，只作脚本回归记录。③ <b>第 6 轮</b>是离群 / 失败轮：输出看起来像模像样（带表格、带三选项），但数据是编的，不能当「快」（21.3 s）计入。其余测试均为支持性工具层单跑，不绑定模型，见 02.1。</p>
+
+    <h3 class="sub-kicker">02.1　支撑记录（工具层与落盘）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:76px">时刻</th><th style="width:230px">项</th><th style="width:200px">命令 / 脚本</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>16:16:42</td><td>hauhau 35B 强制 CPU 回退</td><td><code>/api/chat</code>（<code>num_gpu=0</code>）</td><td>HTTP 500，1.4 s：<code>exit status 1: … failed to allocate CPU_REPACK buffer of size 15744614400</code></td></tr>
+          <tr><td>16:19:30</td><td>9B 单次生成测速</td><td><code>/api/chat</code>（任意题）</td><td><code>eval_count 1217</code>、<code>eval_s 38.6</code>、<code>load_s 8.6</code>、<code>prompt_s 0.1</code>，墙钟 47.35 s；<code>/api/ps</code>：5.5 GB，100% GPU，ctx 4096</td></tr>
+          <tr><td>16:24:13</td><td><code>book_dossier</code>《三体》</td><td><code>dossier-test.mjs</code></td><td>11.6 s；其他书 30 本，可下载 9 本</td></tr>
+          <tr><td>16:26:44</td><td><code>book_dossier</code>《道祖是克苏鲁》/《百年孤独》</td><td>同上</td><td>134.7 s（修超时前）；11.7 s（修后）</td></tr>
+          <tr><td>16:29:15</td><td><code>book_dossier</code>《道祖是克苏鲁》</td><td>同上</td><td>7.9 s（修读体超时后）；其他书 1 本，相关 0</td></tr>
+          <tr><td>16:29:31</td><td><code>book_dossier</code>《三体》</td><td>同上</td><td>13.5 s；related 3 条（2 本同名不同格式 + 1 本），均无简介</td></tr>
+          <tr><td>16:29:58</td><td>批量下载</td><td><code>mcp-dl-test.mjs batch 板斧战士</code></td><td>14.6 s；10 工具 schema 5,944 字符；保存 1 本 1,447,642 B（当时 <code>.zip</code>），<code>open_url=http://127.0.0.1:17321/f</code></td></tr>
+          <tr><td>16:30</td><td>开文件夹服务</td><td><code>of-test.mjs</code></td><td><code>GET /f</code> → 200（页面「已在资源管理器中打开下载文件夹」）；<code>/nope</code> → 404</td></tr>
+          <tr><td>16:30</td><td>改名</td><td><code>mv</code></td><td><code>我不是赛博精神病 共174章 - 板斧战士.zip</code> → <code>.epub</code>（1,447,642 B）</td></tr>
+          <tr><td>16:37:19</td><td>豆瓣候选词回退</td><td><code>qi-test.mjs</code></td><td>长书名直接 suggest 0 条；<code>球状闪电</code> → 3 条，<code>三体中的物理学</code> → 2 条，均取到简介</td></tr>
+          <tr><td>16:37:39</td><td><code>book_dossier</code> 带相关书简介</td><td><code>dossier-test.mjs</code></td><td>11.8 s（intro 全 null）→ 10.1 s（2 条简介都填上）</td></tr>
+          <tr><td>18:4x</td><td>落盘清点</td><td><code>ls D:/图书下载</code></td><td><code>道祖是克苏鲁 - 板斧战士.epub</code> 13,238,203 B（12-15 20:35）；<code>我不是赛博精神病 共174章 - 板斧战士.epub</code> 1,447,642 B（12-16 16:30）；<code>逍遥小散仙 - 迷男.epub</code> 7,564,026 B（12-14 18:37）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-kicker">02.2　比值 / 派生指标</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:300px">指标</th><th style="width:150px">算式</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>huihui 35B 加严后 vs 9B（同一《三体》输入）</td><td>60.5 / 36.6</td><td><b>1.65×</b> 更快；少 23.9 s（−39.5%）</td></tr>
+          <tr><td>35B 加严前后</td><td>36.6 / 21.3</td><td>1.72×（加严多一轮 inspect 报错 + 重试；前轮已失败，不作性能对比）</td></tr>
+          <tr><td>35B vs 9B 累计 tokens</td><td>10,324 / 9,996</td><td>1.03×</td></tr>
+          <tr><td>35B 加严前后累计 tokens</td><td>10,324 / 4,473</td><td>2.31×</td></tr>
+          <tr><td>9B 单次生成速度</td><td>1217 / 38.6</td><td>31.5 tok/s（16:19 单跑，非 19 号提示词）</td></tr>
+          <tr><td><code>book_dossier</code> 修超时前 / 后（道祖）</td><td>134.7 / 7.9</td><td>17.05× 更快（修前 / 修后不同时点，mirror 状态可能不同，仅作量级参考）</td></tr>
+          <tr><td>相关书补简介增量（三体）</td><td>11.8 → 10.1</td><td><b>1.17×</b>（16:37:12 无简介 → 16:37:39 两条简介都补上；反降，属源站波动）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">算式按表内顺序相除；大小与快慢以右列文字为准。三体那一格的原稿曾把 11.8 → 10.1 写成 1.34×（那是 13.5 → 10.1 的值），这里是同一轮 16:37 的前后对，按 11.8 / 10.1 = 1.17× 记。</p>
+
+    <h3 class="sub-kicker">02.3　附表：20 号 / 4B 的既有实测（12-13、12-15，非本轮）</h3>
+    <p class="source">12-13 四次走 LM Studio <code>127.0.0.1:1234</code>（<code>test-4b-agent.mjs</code>），12-15 起改走 Ollama <code>11434</code>（<code>test-a20-ollama.mjs</code>，20:20 起 <code>test-a20-meta.mjs</code>）。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:104px">时间</th><th style="width:130px">模式</th><th class="num" style="width:70px">耗时 s</th><th class="num" style="width:80px">tokens</th><th style="width:60px">结果</th><th>备注</th></tr></thead>
+        <tbody>
+          <tr><td>12-13 15:58</td><td>直连（LM Studio）</td><td class="num">131.4</td><td class="num">6,336</td><td>成功</td><td>《狂人日记》181 kB EPUB，save 为 <code>.zip</code></td></tr>
+          <tr><td>12-13 16:03</td><td>直连（LM Studio）</td><td class="num">268.9</td><td class="num">43,030</td><td>失败</td><td>模糊指令「三体」打转，8 轮无下载（旧 env：死镜像 + 12 s 读体超时）</td></tr>
+          <tr><td>12-13 16:05</td><td>直连（LM Studio）</td><td class="num">66.0</td><td class="num">49,312</td><td>失败</td><td>8 轮只到 <code>get_download_links</code>，未下载</td></tr>
+          <tr><td>12-13 16:06</td><td>直连（LM Studio）</td><td class="num">75.0</td><td class="num">5,776</td><td>成功</td><td>《三体》PDF 5,596,210 B</td></tr>
+          <tr><td>12-15 20:25</td><td>直连（Ollama）</td><td class="num">116.7</td><td class="num">7,761</td><td>失败</td><td>首次 <code>search_books</code> 60.0 s 超时（脚本默认 callTool 60 s）</td></tr>
+          <tr><td>12-15 20:28</td><td>直连（Ollama）</td><td class="num">98.5</td><td class="num">8,069</td><td>失败</td><td>下载 180 s 超时，只回直链</td></tr>
+          <tr><td>12-15 20:36</td><td>直连（Ollama）</td><td class="num">95.5</td><td class="num">5,543</td><td>成功</td><td>《道祖是克苏鲁》EPUB 13.2 MB → <code>D:\图书下载</code>（mtime 20:35）</td></tr>
+          <tr><td>12-15 21:00</td><td>直连（Ollama）</td><td class="num">93.6</td><td class="num">6,266</td><td>失败</td><td>libgen.gl 3 次重试 75.3 s 全 abort，返回 <code>results: []</code></td></tr>
+          <tr><td>12-15 21:10</td><td>meta</td><td class="num">55.6</td><td class="num">42,722</td><td>失败</td><td><code>download_book 成功: false</code>，10 次调用</td></tr>
+          <tr><td>12-15 21:11</td><td>meta</td><td class="num">9.0</td><td class="num">9,868</td><td>失败</td><td>4 次调用，未下载</td></tr>
+          <tr><td>12-15 21:16</td><td>meta</td><td class="num">275.9</td><td class="num">17,463</td><td>失败</td><td>6 次调用，未下载</td></tr>
+          <tr><td>12-15 21:23</td><td>meta</td><td class="num">137.7</td><td class="num">10,441</td><td>失败</td><td>4 次调用，未下载</td></tr>
+          <tr><td>12-15 21:26</td><td>meta</td><td class="num">158.0</td><td class="num">10,314</td><td>失败</td><td>4 次调用，未下载</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">12-15 21:10–21:26 这 5 次 meta 失败早于「server 改名 <code>biblio</code> + 重写 a20 提示词 + maxToolCalls 16」；<b>改版后的 a20 提示词（含 <code>open_url</code> 与 7 个完整 wire id）没有再做过 4B 端到端，本轮未测</b>。12-15 21:00 那次失败是当时 libgen.gl 不可用，属源站波动，不是模型问题。</p>
+  </section>
+
+  <section class="section" id="verdict">
+    <div class="section-head">
+      <div><span class="section-num">03 / 判定</span><h2>对照事先写下的功能线：35B 够换，9B 稳定但不够换</h2></div>
+      <p>速度阈值没有事前写死，就不事后补设。</p>
+    </div>
+    <p>事前可查的线只有<b>功能线</b>（用户 16:11 提出，早于本轮全部 19 号模型测试）：19 号收到书名后必须展示书籍简介、作者简介、作者其他所有书（表格 ≤15 行）、相关书籍（表格 ≤8 行、每条带简介），再给出「要这本 / 下载作者全部书 / 下载相关所有书」三选一；「没拿到真实 JSON 前不许输书名 / 评分 / 表格」由 16:36 追加。<b>速度数值阈值本轮没有事前写死</b>（没有「快多少才算够」的记录），因此不事后补阈值，只按功能线 + 实测耗时做三档定性归类。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:230px">轮</th><th style="width:70px">功能线</th><th>对照情况</th><th style="width:190px">归类</th></tr></thead>
+        <tbody>
+          <tr><td>9B（#2 道祖下载、#5 三体表格）</td><td>过</td><td>两次有效轮输出均与工具 JSON 一致，60.5 s（三体）、63.5 s（道祖含下载 1 本）</td><td><b>稳定但不够换</b>（现状基线）</td></tr>
+          <tr><td>huihui 35B 未加严（#6）</td><td><b>不过</b></td><td>1 次调用即报错后编造 9.4 分 / 5 本 / 4 本；21.3 s 不可采信</td><td>失败，不入档</td></tr>
+          <tr><td>huihui 35B 加严后（#7）</td><td>过</td><td>首轮报错 → 按提示重试 → 真实 JSON → 两张表 + 三选一；36.6 s</td><td><b>够换</b>（36.6 s &lt; 60.5 s，1.65×）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>「没差别」档：无模型落入——两模型在有效轮里都出正确结果，但耗时差 23.9 s，不是「没差别」。<b>最终配置（18:45 时读库）</b>：19 号 = <code>lmstudio::huihui-qwen3.5-35b-a3b-abliterated</code> + a19 提示词 2,538 字符；20 号 = <code>lmstudio::qwen3.5-4b</code> + a20 提示词 1,617 字符；biblio env 如 01 节。</p>
+    <p class="source">判定边界：仅这一组输入（《三体》）、每模型少量轮次（9B 有效 3 轮，含旧版格式 1 轮；35B 2 轮）；「够换」不等于在所有书上都不编造。</p>
+  </section>
+
+  <section class="section" id="wrong">
+    <div class="section-head">
+      <div><span class="section-num">04 / 推翻</span><h2>被推翻的：「35B 跑不起来」「9B 是唯一能稳定运行的模型」</h2></div>
+      <p>错不在算错数字，在把「这一支此刻装不下」写成了「这台机器跑不起 35B」。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:290px">原来写什么</th><th style="width:260px">实测是多少</th><th>错在哪</th></tr></thead>
+        <tbody>
+          <tr><td>12-16 16:23 记录 / 16:36 告知用户：「35B 报错原因…显存 4GB 装不下 21GB」「35B 要真想用…32GB 内存会很吃紧，不划算」「9B 是唯一能稳定运行的模型」</td><td><code>huihui-qwen3.5-35b-a3b-abliterated</code> Q4_K_M <b>21,169,118,140 B</b>，<code>/api/ps</code>：<code>size_vram=21,909,618,031 B</code>（100% GPU）、ctx 65536；17:38 在 19 号提示词下 <b>36.6 s</b> 正确出表</td><td>① 拿 19 号旧绑定 <code>qwen3.6-35b…hauhaucs</code> 的一次 <code>cudaMalloc</code> OOM（当时 ComfyUI 占着内存）当成「全系 35B 上限」；② 16:16 的 CPU 回退测的还是同一支 hauhau（<code>CPU_REPACK 15744614400</code> 失败）；③ <b>没试 18 号在用的 huihui 变体</b>就下了结论</td></tr>
+          <tr><td>「19 号原先的 35B」被默认为与 18 号同一支</td><td>16:11 库里 19 号 = <code>lmstudio::qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive</code>；18 号 = <code>lmstudio::huihui-qwen3.5-35b-a3b-abliterated</code>，两者是不同 GGUF（21,166,758,140 B vs 21,169,118,140 B）</td><td>排查时没有先对齐「18 号用的是哪一支模型」</td></tr>
+          <tr><td>「35B 能跑但慢」（隐含 16:23 的「CPU 回退 8–15 tok/s」预期）</td><td>不需要 CPU：GPU 上 21.3 s（失败轮）/ 36.6 s（正确轮）；与 9B 的 60.5 s 比 1.65×</td><td>假设了「35B 只能回退 CPU」，未验证 GPU 路径</td></tr>
+          <tr><td>内存口径：把本机当 32 GB 上限</td><td>用户 18:25 更正：<b>64 GB 统一内存</b>，Windows 可见 31.6 GB（UMA 划走约 32 GB）</td><td>之前把「系统可用的 31.6 GB」当成了总内存；此条是用户口径，非本轮新测</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">注：本轮没有再复现 <code>cudaMalloc failed: … allocate ROCm0 buffer of size 20869704192</code>；能作硬证据的是 16:16:42 的 CPU_REPACK 失败原文、16:11 DB 旧值与 17:38 的成功跑。</p>
+  </section>
+
+  <section class="section" id="pits">
+    <div class="section-head">
+      <div><span class="section-num">05 / 坑</span><h2>六条会安静地给一个错结果的坑</h2></div>
+      <p>每条都要求先做动作再测；跳过去不会报错，只会给错数。</p>
+    </div>
+    <ul class="rule-list">
+      <li><b>① Cherry 开着时写库会被覆盖。</b>它退出时用内存态回写，手工 SQL 改动直接消失 → 必须先 <code>taskkill</code> 并确认进程 0，改前备份 sqlite + wal + shm；本轮每次写库都走了这条。</li>
+      <li><b>② 服务显示名过长 → wire id 同前缀截断。</b>原 <code>biblio · 书源聚合（Anna/LibGen/Z-Lib/Sci-Hub）</code> 的拼音 slug 让 7 个工具名截成同一串，模型传 <code>namespace:"mcp:biblio"</code> 也匹配不到 → 改名 <code>biblio</code>，10 个 wire id 才各不相同。</li>
+      <li><b>③ 镜像空串不生效。</b><code>fromEnv</code> 原写 <code>if (!raw) return fallback</code>，<code>BIBLIO_ZLIB_MIRRORS=""</code> 反而回退默认死源，每次 <code>book_details</code> 白等 → 改成 <code>raw === undefined</code> 才回退，空串 = 禁用。</li>
+      <li><b>④ 响应头先到、正文后到，超时管不到读体。</b>一次 <code>book_dossier</code>《道祖是克苏鲁》拖到 <b>134.7 s</b>（16:26:44）；把 AbortController 覆盖到读完正文后，同一本书 <b>7.9 s</b>（16:29:15）。</li>
+      <li><b>⑤ EPUB 被存成 <code>.zip</code>。</b><code>sniffExt</code> 改扫前 64 KB 的 <code>application/epub+zip</code> 特征；此前下好的 <code>我不是赛博精神病 共174章 - 板斧战士.zip</code>（1,447,642 B）在 16:30 手工改名为 <code>.epub</code>。</li>
+      <li><b>⑥ <code>new-biblio-assistant.py</code> 里 <code>MODEL</code> 写死 9B。</b>该脚本是 19 号的「配置真值源」，16:35 我就是跑它把 19 号写成 9B 的；17:38 切回 35B 只改了库、没改脚本——<b>重跑脚本会把 19 号再写回 9B</b>。这是这次「不小心换成 9B」的机制性入口。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="limits">
+    <div class="section-head">
+      <div><span class="section-num">06 / 边界</span><h2>口径限定与已知局限</h2></div>
+      <p>读数字前先看这九条。</p>
+    </div>
+    <ul class="rule-list">
+      <li><b>不是 Cherry 客户端端到端。</b>主表由 <code>test-19.mjs</code>（本地 stdio 子进程 + Ollama HTTP）跑出，复刻了 Cherry 2.2.8 的元工具折叠、wire id 命名和 7000 字符 tool 结果截断，但没测 Cherry Electron 的 UI 渲染、消息落库与真实排队时延。</li>
+      <li><b>提示词不同版。</b>9B 的 60.5 s 用 16:37 版（表格化、含相关书简介字段）；35B 的 36.6 s 用 17:37 加严版（多了「必须 inspect、报错必须重试、无 JSON 禁止输出」三段）。差异只会对 35B 不利（多 1 轮 inspect 报错与重试），1.65× 不是靠提示词宽松换来的。</li>
+      <li><b>样本极小。</b>每模型 1–2 个有效轮次、单一输入《三体》刘慈欣；《道祖是克苏鲁》的 4 轮下载链只在 9B 上验过一次。</li>
+      <li><b>tokens 是各轮求和</b>（每轮都把越来越长的对话重算进 <code>prompt_tokens</code>），不能当作文本长度，也不能与单次 eval 的 1,217 对比。</li>
+      <li><b>ctx 未逐轮记录。</b><code>test-19.mjs</code> 请求不带 <code>num_ctx</code>，9B / 4B / 35B 每轮加载时的实际 ctx 未采集；能引用的是 DB <code>context_window=65536</code> 与 18:4x <code>/api/ps</code> 的 35B <code>context_length=65536</code>（16:19 那次 9B 单跑时 ps 显示 ctx 4096）。</li>
+      <li><b>下载源单一。</b>仅 <code>libgen.gl</code> 启用；zlib / annas 空串禁用；12-15 21:00 出现过 3 次重试 75.3 s 全 abort，源站波动会污染下载类耗时。</li>
+      <li><b>20 号最终状态未测。</b>16:35 写入的 a20 提示词（含 <code>open_url</code>、<code>D:/图书下载</code>、wire id 表）没有在 4B 上再跑过；它的助手 <code>description</code> 仍写着 <code>C:/Users/pamphile/Downloads/books</code>，与提示词里的 <code>D:/图书下载</code> 不一致。02.3 附表里的成功 / 失败均属改版前。</li>
+      <li><b><code>new-biblio-assistant.py</code> 与库不一致：</b>脚本 <code>MODEL</code> 仍为 <code>lmstudio::deepseek-v4-pro-qwen3.5-9b-uncensored-heretic</code>，DB 已是 huihui 35B。</li>
+      <li>只在<b>这台机器、这些版本</b>（Cherry 2.2.8 / Ollama 0.40.21 / biblio-mcp 1.1.0 + 本地改动）下成立；<code>libgen.gl</code> 的页面结构或 WAF 行为变化会直接影响 <code>book_dossier</code> 与下载。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="next">
+    <div class="section-head">
+      <div><span class="section-num">07 / 后续</span><h2>下一步做四件，不做一件</h2></div>
+      <p>按能立刻堵住复发的顺序排。</p>
+    </div>
+    <ul class="rule-list">
+      <li><b>做：</b>把 <code>C:/Users/pamphile/mcp-servers/new-biblio-assistant.py</code> 第 19 行 <code>MODEL</code> 改成 <code>lmstudio::huihui-qwen3.5-35b-a3b-abliterated</code>，否则下次跑这个脚本会把 19 号又写回 9B（这次就是这么来的）。</li>
+      <li><b>做：</b>用最终 a20 提示词在 Cherry 里让 20 号实跑一次（发书名 → 下载 → 点开文件夹链接），补上「20 号最终配置未测」这一格。</li>
+      <li><b>做：</b>再取 2–3 个书名（至少 1 个豆瓣无条目的）在 huihui 35B 上复跑 19 号，确认首次 inspect 报错重试不是偶发。</li>
+      <li><b>不做：</b>再拿 <code>qwen3.6-35b…hauhaucs</code> 做 <code>num_gpu=0</code> 回退（<code>CPU_REPACK 15,744,614,400 B</code> 分配失败已记录）。</li>
+    </ul>
+    <h3 class="sub-kicker">07.1　可复现清单（临时脚本，未入版本库）</h3>
+    <pre class="cmd"><code>C:/Users/pamphile/mcp-servers/biblio-mcp/test-19.mjs           # 19 号 meta/direct 模式（主表）
+C:/Users/pamphile/mcp-servers/biblio-mcp/dossier-test.mjs      # book_dossier 与耗时
+C:/Users/pamphile/mcp-servers/biblio-mcp/qi-test.mjs           # 豆瓣候选词回退
+C:/Users/pamphile/mcp-servers/biblio-mcp/mcp-dl-test.mjs       # 批量下载 + open_url
+C:/Users/pamphile/mcp-servers/biblio-mcp/of-test.mjs           # 17321 /f 服务
+C:/Users/pamphile/mcp-servers/biblio-mcp/test-a20-ollama.mjs   # 20 号直连下载（12-15）
+C:/Users/pamphile/mcp-servers/biblio-mcp/test-a20-meta.mjs     # 20 号元工具（12-15）
+C:/Users/pamphile/mcp-servers/biblio-mcp/test-4b-agent.mjs     # 12-13 LM Studio 版
+C:/Users/pamphile/mcp-servers/biblio-mcp/a19-prompt.txt        # 19 号提示词（DB 同步为 2,538 字符）
+C:/Users/pamphile/mcp-servers/biblio-mcp/a20-prompt.txt        # 20 号提示词
+C:/Users/pamphile/mcp-servers/new-biblio-assistant.py          # 写 19 号库配置（MODEL 仍是 9B，待改）</code></pre>
+    <p class="source">原始记录：Cherry 日志 <code>%APPDATA%\CherryStudio\logs\app.2026-12-16.log</code>（biblio Server connected）；落盘 <code>D:\图书下载\</code>（3 个 epub，见 02.1 末行）；会话记录 <code>843741ae-89d6-46eb-8911-6381c3b57161.jsonl</code>（16:11–17:38 段）。站点本页即原第七节「待定」的那一页。</p>
+  </section>
+
+  <footer>
+    DR-20261216-01 书籍下载配置（biblio × Cherry × Ollama）· 2026-12-16 16:11 → 17:38 实测 · 19 / 20 号 · 主表 7 轮<br>
+    判定：huihui 35B-A3B 36.6 s 出表 vs 9B 60.5 s（1.65×）→ 够换 · 16:35 的「换成 9B」是拿错模型导致的误换<br>
+    <a href="deploy-report.html">← 回部署报告</a> · <a href="deploy-prompt-chain.html">DR-20261214-01 提示链路与并发</a> · <a href="deploy-ollama-takeover.html">DR-20261214-03 后端全量切 Ollama</a>
+  </footer>
+
+</main>
+
+  <script src="assets/site.js" defer></script>
+</body>
+</html>
