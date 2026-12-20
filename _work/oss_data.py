@@ -143,41 +143,48 @@ PROJECTS.append(dict(
     name="rea",
     kicker="CLI + MCP / reverse engineer anything",
     title="rea（rea-agents 7.1.0）· 让 agent 把应用拆开看 · 开源项目试用 · image-gen-lab",
-    desc="rea 试用记录：把「一个应用怎么实现」变成 agent 能调的 230 个命令行子命令与 MCP 工具，从界面表现一路追到二进制。本机 npm 全局装 7.1.0（157 MB），版本与能力表跑通；真实分析任务未跑。",
-    badges='<span class="badge ok">已装 · 引擎可用</span> <span class="badge warn">未做真实分析</span>',
+    desc="rea 试用记录：把「一个应用怎么实现」变成 agent 能调的 230 个命令行子命令与 MCP 工具，从界面表现一路追到二进制。本机 npm 全局装 7.1.0（157 MB），版本与能力表跑通；2026-12-20 对本地 ofm-gateway 目录（59 文件 / 52 个 JS）补跑真实分析：摘要 13.9 s、Evidence 包 95.2 MB、640 条 findings、27,405 条 semantic unknowns。",
+    badges='<span class="badge ok">已装 · 引擎可用</span> <span class="badge ok">真实分析已跑（JS 目录）</span> <span class="badge warn">未碰 Ghidra / 原生二进制</span>',
     lede="截图的时代过去了：现在可以让 agent 去查一个应用<b>怎么实现</b>——从界面表现、页面 bundle、JavaScript / Electron 源码，一路追到 native 二进制与反汇编，"
-         "人只负责提问。它把同一套引擎拆成三种入口：命令行、MCP、agent 技能，<code>rea --help</code> 在本机列出 <b>230 个子命令</b>。",
+         "人只负责提问。它把同一套引擎拆成三种入口：命令行、MCP、agent 技能，<code>rea --help</code> 在本机列出 <b>230 个子命令</b>。"
+         "12-20 拿一个本地 Node 目录真跑了一次 <code>rea analyze</code>：13.9 s 出摘要、证据包 95.2 MB、parse 失败 0。",
     chips=["CLI + MCP + agent skill", "npm 包 7.1.0", "全局占 157 MB", "230 个子命令",
-           "MIT · 496,904 stars", "引擎自检通过 · 没做真实分析"],
-    marker="<b>装完、自检通了，但没拿真实目标跑过。</b>　2026-12-12 16:13（UTC+8）<code>npm install -g rea-agents@7.1.0</code> 完成，全局目录 157 MB；"
-           "<code>rea --version</code> 回 7.1.0，<code>rea --help</code> 列出 230 个子命令，<code>rea capabilities</code> 能返回 provider 表（native-ui 等，含副作用与限制）。"
-           "<b>这说明 native 引擎在本机起得来；至于分析一个真实程序能不能出结论，等 06 跑完再说。</b>",
+           "MIT · 496,904 stars", "JS 目录分析 13.9 s · 95.2 MB 证据包"],
+    marker="<b>2026-12-20 补测：拿真实目录跑了一次分析，出数了。</b>　"
+           "对 <code>_trials/ofm-gateway</code>（一个本地 Node 应用，59 个文件）跑 <code>rea analyze --artifact-format directory --detail summary</code>："
+           "52 个 JS/JSON 产物解析、<b>parse 失败 0</b>、走过 <b>64,458 个 AST 节点</b>、报出 <b>640 条 findings</b>；"
+           "目测 184 条记录 <code>examined = total = 184</code>。耗时 <b>13.9 s</b> 出摘要；加 <code>--evidence_output</code> 留证据包时 <b>29.8 s</b>、bundle <b>95,206,799 B（95.2 MB）</b>。"
+           "同时暴露了它的边界：12 族静态关系<b>全部标 partial</b>，<code>semantic_unknowns</code> <b>27,405</b> 条、<code>limitation_count</code> 17 条——"
+           "<b>它给的是带 unknowns 的静态证据，不是「看懂了」的保证</b>。（12-12 首测：装完 + <code>rea capabilities</code> 自检。）",
     spec=[
         ("分类", "CLI + MCP server + agent 技能，三者同一套引擎。<b>不是纯 skill</b>：它自己能起进程、读文件、开 Ghidra 会话；也不是纯 GUI，命令行才是它的主入口。"),
         ("形态", "npm 包 <code>rea-agents</code>（版本 7.1.0，unpacked 208 MB）。装完全局目录 157 MB，带 <code>native/</code>（含 Windows x64 原生插件）、<code>bridge/</code>、<code>dist/</code> 与一份 <code>mcp.json</code>。"),
         ("一句话", "把「这个应用是怎么做出来的」变成 agent 能调的工具集：给结论，也给结论背后的证据与限制。"),
         ("核心功能", "230 个子命令分几族：<code>analyze*</code>（整体分析 / JS 应用静态重建 / 网页 bundle）、<code>capture-*</code>（浏览器 / Electron / 原生窗口 / 进程 / adb / 桌面应用的场景捕获）、<code>compare-*</code>（两个 Evidence 包、两个应用版本、导出形状）、<code>audit-release-exposure</code>（发布产物泄了什么）、<code>build-reconstruction-obligation-ledger</code>（重建义务台账）、<code>annotate-native-function</code>（Ghidra 函数标注）。"),
         ("使用建议", "先跑 <code>rea capabilities</code> 看本机哪几家 provider 可用、各带什么副作用——这份表会直接告诉你「这台机器能做到哪一步」。真实分析从 <code>rea analyze</code> 起手，别一上来就 compare：没有基线，比较没有意义。"),
-        ("点评", "<b>（装与自检实测，真实分析未做。）</b>结构上最值得记的是<b>证据制</b>：每条结论都带 <code>evidence</code>、置信度、覆盖率与限制，大的结果先给摘要再分页；<code>compare</code> 只按记录身份比，不做语义猜测。这套设计让「agent 说它看懂了」变成可复核的东西，<b>比多几个反编译功能重要</b>。<br>代价也清楚：230 个子命令是一张很大的表面，<b>没有引导就会淹死人</b>；能力表里 native-ui 那条自己写着「Windows 观察需要内置的 x64 原生插件」——本机虽有 <code>native/</code>，但是否真的加载成功，没有单独验。"),
+        ("点评", "<b>（装与自检实测；12-20 对一个 59 文件的 JS 目录跑了真实分析，出数了。）</b>结构上最值得记的是<b>证据制</b>：每条结论都带 <code>evidence</code>、置信度、覆盖率与限制，大的结果先给摘要再分页；<code>compare</code> 只按记录身份比，不做语义猜测。这套设计让「agent 说它看懂了」变成可复核的东西，<b>比多几个反编译功能重要</b>。<br>真跑一次之后更明显：它把 <code>unknown</code> 当一等公民吐出来——27,405 条 semantic unknowns、17 条 limitation、12 族关系全标 partial，<b>宁可说不知道也不编</b>。代价也清楚：230 个子命令是一张很大的表面，<b>没有引导就会淹死人</b>；首跑 13.9 s 不慢，但证据包 95.2 MB 对 59 个文件来说不小，要留磁盘。"),
         ("版本号", "<b>rea-agents 7.1.0</b>（npm 最新版，2026-12-09 的 <code>rea-agents-7.1.0</code> Release）；本机装的就是这一版。"),
         ("语言与体量", "TypeScript 主体 + 原生插件。仓库 312 MB；npm 包 unpacked 208 MB，<b>装完全局 157 MB</b>；<code>rea --help</code> 230 个子命令。"),
         ("许可证", "MIT（仓库与 npm 包一致）。"),
         ("平台", "Windows / macOS / Linux（原生插件分平台；本机为 Windows x64）。Ghidra 可选，装上后 Deep 类命令才用得上。"),
         ("前置条件", "Node.js（本机 22.23.4）；要 Ghidra 相关命令需另装 Ghidra；浏览器 / Electron 场景捕获要 Playwright 一类运行时，本机未装。"),
         ("社区数据", "496,904 stars · 51,000+ forks · 建仓 2026-04-14 · 最近推送 2026-12-12 08:01 UTC " + C + "。这个量级已经是「反向工程类工具的默认答案」，命令数也从早期几十个涨到 230。"),
-        ("测试时间", "2026-12-12 16:13–16:18（UTC+8）"),
-        ("测试环境", "EVO-X2 · Windows 11 x64 · Node 22.23.4 · npm 全局安装 · 未装 Ghidra / Playwright"),
-        ("结论", '<span class="badge ok">已装 · 自检通过</span>　<span class="badge warn">真实分析待测</span>　—— 引擎起得来，能力表读得到，差一次「拿真程序分析出结论」。'),
+        ("测试时间", "2026-12-12 16:13–16:18；真实分析补测 2026-12-20 10:36–10:40（UTC+8）"),
+        ("测试环境", "EVO-X2 · Windows 11 x64 · Node 22.23.4 · npm 全局安装 · 未装 Ghidra / Playwright；分析对象 <code>_trials/ofm-gateway</code>（59 文件，本地 Node 应用）"),
+        ("结论", '<span class="badge ok">已装 · 自检通过 · JS 目录真实分析跑通</span>　<span class="badge warn">Ghidra / 原生二进制 / 浏览器捕获未验</span>　—— 解析 52 个 JS 产物、0 失败、640 findings；但 27,405 条 unknowns 说明结论要带着限制读。'),
     ],
-    measure=(["本机安装实测（2026-12-12）", "数值", "怎么量的"], [
+    measure=(["本机安装实测（2026-12-12；分析补测 2026-12-20）", "数值", "怎么量的"], [
         ("安装", "<code>npm i -g rea-agents@7.1.0</code>，rc=0", "npm 全局装；npm 报 unpacked 208,246,571 B"),
         ("装后体积", "<b>157 MB</b>", "<code>du -sh $(npm root -g)/rea-agents</code>"),
         ("版本", "<code>rea --version</code> → <b>7.1.0</b>", "两个入口 <code>rea</code> / <code>rea-agents</code> 都指向 <code>scripts/rea.mjs</code>"),
         ("命令表", "<b>230 个子命令</b>", "<code>rea --help | grep -c</code>"),
         ("能力自检", "返回 provider 表（含 native-ui，附副作用与限制）", "<code>rea capabilities</code>；同时输出 evidence 容量上限 1,054,551,738 B"),
-        ("真实分析", '<span class="warn">未跑</span>', "本机没有选定目标程序，也没装 Ghidra"),
+        ("真实分析（12-20）", '<span class="ok">通（JS 目录）</span>：59 文件 / <b>52 个 JS 解析</b> / parse 失败 <b>0</b> / AST 节点 <b>64,458</b> / findings <b>640</b>；12 族关系全 <code>partial</code>；<code>semantic_unknowns</code> <b>27,405</b>；限制 <b>17</b> 条',
+         "<code>rea analyze _trials/ofm-gateway --artifact-format directory --detail summary</code>；读 TOON 摘要里的 statistics 与 coverage"),
+        ("分析耗时与证据包（12-20）", "摘要 <b>13.9 s</b>（不带落盘）；带 <code>--evidence_output</code> <b>29.8 s</b>，bundle <b>95,206,799 B（95.2 MB）</b>",
+         "墙钟计时两次；<code>evidence_bundle.bytes</code> 原文；覆盖 184 / 184 条记录"),
     ]),
-    s1note="→ 体积、版本、命令数、能力表都是本机跑出来的；<b>分析质量、准确率、耗时一个数都没有</b>，别拿这一页判断它聪不聪明。",
+    s1note="→ 体积、版本、命令数、能力表、一次 JS 目录分析都是本机跑出来的；<b>原生二进制 / Ghidra / 浏览器捕获一个都没跑</b>，这一页不代表它对 exe 的深度能力。",
     s1note2="一张表看完：是什么、能干什么、值不值得装、版本与环境。",
     author=[
         ("作者", '<a href="https://github.com/morluto">morluto</a>　<span class="muted">组织化维护，有 Discord（discord.gg/reatools）与官网 rea.tools</span>'),
@@ -191,7 +198,7 @@ PROJECTS.append(dict(
     ],
     s2note="组织化项目：官网、Discord、32 种语言的 README，都是「要当基础设施」的信号。",
     features=[
-        "<b>整体分析</b>　<code>rea analyze</code> 给一个应用的总览：入口、框架、可执行文件、可读的证据。<span class=\"muted\">（未跑）</span>",
+        "<b>整体分析</b>　<code>rea analyze</code> 给一个应用的总览：入口、框架、可执行文件、可读的证据。<span class=\"muted\">（12-20 在 59 文件 JS 目录上跑过：13.9 s / 640 findings）</span>",
         "<b>JavaScript / Electron 静态重建</b>　<code>analyze-javascript-application</code> 不运行就把应用结构还原成图；<code>analyze-web-bundle</code> 抓页面 bundle 再静态分析。",
         "<b>场景捕获</b>　浏览器（Playwright）、Electron、原生窗口（UI Automation）、进程、adb 设备、桌面应用——按场景抓成带摘要的 PNG 与 Evidence。本机 <code>native-ui</code> provider 报告可用。",
         "<b>证据比较</b>　<code>compare</code> / <code>compare-application-versions</code> / <code>compare-artifacts</code>：只按记录身份比对，输出差异与两侧清单，不猜语义。",
@@ -199,14 +206,14 @@ PROJECTS.append(dict(
         "<b>重建义务台账</b>　<code>build-reconstruction-obligation-ledger</code> 生成可追溯的义务清单页——把「照着做一个」拆成可勾选的条目。",
         "<b>MCP + CLI 双入口</b>　每个命令同时是 MCP 工具，agent 不必学两套；<code>mcp.json</code> 直接给宿主注册。",
     ],
-    s3note="→ 命令名与一句话职责取自 <code>rea --help</code> 的实际输出；<b>每条能分析到什么程度，本机一个都没验</b>。",
+    s3note="→ 命令名与一句话职责取自 <code>rea --help</code> 的实际输出；12-20 只跑过 <code>analyze</code> 的 JS 目录分支，其余能力未验。",
     s3note2="按能力分组，命令名来自本机 <code>--help</code> 实测输出，能力描述取自帮助文本。",
     figs=[
         dict(src="assets/shots/rea-cli.svg", alt="rea 结构示意：左侧 agent/终端提问，中间 230 个子命令按四族分组，右侧 Evidence 包（结论 + 置信度 + 限制）", w=640, h=400,
              cap="图 1 · 结构示意（不是截图）— 左：agent 或终端提问；中：<code>analyze*</code> / <code>capture-*</code> / <code>compare-*</code> / 审计四族命令；右：每条结论都回一条 Evidence"),
     ],
-    s4note="→ 本机没有可展示的分析截图：跑一次真实分析才会产生 Evidence 包与截图。<b>本页不放作者演示图冒充实测</b>。",
-    s4note2="没有真实分析截图，只有结构示意。",
+    s4note="→ 12-20 跑出的 Evidence 包是 95.2 MB 的 JSON（不入页）；<code>rea analyze</code> 只产文本证据不产图，<b>本页不放作者演示图冒充实测</b>。",
+    s4note2="没有截图；真实分析产出的是证据包，只有结构示意。",
     internals="""
     <p>它的核心不是「反编译」，是<b>把分析过程变成可复核的记录</b>。三个入口（CLI / MCP / skill）共用同一套 provider 与同一套 Evidence 结构，
     所以 agent 调出来的结论，你在终端里能复现一遍。</p>
@@ -254,23 +261,34 @@ Evidence 包 ◀──────────────────┘   （�
 
     <div class="pit">
       <h3>三条别当结论</h3>
-      <p>① <b>分析质量零数据</b>：本页没有一条准确率、耗时、内存；230 个命令能不能真出结论，得跑；
-      ② <b>原生插件是否加载未验</b>：<code>native/</code> 目录在，但 Windows 观察是否真能用，需要一次 <code>capture-native-ui-scenario</code>；
-      ③ <b>与 Ghidra 的联动没试</b>：<code>annotate-native-function</code> 在 ephemeral 模式下改动会丢，这条只在帮助文本里读到。</p>
+      <p>① <b>只在 JS 目录上跑过</b>：59 文件、52 个 JS 的静态重建，没碰原生二进制、没开 Ghidra、没跑浏览器捕获；27,405 条 unknowns 说明这份摘要只能当线索；
+      ② <b>「准确率」没有人工复核</b>：本机只记了它报出多少（640 findings、0 parse 失败、64,458 节点），没有逐条去核对对不对；
+      ③ <b>证据包很重</b>：59 个文件产出 95.2 MB，230 个子命令在多项目上要算磁盘账。</p>
     </div>
+
+    <pre class="cmd"># 12-20 本机真实分析（原文节选）
+&gt; rea analyze _trials/ofm-gateway --artifact-format directory --detail summary
+statistics: relevant_files 59 · parsed_javascript_files 52 · parse_failures 0
+            visited_ast_nodes 64458 · findings 640 · text_bytes_read 754196
+coverage:   application partial · semantic unknown
+families[12]: 全部 partial（data-flow 32,403 / call-flow 3,482 / request 60 …）
+semantic_unknowns: 27405 · limitation_count: 17
+evidence_bundle: 95,206,799 B · 摘要 13.9 s，带 --evidence_output 29.8 s</pre>
 """,
     s5note2="按仓库目录拆，读不出的写待核。",
     todo=(["指标", "怎么量", "判据", "结果"], [
-        ("分析一个真实小工具", "对一个本机 <code>.exe</code> 跑 <code>rea analyze</code>", "能列出入口与可读结构，结论能被我手工核对 1 条以上", '<span class="null">—</span>'),
+        ("分析一个真实 JS 应用目录", "对一个本地应用目录跑 <code>rea analyze --artifact-format directory</code>", "能列出入口与可读结构，产出摘要与证据包", '<span class="ok">通（12-20）· 59 文件 / 13.9 s / 640 findings / 95.2 MB 包</span>'),
+        ("分析一个原生 exe", "对一个本机 <code>.exe</code> / <code>.dll</code> 跑 <code>rea analyze</code>", "能列出函数与导入表，结论能手工核对 1 条以上", '<span class="null">—</span>'),
         ("原生窗口捕获", "跑 <code>capture-native-ui-scenario</code> 抓一次记事本窗口", "拿到 PNG + Evidence，插件加载成功", '<span class="null">—</span>'),
         ("网页 bundle 分析", "对本站某个线上页跑 <code>analyze-web-bundle</code>", "能输出 bundle 结构且不执行页面脚本", '<span class="null">—</span>'),
         ("证据比较", "同一程序改动一处后跑 <code>compare-application-versions</code>", "差异定位到具体记录，不出语义猜测", '<span class="null">—</span>'),
         ("agent 注册", "<code>npx rea-agents setup</code> 注册到宿主", "宿主能直接调 MCP 工具", '<span class="null">—</span>'),
         ("Ghidra 联动", "装 Ghidra 后跑 <code>annotate-native-function</code>", "标注能落盘或在同一 MCP 会话内可见", '<span class="null">—</span>'),
     ]),
-    s6note2="跑完一项填一格。判据写在跑之前，避免事后找理由。",
-    s6extra='\n    <p class="source">→ 这六条里前两条最关键：跑通了才有资格谈「它能不能替代人肉逆向」，没跑通这一页就只是安装记录。</p>',
-    footnote="2026-12-12 npm 全局装 7.1.0，引擎自检通过，真实分析待测",
+    s6note2="跑完一项填一格。12-20 把第一条从「未跑」改成「通」，但只限 JS 目录。",
+    s6extra='\n    <p class="source">→ 12-20 真实分析跑通了一格：它确实能对 JS 应用吐出一份带证据与限制的结构摘要。'
+            '剩下的格子都在「原生」那一侧——<b>没有 Ghidra、没有 Playwright，这一页不代表它对 exe 的本事</b>。</p>',
+    footnote="2026-12-12 npm 全局装 7.1.0 自检通过；12-20 JS 目录分析 13.9 s / 640 findings / 95.2 MB 证据包",
     ver="7.1.0",
 ))
 
@@ -986,6 +1004,9 @@ PROJECTS.extend(oss_data_batch2.PROJECTS)
 
 import oss_mdm_override
 oss_mdm_override.apply(PROJECTS)
+
+import oss_verify_1220
+oss_verify_1220.apply(PROJECTS)
 
 import oss_gen
 oss_gen.PROJECTS = PROJECTS

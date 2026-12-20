@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BatteryHub v1.1.2 · 任务栏显示无线外设电量 · 开源项目试用 · image-gen-lab</title>
-<meta name="description" content="BatteryHub v1.1.2 试用记录：纯 C++/Win32 的任务栏小工具，把鼠标、键盘、耳机、手柄的电量画在通知区左边。本机便携版 1.55 MB 下完解压 3.7 MB，--dump / --list / --json 三条命令行全部跑通，抓到 Logitech G705 33%（经接收器）；任务栏渲染因无交互桌面未验。">
+<meta name="description" content="BatteryHub v1.1.2 试用记录：纯 C++/Win32 的任务栏小工具，把鼠标、键盘、耳机、手柄的电量画在通知区左边。本机便携版 1.55 MB 下完解压 3.7 MB，--dump / --list / --json 三条命令行全部跑通，抓到 Logitech G705 33%（经接收器）；2026-12-20 补测进程能用 explorer 拉起并常驻（工作集 6.8 MB），但托盘型程序无主窗口句柄，任务栏读数仍未验。">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0f1115" id="meta-theme-color">
@@ -47,8 +47,8 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="oss.html">开源项目试用</a><span class="sep">/</span><span>BatteryHub</span></p>
   <p class="kicker">Program / 任务栏电量读数（C++ · Win32）</p>
-  <h1>BatteryHub <span class="badge ok">便携版已装 · CLI 实测</span> <span class="badge warn">任务栏显示未验</span></h1>
-  <p class="lede">一个 2.3 MB 的 exe，干一件很窄的事：<b>把无线鼠标、键盘、耳机、手柄的电量画在 Windows 任务栏通知区左边</b>。驱动按 VID:PID 认设备，<b>只发只读查询</b>，认不出来的设备一律不写；任务栏那块是 <code>Shell_TrayWnd</code> 的子窗口，资源管理器重启后自己重建。本机三条命令行全通：<code>--dump</code> 36 行枚举、<code>--list</code> 读到 <b>G705 33%</b>、<code>--json</code> 交出稳定字段。</p>
+  <h1>BatteryHub <span class="badge ok">便携版已装 · CLI 实测</span> <span class="badge ok">进程可常驻</span> <span class="badge warn">任务栏显示未验</span></h1>
+  <p class="lede">一个 2.3 MB 的 exe，干一件很窄的事：<b>把无线鼠标、键盘、耳机、手柄的电量画在 Windows 任务栏通知区左边</b>。驱动按 VID:PID 认设备，<b>只发只读查询</b>，认不出来的设备一律不写；任务栏那块是 <code>Shell_TrayWnd</code> 的子窗口，资源管理器重启后自己重建。本机三条命令行全通：<code>--dump</code> 36 行枚举、<code>--list</code> 读到 <b>G705 33%</b>、<code>--json</code> 交出稳定字段；12-20 补测 GUI 进程能用 <code>explorer.exe</code> 拉起并常驻（6.8 MB），但它是托盘程序、没有主窗口句柄，任务栏上的像素仍没看到。</p>
 
   <div class="chips">
     <span class="chip">程序 · 任务栏小工具</span>
@@ -56,11 +56,11 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     <span class="chip">便携 1.55 MB → 解压 3.7 MB</span>
     <span class="chip">28 stars</span>
     <span class="chip">--list 实测 33%</span>
-    <span class="chip">任务栏像素未验</span>
+    <span class="chip">进程可常驻 · 任务栏像素未验</span>
   </div>
 
   <div class="marker">
-    <b>装上了，命令行全通，界面没起来。</b>　2026-12-12 16:57 下便携 zip（1,625,930 B / 53.3 s），解压 <b>3.7 MB</b>、两个 exe；<code>--dump</code> 打出 36 行 HID 枚举、<code>--list</code> 读到 <b>Logitech G705 Mouse 33%（经 Logitech 接收器）</b>、<code>--json</code> 给出 <code>percent / charging / asleep / millivolts</code> 这些字段。<b>但它是个任务栏控件，没有交互桌面就挂不住</b>：<code>cmd start</code> 拉起后 <code>tasklist</code> 查不到进程，所以「任务栏上到底长什么样」这条没验。
+    <b>命令行全通；12-20 补测 GUI 进程能拉起来常驻，但任务栏上长什么样仍没看到。</b>　2026-12-12：下便携 zip（1,625,930 B / 53.3 s），解压 <b>3.7 MB</b>、两个 exe；<code>--dump</code> 打出 36 行 HID 枚举、<code>--list</code> 读到 <b>Logitech G705 Mouse 33%（经 Logitech 接收器）</b>、<code>--json</code> 给出 <code>percent / charging / asleep / millivolts</code> 这些字段；<code>cmd start</code> 拉起后 <code>tasklist</code> 查不到进程。12-20 补测：改用 <code>explorer.exe</code> 拉起，<code>BatteryHub.exe</code> 进程真在了并常驻（同 explorer 的会话 1，工作集 6.8 MB，<code>%LOCALAPPDATA%\WirelessBattery\updates</code> 目录已生成），但 <code>MainWindowHandle</code> 为 <b>0</b>——它本来就是挂在通知区的托盘程序，本会话没有可交互的桌面，托盘图标、任务栏读数、面板都看不到也点不到。
   </div>
 
   <section class="section" id="spec">
@@ -76,16 +76,16 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr><th>一句话</th><td>把「我的无线鼠标还有多少电」从厂商驱动的小窗口，变成任务栏上一行随时能看见的数字。</td></tr>
           <tr><th>核心功能</th><td>任务栏读数（<code>🎧 30% 🖱 93%</code>，用 Windows 图标字体画）· 低电变红（≤15%）· 充电亮 <code>⚡</code>、充满变绿 <code>✓</code> · 设备睡眠时变暗显示最后已知值 · 同类型两个设备各加三字母角标（<code>MX</code> / <code>PRO</code>）· 电量历史与洞察 · 智能电量提醒（实验性）· 多品牌驱动（罗技 / 雷蛇 / 赛睿 / 海盗船 / HyperX / Glorious / Keychron / ATK / VXE / Pulsar / DualSense / Xbox 等）· 命令行 <code>--list</code> / <code>--json</code> / <code>--dump</code> / <code>--demo</code> / <code>--quit</code> · 自带更新（下载后校验签名里的 SHA-256 才装）。</td></tr>
           <tr><th>使用建议</th><td>先跑 <code>BatteryHub.exe --list</code>：<b>能列出电量就说明你的设备被认了</b>，再考虑装成开机自启。要排查「为什么我的鼠标没显示」，用 <code>--dump</code> 拿 VID:PID 去 README 的设备表里对——<b>品牌名对得上不代表型号对得上</b>，这张表是按型号与接收器 ID 写的。设备被它读坏过（少见但有过），在 <code>HKCU\Software\WirelessBattery</code> 的 <code>IgnoreDevices</code> 里按 <code>VID:PID</code> 拉黑。</td></tr>
-          <tr><th>点评</th><td><b>（便携版、三条 CLI 都实测；任务栏渲染与电量历史没验。）</b>三条实测里最值钱的是 <code>--json</code>：字段固定、可脚本消费，<b>一个任务栏小工具把「能被别的程序读」当一等公民</b>，这在同类里很少见。<br>第二点值得记的是<b>安全边界写得很硬</b>：每个厂商驱动只按 VID:PID 认设备、只发只读查询、未知设备一律不写，泛化回退（HID / 蓝牙 / XInput / HeadsetControl）只处理没被厂商驱动认领的设备。读电量这件事一旦开始乱写 HID 报告，是会真的把设备搞挂的。<br>要留神：① exe 是 <b>2.38 MB</b>，README 里「~350 KB」说的是它自己那部分资源占用，别以为是包体积；② 任务栏图标在 Win11 默认进 <code>^</code> 溢出区，得手动拖出来；③ <b>未签名</b>，SmartScreen 会拦一次。</td></tr>
+          <tr><th>点评</th><td><b>（便携版、三条 CLI、12-20 进程常驻都实测；任务栏渲染、托盘面板、电量历史没验。）</b>三条实测里最值钱的是 <code>--json</code>：字段固定、可脚本消费，<b>一个任务栏小工具把「能被别的程序读」当一等公民</b>，这在同类里很少见。<br>第二点值得记的是<b>安全边界写得很硬</b>：每个厂商驱动只按 VID:PID 认设备、只发只读查询、未知设备一律不写，泛化回退（HID / 蓝牙 / XInput / HeadsetControl）只处理没被厂商驱动认领的设备。读电量这件事一旦开始乱写 HID 报告，是会真的把设备搞挂的。<br>要留神：① exe 是 <b>2.38 MB</b>，README 里「~350 KB」说的是它自己那部分资源占用，别以为是包体积；② 任务栏图标在 Win11 默认进 <code>^</code> 溢出区，得手动拖出来；③ <b>未签名</b>，SmartScreen 会拦一次。</td></tr>
           <tr><th>版本号</th><td><b>v1.1.2</b>，2026-11-29 13:36 UTC 发布（最新 Release）。仓库 2026-11-24 建仓、2026-11-29 最后推送——<b>发版即停更</b>，功能面到此为止。</td></tr>
           <tr><th>语言与体量</th><td>C++ / Win32，无运行时、无后台服务。仓库 973 KB。<b>便携 zip 1,625,930 B</b>，解压 <b>3.7 MB</b>；主程序 2,383,872 B，HeadsetControl 助手 1,425,408 B。</td></tr>
           <tr><th>许可证</th><td>GPL-3.0。名字沿革：原项目 <code>krisgfx9/Wireless-Device-Battery-Monitor</code>，v1.1.0 起改名 BatteryHub（升级会保留设置、自启与电量历史）。</td></tr>
           <tr><th>平台</th><td>Windows 10 / 11。另有实验性 Linux 构建（同一套命令行，程序名换 <code>wireless-battery</code>）。本机 Windows 11 x64（10.0.26200）。</td></tr>
           <tr><th>前置条件</th><td>便携版解压即用，<b>不要管理员</b>；安装版默认按用户装，也免提权（装给所有用户才要管理员）。多数设备不需要厂商驱动；少数耳机靠随包的 HeadsetControl。</td></tr>
           <tr><th>社区数据</th><td>28 stars · 2 forks · 建仓 2026-11-24 · 最近推送 2026-11-29 （2026-12-12 17:10 UTC+8 查得）。<b>小项目</b>，但 README 里那张设备兼容表是逐型号、逐接收器 VID:PID 写的，还标了哪些是硬件实测过——<b>功夫全在表里</b>。</td></tr>
-          <tr><th>测试时间</th><td>2026-12-12 16:57–17:10（UTC+8）</td></tr>
-          <tr><th>测试环境</th><td>EVO-X2 · Windows 11 x64（26200）· 便携版解压到 <code>_trials/bh/</code> · 仅命令行；无交互桌面，未起 GUI</td></tr>
-          <tr><th>结论</th><td><span class="badge ok">便携版可用 · CLI 实测通</span>　<span class="badge warn">任务栏渲染 / 历史 / 提醒未验</span>　—— 能认设备、能出电量、能出 JSON；画在任务栏上那一步留给 06。</td></tr>
+          <tr><th>测试时间</th><td>2026-12-12 16:57–17:10；进程常驻补测 2026-12-20 10:34（UTC+8）</td></tr>
+          <tr><th>测试环境</th><td>EVO-X2 · Windows 11 x64（26200）· 便携版解压到 <code>_trials/bh/</code> · 命令行 + 12-20 用 <code>explorer.exe</code> 拉起 GUI 进程（常驻，无主窗口句柄）</td></tr>
+          <tr><th>结论</th><td><span class="badge ok">便携版可用 · CLI 实测通 · 进程可常驻</span>　<span class="badge warn">任务栏渲染 / 历史 / 提醒未验</span>　—— 能认设备、能出电量、能出 JSON、GUI 进程也能挂住；画在任务栏上那一步留给 06。</td></tr>
         </tbody>
       </table>
     </div>
@@ -100,8 +100,8 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <tr><td><code>--dump</code></td><td><b>36 行</b> HID 枚举；AULA F10870（<code>0C45:800A</code>，4 个 HID 接口）、Logitech 接收器（<code>046D:C547</code>）、蓝牙侧列出 ANKER AeroClip 2 / Divoom MiniToo</td><td>直接跑，另存 <code>%TEMP%\BatteryHub-dump.txt</code></td></tr>
           <tr><td><code>--list</code></td><td><b>Logitech G705 Mouse [Logitech receiver] 33%</b>（key <code>logi:unit:559D6229</code>）</td><td>直接跑；<b>这一行就是「工具真的读到了电量」</b></td></tr>
           <tr><td><code>--json</code></td><td>稳定字段：<code>percent 33 / charging false / asleep false / connected true / millivolts 0 / graceSec 1800</code></td><td>直接跑，输出可 JSON 解析</td></tr>
-          <tr><td>GUI 驻留</td><td><span class="warn">失败</span>：<code>cmd start</code> 后 <code>tasklist</code> 查无进程</td><td>本会话无交互桌面，任务栏控件没有宿主可挂</td></tr>
-          <tr><td>任务栏读数 / 历史 / 提醒 / 更新</td><td><span class="null">—</span></td><td>同上：不起窗口就都验不了</td></tr>
+          <tr><td>GUI 驻留</td><td>12-12 <code>cmd start</code>：<span class="warn">失败</span>（<code>tasklist</code> 查无进程）；<br>12-20 <code>explorer.exe</code> 拉起：<span class="ok">通</span>，<code>BatteryHub.exe</code> 常驻同会话（session 1），工作集 <b>6.8 MB</b>，<code>MainWindowHandle</code> = 0（托盘程序无主窗口），<code>%LOCALAPPDATA%\WirelessBattery\updates</code> 已生成</td><td>先 cmd start（无进程），再 explorer.exe 拉起后 <code>Get-Process</code> / <code>Win32_Process</code> 复核</td></tr>
+          <tr><td>任务栏读数 / 历史 / 提醒 / 更新</td><td><span class="null">—</span></td><td>进程在，但没有可交互桌面：托盘图标、面板、气泡都看不到也点不到</td></tr>
         </tbody>
       </table>
     </div>
@@ -134,7 +134,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       <p>按能力分组，能验的都标了。</p>
     </div>
     <ul class="rule-list">
-      <li><b>任务栏读数</b>　<code>🎧 30%  🖱 93%</code> 挂在通知区左边，跟随深浅色与 DPI 缩放。<span class="muted">（本机未验：无交互桌面）</span></li>
+      <li><b>任务栏读数</b>　<code>🎧 30%  🖱 93%</code> 挂在通知区左边，跟随深浅色与 DPI 缩放。<span class="muted">（本机未验：12-20 进程已能常驻，但没有可交互桌面看托盘）</span></li>
       <li><b>低电 / 充电 / 充满</b>　≤15% 数字变红；充电亮蓝 <code>⚡</code>，插着电充满变绿 <code>✓</code>。</li>
       <li><b>睡眠与断开</b>　设备睡了就变暗显示最后一个已知值（可关）；显式报离线的设备可选显灰 <code>×</code>，<b>不会因为一次没读到就判断开</b>。</li>
       <li><b>同类型两个</b>　两个鼠标（或两个手柄）各加最多三字母角标，从名字里取（<code>MX</code> / <code>PRO</code>），取不出区分就编号。</li>
@@ -158,7 +158,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
         <figcaption>图 1 · 结构示意 + 本机 <code>--dump</code> 真实输出 — 下半那六行是 17:10 跑出来的原文（AULA F10870 / Logitech 接收器 / 蓝牙 MX Master 3 B 25%），<b>上半的任务栏是示意图</b></figcaption>
       </figure>
     </div>
-    <p class="source">→ → 只有一张图，而且是「示意 + 真实输出」拼的：<b>任务栏那块没有截到</b>，无交互桌面起不了控件。</p>
+    <p class="source">→ → 只有一张图，而且是「示意 + 真实输出」拼的：<b>任务栏那块没有截到</b>——12-20 进程虽然能常驻，但没有可交互桌面看托盘。</p>
   </section>
 
   <section class="section" id="how">
@@ -207,28 +207,28 @@ Logitech G705 Mouse  [Logitech receiver]  {Logitech}  33%   (logi:unit:559D6229)
   <section class="section" id="todo">
     <div class="section-head">
       <div><span class="section-num">06 / Test plan</span><h2>待测清单</h2></div>
-      <p>跑完一项填一格。第一条最容易——换一个有桌面的会话就行。</p>
+      <p>跑完一项填一格。第一条 12-20 走到了一半——进程能常驻了，但托盘界面还是看不到。</p>
     </div>
     <div class="table-wrap">
       <table>
         <thead><tr><th>指标</th><th>怎么量</th><th>判据</th><th>结果</th></tr></thead>
         <tbody>
-          <tr><td>任务栏渲染</td><td>在有交互桌面的会话里起 GUI</td><td>通知区左侧出现 🎧 / 🖱 读数，深浅色都跟得上</td><td><span class="null">—</span></td></tr>
+          <tr><td>任务栏渲染</td><td>在有交互桌面的会话里起 GUI</td><td>通知区左侧出现 🎧 / 🖱 读数，深浅色都跟得上</td><td><span class="warn">半测：进程常驻（6.8 MB），托盘像素未看到</span></td></tr>
           <tr><td>低电与充电状态</td><td>把某只设备放到 15% 以下 / 插上充电</td><td>数字变红 / 出现 <code>⚡</code>，充满变 <code>✓</code></td><td><span class="null">—</span></td></tr>
           <tr><td>睡眠与断开</td><td>让设备睡一会儿再唤醒</td><td>变暗显示最后已知值，不跳变、不误判断开</td><td><span class="null">—</span></td></tr>
           <tr><td>同类型双设备</td><td>同时接两个鼠标</td><td>两个图标各带三字母角标</td><td><span class="null">—</span></td></tr>
           <tr><td>电量历史</td><td>跑一天看历史页</td><td>有曲线与「最耗电时段」</td><td><span class="null">—</span></td></tr>
           <tr><td>自带更新</td><td>菜单里点「检查更新」</td><td>只在菜单提、下载后校验签名才装</td><td><span class="null">—</span></td></tr>
-          <tr><td>内存占用</td><td>GUI 常驻 10 分钟后量</td><td>对照 README 说的约 2 MB</td><td><span class="null">—</span></td></tr>
+          <tr><td>内存占用</td><td>GUI 常驻 10 分钟后量</td><td>对照 README 说的约 2 MB</td><td><span class="warn">起步 6.8 MB（12-20 启动后不久），10 分钟未等</span></td></tr>
         </tbody>
       </table>
     </div>
 
-    <p class="source">→ <code>--list</code> 已经证明「能读到电量」；剩下全是「怎么显示」的问题。</p>
+    <p class="source">→ <code>--list</code> 已经证明「能读到电量」；剩下全是「怎么显示」的问题。12-20 补测把 GUI 从「起不来」推到「进程在、没主窗口」。</p>
   </section>
 
   <footer>
-    开源项目试用 · BatteryHub v1.1.2 · 2026-12-12 便携版 1.55 MB / 53.3 s；--list 读到 G705 33% · 数据仓库 blackinkvc/image-gen-lab
+    开源项目试用 · BatteryHub v1.1.2 · 2026-12-12 便携版 1.55 MB / 53.3 s；--list 读到 G705 33%；12-20 进程可常驻 6.8 MB · 数据仓库 blackinkvc/image-gen-lab
   </footer>
 
 </main>

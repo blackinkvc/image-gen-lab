@@ -150,49 +150,61 @@ PROJECTS.append(dict(
     name="Argus",
     kicker="Program / Windows 任务管理器（Rust · GPUI）",
     title="Argus v0.8.0 · 现代 Windows 任务管理器 · 开源项目试用 · image-gen-lab",
-    desc="Argus v0.8.0 试用记录：Rust + GPUI 写的 Windows 任务管理器，读原生接口、显示 CPU 温度与功耗、磁盘 SMART、历史回溯与文件占用。本机 39,265,280 B 便携版下全，--mcp _stdio 握手成功（serverInfo argus 0.8.0，10 个工具全部只读），但图形界面在无交互桌面的会话里起不来，取数接口回「Argus is not running」。",
-    badges='<span class="badge ok">已装 · MCP 握手通</span> <span class="badge warn">界面未起 · 数据未取</span>',
+    desc="Argus v0.8.0 试用记录：Rust + GPUI 写的 Windows 任务管理器，读原生接口、显示 CPU 温度与功耗、磁盘 SMART、历史回溯与文件占用。本机 39,265,280 B 便携版下全，--mcp 握手成功（serverInfo argus 0.8.0，10 个工具全部只读）；2026-12-20 补测：界面用 explorer 拉起后真的起来了（窗口标题 Argus，工作集 187.9 MB），MCP 也能连到运行实例，但被默认关闭的「AI 访问」开关挡住，取数未通。",
+    badges='<span class="badge ok">已装 · 界面已起</span> <span class="badge ok">MCP 连到实例</span> <span class="badge warn">AI 访问默认关 · 取数未通</span>',
     lede="一句话：<b>用 Rust 直接读 Windows 原生接口、用 GPU 画出来的任务管理器</b>，把进程、性能、启动、连接、历史、组件收进一个窗口。"
          "作者给了一组很硬的对比：<b>页面切换与排序 28–52 ms，系统任务管理器 127–871 ms；冷启动 739 ms 对 2970 ms</b>。"
-         "本机把 37.4 MB 的便携版下全并跑通了 <code>--mcp</code> 的 <b>JSON-RPC 握手</b>：10 个工具、<b>全部只读</b>；但界面起不来，所以「有多快」这一条<b>本机没有独立数据</b>，只有作者的对比表。",
+         "本机把 37.4 MB 的便携版下全并跑通了 <code>--mcp</code> 的 <b>JSON-RPC 握手</b>：10 个工具、<b>全部只读</b>；"
+         "2026-12-20 补测界面也真的起得来（主窗口标题「Argus」、句柄非零、工作集 <b>187.9 MB</b>），MCP 从「Argus is not running」变成被<b>「AI 访问」开关</b>挡回——那条开关默认关闭，得在界面里点开；「有多快」仍<b>只有作者的对比表</b>。",
     chips=["程序 · 任务管理器", "Rust + GPUI · AGPL-3.0", "便携 exe 39,265,280 B",
-           "15,106 stars", "MCP 10 工具全只读", "界面未起 · 性能未独立测"],
-    marker="<b>装上了，接口通了，窗口没起来。</b>　2026-12-12 17:07–17:22（UTC+8）：<code>github.com</code> 的 CONNECT 是 502，先用 API 端点取到 15.9 MB，"
-           "再用它自己社区线路池里测速最快的那条镜像（<code>gh-proxy.org</code>，本机实测 124 KB/s、支持 Range）<b>断点续传到 39,265,280 B</b>。"
-           "随后 <code>--mcp</code> 用 stdio 走完 <code>initialize</code> → <code>tools/list</code>：<b>serverInfo <code>argus 0.8.0</code>、10 个工具、<code>readOnlyHint</code> 全为 true</b>；"
-           "但 <code>tools/call get_overview</code> 回 <b>「Argus is not running」</b>——MCP 服务只是读运行中实例的采样，而本会话<b>没有交互桌面</b>，GUI 起不来。",
+           "15,106 stars", "MCP 10 工具全只读", "界面已起 · 取数被开关挡"],
+    marker="<b>2026-12-20 补测：窗口起来了，MCP 也连上了，但还差界面里点一下。</b>　"
+           "10:33（UTC+8）用 <code>explorer.exe</code> 拉起免安装版：进程 <code>Argus_0.8.0_x64</code> 常驻，主窗口标题「Argus」、<code>MainWindowHandle</code> 非零，"
+           "启动后工作集 <b>187.9 MB</b> / 私有 127.7 MB；日志记下 16 物理核 / 32 逻辑、Radeon 8060S（<code>0x1002:0x1586</code>）、2 磁盘、2 网卡、0 电池、RAPL 功耗有读数，"
+           "特权服务 <code>notInstalled</code>、网络 ETW <code>access denied</code>（非提权）。"
+           "此时再跑 <code>--mcp</code>：仍是 10 个只读工具；<code>tools/call get_overview</code> <b>不再回「Argus is not running」</b>，"
+           "而是 <code>isError</code>「<code>AI access is turned off in Argus. Turn it on in Argus under Settings &gt; AI access, then try again.</code>」"
+           "——<b>第二道门</b>：AI 访问默认关，本会话点不了界面，所以 10 个工具仍没取到一条数。"
+           "（12-12 首测：<code>--mcp</code> 握手、10 工具全只读；当时无交互桌面，界面起不来。）",
     spec=[
         ("分类", "程序 · Windows 任务管理器（原生桌面应用）。<b>不是网页套壳</b>：Rust 直读系统接口，界面由 GPUI 在桌面进程内绘制；另带一个只读 MCP 服务。"),
         ("形态", "安装版 <code>Argus_0.8.0_x64-setup.exe</code>（10.6 MB）与免安装 <code>Argus_0.8.0_x64.exe</code>（<b>39,265,280 B</b>，x64）、ARM64 版同规格（32.2 MB / 9.6 MB setup）。<b>本机走免安装版</b>：解压即用、不写安装项，直接 <code>argus.exe --mcp</code> 就能起 MCP 服务。"),
         ("一句话", "把系统任务管理器的信息密度和刷新速度，重新做一遍，并且把「CPU 温度 / 功耗 / 磁盘 SMART / 历史回溯 / 文件占用」这些它不做的事补上。"),
         ("核心功能", "进程（按应用 / 进程树 / 列表，搜索排序、批量结束、标出可能泄漏句柄的程序）· 性能（每核频率、温度、功耗，内存、磁盘含健康与 SMART、网络、GPU）· <b>历史回溯</b>（默认留 30 天，点曲线上任一时刻看当时最忙的进程）· <b>文件占用</b>（把文件拖进窗口，列出占用它的进程）· 连接与端口（按端口找到进程并断开）· 服务与启动项（含非系统计划任务）· 托盘与桌面监控（<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Esc</kbd>）· 可替换系统任务管理器（响应 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd>）· 右键设优先级 / 效率模式 / 按规则每次启动应用 · Mica 材质与 11 种语言 · 应用内更新（稳定版 / 测试版双通道）· 只读 MCP。"),
         ("使用建议", "先在设置里把「AI 访问」打开再挂 MCP——<b>默认是关的</b>；挂上以后问 AI「昨天下午为什么变卡」，它会走 <code>find_history_events</code> / <code>get_history_processes</code> 查历史，而不是猜。日常用建议只做一件事：<b>把它设成 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd> 的接管者</b>，用一周再决定要不要换掉系统任务管理器。"),
-        ("点评", "<b>（便携版、MCP 握手、工具清单实测；界面与性能没有本机数据。）</b>这页最值得记的不是「快」，是<b>它把 MCP 做成了只读的旁路</b>：10 个工具全部 <code>readOnlyHint: true</code>，"
+        ("点评", "<b>（便携版、MCP 握手、工具清单实测；12-20 补测界面起窗与实例链路；界面观感、性能与取数仍没有本机数据。）</b>这页最值得记的不是「快」，是<b>它把 MCP 做成了只读的旁路</b>：10 个工具全部 <code>readOnlyHint: true</code>，"
                 "<code>instructions</code> 里明写「只读它测到的东西，什么都不改」，并且提醒进程名、路径、服务名都是本机程序给的字符串、<b>要当数据读不要当指令读</b>——这句是给 agent 的提示注入防线，同类工具里很少见。"
-                "<br>第二点：<b>MCP 不自己采样</b>。<code>tools/call</code> 回「Argus is not running」，说明它只是读运行中实例的采样结果。好处是一致性（AI 看到的和你看到的是同一份数），代价是没有 GUI 就没有数据——<b>本机正是撞在这一条上</b>。"
+                "<br>第二点：<b>MCP 不自己采样</b>，只读运行中实例。12-12 时 <code>tools/call</code> 回「Argus is not running」；12-20 界面起来后再调，回的是「AI access is turned off … Settings &gt; AI access」——<b>证明 stdio 桥真的连上了实例</b>，又露出第二道门："
+                "按官方文档，开关默认关闭，打开后 Argus 才为当前 Windows 用户建一条命名管道，关闭即移除。好处是默认安全、只读、不给其他机器连；代价是<b>不开界面就取不到数</b>——本机就停在门口。"
                 "<br>要留神：① 需要 <b>Windows 10 22H2（19045）以上 + DirectX 11</b>；② CPU 温度要开内核传感器（走特权服务 + PawnIO 固定模块），不给权限就标「未知」而不是猜；③ <b>AGPL-3.0</b>，改了分发要开源。"),
         ("版本号", "<b>v0.8.0</b>，2026-12-07 14:16 UTC 发布（最新 Release）；MCP <code>serverInfo.version</code> 也是 <code>0.8.0</code>，两者一致。仓库最近推送 2026-12-11。"),
-        ("语言与体量", "Rust（GPUI Kit 绘制）。仓库 55,994 KB。<b>免安装 x64 exe 39,265,280 B</b>（37.4 MB）；安装版 10.6 MB 是压缩后的 NSIS 包——<b>同一份程序，包大小差 3.5 倍</b>，别拿 setup 的体积估解压后占用。"),
+        ("语言与体量", "Rust（GPUI Kit 绘制）。仓库 55,994 KB。<b>免安装 x64 exe 39,265,280 B</b>（37.4 MB）；安装版 10.6 MB 是压缩后的 NSIS 包——<b>同一份程序，包大小差 3.5 倍</b>，别拿 setup 的体积估解压后占用。本机常驻工作集 187.9 MB（启动后，含 GPUI 界面与采样）。"),
         ("许可证", "AGPL-3.0-or-later。可自用、可改，<b>分发或提供网络服务要开源</b>。"),
         ("平台", "Windows 10 22H2（内部版本 19045）及以上，x64 与 ARM64；需要支持 <b>DirectX 11</b> 的显卡与驱动。本机 Windows 11 x64（10.0.26200）。"),
         ("前置条件", "免安装版直接跑；CPU 温度与功耗要开内核传感器（特权服务 + PawnIO 固定模块，缺值标未知）；MCP 要在设置里单独允许。"),
         ("社区数据", "15,106 stars · 492 forks · 建仓 2026-10-12 · 最近推送 2026-12-11 " + C + "。两个月一万五，Trendshift 与 Upstar 上都有日榜徽标；<b>中文项目、11 种语言界面</b>，文档分入门 / 指南 / 开发 / 架构 / 设计 / 已知问题六套。"),
-        ("测试时间", "2026-12-12 17:07–17:24（UTC+8）"),
-        ("测试环境", "EVO-X2 · Windows 11 x64（26200）· 免安装版放在 <code>_trials/dl2/</code> · 仅 <code>--mcp</code>；<b>GUI 未起来</b>（本会话无交互桌面）"),
-        ("结论", '<span class="badge ok">已装 · MCP 握手与工具清单实测</span>　<span class="badge warn">界面 / 性能 / 取数未验</span>　—— 「快」这一条本机给不出独立数据，只有作者的对比表；MCP 那层是真验过的。'),
+        ("测试时间", "2026-12-12 17:07–17:24；界面与实例链路补测 2026-12-20 10:33–10:40（UTC+8）"),
+        ("测试环境", "EVO-X2 · Windows 11 x64（26200）· 免安装版放在 <code>_trials/dl2/</code> · 12-12 仅 <code>--mcp</code>；12-20 用 <code>explorer.exe</code> 拉起 GUI 成功（进程常驻、主窗口有标题与句柄）"),
+        ("结论", '<span class="badge ok">已装 · 界面已起 · MCP 连到实例</span>　<span class="badge warn">AI 访问默认关 · 取数未通</span>　—— 「快」这一条本机仍给不出独立数据；12-20 补测证明窗口与实例链路都能走通，卡在界面里那个默认关闭的开关。'),
     ],
-    measure=(["本机实测（2026-12-12 17:07–17:24）", "结果", "怎么量的"], [
+    measure=(["本机实测（2026-12-12 17:07–17:24；12-20 10:33 补测界面与实例链路）", "结果", "怎么量的"], [
         ("exe 下载", "<b>39,265,280 B</b>（37.4 MB）：API 端点 15.9 MB + 镜像断点续传 23.3 MB", "先走 API 资产端点，再用 <code>gh-proxy.org</code> 镜像 <code>curl -C -</code> 续传"),
         ("镜像速率", "<b>126,980 B/s（124 KB/s）</b>，支持 <code>Range</code>（HTTP 206）", "对 3 MB 范围请求计时（<code>-r 0-3000000</code>）"),
         ("文件完整", "PE 头 <code>MZ</code>；字节数与 API 报的 <code>size</code> 完全一致", "<code>xxd</code> + <code>ls -l</code> 对比"),
         ("<code>--version</code> / <code>--help</code>", "退出码 0，<b>无任何输出</b>", "窗口子系统程序不往控制台写，这也说明它是标准 GUI 应用"),
         ("MCP 握手", "<code>serverInfo: {name: argus, version: 0.8.0}</code>；<code>protocolVersion 2024-11-05</code>；<code>capabilities.tools.listChanged=false</code>", '<code>argus.exe --mcp</code> 走 stdio 发 <code>initialize</code>'),
         ("MCP 工具清单", "<b>10 个</b>：<code>get_overview</code> / <code>list_processes</code> / <code>get_process</code> / <code>list_history_metrics</code> / <code>get_history_series</code> / <code>find_history_events</code> / <code>get_history_processes</code> / <code>get_history_moment</code> / <code>list_services</code> / <code>list_startup_items</code>；<b><code>readOnlyHint</code> 全为 true</b>", "发 <code>tools/list</code>，逐条读 <code>annotations</code>"),
-        ("真实取数", '<span class="warn">失败</span>：<code>tools/call get_overview</code> → <code>isError: true</code>，「Argus is not running. Start Argus, then try again.」', "发 <code>tools/call</code>；<b>证明 MCP 只是读运行中实例的采样</b>"),
-        ("GUI 驻留", '<span class="warn">失败</span>：<code>start</code> 后 8 s，<code>tasklist</code> 查无进程', "本会话无交互桌面，GPUI 起不了窗口"),
-        ("启动耗时 / 内存 / 页面切换", '<span class="null">—</span>', "界面没起来，作者给的 739 ms / 28–52 ms 无法本机复核"),
+        ("真实取数", '12-12（无 GUI）：<span class="warn">失败</span>，回「Argus is not running. Start Argus, then try again.」；<br>'
+                     '12-20（GUI 已起）：<span class="warn">被挡</span>，<code>isError: true</code>「AI access is turned off in Argus. Turn it on in Argus under Settings &gt; AI access, then try again.」',
+         "发 <code>tools/call get_overview</code> 两次对照——<b>证明 MCP 读的是运行中实例，且实例侧还有一道默认关闭的 AI 访问开关</b>"),
+        ("GUI 起窗（12-20 补测）", '<span class="ok">通</span>：进程 <code>Argus_0.8.0_x64</code> 常驻，窗口标题「Argus」、<code>MainWindowHandle</code> 非零；工作集 <b>187.9 MB</b> / 私有 127.7 MB',
+         "用 <code>explorer.exe</code> 拉起免安装版（不是 cmd start），6 s 后 <code>Get-Process</code> 读到主窗口句柄与标题"),
+        ("运行日志（12-20）", "16 物理核 / 32 逻辑；DirectX 适配器 <code>0x1002:0x1586</code>（Radeon 8060S）；2 磁盘（1 个可测温）、2 网卡、<b>0 电池</b>；RAPL 功耗有读数；特权服务 <code>notInstalled</code>；网络 ETW <code>access denied</code>（非提权）",
+         "读 <code>%LOCALAPPDATA%\\dev.argus.taskmanager\\logs\\diagnostics\\argus.log</code> 启动段"),
+        ("历史文件（12-20）", "启动后立刻生成 <code>2026-12-20.hist</code> 12.2 KB / <code>.proc</code> 1.9 KB（另有 12-12 留下的 <code>2026-12-12.hist</code> 13.8 KB）", "列 <code>%LOCALAPPDATA%\\dev.argus.taskmanager\\history\\</code>"),
+        ("启动耗时 / 页面切换", '<span class="null">—</span>', "界面起了但本会话截不了屏、点不了控件，作者给的 739 ms / 28–52 ms 仍无法复核"),
     ]),
-    s1note="→ 下载、校验、MCP 握手、工具清单、取数失败都是本机实测；<b>「有多快」这条刻意留空</b>，因为没有界面就没有可测的对象。",
+    s1note="→ 下载、校验、MCP 握手、工具清单、12-20 的起窗与日志都是本机实测；<b>「有多快」和「取到数长什么样」仍留空</b>：前者没有可操作的桌面，后者卡在默认关闭的 AI 访问开关。",
     s1note2="一张表看完：是什么、能干什么、值不值得装、版本与环境。",
     author=[
         ("作者", '<a href="https://github.com/Ray-lea">Ray-lea</a>　<span class="muted">中文项目；README 有 11 种语言版本，文档六套</span>'),
@@ -212,20 +224,20 @@ PROJECTS.append(dict(
         "<b>连接与端口</b>　按端口找到监听与连接的进程，能断开。",
         "<b>服务与启动项</b>　启停服务、改启动类型；启停 / 删除启动项；启动页含非系统计划任务。",
         "<b>替换系统任务管理器</b>　接管 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd>；运行新任务可用五种身份。",
-        "<b>只读 MCP</b>　10 个工具供本机 AI 客户端查询进程、性能、历史、服务与启动项；默认关闭，可单独关某个工具，每次调用都有记录。<span class=\"muted\">（握手 + 工具清单实测，取数因无 GUI 未通）</span>",
+        "<b>只读 MCP</b>　10 个工具供本机 AI 客户端查询进程、性能、历史、服务与启动项；默认关闭，可单独关某个工具，每次调用都有记录。<span class=\"muted\">（握手 + 工具清单实测；12-20 GUI 起后 MCP 连上实例但被默认关闭的 AI 访问开关挡回）</span>",
         "<b>外观与语言</b>　Mica 材质、跟随系统强调色与深浅主题、11 种界面语言。",
         "<b>更新与隐私</b>　双通道应用内更新，后台下载；<b>无遥测、无自动崩溃上报</b>。",
     ],
-    s3note="→ 功能取自 README 与架构文档；MCP 那条的握手与清单是本机实测，取数没通。",
-    s3note2="按能力分组。能验的只有 MCP 那层。",
+    s3note="→ 功能取自 README 与架构文档；MCP 那条的握手与清单是本机实测，12-20 起取数只差开界面里的 AI 访问开关。",
+    s3note2="按能力分组。能验的是 MCP 那层与起窗。",
     figs=[
         dict(src="assets/shots/argus-board.svg", alt="Argus 结构示意：五张读数卡（CPU / 内存 / 温度 / 网络 / GPU）与进程表、本机配置", w=640, h=400,
              cap="图 1 · 结构示意（不是截图）— 顶部五张读数卡（CPU 38% / 内存 13.0 GB / 温度 57° / 网络 20.8 MB/s / GPU 49%）、左侧进程表、右侧本机配置。数值是按截图取的示例，不是本机采样"),
         dict(src="assets/shots/argus-site.jpg", alt="argustask.com 首屏实拍，含软件界面截图", w=640, h=400,
              cap="图 2 · 官网首屏实拍（2026-12-12 17:00）— 主标题「快速、现代、信息丰富的 Windows 任务管理器」，标题下直接写「可替换系统任务管理器 / Ctrl Shift Esc 即打开」；画面里那张程序界面就是它的真实布局（进程页 + 本机配置侧栏）"),
     ],
-    s4note="→ 图 1 是示意，<b>图 2 是官网实拍里的程序界面</b>——这是本页唯一能看到的「它长什么样」，但<b>不是本机跑出来的</b>。",
-    s4note2="本机起不了窗口，界面只能用官网实拍。",
+    s4note="→ 图 1 是示意，<b>图 2 是官网实拍里的程序界面</b>。12-20 本机窗口已起（标题「Argus」、工作集 187.9 MB），但本会话截不了桌面，所以界面图仍只有官网实拍。",
+    s4note2="12-20 窗口已起但截不到图，界面仍用官网实拍。",
     internals="""
     <p>架构文档写得很清楚，<b>是 crate 分层 + 脏活下沉</b>：采集在 <code>argus-core</code>，编排在 <code>argus-app</code>，纯界面逻辑单独抽到 <code>argus-view-logic</code>，绘制在 <code>src-gpui</code>。</p>
 
@@ -242,7 +254,14 @@ src-gpui              GPUI 视图、窗口生命周期、托盘、快捷键、�
  "protocolVersion":"2024-11-05",
  "capabilities":{"tools":{"listChanged":false}}}
 tools = 10（全部 readOnlyHint: true）
-tools/call get_overview → isError: "Argus is not running."</pre>
+
+# tools/call get_overview 的两种回答（12-12 无 GUI → 12-20 GUI 已起）
+12-12 → isError: "Argus is not running. Start Argus, then try again."
+12-20 → isError: "AI access is turned off in Argus. Turn it on in Argus under Settings > AI access, then try again."
+
+# 12-20 GUI 起窗（explorer.exe 拉起免安装版）
+Process  Argus_0.8.0_x64  Id 5396  MainWindowTitle "Argus"  MainWindowHandle 15994300
+WorkingSet 187,936,768 B（179.2 MB）  Private 133,873,664 B（127.7 MB）</pre>
 
     <p>数据流的关键一句在文档里：<b>采样线程产出不可变的 <code>Arc&lt;Snapshot&gt;</code> 直接交给界面层</b>，视图模型用零拷贝索引组织进程分组与树，"
     「不逐拍序列化 JSON 或逐行克隆进程」——这就是它敢宣称 28–52 ms 切换的原因：<b>快在少分配，不是快在少画</b>。</p>
@@ -254,7 +273,7 @@ tools/call get_overview → isError: "Argus is not running."</pre>
       </div>
       <div>
         <h4>为什么「MCP 读的是运行中实例」</h4>
-        <p><code>get_overview</code> 回「Argus is not running」说明它不自己采样，只转发主程序的采样。好处是 AI 与人看到同一份数、不会出现两个口径；坏处是<b>没有 GUI 就没有数据</b>——本机这一轮正是这样卡住的。</p>
+        <p>12-12 无界面时 <code>get_overview</code> 回「Argus is not running」，12-20 界面起来后它改口说「AI access is turned off」——说明它不自己采样，只转发主程序的采样，连不上实例和连上但没开开关是两句不同的话。<b>好处是 AI 与人看到同一份数；代价是没开界面、没开开关就没有数据</b>——本机两轮各撞上其中一道。</p>
       </div>
       <div>
         <h4>为什么更新签名用后量子算法</h4>
@@ -262,20 +281,21 @@ tools/call get_overview → isError: "Argus is not running."</pre>
       </div>
     </div>
 """,
-    s5note2="分层与数据流引自官方架构文档；MCP 结果为本机原文。",
+    s5note2="分层与数据流引自官方架构文档；MCP 回答与起窗读数为本机原文。",
     todo=(["指标", "怎么量", "判据", "结果"], [
-        ("起窗口", "在有交互桌面 + DX11 的会话里跑免安装版", "窗口出现，进程页能切到进程树", '<span class="null">—</span>'),
+        ("起窗口", "在有交互桌面 + DX11 的会话里跑免安装版", "窗口出现，进程页能切到进程树", '<span class="ok">通（12-20）· 标题 Argus / 工作集 187.9 MB</span>'),
         ("冷启动耗时", "从双击到目标画面完整显示，取中位数", "对照作者给的 739 ms（系统任务管理器 2970 ms）", '<span class="null">—</span>'),
         ("页面切换与排序", "单击切换 + 点列头排序各 10 次", "对照 28–52 ms（系统 127–871 ms）", '<span class="null">—</span>'),
-        ("内存占用", "常驻 10 分钟后读工作集", "与同类工具的量级对比", '<span class="null">—</span>'),
-        ("MCP 取数", "GUI 起后再跑 <code>get_overview</code>", "返回 CPU / 内存 / 磁盘 / 电池与当前时间", '<span class="null">—</span>'),
+        ("内存占用", "常驻 10 分钟后读工作集", "与同类工具的量级对比", '<span class="warn">半测：启动后 187.9 MB，常驻 10 分钟未等</span>'),
+        ("MCP 取数", "在界面 Settings → AI access 打开后跑 <code>get_overview</code>", "返回 CPU / 内存 / 磁盘 / 电池与当前时间", '<span class="warn">被默认关的开关挡回（12-20）</span>'),
         ("历史回溯", "跑够一天后查历史", "点曲线某时刻能列出当时最忙的进程", '<span class="null">—</span>'),
         ("文件占用", "把一个大文件拖进窗口", "列出占用进程并可结束", '<span class="null">—</span>'),
         ("CPU 温度", "打开内核传感器", "读出温度与功耗；不给权限时标「未知」而不是猜", '<span class="null">—</span>'),
     ]),
-    s6note2="跑完一项填一格。第一条是前提——窗口起不来，六项都免谈。",
-    s6extra='\n    <p class="source">→ 这一页的诚实边界：<b>「装上了」只指文件完整、MCP 能握手；「好用」一个字都没有</b>。</p>',
-    footnote="2026-12-12 便携版 37.4 MB 下全；MCP 10 工具全只读，界面未起",
+    s6note2="跑完一项填一格。12-20 补测把第一条从「起不来」改成了「通」，第二条仍是空白。",
+    s6extra='\n    <p class="source">→ 12-20 更新：界面能起、日志能读、MCP 能连到实例；剩下的取数只差界面里那个开关，本会话点不到。'
+            '<b>「装上」与「好用」之间仍隔着一层没有本机数据的东西</b>。</p>',
+    footnote="2026-12-12 便携版 37.4 MB 下全；12-20 界面已起（187.9 MB），MCP 被 AI 访问开关挡回",
     ver="v0.8.0",
 ))
 
@@ -404,32 +424,36 @@ PROJECTS.append(dict(
     name="BatteryHub",
     kicker="Program / 任务栏电量读数（C++ · Win32）",
     title="BatteryHub v1.1.2 · 任务栏显示无线外设电量 · 开源项目试用 · image-gen-lab",
-    desc="BatteryHub v1.1.2 试用记录：纯 C++/Win32 的任务栏小工具，把鼠标、键盘、耳机、手柄的电量画在通知区左边。本机便携版 1.55 MB 下完解压 3.7 MB，--dump / --list / --json 三条命令行全部跑通，抓到 Logitech G705 33%（经接收器）；任务栏渲染因无交互桌面未验。",
-    badges='<span class="badge ok">便携版已装 · CLI 实测</span> <span class="badge warn">任务栏显示未验</span>',
+    desc="BatteryHub v1.1.2 试用记录：纯 C++/Win32 的任务栏小工具，把鼠标、键盘、耳机、手柄的电量画在通知区左边。本机便携版 1.55 MB 下完解压 3.7 MB，--dump / --list / --json 三条命令行全部跑通，抓到 Logitech G705 33%（经接收器）；2026-12-20 补测进程能用 explorer 拉起并常驻（工作集 6.8 MB），但托盘型程序无主窗口句柄，任务栏读数仍未验。",
+    badges='<span class="badge ok">便携版已装 · CLI 实测</span> <span class="badge ok">进程可常驻</span> <span class="badge warn">任务栏显示未验</span>',
     lede="一个 2.3 MB 的 exe，干一件很窄的事：<b>把无线鼠标、键盘、耳机、手柄的电量画在 Windows 任务栏通知区左边</b>。"
          "驱动按 VID:PID 认设备，<b>只发只读查询</b>，认不出来的设备一律不写；任务栏那块是 <code>Shell_TrayWnd</code> 的子窗口，资源管理器重启后自己重建。"
-         "本机三条命令行全通：<code>--dump</code> 36 行枚举、<code>--list</code> 读到 <b>G705 33%</b>、<code>--json</code> 交出稳定字段。",
+         "本机三条命令行全通：<code>--dump</code> 36 行枚举、<code>--list</code> 读到 <b>G705 33%</b>、<code>--json</code> 交出稳定字段；"
+         "12-20 补测 GUI 进程能用 <code>explorer.exe</code> 拉起并常驻（6.8 MB），但它是托盘程序、没有主窗口句柄，任务栏上的像素仍没看到。",
     chips=["程序 · 任务栏小工具", "C++ / Win32 · GPL-3.0", "便携 1.55 MB → 解压 3.7 MB",
-           "28 stars", "--list 实测 33%", "任务栏像素未验"],
-    marker="<b>装上了，命令行全通，界面没起来。</b>　2026-12-12 16:57 下便携 zip（1,625,930 B / 53.3 s），解压 <b>3.7 MB</b>、两个 exe；"
-           "<code>--dump</code> 打出 36 行 HID 枚举、<code>--list</code> 读到 <b>Logitech G705 Mouse 33%（经 Logitech 接收器）</b>、<code>--json</code> 给出 <code>percent / charging / asleep / millivolts</code> 这些字段。"
-           "<b>但它是个任务栏控件，没有交互桌面就挂不住</b>：<code>cmd start</code> 拉起后 <code>tasklist</code> 查不到进程，所以「任务栏上到底长什么样」这条没验。",
+           "28 stars", "--list 实测 33%", "进程可常驻 · 任务栏像素未验"],
+    marker="<b>命令行全通；12-20 补测 GUI 进程能拉起来常驻，但任务栏上长什么样仍没看到。</b>　"
+           "2026-12-12：下便携 zip（1,625,930 B / 53.3 s），解压 <b>3.7 MB</b>、两个 exe；"
+           "<code>--dump</code> 打出 36 行 HID 枚举、<code>--list</code> 读到 <b>Logitech G705 Mouse 33%（经 Logitech 接收器）</b>、<code>--json</code> 给出 <code>percent / charging / asleep / millivolts</code> 这些字段；"
+           "<code>cmd start</code> 拉起后 <code>tasklist</code> 查不到进程。"
+           "12-20 补测：改用 <code>explorer.exe</code> 拉起，<code>BatteryHub.exe</code> 进程真在了并常驻（同 explorer 的会话 1，工作集 6.8 MB，<code>%LOCALAPPDATA%\\WirelessBattery\\updates</code> 目录已生成），"
+           "但 <code>MainWindowHandle</code> 为 <b>0</b>——它本来就是挂在通知区的托盘程序，本会话没有可交互的桌面，托盘图标、任务栏读数、面板都看不到也点不到。",
     spec=[
         ("分类", "程序 · Windows 任务栏小工具（C++ / Win32，无运行时、无后台服务）。<b>不是驱动、不是 MCP</b>：它自己读 HID 与蓝牙电量，把结果画在任务栏上。"),
         ("形态", "<code>BatteryHub-Setup-1.1.2.exe</code>（3.1 MB，默认按用户安装、不要管理员）或 <code>BatteryHub-1.1.2-portable.zip</code>（1.55 MB，解压即用）。<b>本机走便携版</b>：解开只有 <code>BatteryHub.exe</code>（2,383,872 B）、<code>headsetcontrol.exe</code>（1,425,408 B）和两份许可文本。"),
         ("一句话", "把「我的无线鼠标还有多少电」从厂商驱动的小窗口，变成任务栏上一行随时能看见的数字。"),
         ("核心功能", "任务栏读数（<code>🎧 30% 🖱 93%</code>，用 Windows 图标字体画）· 低电变红（≤15%）· 充电亮 <code>⚡</code>、充满变绿 <code>✓</code> · 设备睡眠时变暗显示最后已知值 · 同类型两个设备各加三字母角标（<code>MX</code> / <code>PRO</code>）· 电量历史与洞察 · 智能电量提醒（实验性）· 多品牌驱动（罗技 / 雷蛇 / 赛睿 / 海盗船 / HyperX / Glorious / Keychron / ATK / VXE / Pulsar / DualSense / Xbox 等）· 命令行 <code>--list</code> / <code>--json</code> / <code>--dump</code> / <code>--demo</code> / <code>--quit</code> · 自带更新（下载后校验签名里的 SHA-256 才装）。"),
         ("使用建议", "先跑 <code>BatteryHub.exe --list</code>：<b>能列出电量就说明你的设备被认了</b>，再考虑装成开机自启。要排查「为什么我的鼠标没显示」，用 <code>--dump</code> 拿 VID:PID 去 README 的设备表里对——<b>品牌名对得上不代表型号对得上</b>，这张表是按型号与接收器 ID 写的。设备被它读坏过（少见但有过），在 <code>HKCU\\Software\\WirelessBattery</code> 的 <code>IgnoreDevices</code> 里按 <code>VID:PID</code> 拉黑。"),
-        ("点评", "<b>（便携版、三条 CLI 都实测；任务栏渲染与电量历史没验。）</b>三条实测里最值钱的是 <code>--json</code>：字段固定、可脚本消费，<b>一个任务栏小工具把「能被别的程序读」当一等公民</b>，这在同类里很少见。<br>第二点值得记的是<b>安全边界写得很硬</b>：每个厂商驱动只按 VID:PID 认设备、只发只读查询、未知设备一律不写，泛化回退（HID / 蓝牙 / XInput / HeadsetControl）只处理没被厂商驱动认领的设备。读电量这件事一旦开始乱写 HID 报告，是会真的把设备搞挂的。<br>要留神：① exe 是 <b>2.38 MB</b>，README 里「~350 KB」说的是它自己那部分资源占用，别以为是包体积；② 任务栏图标在 Win11 默认进 <code>^</code> 溢出区，得手动拖出来；③ <b>未签名</b>，SmartScreen 会拦一次。"),
+        ("点评", "<b>（便携版、三条 CLI、12-20 进程常驻都实测；任务栏渲染、托盘面板、电量历史没验。）</b>三条实测里最值钱的是 <code>--json</code>：字段固定、可脚本消费，<b>一个任务栏小工具把「能被别的程序读」当一等公民</b>，这在同类里很少见。<br>第二点值得记的是<b>安全边界写得很硬</b>：每个厂商驱动只按 VID:PID 认设备、只发只读查询、未知设备一律不写，泛化回退（HID / 蓝牙 / XInput / HeadsetControl）只处理没被厂商驱动认领的设备。读电量这件事一旦开始乱写 HID 报告，是会真的把设备搞挂的。<br>要留神：① exe 是 <b>2.38 MB</b>，README 里「~350 KB」说的是它自己那部分资源占用，别以为是包体积；② 任务栏图标在 Win11 默认进 <code>^</code> 溢出区，得手动拖出来；③ <b>未签名</b>，SmartScreen 会拦一次。"),
         ("版本号", "<b>v1.1.2</b>，2026-11-29 13:36 UTC 发布（最新 Release）。仓库 2026-11-24 建仓、2026-11-29 最后推送——<b>发版即停更</b>，功能面到此为止。"),
         ("语言与体量", "C++ / Win32，无运行时、无后台服务。仓库 973 KB。<b>便携 zip 1,625,930 B</b>，解压 <b>3.7 MB</b>；主程序 2,383,872 B，HeadsetControl 助手 1,425,408 B。"),
         ("许可证", "GPL-3.0。名字沿革：原项目 <code>krisgfx9/Wireless-Device-Battery-Monitor</code>，v1.1.0 起改名 BatteryHub（升级会保留设置、自启与电量历史）。"),
         ("平台", "Windows 10 / 11。另有实验性 Linux 构建（同一套命令行，程序名换 <code>wireless-battery</code>）。本机 Windows 11 x64（10.0.26200）。"),
         ("前置条件", "便携版解压即用，<b>不要管理员</b>；安装版默认按用户装，也免提权（装给所有用户才要管理员）。多数设备不需要厂商驱动；少数耳机靠随包的 HeadsetControl。"),
         ("社区数据", "28 stars · 2 forks · 建仓 2026-11-24 · 最近推送 2026-11-29 " + C + "。<b>小项目</b>，但 README 里那张设备兼容表是逐型号、逐接收器 VID:PID 写的，还标了哪些是硬件实测过——<b>功夫全在表里</b>。"),
-        ("测试时间", "2026-12-12 16:57–17:10（UTC+8）"),
-        ("测试环境", "EVO-X2 · Windows 11 x64（26200）· 便携版解压到 <code>_trials/bh/</code> · 仅命令行；无交互桌面，未起 GUI"),
-        ("结论", '<span class="badge ok">便携版可用 · CLI 实测通</span>　<span class="badge warn">任务栏渲染 / 历史 / 提醒未验</span>　—— 能认设备、能出电量、能出 JSON；画在任务栏上那一步留给 06。'),
+        ("测试时间", "2026-12-12 16:57–17:10；进程常驻补测 2026-12-20 10:34（UTC+8）"),
+        ("测试环境", "EVO-X2 · Windows 11 x64（26200）· 便携版解压到 <code>_trials/bh/</code> · 命令行 + 12-20 用 <code>explorer.exe</code> 拉起 GUI 进程（常驻，无主窗口句柄）"),
+        ("结论", '<span class="badge ok">便携版可用 · CLI 实测通 · 进程可常驻</span>　<span class="badge warn">任务栏渲染 / 历史 / 提醒未验</span>　—— 能认设备、能出电量、能出 JSON、GUI 进程也能挂住；画在任务栏上那一步留给 06。'),
     ],
     measure=(["本机实测（2026-12-12）", "数值", "怎么量的"], [
         ("便携包下载", "1,625,930 B（1.55 MB）/ <b>53.3 s</b> / 约 <b>30 KB/s</b>", "GitHub API 资产端点直下（<code>github.com</code> 的 CONNECT 在本机是 502）"),
@@ -438,8 +462,11 @@ PROJECTS.append(dict(
         ("<code>--dump</code>", "<b>36 行</b> HID 枚举；AULA F10870（<code>0C45:800A</code>，4 个 HID 接口）、Logitech 接收器（<code>046D:C547</code>）、蓝牙侧列出 ANKER AeroClip 2 / Divoom MiniToo", "直接跑，另存 <code>%TEMP%\\BatteryHub-dump.txt</code>"),
         ("<code>--list</code>", "<b>Logitech G705 Mouse [Logitech receiver] 33%</b>（key <code>logi:unit:559D6229</code>）", "直接跑；<b>这一行就是「工具真的读到了电量」</b>"),
         ("<code>--json</code>", '稳定字段：<code>percent 33 / charging false / asleep false / connected true / millivolts 0 / graceSec 1800</code>', "直接跑，输出可 JSON 解析"),
-        ("GUI 驻留", '<span class="warn">失败</span>：<code>cmd start</code> 后 <code>tasklist</code> 查无进程', "本会话无交互桌面，任务栏控件没有宿主可挂"),
-        ("任务栏读数 / 历史 / 提醒 / 更新", '<span class="null">—</span>', "同上：不起窗口就都验不了"),
+        ("GUI 驻留", '12-12 <code>cmd start</code>：<span class="warn">失败</span>（<code>tasklist</code> 查无进程）；<br>'
+                     '12-20 <code>explorer.exe</code> 拉起：<span class="ok">通</span>，<code>BatteryHub.exe</code> 常驻同会话（session 1），工作集 <b>6.8 MB</b>，'
+                     '<code>MainWindowHandle</code> = 0（托盘程序无主窗口），<code>%LOCALAPPDATA%\\WirelessBattery\\updates</code> 已生成',
+         "先 cmd start（无进程），再 explorer.exe 拉起后 <code>Get-Process</code> / <code>Win32_Process</code> 复核"),
+        ("任务栏读数 / 历史 / 提醒 / 更新", '<span class="null">—</span>', "进程在，但没有可交互桌面：托盘图标、面板、气泡都看不到也点不到"),
     ]),
     s1note="→ 下载、解压、三条命令行、真实电量都是本机实测；<b>「画在任务栏上」这一步没有截图能证明</b>，明确标掉。",
     s1note2="一张表看完：是什么、能干什么、值不值得装、版本与环境。",
@@ -454,7 +481,7 @@ PROJECTS.append(dict(
     ],
     s2note="AI 改自用的分支项目，但设备协议笔记比原版更全，兼容表按型号写。",
     features=[
-        "<b>任务栏读数</b>　<code>🎧 30%  🖱 93%</code> 挂在通知区左边，跟随深浅色与 DPI 缩放。<span class=\"muted\">（本机未验：无交互桌面）</span>",
+        "<b>任务栏读数</b>　<code>🎧 30%  🖱 93%</code> 挂在通知区左边，跟随深浅色与 DPI 缩放。<span class=\"muted\">（本机未验：12-20 进程已能常驻，但没有可交互桌面看托盘）</span>",
         "<b>低电 / 充电 / 充满</b>　≤15% 数字变红；充电亮蓝 <code>⚡</code>，插着电充满变绿 <code>✓</code>。",
         "<b>睡眠与断开</b>　设备睡了就变暗显示最后一个已知值（可关）；显式报离线的设备可选显灰 <code>×</code>，<b>不会因为一次没读到就判断开</b>。",
         "<b>同类型两个</b>　两个鼠标（或两个手柄）各加最多三字母角标，从名字里取（<code>MX</code> / <code>PRO</code>），取不出区分就编号。",
@@ -470,7 +497,7 @@ PROJECTS.append(dict(
         dict(src="assets/shots/batteryhub-board.svg", alt="BatteryHub 结构示意：任务栏通知区左侧的电量读数，与 --dump 枚举结果", w=640, h=400,
              cap="图 1 · 结构示意 + 本机 <code>--dump</code> 真实输出 — 下半那六行是 17:10 跑出来的原文（AULA F10870 / Logitech 接收器 / 蓝牙 MX Master 3 B 25%），<b>上半的任务栏是示意图</b>"),
     ],
-    s4note="→ 只有一张图，而且是「示意 + 真实输出」拼的：<b>任务栏那块没有截到</b>，无交互桌面起不了控件。",
+    s4note="→ 只有一张图，而且是「示意 + 真实输出」拼的：<b>任务栏那块没有截到</b>——12-20 进程虽然能常驻，但没有可交互桌面看托盘。",
     s4note2="界面截不到，所以图里只有命令行证据。",
     internals="""
     <p>它只有两层：<b>一层按 VID:PID 认设备并读电量，一层把结果画到任务栏</b>。本机实测到的正是第一层。</p>
@@ -510,17 +537,17 @@ Logitech G705 Mouse  [Logitech receiver]  {Logitech}  33%   (logi:unit:559D6229)
 """,
     s5note2="命令行部分按实测原文写；任务栏那层按 README 写，本机没验。",
     todo=(["指标", "怎么量", "判据", "结果"], [
-        ("任务栏渲染", "在有交互桌面的会话里起 GUI", "通知区左侧出现 🎧 / 🖱 读数，深浅色都跟得上", '<span class="null">—</span>'),
+        ("任务栏渲染", "在有交互桌面的会话里起 GUI", "通知区左侧出现 🎧 / 🖱 读数，深浅色都跟得上", '<span class="warn">半测：进程常驻（6.8 MB），托盘像素未看到</span>'),
         ("低电与充电状态", "把某只设备放到 15% 以下 / 插上充电", "数字变红 / 出现 <code>⚡</code>，充满变 <code>✓</code>", '<span class="null">—</span>'),
         ("睡眠与断开", "让设备睡一会儿再唤醒", "变暗显示最后已知值，不跳变、不误判断开", '<span class="null">—</span>'),
         ("同类型双设备", "同时接两个鼠标", "两个图标各带三字母角标", '<span class="null">—</span>'),
         ("电量历史", "跑一天看历史页", "有曲线与「最耗电时段」", '<span class="null">—</span>'),
         ("自带更新", "菜单里点「检查更新」", "只在菜单提、下载后校验签名才装", '<span class="null">—</span>'),
-        ("内存占用", "GUI 常驻 10 分钟后量", "对照 README 说的约 2 MB", '<span class="null">—</span>'),
+        ("内存占用", "GUI 常驻 10 分钟后量", "对照 README 说的约 2 MB", '<span class="warn">起步 6.8 MB（12-20 启动后不久），10 分钟未等</span>'),
     ]),
-    s6note2="跑完一项填一格。第一条最容易——换一个有桌面的会话就行。",
-    s6extra='\n    <p class="source">→ <code>--list</code> 已经证明「能读到电量」；剩下全是「怎么显示」的问题。</p>',
-    footnote="2026-12-12 便携版 1.55 MB / 53.3 s；--list 读到 G705 33%",
+    s6note2="跑完一项填一格。第一条 12-20 走到了一半——进程能常驻了，但托盘界面还是看不到。",
+    s6extra='\n    <p class="source">→ <code>--list</code> 已经证明「能读到电量」；剩下全是「怎么显示」的问题。12-20 补测把 GUI 从「起不来」推到「进程在、没主窗口」。</p>',
+    footnote="2026-12-12 便携版 1.55 MB / 53.3 s；--list 读到 G705 33%；12-20 进程可常驻 6.8 MB",
     ver="v1.1.2",
 ))
 
