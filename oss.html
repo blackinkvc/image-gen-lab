@@ -47,7 +47,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><span>开源项目试用</span></p>
   <p class="kicker">Open source trials / one page per project</p>
-  <h1>开源项目试用 <span class="badge ok">13 条已跑通</span> <span class="badge warn">5 条待补</span></h1>
+  <h1>开源项目试用 <span class="badge ok">16 条已跑通</span> <span class="badge warn">2 条待补</span></h1>
   <p class="lede">装过的 skill、接过的 MCP、跑起来的桌面程序，一条一个详情页。简介做成表，横向能比；作者和地址单列，不用翻仓库；
   功能配截图，原理按源码模块拆。测过的填数字，没测的写破折号，先登记后补测。</p>
 
@@ -112,8 +112,8 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
         <span class="entry-no">05</span>
         <span class="thumb"><img src="assets/shots/rea-board.svg" alt="rea 命令分组与 Evidence 记录示意" width="320" height="200" loading="lazy"></span>
         <span class="entry-body">
-          <b>rea <span class="badge ok">已装 · 自检通</span> <span class="badge warn">真实分析未跑</span></b>
-          <span>CLI + MCP + skill · 让 agent 把一个应用从界面追到二进制：分析、场景捕获、证据比较、发布面审计。<b>rea-agents 7.1.0</b> · MIT · 496,904 stars。npm 全局装 157 MB，实测 230 个子命令、capabilities 返回 native-ui provider</span>
+          <b>rea <span class="badge ok">已装 · 分析实测</span> <span class="badge warn">原生二进制未碰</span></b>
+          <span>CLI + MCP + skill · 让 agent 把一个应用从界面追到二进制：分析、场景捕获、证据比较、发布面审计。<b>rea-agents 7.1.0</b> · MIT · 496,904 stars。npm 全局装 157 MB，实测 230 个子命令、capabilities 通；<b>12-20 真跑一次 <code>rea analyze</code>：59 文件 13.9 s、640 条发现、证据包 95.2 MB、parse 失败 0</b></span>
         </span>
         <span class="entry-arrow">→</span>
       </a>
@@ -130,8 +130,8 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
         <span class="entry-no">07</span>
         <span class="thumb"><img src="assets/shots/craft-board.svg" alt="Craft Anything 四步流程与项目页示意" width="320" height="200" loading="lazy"></span>
         <span class="entry-body">
-          <b>Craft Anything <span class="badge warn">未装成 · 要管理员</span></b>
-          <span>程序 · 纯 Rust 的 clean-room 反向工程引擎：看清楚一个网站 / 应用 / 游戏怎么做的，再让 coding agent 给你造一个。<b>v0.7.0</b> · MIT / Apache-2.0 · 51,899 stars。320 个工具，CLI + MCP + egui 桌面 + WebAssembly。包下完了（58.3 MB / 25 min 49 s），三种装法都被 Windows 安装器权限挡回（1925 / 1606 → 1603），便携版没下完。</span>
+          <b>Craft Anything <span class="badge ok">便携版已装 · CLI 实测</span> <span class="badge warn">rebuild / AI 未跑</span></b>
+          <span>程序 · 纯 Rust 的 clean-room 反向工程引擎：看清楚一个网站 / 应用 / 游戏怎么做的，再让 coding agent 给你造一个。<b>v0.7.0</b> · MIT / Apache-2.0 · 51,899 stars。334 个工具，CLI + MCP + egui 桌面 + WebAssembly。12-12 MSI 三种装法被权限挡回；<b>12-20 便携版 73,708,641 B 校验一致、解压 150 MB，doctor 29 项健康、MCP 31 工具，Deep triage 一个 exe 得 708 函数 / 112 导入 / 582 字符串</b>；rebuild 与 AI 未跑。</span>
         </span>
         <span class="entry-arrow">→</span>
       </a>
@@ -139,8 +139,8 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
         <span class="entry-no">08</span>
         <span class="thumb"><img src="assets/shots/mdm-board.svg" alt="Mister Download Manager 分类与分段下载列表示意" width="320" height="200" loading="lazy"></span>
         <span class="entry-body">
-          <b>Mister Download Manager <span class="badge ok">两条路径已装</span></b>
-          <span>程序 · 纯 Rust 从零写的下载器（Windows / macOS / Linux），clean-room 实现、多线程分段、浏览器扩展接管链接。<b>v0.5.2</b> · GPL-3.0 · 23,648 stars。安装包 17.1 MB 静默装完 <b>3.7 s</b>、<b>按用户安装免提权</b>；便携版解压 43 MB、四个 exe；<code>mdm-cli 0.5.2</code> 实测下载 1.29 MB / 1.01 s / 17 段；<b>MCP 6 工具</b>握手通。宿主注册被拒（os error 5），浏览器接管未验。</span>
+          <b>Mister Download Manager <span class="badge ok">安装包已装 · 3.7 s</span> <span class="badge ok">GUI 起窗 · MCP 端到端</span> <span class="badge warn">浏览器接管未验</span></b>
+          <span>程序 · 纯 Rust 从零写的下载器（Windows / macOS / Linux），clean-room 实现、多线程分段、浏览器扩展接管链接。<b>v0.5.2</b> · GPL-3.0 · 23,648 stars。安装包 17.1 MB 静默装完 <b>3.7 s</b>、<b>按用户安装免提权</b>；便携版解压 43 MB、四个 exe；<code>mdm-cli 0.5.2</code> 实测下载 1.29 MB / 1.01 s / 17 段；MCP 6 工具握手通。<b>12-20 补测 GUI 起窗（工作集 42 MB），打开自动化 API 后 MCP <code>add_download</code> 真下一个 3 MiB 文件并校验一致</b>；宿主注册仍被拒（rc=1），浏览器接管未验。</span>
         </span>
         <span class="entry-arrow">→</span>
       </a>
@@ -148,8 +148,8 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
         <span class="entry-no">09</span>
         <span class="thumb"><img src="assets/shots/anymodelbot-board.svg" alt="AnyModelBot 机器人列表、对话与审批卡示意" width="320" height="200" loading="lazy"></span>
         <span class="entry-body">
-          <b>AnyModelBot <span class="badge warn">未装成</span></b>
-          <span>程序 · 跑在自己电脑上的 AI 机器人团队：人设 / 工作区 / 记忆 / 三档权限，能读写文件、操作电脑、跑后台任务，模型走 Modelflare 或自己的官方 Key。<b>v0.1.53</b> · MIT · 5,390 stars。192.8 MB 安装包 29 min 只下到 84 MB，源码克隆 early EOF；装成后才谈得上试用。</span>
+          <b>AnyModelBot <span class="badge ok">已装 · 静默 11.2 s</span> <span class="badge ok">窗口已起 · 控制台要令牌</span> <span class="badge warn">模型 / 审批 / 工具循环未跑</span></b>
+          <span>程序 · 跑在自己电脑上的 AI 机器人团队：人设 / 工作区 / 记忆 / 三档权限，能读写文件、操作电脑、跑后台任务，模型走 Modelflare 或自己的官方 Key。<b>v0.1.54</b> · MIT · 5,390 stars。12-12 安装包 192.8 MB 下到 80 MB 中止；<b>12-20 下完 202,190,614 B 校验一致，<code>/S</code> 11.2 s 静默装完 638 MB / 138 文件</b>，窗口起（主进程 226 MB），本地控制台 :3600 无令牌 401；未配模型、未点审批。</span>
         </span>
         <span class="entry-arrow">→</span>
       </a>
@@ -167,8 +167,8 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
         <span class="entry-no">11</span>
         <span class="thumb"><img src="assets/shots/captae-board.svg" alt="Captae 下载队列与字幕素材库示意" width="320" height="200" loading="lazy"></span>
         <span class="entry-body">
-          <b>Captae <span class="badge warn">未装 · 卡在包大小</span></b>
-          <span>程序 · Rust + Tauri 的本地媒体下载器与素材库，打包 yt-dlp / aria2 / ffmpeg / faster-whisper，带浏览器插件与 MCP。<b>v0.5.0</b> · AGPL-3.0 · 2,393 stars。Windows 安装包 <b>155.4 MB</b>，本机链路约 30 KB/s（估 88 min）、三条公共代理全超时；只核了产物与文档，<b>没有一条本机运行数据</b>。</span>
+          <b>Captae <span class="badge ok">已装 · 静默 14.8 s</span> <span class="badge ok">CLI / MCP 实测 · GUI 起窗</span> <span class="badge warn">真实站点 / 字幕 / DRM 未跑</span></b>
+          <span>程序 · Rust + Tauri 的本地媒体下载器与素材库，打包 yt-dlp / aria2 / ffmpeg / deno，带浏览器插件与 MCP。<b>v0.5.0</b> · AGPL-3.0 · 2,393 stars。12-12 卡在 155.4 MiB 安装包；<b>12-20 下完 162,896,375 B 校验一致、<code>/S</code> 14.8 s 装到 522 MB；probe 33 ms、download（aria2）0.95 s 入库且哈希一致、<code>--section</code> 0.55 s 切段、MCP 14 工具并调通 library_query 与 convert 转 MP3</b>；真实视频站、字幕与 DRM 未跑。</span>
         </span>
         <span class="entry-arrow">→</span>
       </a>
@@ -176,8 +176,8 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
         <span class="entry-no">12</span>
         <span class="thumb"><img src="assets/shots/batteryhub-board.svg" alt="BatteryHub 任务栏电量读数与设备枚举示意" width="320" height="200" loading="lazy"></span>
         <span class="entry-body">
-          <b>BatteryHub <span class="badge ok">便携版已测</span> <span class="badge warn">任务栏未验</span></b>
-          <span>程序 · C++/Win32 的任务栏电量读数，按 VID:PID 认设备、只发只读查询。<b>v1.1.2</b> · GPL-3.0 · 28 stars。便携 1.55 MB → 解压 3.7 MB；<code>--dump</code> 枚举 36 行、<code>--list</code> 读到 Logitech G705 <b>33%</b>（经接收器）、<code>--json</code> 字段固定。GUI 在无桌面会话挂不住，任务栏渲染未验。</span>
+          <b>BatteryHub <span class="badge ok">便携版已装 · CLI 实测</span> <span class="badge ok">进程可常驻</span> <span class="badge warn">任务栏显示未验</span></b>
+          <span>程序 · C++/Win32 的任务栏电量读数，按 VID:PID 认设备、只发只读查询。<b>v1.1.2</b> · GPL-3.0 · 28 stars。便携 1.55 MB → 解压 3.7 MB；<code>--dump</code> 枚举 36 行、<code>--list</code> 读到 Logitech G705 <b>33%</b>（经接收器）、<code>--json</code> 字段固定。12-20 补测 <code>explorer.exe</code> 拉起进程常驻（工作集 6.8 MB），托盘程序无主窗口句柄，任务栏渲染未验。</span>
         </span>
         <span class="entry-arrow">→</span>
       </a>
@@ -194,8 +194,8 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
         <span class="entry-no">14</span>
         <span class="thumb"><img src="assets/shots/argus-board.svg" alt="Argus 读数卡、进程表与本机配置示意" width="320" height="200" loading="lazy"></span>
         <span class="entry-body">
-          <b>Argus <span class="badge ok">已装 · MCP 握手通</span> <span class="badge warn">界面未起</span></b>
-          <span>程序 · Rust + GPUI 的 Windows 任务管理器：CPU 温度与功耗、磁盘 SMART、30 天历史回溯、文件占用，另有只读 MCP。<b>v0.8.0</b> · AGPL-3.0 · 15,106 stars。便携 exe 39,265,280 B；MCP <b>10 个工具全部 <code>readOnlyHint</code></b>，取数回「Argus is not running」——界面在无桌面会话起不来，<b>「多快」无本机数据</b>。</span>
+          <b>Argus <span class="badge ok">已装 · 界面已起</span> <span class="badge ok">MCP 连到实例</span> <span class="badge warn">AI 访问默认关 · 取数未通</span></b>
+          <span>程序 · Rust + GPUI 的 Windows 任务管理器：CPU 温度与功耗、磁盘 SMART、30 天历史回溯、文件占用，另有只读 MCP。<b>v0.8.0</b> · AGPL-3.0 · 15,106 stars。便携 exe 39,265,280 B；MCP <b>10 个工具全部 <code>readOnlyHint</code></b>。12-20 补测界面起得来（标题「Argus」、工作集 187.9 MB），MCP 从「Argus is not running」变成被默认关闭的「AI 访问」开关挡回；取数与速度对比仍未验。</span>
         </span>
         <span class="entry-arrow">→</span>
       </a>
@@ -287,12 +287,12 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     </div>
 
     <ul class="rule-list">
-      <li><b>已跑通（13 条）：</b><a href="oss-flowdesk.html">FlowDesk v2.7.2</a>（Web 版出周报，桌面版白窗待核）· <a href="oss-jiangshan.html">江山时序 v1.6.0</a>（线上实拍 2 张、深链接已验，本地克隆失败）· <a href="oss-rea.html">rea 7.1.0</a>（全局 157 MB、230 子命令、capabilities 通）· <a href="oss-misterdownload.html">Mister Download Manager v0.5.2</a>（两条路径都装了：安装包 3.7 s 免提权；CLI 1.29 MB / 1.01 s / 17 段；MCP 6 工具）· <a href="oss-ofm-gateway.html">Our Free Model 网关</a>（26 模型、auto 真出字）· <a href="oss-release-downloader.html">Release 下载助手 v1.7.2</a>（自测 52 s，20 条线路仅 3 条可用）· <a href="oss-batteryhub.html">BatteryHub v1.1.2</a>（<code>--list</code> 读到 G705 33%）· <a href="oss-mu-ebook-scout.html">mu-ebook-scout v1.4.0</a>（155 s / 10 源 / 6 源失败）· <a href="oss-argus.html">Argus v0.8.0</a>（MCP 10 工具全只读，界面未起）· <a href="oss-readest.html">Readest v0.12.26</a>（Web 版导入 EPUB 读完 3 章；桌面版安装包要管理员、便携版窗口不显示）· <a href="oss-daydial.html">DayDial v0.4.1</a>（22.9 s 零 UAC 装完、0.19 s 出窗并渲染、守护 1.8 MB）· <a href="oss-moviepilot.html">MoviePilot v3.3.4</a>（无 Docker 走源码模式：176 依赖 / 后端 17.3 s 起 / 370 MB / 四页渲染，<b>流水线未验</b>）· <a href="oss-llmfit.html">llmfit v1.1.26</a>（单文件 43.3 MB 签名有效；硬件识别全中；bench 4B 实测 35.5 t/s；Web 控制台 :8787；统一内存当 64 GB、估速偏低）。</li>
+      <li><b>已跑通（16 条）：</b><a href="oss-flowdesk.html">FlowDesk v2.7.2</a>（Web 版出周报，桌面版白窗待核）· <a href="oss-jiangshan.html">江山时序 v1.6.0</a>（线上实拍 2 张、深链接已验，本地克隆失败）· <a href="oss-rea.html">rea 7.1.0</a>（全局 157 MB、230 子命令、capabilities 通；<b>12-20 真跑 analyze：59 文件 / 13.9 s / 640 条发现 / 证据包 95.2 MB</b>）· <a href="oss-misterdownload.html">Mister Download Manager v0.5.2</a>（两条路径都装了：安装包 3.7 s 免提权；CLI 1.29 MB / 1.01 s / 17 段；MCP 6 工具；<b>12-20 GUI 起窗 + MCP add_download 3 MiB 端到端</b>）· <a href="oss-ofm-gateway.html">Our Free Model 网关</a>（26 模型、auto 真出字）· <a href="oss-release-downloader.html">Release 下载助手 v1.7.2</a>（自测 52 s，20 条线路仅 3 条可用）· <a href="oss-batteryhub.html">BatteryHub v1.1.2</a>（<code>--list</code> 读到 G705 33%；12-20 进程可常驻 6.8 MB）· <a href="oss-mu-ebook-scout.html">mu-ebook-scout v1.4.0</a>（155 s / 10 源 / 6 源失败）· <a href="oss-argus.html">Argus v0.8.0</a>（MCP 10 工具全只读；12-20 界面起、取数被默认关闭的 AI 访问开关挡回）· <a href="oss-readest.html">Readest v0.12.26</a>（Web 版导入 EPUB 读完 3 章；桌面版安装包要管理员、便携版窗口不显示）· <a href="oss-daydial.html">DayDial v0.4.1</a>（22.9 s 零 UAC 装完、0.19 s 出窗并渲染、守护 1.8 MB）· <a href="oss-moviepilot.html">MoviePilot v3.3.4</a>（无 Docker 走源码模式：176 依赖 / 后端 17.3 s 起 / 370 MB / 四页渲染，<b>流水线未验</b>）· <a href="oss-llmfit.html">llmfit v1.1.26</a>（单文件 43.3 MB 签名有效；硬件识别全中；bench 4B 实测 35.5 t/s；Web 控制台 :8787；统一内存当 64 GB、估速偏低）· <a href="oss-craft-anything.html">Craft Anything v0.7.0</a>（便携版 73.7 MB 校验一致；doctor 29 项 / MCP 31 工具；Deep triage 708 函数 / 112 导入，<b>rebuild 与 AI 未跑</b>）· <a href="oss-anymodelbot.html">AnyModelBot v0.1.54</a>（202.2 MB 校验一致；静默 11.2 s 装完 638 MB；窗口起、控制台 :3600 401；<b>模型 / 审批未跑</b>）· <a href="oss-captae.html">Captae v0.5.0</a>（162.9 MB 校验一致；静默 14.8 s 装 522 MB；本地直链下载 / 切段 / MCP 14 工具调通；<b>真实站点 / 字幕 / DRM 未跑</b>）。</li>
       <li><b>装了但没验效果（1 条）：</b><a href="oss-unslop.html">unslop</a> —— 17 文件 1.5 MB 装进 skills 目录，判据与流程读得通，<b>但一次真实改版还没跑过</b>，所以不给结论。</li>
-      <li><b>没装成（3 条）：</b><a href="oss-craft-anything.html">Craft Anything</a>（MSI 报 1925 → 1603，要管理员；改走便携版）· <a href="oss-anymodelbot.html">AnyModelBot</a>（192.8 MB 安装包 29 min 只下到 84 MB）· <a href="oss-captae.html">Captae v0.5.0</a>（Windows 安装包 155.4 MB，按 30 KB/s 要 88 min；三条公共代理全超时）。<b>没装成也照样建页</b>，因为「包多大、链路多快、断在哪」对下一个人有用。</li>
+      <li><b>12-20 更正：</b>原来记在「没装成」的 <a href="oss-craft-anything.html">Craft Anything</a> / <a href="oss-anymodelbot.html">AnyModelBot</a> / <a href="oss-captae.html">Captae</a>，在链路恢复到 150–235 KB/s 后全部下完、SHA-256 与官方校验一致并装上（便携 zip 或 <code>/S</code>，都不要管理员）；卡片与详情页已改，12-12 的失败记录保留在各页 05 / 06 里。</li>
       <li><b>已登记未测（1 条）：</b><a href="oss-githalo.html">GitHalo v0.9.12</a> —— 装包、截图、量内存与 diff 耗时，结果直接填进详情页的 01 表与 06 表。</li>
-      <li><b>共同卡点（2026-12-14 修订）：</b>这两批 15 条里 5 条没到「能用」，原因收敛成两个——<b>到 GitHub 的链路约 10–50 KB/s</b>，超过 60 MB 的产物基本过不去；<b>走 WebView2 的壳画不出内容</b>（FlowDesk 白窗、Readest 深灰，窗口都建出来了、就是不画）。<b>此前写「本会话没有交互桌面」是错的</b>：DayDial（Rust + Direct2D 原生 Win32，不用 WebView2）0.19 s 建窗、<code>IsWindowVisible=1</code> 且完整渲染，说明桌面会话正常，<b>卡的是 WebView2 这一层，不是 GUI 本身</b>。要复跑先换下载出口；WebView2 那层仍待核。</li>
-      <li><b>一条经验：</b>同一条 Release 的不同文件通路不一样（MDM 的 setup 恒 502、portable 直连 200）；直连不通时先试 <b><code>gh-proxy.org</code></b>——本轮它在自测里跑出 124 KB/s 且支持 Range 续传，Argus 的 23 MB 就是靠它续完的。</li>
+      <li><b>共同卡点（2026-12-20 修订）：</b>12-12 那批 15 条里 5 条没到「能用」，原因收敛成两个——<b>到 GitHub 的链路约 10–50 KB/s</b>，超过 60 MB 的产物基本过不去；<b>走 WebView2 的壳画不出内容</b>（FlowDesk 白窗、Readest 深灰）。12-20 链路恢复到 <b>150–235 KB/s</b>，三个 70–200 MB 的包当天全部下完并装上，<b>「大包过不去」只在慢链路成立</b>；WebView2 仍没完全结案（Captae 桌面端进程与窗口起得来但画面未截图，FlowDesk / Readest 依旧没渲染）。</li>
+      <li><b>一条经验：</b>同一条 Release 的不同文件通路不一样（MDM 的 setup 恒 502、portable 直连 200）；直连不通时先试 <b><code>gh-proxy.org</code></b>（自测 124 KB/s 且支持 Range 续传）；12-20 又验一次：<b>GitHub API 资产端点 + <code>curl -C -</code> 续传</b>比公共代理稳，三个大包都是它下完的。</li>
     </ul>
 
     <div class="flow">试用 / 装包  <span class="hl">──记录──&gt;</span>  版本号 + 测试环境 + 截图（assets/shots/）

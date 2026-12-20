@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AnyModelBot v0.1.53 · 本机跑的 AI 机器人团队 · 开源项目试用 · image-gen-lab</title>
-<meta name="description" content="AnyModelBot v0.1.53 试用登记：Electron 桌面应用，本机跑一支有工作区、记忆和三档权限的 AI 机器人团队，模型走 Modelflare 或自己的官方 Key。本机 Windows 安装包 192.8 MB，在约 40 KB/s 的链路上两次尝试都没下完（约 80 MB 止），源码克隆亦 early EOF；未装成，记录实测过程与卡点。">
+<title>AnyModelBot v0.1.54 · 本机跑的 AI 机器人团队 · 开源项目试用 · image-gen-lab</title>
+<meta name="description" content="AnyModelBot v0.1.54 试用记录：Electron 桌面应用，本机跑一支有工作区、记忆和三档权限的 AI 机器人团队。本机 12-12 192.8 MB 安装包下载两次中止；2026-12-20 补下完成：SHA-256 与官方一致，/S 静默装完 11.2 s（rc=0），落盘 638 MB / 138 文件，窗口能起（标题 AnyModelBot，主进程 226 MB），本地控制台 127.0.0.1:3600 无令牌 401；模型接入、权限审批、后台任务与工具循环未跑。">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0f1115" id="meta-theme-color">
@@ -47,61 +47,66 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="oss.html">开源项目试用</a><span class="sep">/</span><span>AnyModelBot</span></p>
   <p class="kicker">Program / personal AI bot team</p>
-  <h1>AnyModelBot <span class="badge warn">未装成 · 两次下载中止</span></h1>
-  <p class="lede">它不是聊天窗口，是<b>一支能动手的机器人团队</b>：每个机器人有人设、模型、工作区、记忆，能读写文件、在沙箱里跑命令、操作你的电脑（Cua 驱动）、在后台跑长任务，还能加进群聊互相交接。模型这一层要么登录 Modelflare 按量付费，要么填自己的 OpenAI / Anthropic / DeepSeek 等官方 Key。<b>本机没装成</b>——原因是 192.8 MB 的安装包在这条链路上没下完，过程如实记在 01。</p>
+  <h1>AnyModelBot <span class="badge ok">已装 · 静默 11.2 s</span> <span class="badge ok">窗口已起 · 控制台要令牌</span> <span class="badge warn">模型 / 审批 / 工具循环未跑</span></h1>
+  <p class="lede">它不是聊天窗口，是<b>一支能动手的机器人团队</b>：每个机器人有人设、模型、工作区、记忆，能读写文件、在沙箱里跑命令、操作你的电脑（Cua 驱动）、在后台跑长任务，还能加进群聊互相交接。模型这一层要么登录 Modelflare 按量付费，要么填自己的 OpenAI / Anthropic / DeepSeek 等官方 Key。<b>12-12 没下完；12-20 下完并装上了 0.1.54</b>：静默 11.2 s、窗口起来了、控制台无令牌被拒；但<b>没配任何模型、没点过一次审批</b>——「机器人团队」的部分仍是文档，不是实测。</p>
 
   <div class="chips">
     <span class="chip">程序 · Electron 桌面</span>
-    <span class="chip">192.8 MB 安装包</span>
-    <span class="chip">MIT · 5,390 stars</span>
-    <span class="chip">Modelflare 或自带 Key</span>
-    <span class="chip">本机两次下载中止</span>
-    <span class="chip">未装成 · 无截图</span>
+    <span class="chip">安装包 202.2 MB → 638 MB</span>
+    <span class="chip">Electron 44.7.0 · Node 24.21.0</span>
+    <span class="chip">MIT · 5,390+ stars</span>
+    <span class="chip">静默 11.2 s · 窗口已起</span>
+    <span class="chip">控制台 401 · 模型未接线</span>
   </div>
 
   <div class="marker">
-    <b>这一条是「没装成」的记录，也照样进目录。</b>　2026-12-12 16:14–16:42（UTC+8）：Windows 安装包 <code>anymodel-bot-0.1.53-win-x64.exe</code>（192.8 MB）下载到约 <b>80 MB</b> 时仍在约 <b>40 KB/s</b> 的速度上爬，按这个速率还需一小时；同一时间并行的源码克隆也以 <code>early EOF</code> 失败。<b>没有安装、没有启动、没有截图</b>——本页只有查证到的结构与卡点，功能描述一律标「作者自述」或「README」。
+    <b>12-20 补测：下完、装上、窗口起来了；模型那半截还没动。</b>　2026-12-12 两次下载在 ~80 MB 中止（~40 KB/s）；12-20 链路恢复到 150–235 KB/s 后，1 小时左右下完当前版 <code>anymodel-bot-0.1.54-win-x64.exe</code>（<b>202,190,614 B</b>），SHA-256 <code>40796e29…fe64</code> 与官方 <code>SHA256SUMS</code> 一致；<code>/S</code> 静默安装 <b>exit=0 / 11.2 s</b>，装到 <code>%LOCALAPPDATA%\Programs\anymodel bot</code>，<b>638 MB / 138 文件</b>（exe 246,507,008 B，<code>app.asar</code> 75.7 MB，<code>resources/</code> 带 <code>cua-driver</code>、<code>dsh</code>、<code>magpie</code>、<code>yuque-mcp</code>）。拉起后 <b>4 个进程</b>，主窗口标题「AnyModelBot」（句柄非零，工作集 226.1 MB）；日志：<code>electron 44.7.0 / node 24.21.0</code>、自动创建默认机器人 <code>default</code>、管理界面在 <code>127.0.0.1:3600</code>；无令牌访问 3600 四条路径全回 <b>401「需要访问令牌：打开 /?token=&lt;令牌&gt;」</b>。另见它启动时因本机没有 PowerShell 7 自动在后台装 <code>7.6.9-x64</code>（109.6 MB）。
   </div>
 
   <section class="section" id="spec">
     <div class="section-head">
       <div><span class="section-num">01 / Spec</span><h2>项目简介</h2></div>
-      <p>一张表看完：是什么、能干什么、为什么这次没装成。</p>
+      <p>一张表看完：是什么、能干什么、值不值得装、版本与环境。</p>
     </div>
     <div class="table-wrap">
       <table class="spec">
         <tbody>
           <tr><th>分类</th><td>程序 · 个人 AI agent 桌面端（Electron）。带<b>工具循环</b>：文件读写、沙箱执行、电脑操作、生图生视频，所以它既是客户端，也是一个 agent 运行时。</td></tr>
-          <tr><th>形态</th><td>Windows / macOS 安装包 + Linux AppImage，另有 Docker 镜像与「源码跑」两条路（<code>npm install && npm run setup && npm start</code>，本地控制台在 <code>127.0.0.1:3600</code>）。关闭窗口收到托盘，不走后台退出。</td></tr>
+          <tr><th>形态</th><td>Windows / macOS 安装包 + Linux AppImage，另有 Docker 镜像与「源码跑」两条路（<code>npm install &amp;&amp; npm run setup &amp;&amp; npm start</code>，本地控制台在 <code>127.0.0.1:3600</code>）。本机实测：Windows x64 安装包 202,190,614 B，<code>/S</code> 静默装到 <code>%LOCALAPPDATA%\Programs\anymodel bot</code>，不要管理员。</td></tr>
           <tr><th>一句话</th><td>在自己电脑上养一支机器人团队：各自有工作区和记忆，按量付费，能用微信 / 飞书找你。</td></tr>
           <tr><th>核心功能</th><td>多机器人（人设 / 模型 / 工作区 / 头像各自独立）· 三档权限（只读 / 工作区 / 完全）· 技能库（挑、装、把做对的事「存成技能」、导出 ZIP）· 审批卡（写工作区外必须先问）· 群聊与机器人互发消息 · 后台任务与规则（「每天早上 8 点查 X」，默认 22:00–08:00 免打扰、每日条数上限）· 电脑操作（Cua 驱动）· 生图生视频 · 记忆（「关于我」全局 + 机器人各自 Markdown）· 聊天渠道（微信 / 飞书 / Telegram / Slack / Discord / WhatsApp）· 内置连接器（飞书、腾讯文档、GitHub、Notion 等）+ 自定义 MCP · PDF / Word / Excel 读写 · 预算与用量。</td></tr>
           <tr><th>使用建议</th><td>先想清楚你要的是「一个更顺手的聊天窗」还是「一群会动手的机器人」——<b>后者的门槛不在装，在于给每个机器人定边界</b>：权限给到「工作区」就够用，别一上来给完全权限。模型这层如果不想绑 Modelflare，就在设置里填自己的官方 Key（生图生视频只能走 Modelflare）。</td></tr>
-          <tr><th>点评</th><td><b>（本机没装成，以下全部来自 README 与仓库结构，不是实测判断。）</b>设计上最值得看的是<b>把「审批」做成一等公民</b>：写工作区以外、删文件夹、对外发送，都会停下来等你点；连「重启前没处理完的消息」都会在下次启动时说明而不是偷偷重做——<b>这类细节决定了 agent 能不能长期开在后台</b>。<br>另一处是<b>预算单位化</b>：任务默认 1 美元、规则每次 0.1 美元 / 每月 3 美元，快用完就停下问。把「花多少钱」写进产品而不是写进文档，是这类工具少见的克制。<br>风险也明显：<b>它把模型、支付、渠道都绑在自己的生态里</b>（Modelflare 账户、微信扫码、内置连接器），自托管程度不如纯开源 agent；192 MB 的 Electron 包对慢网络也不友好——本机就卡在这一步。</td></tr>
-          <tr><th>版本号</th><td><b>v0.1.53</b>，2026-12-03 18:05 UTC 发布（最新 Release）；仓库最近推送 2026-12-09 14:36 UTC。</td></tr>
-          <tr><th>语言与体量</th><td>TypeScript（Electron + 前端），内置网关部分用 Go（源码构建要求 Go 1.26.8+）。仓库 157,712 KB（约 154 MB）；Windows x64 安装包 <b>192.8 MB</b>，arm64 版 184.2 MB，macOS dmg 235–243 MB，Linux AppImage 219 MB。</td></tr>
+          <tr><th>点评</th><td><b>（12-20 补测：装上了、窗口起来了、控制台鉴权也验了；机器人本体仍是 README 描述。）</b>设计上最值得看的是<b>把「审批」做成一等公民</b>：写工作区以外、删文件夹、对外发送，都会停下来等你点；连「重启前没处理完的消息」都会在下次启动时说明而不是偷偷重做——<b>这类细节决定了 agent 能不能长期开在后台</b>。<br>另一处是<b>预算单位化</b>：任务默认 1 美元、规则每次 0.1 美元 / 每月 3 美元，快用完就停下问。把「花多少钱」写进产品而不是写进文档，是这类工具少见的克制。<br>实测看到的两条小事实：① <b>控制台默认不是裸奔的</b>——对 <code>127.0.0.1:3600</code> 发 4 条无令牌请求全 401，回「需要访问令牌：打开 /?token=&lt;令牌&gt;」，符合 README「需令牌才能进」；② 它自己带一套运行环境补齐逻辑：发现本机没 PowerShell 7 就后台拉 109.6 MB 的 7.6.9-x64 进 <code>%LOCALAPPDATA%\AnyModelBot\pwsh</code>，<b>不 pip/npm 污染系统</b>，但也意味着首次启动会吃带宽。<br>风险仍明显：<b>它把模型、支付、渠道都绑在自己的生态里</b>（Modelflare 账户、微信扫码、内置连接器），自托管程度不如纯开源 agent。</td></tr>
+          <tr><th>版本号</th><td><b>v0.1.54</b>（2026-12-13 的 Release；本页 12-12 初稿时最新是 0.1.53，12-20 补测直接下了 0.1.54）；日志自报 <code>anymodel bot 0.1.54</code>、Electron 44.7.0、Node 24.21.0。</td></tr>
+          <tr><th>语言与体量</th><td>TypeScript（Electron + 前端），内置网关部分用 Go。仓库 157,712 KB（约 154 MB）；Windows x64 安装包 <b>202,190,614 B（192.8 MiB）</b>；本机装完 <b>638 MB / 138 文件</b>（exe 246.5 MB、<code>app.asar</code> 75.7 MB、<code>resources/dsh/dsh.asar</code> 80.2 MB、<code>cua-driver.exe</code> 38.6 MB）。</td></tr>
           <tr><th>许可证</th><td>MIT。</td></tr>
           <tr><th>平台</th><td>Windows x64 / arm64 · macOS（Apple 芯片与 Intel，已签名并公证）· Linux x64 / arm64 AppImage · Docker。本机是 Windows x64。</td></tr>
           <tr><th>前置条件</th><td>安装包自带运行时；真正要用还需要<b>一个模型来源</b>：Modelflare 账户（按量付费）或自己的官方 API Key。想做视频还要本机 Python 3.10+ 与 FFmpeg。源码构建需 Node 22.13+ 与 Go 1.26.8+。</td></tr>
-          <tr><th>社区数据</th><td>5,390 stars · 建仓 2026-10-27 · 最近推送 2026-12-09 （2026-12-12 16:10 UTC+8 查得）。比同期几个「本地 agent」涨得慢一些，<b>和它绑生态、包体大有关</b>。</td></tr>
-          <tr><th>测试时间</th><td><span class="warn">未进入测试</span>（只在 2026-12-12 16:14–16:42 尝试下载）</td></tr>
-          <tr><th>测试环境</th><td>EVO-X2 · Windows 11 x64 · 链路约 40 KB/s（同时段 GitHub Releases 实测）</td></tr>
-          <tr><th>结论</th><td><span class="badge warn">未装成</span>　—— 安装包 192.8 MB，本轮下载到约 80 MB 中止；没有安装、启动、截图，功能未做任何验证。</td></tr>
+          <tr><th>社区数据</th><td>5,390 stars · 建仓 2026-10-27 · 最近推送 2026-12-09（2026-12-12 口径）。比同期几个「本地 agent」涨得慢一些，<b>和它绑生态、包体大有关</b>。</td></tr>
+          <tr><th>测试时间</th><td>2026-12-12 16:14–16:42 首次下载中止；补测 2026-12-20 10:52–10:54（UTC+8）安装、起窗、探控制台</td></tr>
+          <tr><th>测试环境</th><td>EVO-X2 · Windows 11 x64 · 装到 <code>%LOCALAPPDATA%\Programs\anymodel bot</code> · 未登录 Modelflare、未填任何 API Key、未建渠道</td></tr>
+          <tr><th>结论</th><td><span class="badge ok">已装 · 窗口已起 · 控制台无令牌 401</span>　<span class="badge warn">模型 / 工具循环 / 审批未跑</span>　—— 装的问题解决了；「机器人团队」那部分还只有文档。</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="table-wrap">
       <table>
-        <thead><tr><th>本机尝试记录（2026-12-12）</th><th>数值</th><th>怎么量的</th></tr></thead>
+        <thead><tr><th>本机实测（2026-12-12 尝试；12-20 补测）</th><th>数值</th><th>怎么量的</th></tr></thead>
         <tbody>
-          <tr><td>安装包</td><td>192.8 MB（<code>anymodel-bot-0.1.53-win-x64.exe</code>）</td><td>GitHub Releases 元信息 <code>size</code></td></tr>
-          <tr><td>下载进度</td><td><span class="warn">约 80 MB / 192.8 MB 后中止</span></td><td>文件大小采样；同期速率约 40 KB/s，剩余需约 1 小时</td></tr>
-          <tr><td>源码克隆</td><td><span class="warn">失败</span>：<code>early EOF</code></td><td><code>git clone --depth 1</code>，仓库 154 MB</td></tr>
-          <tr><td>安装 / 启动 / 截图</td><td><span class="null">—</span></td><td>均未发生</td></tr>
+          <tr><td>安装包（12-20）</td><td><b>202,190,614 B</b>（<code>anymodel-bot-0.1.54-win-x64.exe</code>）</td><td>GitHub Releases 元信息 <code>size</code>；12-20 链路 150–235 KB/s 下完</td></tr>
+          <tr><td>安装包校验（12-20）</td><td>SHA-256 <code>40796e29…fe64</code> 与官方 <code>SHA256SUMS</code> <b>一致</b></td><td><code>sha256sum</code> 对 Release 里的 <code>SHA256SUMS</code></td></tr>
+          <tr><td>静默安装（12-20）</td><td><span class="ok">exit=0 / 11.2 s</span>（<code>/S</code>），落盘 <b>638 MB / 138 文件</b></td><td>PowerShell <code>Start-Process -Wait -PassThru</code> 计时；装到 <code>%LOCALAPPDATA%\Programs\anymodel bot</code></td></tr>
+          <tr><td>装后目录（12-20）</td><td>exe 246,507,008 B · <code>app.asar</code> 75.7 MB · <code>dsh.asar</code> 80.2 MB · <code>cua-driver.exe</code> 38.6 MB；<code>Uninstall anymodel bot.exe</code> 在场</td><td><code>ls -l</code> / <code>du -sh</code></td></tr>
+          <tr><td>启动（12-20）</td><td><span class="ok">窗口起</span>：4 个进程（含 GPU/renderer），主窗口标题「AnyModelBot」、<code>MainWindowHandle</code> 非零、工作集 <b>226.1 MB</b>；其余 173.7 / 145.3 / 69.9 MB</td><td><code>explorer.exe</code> 拉起 12 s 后 <code>Get-Process</code></td></tr>
+          <tr><td>启动日志（12-20）</td><td>electron <b>44.7.0</b> / node <b>24.21.0</b> / win32 x64；<code>created default bot default</code>；<code>UI: http://127.0.0.1:3600/</code>；<code>magpie</code> 起在 63372/63373；<b>缺 PowerShell 7 → 后台装 7.6.9-x64（109,620,855 B）</b></td><td>读 <code>%APPDATA%\anymodel bot\data\logs\app.log</code> 与 <code>startup-*.log</code></td></tr>
+          <tr><td>本地控制台（12-20）</td><td><span class="ok">无令牌被拒</span>：<code>/</code>、<code>/api</code>、<code>/health</code>、<code>/api/health</code> 全回 <b>401</b>，正文「需要访问令牌：打开 /?token=&lt;令牌&gt;」（44 B）</td><td>curl 四个路径；监听 <code>127.0.0.1:3600</code> 归主进程 PID</td></tr>
+          <tr><td>数据落盘（12-20）</td><td><code>%APPDATA%\anymodel bot\data\</code>：<code>anymodel.db</code>（SQLite，1.2 MB WAL）、<code>anymodel.lock</code>、<code>logs/</code>、<code>memory/about-me.json</code>、<code>magpie/keys.json</code></td><td>列目录 + 读 json</td></tr>
+          <tr><td>模型接入 / 审批 / 工具循环</td><td><span class="null">—</span></td><td>未登录、未填 Key，未点过审批卡</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="source">→ → 这一格全是「尝试记录」，不是测试结果。<b>没装成的条目也写，是为了让下一个人知道卡在哪</b>，而不是再花一小时重走一遍。</p>
+    <p class="source">→ → 12-20 的下载、校验、安装、体积、启动、日志、控制台 401 都是本机实测；<b>没填模型、没发过一条消息</b>——功能表仍按 README 写。</p>
   </section>
 
   <section class="section" id="author">
@@ -127,27 +132,28 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
   <section class="section" id="features">
     <div class="section-head">
       <div><span class="section-num">03 / Features</span><h2>主要功能</h2></div>
-      <p>全部来自 README。没装成，就没有一条是实测。</p>
+      <p>按能力分组。装了能看到的已标；没配模型，功能没一条真跑过。</p>
     </div>
     <ul class="rule-list">
-      <li><b>多机器人</b>　需要几个建几个，人设是一段话、模板只是起点；每个机器人独立的工作区、记忆与预算。</li>
+      <li><b>多机器人</b>　需要几个建几个，人设是一段话、模板只是起点；每个机器人独立的工作区、记忆与预算。<span class="muted">（启动日志见自动建出 <code>default</code> 机器人）</span></li>
       <li><b>三档权限</b>　只读 / 工作区（默认，写到外面要审批）/ 完全权限（仍会在删整个文件夹前问）。</li>
       <li><b>技能库</b>　从库里挑、发 GitHub 链接让机器人自己装、导入含 <code>SKILL.md</code> 的 ZIP；把做对的事「存成技能」并可导出。</li>
       <li><b>后台任务与规则</b>　「后台做」开一个任务；定时规则带预算与「先观察」模式（只记会说什么，不发消息）。</li>
-      <li><b>电脑操作</b>　内置 Cua 驱动，点击与输入可逐次审批；读屏不需要审批。</li>
+      <li><b>电脑操作</b>　内置 Cua 驱动，点击与输入可逐次审批；读屏不需要审批。<span class="muted">（安装目录里看到 <code>cua-driver.exe</code> 38.6 MB）</span></li>
       <li><b>生图 / 生视频</b>　直接生成，预计花费超 0.5 美元才先问你。</li>
-      <li><b>记忆</b>　全局「关于我」+ 每个机器人各自的 Markdown；像密码 / 密钥的内容不记。</li>
+      <li><b>记忆</b>　全局「关于我」+ 每个机器人各自的 Markdown；像密码 / 密钥的内容不记。<span class="muted">（看到 <code>memory/about-me.json</code>）</span></li>
       <li><b>多聊天渠道</b>　微信扫码、飞书（流式卡片）、Telegram / Slack / Discord（填 token）、WhatsApp（扫码，非官方接口）。</li>
-      <li><b>连接器与 MCP</b>　内置飞书、腾讯文档、钉钉、高德、语雀、Notion、GitHub、Linear、Atlassian、Canva；可加自定义 MCP，写入先问、删除必问。</li>
+      <li><b>连接器与 MCP</b>　内置飞书、腾讯文档、钉钉、高德、语雀、Notion、GitHub、Linear、Atlassian、Canva；可加自定义 MCP，写入先问、删除必问。<span class="muted">（<code>resources/</code> 里见到 <code>yuque-mcp</code>）</span></li>
       <li><b>预算</b>　任务默认 1 美元、规则每次 0.1 / 每月 3 美元，快用完停下问。</li>
+      <li><b>本地控制台</b>　<code>127.0.0.1:3600</code> 要访问令牌。<span class="muted">（实测：无令牌 401，正文给 <code>/?token=</code> 入口）</span></li>
     </ul>
-    <p class="source">→ → <b>以上全部是 README 的作者自述，本机一条都没验</b>（安装包没下完）。这一节的可信度按「官方文档」算，不按「实测」算。</p>
+    <p class="source">→ → 大部分仍是 README 的作者自述；标「实测」/「看到」的是 12-20 在安装目录与日志里直接看到的。</p>
   </section>
 
   <section class="section" id="shots">
     <div class="section-head">
       <div><span class="section-num">04 / Shots</span><h2>试用截图</h2></div>
-      <p>没装成，所以只有示意图。</p>
+      <p>窗口起了但截不到图，所以仍只有示意图。</p>
     </div>
     <div class="shots">
       <figure>
@@ -155,47 +161,59 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
         <figcaption>图 1 · 结构示意（不是截图）— 左：机器人列表；中：对话 + 审批卡（写工作区外时要你点头）；右：信息面板（任务、规则、记忆、预算）。按 README 描述画，<b>本机没有实拍</b></figcaption>
       </figure>
     </div>
-    <p class="source">→ → 没有截图，就没有截图。<b>这张是按文档画的结构示意，不冒充界面</b>；装成之后第一件事就是把 01 表与这里一起换掉。</p>
+    <p class="source">→ → 12-20 已装上且窗口能起，但本会话截不了桌面图；<b>这张仍按文档画的结构示意，不冒充界面</b>。</p>
   </section>
 
   <section class="section" id="how">
     <div class="section-head">
       <div><span class="section-num">05 / Internals</span><h2>原理拆解</h2></div>
-      <p>源码没读到，只写文档能确认的层次 + 本机两个卡点。</p>
+      <p>12-20 按安装目录与启动日志补了实物；功能层仍按 README。</p>
     </div>
 
-    <p><b>这一节基本是空白，如实说明。</b>仓库没克隆成功、安装包没下完，源码级结构一条都没读到；下面只能给「从 README 能确认的层次」，
-    以及<b>本机实测到的两个卡点</b>——这两个卡点才是这一页真正的信息量。</p>
+    <p><b>12-20 装上了，这一节从「空白」补成「安装目录 + 启动日志看到的实物」。</b>源码仍未读（<code>app.asar</code> 只搜过字符串），
+    机器人运行时内部怎么跑还是不展开——那部分要等接上模型再说。</p>
 
     <div class="table-wrap">
       <table>
         <thead><tr><th>层</th><th>来源</th><th>内容</th><th>状态</th></tr></thead>
         <tbody>
-          <tr><td>桌面壳</td><td>README / topics</td><td>Electron；关闭窗口进托盘；本地控制台监听 <code>127.0.0.1:3600</code> 且要令牌</td><td class="null">未验</td></tr>
-          <tr><td>运行时</td><td>README</td><td>基于 DeepSeek Harness，参考其 Super Agent 原型；工具循环、后台任务、规则调度都在这一层</td><td class="null">未验</td></tr>
+          <tr><td>桌面壳</td><td>日志</td><td>Electron 44.7.0 / Node 24.21.0；关闭窗口进托盘；4 个进程；主窗口 226 MB</td><td class="ok">实测</td></tr>
+          <tr><td>运行时</td><td>安装目录</td><td><code>resources/dsh/dsh.asar</code>（80.2 MB）——基于 DeepSeek Harness 的 agent 运行时；<code>resources/magpie</code> 起本地网关 63372 与 web 63373</td><td class="warn">见到实物，未跑</td></tr>
           <tr><td>模型接入</td><td>README</td><td>Modelflare 账户，或用户自己的官方 Key；三个 API 域名可切换；生图生视频只走 Modelflare</td><td class="null">未验</td></tr>
-          <tr><td>电脑操作</td><td>README</td><td>内置 Cua 驱动，读屏不需审批、点击与输入可逐次审批（macOS 需辅助功能权限）</td><td class="null">未验</td></tr>
-          <tr><td>数据落盘</td><td>README</td><td>对话、记忆、文件、API Key 全在本机；记忆用 Markdown</td><td class="null">未验</td></tr>
-          <tr><td>分发</td><td><b>本机实测</b></td><td>192.8 MB 的单文件安装包；同一 Release 另发 <code>SHA256SUMS</code></td><td class="warn">下载未完成</td></tr>
+          <tr><td>电脑操作</td><td>安装目录</td><td><code>resources/cua-driver/cua-driver.exe</code>（38.6 MB）</td><td class="null">未验</td></tr>
+          <tr><td>数据落盘</td><td>实测</td><td><code>%APPDATA%\anymodel bot\data\</code>：<code>anymodel.db</code>（SQLite）、<code>logs/</code>、<code>memory/about-me.json</code>、<code>magpie/keys.json</code>（webKey / gatewayKey）</td><td class="ok">实测</td></tr>
+          <tr><td>运行环境自举</td><td>日志</td><td>缺 PowerShell 7 → 后台装 <code>7.6.9-x64</code>（109,620,855 B）到 <code>%LOCALAPPDATA%\AnyModelBot\pwsh</code></td><td class="ok">实测（见到在下载）</td></tr>
+          <tr><td>分发</td><td>实测</td><td>202,190,614 B 单文件安装包；<code>/S</code> 静默 11.2 s；装完 638 MB / 138 文件</td><td class="ok">已装</td></tr>
         </tbody>
       </table>
     </div>
 
+    <pre class="cmd"># 本机启动日志原文节选（2026-12-20 10:53）
+[app] anymodel bot 0.1.54 starting {"electron":"44.7.0","node":"24.21.0","gateway":"managed","agent":"dsh"}
+[magpie] magpie running: gateway 127.0.0.1:63372, web 127.0.0.1:63373
+[app] created default bot default {"feishuAppId":"(未配置)"}
+[web] UI: http://127.0.0.1:3600/
+[pwsh] no working PowerShell 7; installing the app-managed copy … {"version":"7.6.9","total":109620855}
+
+$ curl -s -o - -w " %{http_code}" http://127.0.0.1:3600/api/health
+需要访问令牌：打开 /?token=&lt;令牌&gt; 401</pre>
+
     <div class="pit">
-      <h3>本机卡在哪：两个可复现的事实</h3>
-      <p>① <b>安装包 192.8 MB 在这条链路上过不去</b>：2026-12-12 16:14 起下，16:42 时约 80 MB，速率稳定在 40 KB/s 左右；同一时段别的 GitHub 产物（58 MB 的 MSI、19 MB 的 zip）都下完了，<b>所以不是通路问题，是这份包太大</b>。
-      ② <b>源码克隆同样断在 early EOF</b>：仓库 154 MB，<code>--depth 1</code> 也在中途失败——想绕过安装包走源码路的方案，在这条链路上同样不成立。</p>
-      <p>要装的话，现实做法是：换个能跑满带宽的出口重下（或让有网的人代下再校验 <code>SHA256SUMS</code>）；装完第一件事是确认「不绑 Modelflare 能不能用」——这一点 README 说得清楚（官方 Key 可以），但没验过。</p>
+      <h3>12-20 更正：从「没装成」到「装上」</h3>
+      <p>① 12-12 卡的是<b>链路上的包太大</b>（192.8 MB，40 KB/s 下到 80 MB）；12-20 链路 150–235 KB/s，一小时内下完并校验一致——<b>不是包的问题，也不是机器的问题</b>。
+      ② 安装 <code>/S</code> 只要 11.2 s、退出码 0，不需要管理员；装完 638 MB，比安装包大一倍多（Electron 运行时 + asar）。
+      ③ 控制台确实要令牌：四条路径无令牌全是 401——不过<b>令牌怎么拿到（界面里显示？）本会话没点界面，没拿到，也就没进管理页</b>。
+      ④ 第一次启动就会后台下载 109.6 MB 的 PowerShell 7——<b>这是启动成本的一部分</b>，README 没强调。</p>
     </div>
 
     <div class="caliber">
       <div>
-        <h4>为什么还是把它放进目录</h4>
-        <p>因为「没装成」本身是可复用的信息：<b>包体大小 + 链路速率 + 失败点</b>，能让下一个人一眼判断「我这台机器要不要试」。只收成功的条目，等于把成本藏起来。</p>
+        <h4>为什么从「没装成」也要写起</h4>
+        <p>12-12 那版记录的价值在「包体大小 + 链路速率 + 失败点」；12-20 补测证明换条链路就能装成。<b>两个状态都留着，下一个人知道失败是暂时的还是结构性的。</b></p>
       </div>
       <div>
         <h4>它的定位与本站的关系</h4>
-        <p>它和 <a href="harness.html">harness 测试</a> 里那几家是同一类东西（跑同一个模型换壳），区别是它<b>自带渠道与计费</b>。真要横向比 agent 能力，得先把它装上、接上同一个本地端点。</p>
+        <p>它和 <a href="harness.html">harness 测试</a> 里那几家是同一类东西（跑同一个模型换壳），区别是它<b>自带渠道与计费</b>。真要横向比 agent 能力，下一步是把它接到本机 Ollama 端点跑一轮工具调用。</p>
       </div>
     </div>
 
@@ -204,27 +222,28 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
   <section class="section" id="todo">
     <div class="section-head">
       <div><span class="section-num">06 / Test plan</span><h2>待测清单</h2></div>
-      <p>跑完一项填一格。这一页的判据尤其要写死——不然后面容易用「感觉还行」结案。</p>
+      <p>跑完一项填一格。12-20 填了第一、二、六、七条；中间那四条要模型接线后才能跑。</p>
     </div>
     <div class="table-wrap">
       <table>
         <thead><tr><th>指标</th><th>怎么量</th><th>判据</th><th>结果</th></tr></thead>
         <tbody>
-          <tr><td>换出口重下</td><td>在能跑满带宽的环境下拿 <code>win-x64.exe</code> + <code>SHA256SUMS</code></td><td>哈希一致，安装完成</td><td><span class="null">—</span></td></tr>
-          <tr><td>静默安装与体积</td><td><code>/S</code> 或等价方式安装，量装后目录</td><td>记录耗时、装后体积</td><td><span class="null">—</span></td></tr>
-          <tr><td>不绑 Modelflare 能否用</td><td>只填一个 OpenAI 兼容端点（本机 LM Studio :1234）</td><td>能建机器人并完成一轮工具调用</td><td><span class="null">—</span></td></tr>
+          <tr><td>换出口重下</td><td>在能跑满带宽的环境下拿 <code>win-x64.exe</code> + <code>SHA256SUMS</code></td><td>哈希一致，安装完成</td><td><span class="ok">通（12-20）· 202,190,614 B / SHA-256 一致</span></td></tr>
+          <tr><td>静默安装与体积</td><td><code>/S</code> 或等价方式安装，量装后目录</td><td>记录耗时、装后体积</td><td><span class="ok">通 · exit=0 / 11.2 s / 638 MB · 138 文件</span></td></tr>
+          <tr><td>不绑 Modelflare 能否用</td><td>只填一个 OpenAI 兼容端点（本机 Ollama :11434）</td><td>能建机器人并完成一轮工具调用</td><td><span class="null">—</span></td></tr>
           <tr><td>权限与审批</td><td>让机器人写工作区外的文件</td><td>弹审批卡，拒绝后不落盘</td><td><span class="null">—</span></td></tr>
           <tr><td>后台任务与预算</td><td>建一条 0.1 美元预算的规则</td><td>到点执行，超预算停下问</td><td><span class="null">—</span></td></tr>
-          <tr><td>本地控制台</td><td>起 Docker 或源码版，访问 <code>127.0.0.1:3600</code></td><td>需令牌才能进，无令牌被拒</td><td><span class="null">—</span></td></tr>
+          <tr><td>本地控制台</td><td>访问 <code>127.0.0.1:3600</code></td><td>需令牌才能进，无令牌被拒</td><td><span class="ok">通 · 无令牌 401（4 条路径全拒）</span></td></tr>
+          <tr><td>窗口与进程</td><td>启动 <code>anymodel bot.exe</code></td><td>窗口出现、进程数正常</td><td><span class="ok">通 · 标题 AnyModelBot · 4 进程 · 主进程 226 MB</span></td></tr>
         </tbody>
       </table>
     </div>
 
-    <p class="source">→ 第一条跑通后，把页首 badge 从「未装成」改掉，并把 03 与 05 的「作者自述」逐条替换成实测。</p>
+    <p class="source">→ 12-20 更新：前两条（重下 + 静默装）已通，页首 badge 从「未装成」改成「已装」。<b>真正的能力题一条没答</b>——「不绑 Modelflare 能不能用」「审批卡拦不拦得住」还是空的。</p>
   </section>
 
   <footer>
-    开源项目试用 · AnyModelBot v0.1.53 · 2026-12-12 两次下载中止（约 80 MB / 192.8 MB），未装成 · 数据仓库 blackinkvc/image-gen-lab
+    开源项目试用 · AnyModelBot v0.1.54 · 2026-12-12 下载中止；12-20 重下 202,190,614 B 装成：静默 11.2 s / 638 MB / 窗口起 / 控制台 401 · 数据仓库 blackinkvc/image-gen-lab
   </footer>
 
 </main>

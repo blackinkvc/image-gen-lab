@@ -1,6 +1,6 @@
 {
  "stats": {
-  "html_pages": 105,
+  "html_pages": 107,
   "files": [
    "agent-1.html",
    "agent-3-6-35b.html",
@@ -52,6 +52,7 @@
    "deploy-assist-run.html",
    "deploy-batch-96.html",
    "deploy-bench-reflection.html",
+   "deploy-biblio-config.html",
    "deploy-cloud-20.html",
    "deploy-contamination.html",
    "deploy-dense27b.html",
@@ -97,6 +98,7 @@
    "oss-flowdesk.html",
    "oss-githalo.html",
    "oss-jiangshan.html",
+   "oss-llmfit.html",
    "oss-misterdownload.html",
    "oss-moviepilot.html",
    "oss-mu-ebook-scout.html",
