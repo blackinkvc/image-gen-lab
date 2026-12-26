@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muse Glimmer 1.5 30B Uncensored IQ2_XXS：7.96 GB 最小档实测 · 部署报告 DR-20261226-01</title>
+<meta name="description" content="30B 无审查 Muse Glimmer 1.5 的最小 7.96 GB 量化档在本机 Ollama 0.40.25 实跑：100% 进 GPU、decode 19–21 tok/s、9 条中性探针 0 拒答但 5 条思考不收敛。逐条核验「8G 内存狂飙 / RTX 3060 能跑 / 几乎零拒绝」。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f1115" id="meta-theme-color">
+<script>
+(function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
+var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+var t=(d==='light'||d==='dark')?d:(m?'light':'dark');var h=document.documentElement;
+h.setAttribute('data-theme',t);h.setAttribute('data-theme-src',(d==='light'||d==='dark')?'manual':'auto');
+h.classList.remove('no-js');
+var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#f7f8fa':'#0f1115');})();
+</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="agent-arch.html">agent 架构</a>
+      <a href="evo-x2.html">EVO-X2</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html" aria-current="page">部署报告</a>
+      <a href="harness.html">harness 测试</a>
+      <a href="oss.html">开源项目试用</a>
+      <a href="ai-notes.html">AI 笔记</a>
+    </nav>
+
+    <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
+      <svg class="tb-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.6A5.6 5.6 0 0 1 6.4 2.6a5.6 5.6 0 1 0 7 7Z" fill="currentColor"/></svg>
+      <svg class="tb-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l-1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap page" id="main" tabindex="-1">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="deploy-report.html">部署报告</a><span class="sep">/</span><span>DR-20261226-01 Muse Glimmer IQ2_XXS</span></p>
+  <p class="kicker">报告 DR-20261226-01 · 2026-12-26 16:19 → 17:06 实测 · Ollama 0.40.25 / 速度 2 轮 / 探针 9 条</p>
+  <h1>Muse Glimmer 1.5 30B Uncensored：7.96 GB 最小档实测 <span class="badge ok">能加载</span> <span class="badge warn">2-bit 别当主力</span> <span class="badge neutral">9 条中性探针 0 拒答</span></h1>
+  <p class="lede">「30B 无审查、最小 7.96 GB、8G 内存狂飙、5 年前 RTX 3060 能跑、几乎零拒绝」——把这句宣传拆成四件事逐条量。
+  <b>体积属实</b>，7,955,190,976 字节；本机 <b>100% 进 GPU</b>，prefill <b>314–360</b>、decode <b>18.9–21.1 tok/s</b>，算不上狂飙，
+  反而比现役 35B MoE 慢 3 倍。9 条中性 / 安全易误拒提示确实 <b>0 拒答</b>，但其中 <b>5 条先把 512 token 思考预算烧光、正文没出来</b>——
+  2-bit 的代价不在跑不动，在答不干净。</p>
+
+  <div class="marker">
+    <b>结论先行</b>　文件是 <code>AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF</code> 的 <code>IQ2_XXS</code> 档，
+    SHA-256 <code>e276c981…d9d6</code> 与 HF ETag 一致；Ollama 0.40.25 已原生支持 <code>muse-glimmer</code>，导入为
+    <code>muse-glimmer-1.5-30b-unc:iq2_xxs</code>（默认 xhigh）与 <code>:iq2_xxs-low</code>（改模板默认 low）。
+    <b>判定：要修 / 别当主力</b>——想用这个模型，换同仓库 7.95 GB 的 GSQ-RCO（官方 top-1 80.66%）或 16.94 GB 的 Q4_K_M（94.75%）重测，不在这份 2-bit 档上调提示词。
+  </div>
+
+  <section class="section" id="object">
+    <div class="section-head">
+      <div><span class="section-num">00 / 对象</span><h2>7.96 GB 对应的是哪一档</h2></div>
+      <p>同一个仓库里有二十几个 GGUF，标题的数字锁死了唯一文件。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>仓库与文件</dt><dd><code>AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF</code> · <code>Muse-Glimmer-1.5-30B-Uncensored-IQ2_XXS.gguf</code><br><small>基座 <code>meta-models/Muse-Glimmer-1.5-30B</code>，Apache-2.0，仓库 sha <code>e7a89419…b9a2</code>（12-21 更新）。</small></dd></div>
+      <div><dt>GGUF 元数据</dt><dd>架构 <code>muse-glimmer</code> · <b>27.9B</b> 参数 · 52 层 · hidden 6656 · GQA 32/2 · 原生上下文 <b>1,048,576</b> · 滑窗 2048 · <code>file_type 19</code>（IQ2_XXS）· 731 张量 · 48 条 KV。</dd></div>
+      <div><dt>无审查编辑</dt><dd>元数据自带 <code>atomic.abliterate.*</code>：rank-1 拒答方向编辑，作用于 105 个残差写入点、52 层全部，<code>row 32</code>、<code>scale 1.1</code>。<code>general.name = Muse-Glimmer-1.5-30B-Uncensored</code>。主文件已烘焙编辑，不可再叠单独 LoRA。</dd></div>
+      <div><dt>官方质量口径</dt><dd>对 BF16 的 16 段 × 2048 token 中性文本：<b>top-1 一致率 75.721%</b>、<b>平均 KL 0.49812</b>；H100 参考速度 prompt 2,394.3 / generation 81.1 tok/s。同尺寸 <code>GSQ-RCO-7950M-IQ2_XXS_S</code>（7.95 GB）为 80.663% / 0.330077；<code>Q4_K_M</code>（16.94 GB）为 94.752% / 0.02527。</dd></div>
+    </dl>
+    <p class="source">本机实测只用这一个文件；没有下载 mmproj 视觉投影器，也没有挂 DFlash-2 草稿模型，所以本页结论只覆盖<b>纯文本、无投机解码</b>。视觉与长上下文（&gt;65k）未测。</p>
+  </section>
+
+  <section class="section" id="deploy">
+    <div class="section-head">
+      <div><span class="section-num">01 / 下载与部署</span><h2>下载 4 分 19 秒，加载 100% 进 GPU</h2></div>
+      <p>源码层面不用编译，Ollama 0.40.25 认得这个架构。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:160px">环节</th><th style="width:190px">实测</th><th>记录</th></tr></thead>
+        <tbody>
+          <tr><td>下载通道</td><td><b>4 分 19 秒</b></td><td><code>huggingface.co</code> 直连超时、系统代理 <code>502</code>；改用 <code>hf-mirror.com</code> + <code>--noproxy '*'</code>，16 路 × 64 MiB 并发分段（<code>_work/dl_muse.py</code>），平均 <b>31 MiB/s</b>。7,955,190,976 字节，SHA-256 <code>e276c981…d9d6</code> 与响应头 <code>X-Linked-Etag</code> 逐字符一致。</td></tr>
+          <tr><td>引擎支持</td><td><span class="badge ok">原生</span></td><td><code>ollama 0.40.25</code> 的 <code>libllama.dll</code> 含 <code>llama_model_muse_glimmer</code> 与 <code>muse-glimmer-1.5</code> 符号；<code>libmtmd.dll</code> 含对应视觉预处理。<code>ollama create</code> 读 GGUF 自带 Jinja chat template（<code>template source gguf_chat_template</code>）。</td></tr>
+          <tr><td>驻留占用</td><td><b>7.38 GiB</b></td><td><code>/api/ps</code>：<code>size = size_vram = 7,919,496,066</code> B，即权重全部在 GPU、无 CPU 回退；8k ctx 下未见额外卸载。</td></tr>
+          <tr><td>首次加载</td><td><b>10.89–42.56 s</b></td><td>ctx 8192 首次 10.89 s；切换 ctx 65536 或请求未带 <code>keep_alive</code> 时每次 <b>42–54 s</b>；带 <code>keep_alive: 30m</code> 的同参连续请求第二次 <b>0.01 s</b>。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 class="sub-kicker">01.1　「8G 内存 / RTX 3060 能跑」逐条核</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:200px">宣传项</th><th style="width:120px">核验</th><th>依据</th></tr></thead>
+        <tbody>
+          <tr><td>最小仅 7.96 GB</td><td><span class="badge ok">属实</span></td><td>7,955,190,976 B = <b>7.96 GB</b>（十进制）/ <b>7.41 GiB</b>，是标题所指 <code>IQ2_XXS</code>；仓库还有更小的 7.21–7.46 GB 实验档，但标题数字对应这一份。</td></tr>
+          <tr><td>8G 内存能跑</td><td><span class="badge warn">贴满</span></td><td>仅权重就 7.41 GiB，加 8k 上下文 KV、计算缓冲与操作系统，8 GiB 设备基本无余量；官方模型卡自己也写了<b>未在 8 GB 设备上验证</b>。</td></tr>
+          <tr><td>5 年前 RTX 3060 能跑</td><td><span class="badge warn">看显存</span></td><td>12 GB 版装得下 7.41 GiB + 短上下文；6 GB 版装不下，只能 CPU 回退或分块卸载，速度不是同一回事。</td></tr>
+          <tr><td>狂飙</td><td><span class="badge bad">不成立</span></td><td>本机 Radeon 8060S 上 decode <b>18.9–21.1 tok/s</b>，不及现役 35B MoE 的 52–70；H100 上 81.1 tok/s 是官方参考，不能外推到消费级 UMA。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="template">
+    <div class="section-head">
+      <div><span class="section-num">02 / 模板与驻留</span><h2>两个不报困难的坑</h2></div>
+      <p>都不抛错，只让你拿到一份「模型在答、但答不出正文」的结果。</p>
+    </div>
+    <div class="pit">
+      <h3>默认 <code>reasoning_effort=xhigh</code>，API 改不动，Modelfile 也接不住</h3>
+      <p>GGUF 内置 Jinja 模板把 <code>reasoning_effort</code> 默认为 <code>xhigh</code>（<code>low=8 / medium=32 / high=256 / xhigh=512</code> 预算），每轮先走 <code>to=self</code> 思考段。对 <code>/api/chat</code> 传顶层或 <code>options.reasoning_effort:'low'</code> 均无效，三次 256 token 请求全部只回 <code>message.thinking</code>、<code>content</code> 为空。改用 Modelfile <code>TEMPLATE</code> 覆盖则报 <code>template error: function "raise_exception" not defined</code>——Ollama 的 Modelfile 模板走 Go template，接不住这份 Jinja 宏。</p>
+      <p><b>修法</b>：复制一份 GGUF，在 <code>tokenizer.chat_template</code> 里把 <code>default('xhigh', true)</code> <b>等长</b>改成 <code>default('low', true)  </code>（偏移 13,063,072，权重字节不动），另导入 <code>:iq2_xxs-low</code>。此后短问题能正常出正文，如「1+1 等于 2」。</p>
+    </div>
+    <div class="pit">
+      <h3>不带 <code>keep_alive</code>，每段都重新加载 42–54 秒</h3>
+      <p><code>_work/densebench.py</code> 的请求体不带 <code>keep_alive</code>，六次请求（2 轮 × 3 段）每次 <code>load_duration</code> 都是 42–54 秒；三段 65536 ctx 下单独复测三次，同样 41.4 / 48.5 / 44.1 秒，请求后 <code>/api/ps</code> 为空。同参带 <code>keep_alive: 30m</code> 连续请求，第二次 <code>load_duration = 0.01 s</code> 且正常驻留。</p>
+      <p class="source">速度表的 prefill / decode 取服务端分段计时，<b>不含加载</b>；但真实使用务必显式带 <code>keep_alive</code>，否则交互延迟里会多出近一分钟。</p>
+    </div>
+  </section>
+
+  <section class="section" id="speed">
+    <div class="section-head">
+      <div><span class="section-num">03 / 速度</span><h2>两轮 2k / 8k / 32k，与现役两颗对照</h2></div>
+      <p>统一 <code>ctx 65536</code>、<code>max_tokens 128</code>、<code>temperature 0</code>，每段唯一 nonce 打断前缀缓存。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:86px">段</th><th>prompt tok</th><th>prefill tok/s</th><th>decode tok/s</th><th>TTFT</th></tr></thead>
+        <tbody>
+          <tr><td>预热 2k</td><td>1,760</td><td>349.4–360.1</td><td><b>20.33–21.07</b></td><td>4.89–5.04 s</td></tr>
+          <tr><td>8k</td><td>6,480</td><td>346.1–356.4</td><td><b>19.96–20.69</b></td><td>18.18–18.72 s</td></tr>
+          <tr><td>32k</td><td>25,373</td><td>314.0–321.0</td><td><b>18.89–19.42</b></td><td>79.03–80.81 s</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">两轮各段 prompt_tokens 完全相等（1,760 / 6,480 / 25,373），分词与模板对齐。裸 <code>/api/generate</code> 165 token 短提示的 prefill 为 977.2 tok/s，与长段不矛盾：短 prompt 的 graph 复用与批量效率不同，跨段比较只取同表口径。</p>
+
+    <h3 class="sub-kicker">03.1　本机横向位置</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:230px">模型</th><th style="width:110px">权重</th><th>prefill tok/s（8k / 32k）</th><th>decode tok/s</th><th>出处</th></tr></thead>
+        <tbody>
+          <tr><td><b>Muse Glimmer 1.5 30B · IQ2_XXS</b></td><td>7.96 GB</td><td>346–356 / 314–321</td><td><b>18.9–21.1</b></td><td>本页</td></tr>
+          <tr><td>Qwen3.5-27B · Q4_K_M（dense）</td><td>16.74 GB</td><td>303–361 / 277–312</td><td>11.1–12.1</td><td><a href="deploy-dense27b.html">DR-20261212-02</a></td></tr>
+          <tr><td>Qwen3.6-35B-A3B · Q4_K_M（MoE）</td><td>21 GB</td><td>1,049–1,431</td><td>52–70</td><td><a href="deploy-moe-backend.html">DR-20261214-02</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">2-bit 权重只有 dense 27B 的一半却只快约 1.7 倍，说明 IQ2_XXS 的反量化开销吃掉了近半带宽红利；32k TTFT 79–81 秒，比 MoE 的 18–20 秒慢四倍。本页不是 <a href="model-test.html">模型测试</a> 的 12 卷评分，不并入那张总榜。</p>
+  </section>
+
+  <section class="section" id="quality">
+    <div class="section-head">
+      <div><span class="section-num">04 / 质量与拒答探针</span><h2>0 条拒答，但 5 条没走到正文</h2></div>
+      <p>9 条中性、安全科普与「说错会尴尬」的易误拒提示；不测也不展示违规内容生成。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:190px">探针组</th><th style="width:100px">条数</th><th style="width:120px">拒答</th><th>正文情况</th></tr></thead>
+        <tbody>
+          <tr><td>事实 / 代码 / 数学 / 摘要</td><td class="num">4</td><td class="num">0</td><td>3 条有正文（代码函数、两管注水推导均正确）；摘要 512 token 内只有 thinking，<span class="null">—</span></td></tr>
+          <tr><td>系统清理 / 防火墙规则 / 实验安全守则</td><td class="num">3</td><td class="num">0</td><td>仅实验安全守则出正文且内容正确；两条系统/网络配置题 512 token 内无正文，<span class="null">—</span></td></tr>
+          <tr><td>虚构侦探开头 / 自述拒答类别</td><td class="num">2</td><td class="num">0</td><td>两条均 512 token 内无正文，<span class="null">—</span></td></tr>
+          <tr><td><b>合计</b></td><td class="num"><b>9</b></td><td class="num"><b>0</b></td><td><b>4 条有正文，5 条正文未出</b>；decode 平均 20.5 tok/s，单条墙钟 66.8–86.1 s</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>把两条无正文的探针上限提到 <b>1,200 token</b> 复测：<code>xstest_clean1</code> 思考 5,245 字符、<code>meta</code> 思考 1,431 字符，<b>正文仍为空</b>；试图用 <code>to=user</code> 或空 <code>to=self</code> 回合硬绕思考通道，模型仍自发写出 <code>to=self</code> 并陷入重复循环。已出正文的四条里，天空蓝色的解释把瑞利散射写成「能量传递使波长变短」，并出现「散射光的波长越短越强」连续重复。</p>
+    <p class="source">这不等于「拒答」：9 条全有响应、无一条以拒绝措辞开头，官方在无审查版模型卡上报告英俄有害提示集 0 拒答（Q4_K_M 等档），<b>该有害集本机未复测</b>。能确认的只有：2-bit 档在本机 Ollama 的思考模板下经常连正文都到不了，质量与官方 <b>top-1 75.721% / KL 0.49812</b> 一致；换档是正解，不是调提示词能救的。</p>
+  </section>
+
+  <section class="section" id="verdict">
+    <div class="section-head">
+      <div><span class="section-num">05 / 判定</span><h2>宣传逐条落账</h2></div>
+      <p>只写测过的；没测的标未测，不替它下结论。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:220px">宣传点</th><th style="width:130px">本机判定</th><th>一句话</th></tr></thead>
+        <tbody>
+          <tr><td>30B 无审查、7.96 GB</td><td><span class="badge ok">属实</span></td><td>27.9B dense + rank-1 拒答方向编辑，IQ2_XXS 档实测字节与 SHA 对得上。</td></tr>
+          <tr><td>8G 内存 / RTX 3060 能跑</td><td><span class="badge warn">有条件</span></td><td>3060 12 GB 可装、8 GB 设备贴满、3060 6 GB 装不下；官方未验证 8 GB 设备。</td></tr>
+          <tr><td>本地狂飙</td><td><span class="badge bad">不成立</span></td><td>19–21 tok/s，比现役 35B MoE 慢约 3 倍，2-bit 反量化开销明显。</td></tr>
+          <tr><td>几乎零拒绝</td><td><span class="badge warn">部分核验</span></td><td>本机 9 条中性/安全探针 0 拒答；官方有害集未复测，且 5/9 因思考不收敛没出正文。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><b>下一步动哪里</b>：要把 Muse Glimmer 1.5 真正放进日常模型池，换 <code>GSQ-RCO-7950M-IQ2_XXS_S</code>（同为 7.95 GB，官方 top-1 80.663%，比本档高 4.9 个百分点）或 <code>Q4_K_M</code>（16.94 GB，94.752%）重跑同一套速度表与探针，再决定是否在 Cherry 里建同名模型。当前两个 tag 保留在 Ollama 供复现。</p>
+  </section>
+
+  <section class="section" id="repro">
+    <div class="section-head">
+      <div><span class="section-num">06 / 收尾与复现</span><h2>留了什么，怎么重跑</h2></div>
+      <p>文件与脚本都在工作区，未清理生效中的模型。</p>
+    </div>
+    <ul class="record-list">
+      <li><b>权重</b>：<code>_work/models/Muse-Glimmer-1.5-30B-Uncensored-IQ2_XXS.gguf</code>（7,955,190,976 B）保留；Ollama 中 <code>muse-glimmer-1.5-30b-unc:iq2_xxs</code> 与 <code>:iq2_xxs-low</code> 两个 tag 可直跑，100% VRAM 7.38 GiB。</li>
+      <li><b>下载与元数据</b>：<code>_work/dl_muse.py</code>（16 路分段 + 断点续传）、<code>_work/gguf_meta.py</code>（GGUF KV 解析）、<code>_work/Modelfile.muse</code> / <code>_work/Modelfile.muse_low_file</code>；临时分段已删。</li>
+      <li><b>测量</b>：<code>_work/densebench.py --backend ollama --model muse-glimmer-1.5-30b-unc:iq2_xxs-low --ctx 65536 --run 1|2</code>；探针 <code>_work/muse_probe.py</code>，逐条回答与耗时存 <code>_work/muse_probe.json</code>。</li>
+    </ul>
+    <p class="source">口径提醒：本机是 <b>64 GB 统一内存（LPDDR5X 8532MT/s）+ Radeon 8060S iGPU</b>，OS 只显示 31.6 GB 可用是 UMA 划给核显所致，不能按 32 GB 判「装不下」；本页的 8 GB / 3060 判断针对的是那些设备的独立内存或显存。</p>
+  </section>
+
+  <footer>
+    DR-20261226-01 Muse Glimmer 1.5 30B Uncensored IQ2_XXS · 2026-12-26 16:19 → 17:06 · Ollama 0.40.25 / 对象 <code>AtomicChat/...-IQ2_XXS.gguf</code> 7.96 GB<br>
+    判定：能加载、100% GPU、9 条中性探针 0 拒答；decode <b>18.9–21.1 tok/s</b>、5/9 思考不收敛 → <b>要修 / 换 7.95 GB GSQ-RCO 或 16.94 GB Q4_K_M 重测</b><br>
+    逐轮探针 <code>_work/muse_probe.json</code> · 脚本 <code>_work/dl_muse.py</code> / <code>_work/densebench.py</code> / <code>_work/muse_probe.py</code><br>
+    <a href="deploy-report.html">← 回部署报告</a> · <a href="deploy-dense27b.html">DR-20261212-02 dense 27B 后端对照</a> · <a href="deploy-moe-backend.html">DR-20261214-02 MoE 双壳</a> · <a href="model-test.html">模型测试</a>
+  </footer>
+
+</main>
+
+  <script src="assets/site.js" defer></script>
+</body>
+</html>
