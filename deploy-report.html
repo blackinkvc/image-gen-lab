@@ -46,8 +46,8 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 <main class="wrap page" id="main" tabindex="-1">
 
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><span>部署报告</span></p>
-  <p class="kicker">Deploy Report / 台账 · 最近入库 2026-12-16 17:38</p>
-  <h1>部署报告：本地 AI 工具的巡检记录 <span class="badge accent">18 份</span> <span class="badge neutral">27 个对象实跑</span></h1>
+  <p class="kicker">Deploy Report / 台账 · 最近入库 2026-12-26 17:06</p>
+  <h1>部署报告：本地 AI 工具的巡检记录 <span class="badge accent">19 份</span> <span class="badge neutral">27 个对象实跑</span></h1>
   <p class="lede">每次装完、改完、处置完，把这一次的巡检存成一份报告登记在下面。这一页只负责<b>登记</b>——时间、一句简介、结论；<b>点详情才打开那份报告全文</b>。</p>
 
   <section class="section" id="what">
@@ -75,6 +75,12 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
           <th class="c-verdict">结论</th>
         </tr></thead>
         <tbody>
+          <tr>
+            <td class="c-time"><time datetime="2026-12-26T17:06"><span class="d">12-26</span><span class="t">17:06</span></time></td>
+            <td class="c-doc"><div class="doc-id"><code>DR-20261226-01</code><span class="tag">部署</span><span class="tag">本地</span><span class="tag">评测</span></div><b>Muse Glimmer 1.5 30B Uncensored：7.96 GB 最小档实测</b><span class="sub">IQ2_XXS · Ollama 0.40.25 · 速度 2 轮 / 探针 9 条</span></td>
+            <td class="c-sum">标题所指 <code>Muse-Glimmer-1.5-30B-Uncensored-IQ2_XXS.gguf</code>（7,955,190,976 B / 7.41 GiB，SHA 与 HF ETag 一致）经 <code>hf-mirror</code> 16 路并发 4 分 19 秒下完，Ollama 0.40.25 原生认 <code>muse-glimmer</code>、<b>100% 进 GPU</b>（7.38 GiB）。ctx 65536 实测 prefill <b>314–360</b>、decode <b>18.9–21.1 tok/s</b>，32k TTFT 79–81 s——比现役 35B MoE 慢约 3 倍，「狂飙」不成立；8 GiB 设备贴满、3060 12 GB 可装 6 GB 不行。GGUF 模板默认 <code>reasoning_effort=xhigh</code> 且 API 改不动、Modelfile 接不住 Jinja 宏，等长修补模板默认 low 另建 <code>:iq2_xxs-low</code> 才出正文；不带 <code>keep_alive</code> 每段重载 42–54 s，带则 0.01 s。9 条中性/安全探针 <b>0 拒答</b>，但 <b>5/9 在 512 token 内只出 thinking、正文未出</b>（提到 1,200 token 仍不收敛），已出正文出现事实错误与重复循环，与官方 top-1 75.721% / KL 0.49812 一致。下一步换同仓库 7.95 GB GSQ-RCO（80.66%）或 16.94 GB Q4_K_M（94.75%）重跑同一套，不在 2-bit 档上调提示词。</td>
+            <td class="c-verdict"><div class="v-line"><span class="badge warn">要修</span><a class="more" href="deploy-muse-glimmer.html" aria-label="打开报告 DR-20261226-01 全文">详情<span class="ar" aria-hidden="true">→</span></a></div><span class="sub">19–21 tok/s · 5/9 正文未出</span></td>
+          </tr>
           <tr>
             <td class="c-time"><time datetime="2026-12-16T17:38"><span class="d">12-16</span><span class="t">17:38</span></time></td>
             <td class="c-doc"><div class="doc-id"><code>DR-20261216-01</code><span class="tag">部署</span><span class="tag">本地</span><span class="tag">踩坑</span></div><b>书籍下载 19 号定版 huihui 35B：36.6 s 出表，9B 是误换</b><span class="sub">biblio-mcp 10 工具 + 元工具 · 主表 7 轮 · 19 / 20 号</span></td>
@@ -193,6 +199,50 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     每份报告的跑法一致：抄真配置 → 起真宿主 → 给本职最小任务 → 看账不只看字，四步少一步结论就不算数。</p>
   </section>
 
+  <!-- 2026-12-29 增量：最新结论速览与两两对比入口；上方台账与下方原文均未改动 -->
+  <section class="section" id="addon-digest">
+    <div class="section-head">
+      <div><span class="section-num">ADD-ON / Digest</span><h2>最新结论与两两对比</h2></div>
+      <p>从台账最近三条与三份对照报告抽出入口，不改上方登记表的任何一行。</p>
+    </div>
+    <div class="grid grid-3">
+      <div class="card">
+        <div class="card-top"><code>DR-20261226-01</code><span class="badge warn">要修</span></div>
+        <h3><a href="deploy-muse-glimmer.html">Muse Glimmer 1.5 30B · 7.96 GB 最小档实测</a></h3>
+        <p>IQ2_XXS 权重 7.41 GiB 全进 GPU，decode 18.9–21.1 tok/s；9 条中性探针 0 拒答，但 5 条把 512 token 思考预算烧光没出正文。建议换同仓库更高量化档重跑。</p>
+      </div>
+      <div class="card">
+        <div class="card-top"><code>DR-20261216-01</code><span class="badge ok">够换</span></div>
+        <h3><a href="deploy-biblio-config.html">书籍下载 19 号定版 huihui 35B</a></h3>
+        <p>同一份提示词、同一输入：35B 用 36.6 s 出两张表，9B 要 60.5 s（1.65×）。当天以「35B 装不下」把 19 号改成 9B 属误换。</p>
+      </div>
+      <div class="card">
+        <div class="card-top"><code>DR-20261214-03</code><span class="badge ok">已切换</span></div>
+        <h3><a href="deploy-ollama-takeover.html">后端全量切 Ollama，LM Studio 停用</a></h3>
+        <p>Cherry 的 provider 只改端点与显示名，模型 16 → 11 条对齐，7 个活跃助手零改动；清出 119 GiB，Ollama 存储 44 → 127 GB。</p>
+      </div>
+    </div>
+    <h3 class="addon-h3">两两对比入口</h3>
+    <div class="index-list">
+      <a class="entry" href="deploy-dense27b.html">
+        <span class="entry-no">A1</span>
+        <span class="entry-body"><b>27B dense：Vulkan vs ROCm</b><span>prompt_tokens 全等；ROCm 预填充 1.13–1.22×、解码 1.00–1.02×，未过 1.3 判定线。</span></span>
+        <span class="entry-arrow">→</span>
+      </a>
+      <a class="entry" href="deploy-moe-backend.html">
+        <span class="entry-no">A2</span>
+        <span class="entry-body"><b>35B-A3B：LM Studio 双壳对照</b><span>prefill 0.94–1.04×、decode 1.03–1.14×，比值在 1 两侧翻转；两壳轮换一次 6 分 12 秒。</span></span>
+        <span class="entry-arrow">→</span>
+      </a>
+      <a class="entry" href="deploy-mlock-ctx.html">
+        <span class="entry-no">A3</span>
+        <span class="entry-body"><b>mlock 开关与上下文上限</b><span>加载 19.71 GB 权重后只剩 0.2–0.3 GB，三组压测 −1%～−3%，值约等于 0；256k 八档全通。</span></span>
+        <span class="entry-arrow">→</span>
+      </a>
+    </div>
+    <p class="source">以上三份是已存在的实测报告，这里只做聚合入口，不复制或重写结论。</p>
+  </section>
+
   <section class="section" id="tiers">
     <div class="section-head">
       <div><span class="section-num">02 / 判定</span><h2>「结论」列的读法</h2></div>
@@ -212,7 +262,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
   </section>
 
   <footer>
-    部署报告台账 · 18 份 · 最近入库 2026-12-16 17:38 · 累计 27 个对象实跑<br>
+    部署报告台账 · 19 份 · 最近入库 2026-12-26 17:06 · 累计 27 个对象实跑<br>
     报告全文在详情页；方法与 12 类失败见 <a href="deploy-pitfalls.html">DR-20261210-02</a> · 现状清单见 <a href="evo-x2.html#agent">EVO-X2 04 节</a><br>
     <a href="index.html">← 回设备总览</a>
   </footer>

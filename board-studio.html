@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>口径更新与更正索引 · image-gen-lab</title>
+<meta name="description" content="2026-12-29 增量视图：旧页原文保持不动，最新口径与新模块落点在此集中对照。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0e0f0d" id="meta-theme-color">
+<script>
+(function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
+var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+var t=(d==='light'||d==='dark')?d:(m?'light':'dark');var h=document.documentElement;
+h.setAttribute('data-theme',t);h.setAttribute('data-theme-src',(d==='light'||d==='dark')?'manual':'auto');
+h.classList.remove('no-js');
+var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#faf9f5':'#0e0f0d');})();
+</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="agent-arch.html">agent 架构</a>
+      <a href="evo-x2.html">EVO-X2</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html">部署报告</a>
+      <a href="harness.html">harness 测试</a>
+      <a href="oss.html">开源项目试用</a>
+      <a href="ai-notes.html">AI 笔记</a>
+    </nav>
+    <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
+      <svg class="tb-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.6A5.6 5.6 0 0 1 6.4 2.6a5.6 5.6 0 1 0 7 7Z" fill="currentColor"/></svg>
+      <svg class="tb-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap page" id="main" tabindex="-1">
+
+  <p class="crumb"><a href="index.html">总览</a><span class="sep">/</span>口径更新与更正索引</p>
+  <p class="kicker">CALIBER UPDATE · 2026-12-29 ADD-ON</p>
+  <h1>口径更新与更正索引</h1>
+  <p class="lede">旧页原文一字不改，后续实测确认的事实集中记在这里；与其他页面冲突时以此为准。新增的榜单、帕累托、配方与实测卡按归属追加在各自页面。</p>
+  <p class="doc-meta">事实源 <code>content/_deploy_inbox/</code>　·　数据截至 <code>DR-20261226-01</code></p>
+
+  <section class="section" id="caliber">
+    <div class="section-head">
+      <div><span class="section-num">01 / Caliber</span><h2>已更正的口径</h2></div>
+      <p>被推翻的结论不删；这里只给入口，不覆盖原文。</p>
+    </div>
+    <div class="index-list">
+      <a class="entry" href="evo-x2.html#models">
+        <span class="entry-no">U1</span>
+        <span class="entry-body"><b>64 GB 统一内存 UMA</b><span>LPDDR5X 8×8GB（8532MT/s），CPU 与核显共享同一 64 GB 池；Windows 任务管理器只显示 31.6 GB 可用，是约 32 GB 划给 iGPU，ComfyUI 端 GPU 池约 47 GB。原 <code>index.html</code> 目录 02、<code>evo-x2.html</code>、<code>minimax-h3.html</code> 中的「32+32 分割」按此读。</span></span>
+        <span class="entry-arrow">→</span>
+      </a>
+      <a class="entry" href="deploy-ollama-takeover.html">
+        <span class="entry-no">U2</span>
+        <span class="entry-body"><b>Ollama 0.40.25 在用，LM Studio 已停用</b><span>12-14 晚后端全量切 <code>127.0.0.1:11434</code>，Cherry 的原 <code>lmstudio</code> provider 改指 Ollama；1234 关、1235 代理已停。原 <code>index.html</code> 组件表「LM Studio 在用 / Ollama 未列」按 DR-20261214-03 读。</span></span>
+        <span class="entry-arrow">→</span>
+      </a>
+      <a class="entry" href="deploy-report.html">
+        <span class="entry-no">U3</span>
+        <span class="entry-body"><b>台账 19 份，最近 12-26 17:06</b><span>档案号 <code>DR-xxx</code> 连续，最新一条为 <code>DR-20261226-01</code>。原 <code>index.html</code> 页眉「最后整理 2026-12-10」与目录 05 的旧计数按台账现数读。</span></span>
+        <span class="entry-arrow">→</span>
+      </a>
+      <a class="entry" href="deploy-mlock-postmortem.html">
+        <span class="entry-no">U4</span>
+        <span class="entry-body"><b>被推翻结论不删，另加更正</b><span>沿用站点既有惯例：旧说法保留在原文，更正块挂在本页与对应报告里互相引用。本轮所有改动均为追加，不覆盖任何原有页面。</span></span>
+        <span class="entry-arrow">→</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section" id="where">
+    <div class="section-head">
+      <div><span class="section-num">02 / Where</span><h2>本轮新增模块落点</h2></div>
+      <p>Arena 的榜单口径与 Higgsfield 的作品配方，分散追加到归属页面。</p>
+    </div>
+    <div class="index-list">
+      <a class="entry" href="index.html#addon-board">
+        <span class="entry-no">M1</span>
+        <span class="entry-body"><b>首页 · 快速看板</b><span>四项统计条、当前口径条、增量入口、按任务选三档（35B-A3B / 27B dense / 4B·8B）。</span></span>
+        <span class="entry-arrow">→</span>
+      </a>
+      <a class="entry" href="benchmarks.html#addon-pareto">
+        <span class="entry-no">M2</span>
+        <span class="entry-body"><b>标准跑分 · 帕累托前沿</b><span>五个模型「平均分 vs 总耗时」散点图 + ±4.5% / ±12% 置信区间提示。</span></span>
+        <span class="entry-arrow">→</span>
+      </a>
+      <a class="entry" href="deploy-report.html#addon-digest">
+        <span class="entry-no">M3</span>
+        <span class="entry-body"><b>部署报告 · 最新结论与两两对比</b><span>最近三条结论卡（含 DR-20261226-01）+ 三份对照报告入口。</span></span>
+        <span class="entry-arrow">→</span>
+      </a>
+      <a class="entry" href="comfyui-pipelines.html#addon-purpose">
+        <span class="entry-no">M4</span>
+        <span class="entry-body"><b>生图管线 · 按用途选与配方</b><span>草稿 / 交付 / 视频 / 否决待验分列、同 prompt 对照图带、可折叠配方卡、分时执行顺序。</span></span>
+        <span class="entry-arrow">→</span>
+      </a>
+      <a class="entry" href="minimax-h3.html#addon-dims">
+        <span class="entry-no">M5</span>
+        <span class="entry-body"><b>MiniMax H3 · 视频五维实测</b><span>真实感 / 运动稳定性 / 叙事控制 / 成本 / 创作灵活性；未测按三态口径写「—」。</span></span>
+        <span class="entry-arrow">→</span>
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    口径更新与更正索引 · 2026-12-29 增量视图 · 补充样式追加在 <code>assets/site.css</code> 末尾，原有规则与页面文字未改<br>
+    <a href="index.html">← 回到原版首页</a>
+  </footer>
+
+</main>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

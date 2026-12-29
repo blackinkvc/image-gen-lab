@@ -113,6 +113,57 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     </div>
   </section>
 
+  <!-- 2026-12-29 增量：帕累托前沿与置信区间；上方结果表与下方原文均未改动 -->
+  <section class="section" id="addon-pareto">
+    <div class="section-head">
+      <div><span class="section-num">ADD-ON / Pareto</span><h2>帕累托前沿：平均分 vs 总耗时</h2></div>
+      <p>用上方同一批数据换一把尺子；只筛掉「有更快且更高分」的选项，不替你拍板。</p>
+    </div>
+    <p class="addon-lead">横轴是三项全部题目的墙钟总耗时（越左越快），纵轴是三项平均分（越高越好）。左上方向的点更值得考虑。</p>
+    <div class="chart-box">
+      <svg viewBox="0 0 640 250" role="img" aria-label="五个本地模型平均分与总耗时散点图：4B、30B-A3B、27B 位于帕累托前沿，8B 与 Gemma 26B 被支配">
+        <line x1="64" y1="36" x2="64" y2="196" stroke="var(--line)" stroke-width="0.8"/>
+        <line x1="64" y1="196" x2="610" y2="196" stroke="var(--line)" stroke-width="0.8"/>
+        <line x1="64" y1="164" x2="610" y2="164" stroke="var(--line-soft)" stroke-width="0.6"/>
+        <line x1="64" y1="132" x2="610" y2="132" stroke="var(--line-soft)" stroke-width="0.6"/>
+        <line x1="64" y1="100" x2="610" y2="100" stroke="var(--line-soft)" stroke-width="0.6"/>
+        <line x1="64" y1="68" x2="610" y2="68" stroke="var(--line-soft)" stroke-width="0.6"/>
+        <line x1="64" y1="36" x2="610" y2="36" stroke="var(--line-soft)" stroke-width="0.6"/>
+        <text x="56" y="196" text-anchor="end" dominant-baseline="central" font-size="11" fill="var(--dim)">50</text>
+        <text x="56" y="164" text-anchor="end" dominant-baseline="central" font-size="11" fill="var(--dim)">60</text>
+        <text x="56" y="132" text-anchor="end" dominant-baseline="central" font-size="11" fill="var(--dim)">70</text>
+        <text x="56" y="100" text-anchor="end" dominant-baseline="central" font-size="11" fill="var(--dim)">80</text>
+        <text x="56" y="68" text-anchor="end" dominant-baseline="central" font-size="11" fill="var(--dim)">90</text>
+        <text x="56" y="36" text-anchor="end" dominant-baseline="central" font-size="11" fill="var(--dim)">100</text>
+        <text x="64" y="213" text-anchor="middle" font-size="11" fill="var(--dim)">0</text>
+        <text x="173" y="213" text-anchor="middle" font-size="11" fill="var(--dim)">10</text>
+        <text x="282" y="213" text-anchor="middle" font-size="11" fill="var(--dim)">20</text>
+        <text x="392" y="213" text-anchor="middle" font-size="11" fill="var(--dim)">30</text>
+        <text x="501" y="213" text-anchor="middle" font-size="11" fill="var(--dim)">40</text>
+        <text x="610" y="213" text-anchor="middle" font-size="11" fill="var(--dim)">50</text>
+        <text x="64" y="238" font-size="11" fill="var(--dim)">总耗时（分钟）← 越左越好</text>
+        <text x="64" y="20" font-size="11" fill="var(--dim)">平均分 ↑ 越高越好</text>
+        <path d="M162.3 109.0 L184.1 75.4 L588.2 57.1" fill="none" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="5 4"/>
+        <circle cx="162.3" cy="109.0" r="5" fill="var(--accent)"/>
+        <circle cx="184.1" cy="75.4" r="5" fill="var(--accent)"/>
+        <circle cx="588.2" cy="57.1" r="5" fill="var(--accent)"/>
+        <circle cx="195.0" cy="76.3" r="4" fill="var(--dim)"/>
+        <circle cx="238.7" cy="171.4" r="4" fill="var(--dim)"/>
+        <path d="M184.1 75.4 L154 52 M195.0 76.3 L222 96" fill="none" stroke="var(--line)" stroke-width="0.8"/>
+        <text x="151" y="127" text-anchor="middle" font-size="11" fill="var(--text)">4B · 77.2</text>
+        <text x="150" y="48" text-anchor="end" font-size="11" fill="var(--text)">30B-A3B · 87.7</text>
+        <text x="226" y="100" font-size="11" fill="var(--dim)">8B · 87.4</text>
+        <text x="248" y="175" font-size="11" fill="var(--dim)">Gemma 26B · 57.7</text>
+        <text x="584" y="43" text-anchor="end" font-size="11" fill="var(--text)">27B · 93.4</text>
+      </svg>
+      <div class="legend">
+        <span><i style="background:var(--accent)"></i>帕累托前沿：没被全面压过（4B / 30B-A3B / 27B）</span>
+        <span><i style="background:var(--dim)"></i>被支配：有更快且更高分的（8B / Gemma 26B）</span>
+      </div>
+      <div class="marker"><b>置信区间提示</b>　MMLU 114 题约 ±4.5%、GSM8K 60 题约 ±12%（95% 置信区间，见下方「已知局限」）。名次差 3 分内不判强弱；8B 与 30B-A3B 只差 0.3 分，图上不据此说谁更强。</div>
+    </div>
+  </section>
+
   <section class="section" id="compare">
     <div class="section-head">
       <div><span class="section-num">04 / Compare</span><h2>与公开分数对照</h2></div>

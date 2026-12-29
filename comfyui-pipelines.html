@@ -92,6 +92,88 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     </div>
   </section>
 
+  <!-- 2026-12-29 增量：按用途选管线 / 同 prompt 对照图带 / 配方卡 / 分时执行顺序；下方七套原文未改动 -->
+  <section class="section" id="addon-purpose">
+    <div class="section-head">
+      <div><span class="section-num">ADD-ON / Studio</span><h2>按用途选管线与配方</h2></div>
+      <p>参考 Higgsfield「按成品目标分」：先定要做草稿还是交付，下面七套逐条参数保持原样。</p>
+    </div>
+
+    <h3 class="addon-h3">按用途选管线</h3>
+    <div class="grid">
+      <div class="card">
+        <div class="card-top"><b>草稿 · 快速立绘</b><span class="badge ok">主力</span></div>
+        <h3><a href="#zimage-turbo">Z-Image Turbo</a></h3>
+        <p>16 通道 · Qwen3-4B TE · 8 步。人物立绘一律走 i2i，纯 t2i 脸不收敛。</p>
+        <div class="addon-kv">29.2 s · 峰值 22.0 GB · 单张先出这个</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><b>交付 · 抬高细节</b><span class="badge ok">在用</span></div>
+        <h3><a href="#latent">latent 放大链</a></h3>
+        <p>SDXL + 4x-UltraSharp + lanczos。唯一真正抬高细节密度的链，6 分钟一张。</p>
+        <div class="addon-kv">160–381 s · 峰值 21.5–21.8 GB · 只给保留的图</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><b>视频 · 短样片</b><span class="badge ok">2 条通过</span></div>
+        <h3><a href="minimax-h3.html">MiniMax H3</a></h3>
+        <p>≤5 s / 832×480 可控，5.17 s 已耗 28 分钟；成本随帧数超线性，长片分段更稳。</p>
+        <div class="addon-kv">40 s 出图 · 28 min / 5.17 s 视频 · 64 GB UMA 分时</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><b>否决与待验</b><span class="badge warn">不混进主表</span></div>
+        <h3><a href="#double">双采</a> · <a href="#krea2">Krea 2</a> · <a href="#moss">MOSS-Image</a></h3>
+        <p>双采 Base→Turbo 已否决（B 组 4.66 GB 时 OOM）；Krea 2 权重就位 0 产出；MOSS-Image 50 步双前向，数据待补。</p>
+        <div class="addon-kv">12-20 已装未验：Craft Anything / AnyModelBot / Captae</div>
+      </div>
+    </div>
+
+    <h3 class="addon-h3">同 prompt 对照图带</h3>
+    <div class="shots addon-shots">
+      <figure>
+        <a class="shot-frame" href="cases/2026-11-image-pipelines/compare.html"><img src="cases/2026-11-image-pipelines/assets/img/cmp-zimage-xuanshu.webp" alt="Z-Image Turbo 生成的原创科幻角色" loading="lazy"></a>
+        <figcaption>Z-Image Turbo · 同 prompt · 同 seed · 玄翎（原创科幻角色）</figcaption>
+      </figure>
+      <figure>
+        <a class="shot-frame" href="cases/2026-11-image-pipelines/compare.html"><img src="cases/2026-11-image-pipelines/assets/img/cmp-sdxl-xuanshu.webp" alt="SDXL 生成的原创科幻角色" loading="lazy"></a>
+        <figcaption>SDXL · Juggernaut v9 · 同 prompt · 同 seed · 更锐但更蜡</figcaption>
+      </figure>
+      <figure>
+        <a class="shot-frame" href="cases/2026-11-image-pipelines/gallery.html"><img src="cases/2026-11-image-pipelines/assets/img/case-turbo-i2i.webp" alt="Z-Image Turbo 图生图人物立绘" loading="lazy"></a>
+        <figcaption>Z-Image Turbo · i2i · 011 玄翎 · denoise 0.45</figcaption>
+      </figure>
+    </div>
+    <p class="source">这三张来自原样归档的 <a href="cases/2026-11-image-pipelines/compare.html">2026-11 生图实验档案站</a>，快照未改动；对照图用于说明为什么人物立绘一律走 i2i。</p>
+
+    <h3 class="addon-h3">配方卡（可折叠的参数）</h3>
+    <details class="fold">
+      <summary>Z-Image Turbo · 人物立绘 i2i　<span class="badge">29.2 s · 22.0 GB</span></summary>
+      <div class="fold-body">
+        <dl class="kv">
+          <div><dt>管线</dt><dd>Z-Image Turbo</dd></div>
+          <div><dt>结构</dt><dd>16ch · 8 步</dd></div>
+          <div><dt>模式</dt><dd>i2i · denoise 0.45</dd></div>
+          <div><dt>中位耗时</dt><dd>29.2 s</dd></div>
+        </dl>
+        <p class="source">完整 prompt、seed、采样器与逐套参数见下方 <a href="#zimage-turbo">Z-Image Turbo</a> 与 <a href="cases/2026-11-image-pipelines/gallery.html">案例库</a>；这里只做参数卡骨架，不另抄一份可能过期的数字。</p>
+      </div>
+    </details>
+    <details class="fold">
+      <summary>MiniMax H3 · 短样片 ≤5 s　<span class="badge">28 min / 5.17 s</span></summary>
+      <div class="fold-body">
+        <dl class="kv">
+          <div><dt>分辨率</dt><dd>832×480</dd></div>
+          <div><dt>时长</dt><dd>≤5 s</dd></div>
+          <div><dt>内存</dt><dd>64 GB UMA 共用池</dd></div>
+          <div><dt>前置动作</dt><dd>停 Ollama</dd></div>
+        </dl>
+        <p class="source">执行前先停掉 Ollama 模型服务并确认可用内存回到 20 GB 以上，再开 ComfyUI；完整权重表与三条失败记录见 <a href="minimax-h3.html">MiniMax H3 实测</a>。</p>
+      </div>
+    </details>
+
+    <h3 class="addon-h3">草稿档 → 交付档：执行顺序</h3>
+    <div class="marker"><b>分时，不同驻</b>　35B MoE 权重 21.9 GB、ComfyUI 出图峰值约 18–22 GB；按 64 GB UMA 共用池算，同时驻留仍会撞上限。顺序：停 Ollama → 确认可用内存 → Z-Image Turbo 打草稿 → 只给保留的图跑 latent 放大 → 视频前再次释放 → 用完恢复 Ollama。</div>
+  </section>
+
   <section class="section" id="sdxl">
     <div class="section-head">
       <div><span class="section-num">02 / SDXL</span><h2>SDXL · Juggernaut-XL v9 <span class="badge neutral">历史基线</span></h2></div>

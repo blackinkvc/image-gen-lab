@@ -2079,3 +2079,33 @@ table.spec td code { white-space: normal; overflow-wrap: anywhere; }
   .tbl-ledger th,
   .tbl-ledger td { min-width: 0; max-width: none; padding: 10px; }
 }
+
+/* ---------- 2026-12-29 增量视图补充类（只新增，不改以上任何规则） ---------- */
+.addon-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+.addon-tabs a {
+  display: inline-flex; align-items: baseline; gap: 8px;
+  padding: 6px 11px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 2px;
+  font-size: var(--step-2); color: var(--text);
+}
+.addon-tabs a:hover { border-color: var(--accent-line); background: var(--accent-soft); text-decoration: none; }
+.addon-tabs a span { font-size: var(--step-1); color: var(--dim); }
+
+.addon-shots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.addon-dims { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.addon-dims > div { background: var(--surface); border: 1px solid var(--line); border-radius: 2px; padding: 12px 13px; }
+.addon-dims dt { color: var(--dim); font-size: var(--step-1); }
+.addon-dims dd { margin: 6px 0 0; color: var(--text); font-size: var(--step-2); line-height: 1.55; }
+
+.addon-h3 { margin: 26px 0 10px; font-size: var(--step-3); font-weight: 620; color: var(--text); }
+.addon-kv { color: var(--dim); font-size: var(--step-1); font-family: var(--font-mono); padding-top: 6px; border-top: 1px solid var(--line-soft); }
+.addon-lead { color: var(--dim); font-size: var(--step-2); margin: -4px 0 12px; max-width: 80ch; }
+
+@media (max-width: 860px) {
+  .addon-shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .addon-dims { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .addon-shots, .addon-dims { grid-template-columns: 1fr; }
+}
