@@ -78,7 +78,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     <a href="#perf">10 性能</a>
     <a href="#ux">11 使用体验</a>
     <a href="#bench">12 测试参数</a>
-    <a href="#scores">13 标准跑分</a>
+    <a href="#scores">13 标准跑分（作废）</a>
   </nav>
 
   <div class="marker">
@@ -820,39 +820,24 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 <!-- BENCH:START -->
   <section class="section" id="scores">
     <div class="section-head">
-      <div><span class="section-num">13 / Benchmarks</span><h2>标准跑分</h2></div>
-      <p>MMLU / GSM8K / ARC-Challenge 三个公开基准，在 EVO-X2 逐题跑出来的分数。</p>
+      <div><span class="section-num">13 / Benchmarks</span><h2>标准跑分（已作废）</h2></div>
+      <p>2026-12-29 起，原「5 模型 × MMLU / GSM8K / ARC-C」标准跑分整块作废，数字已从本页移除。</p>
     </div>
 
     <div class="marker">
-      <b>三种读法</b>　这里按<b>基准</b>看总分，逐项口径与偏差换算在 <a href="benchmarks.html">标准跑分实测</a>；
-      按<b>模型</b>看「这个模型是什么规格、单题烧多少时间、该用在哪」在 <a href="model-tests.html">本地模型测试 · 模型口径</a>；
-      两个 35B 的 12 张按用途分的卷子（含思考对照）在 <a href="exam-papers.html">十二张试卷</a>。<br>
-      <b>两批数据</b>　上面这张表是批次一（5 模型 × 3 基准，few-shot）；批次二是 2 个 35B × 12 卷（零样本），两批分数不能直接比。
-    </div>
-
-    <div class="caliber">
-      <div><h4>MMLU · 5-shot</h4><p>57 学科四选一，抽 114 题。通用知识宽度。</p></div>
-      <div><h4>GSM8K · 8-shot CoT</h4><p>小学数学应用题，抽 60 题。多步算术推理。</p></div>
-      <div><h4>ARC-C · 25-shot</h4><p>科学推理选择题，抽 100 题。常带似是而非的干扰项。</p></div>
-      <div><h4>口径</h4><p>温度 0、<code>seed=42</code>、所有模型同题；<code>/v1/completions</code> 原始续写，非 chat。</p></div>
+      <b>为什么删</b>　浏览器里 20 题一抽、prompt 与公开基准不一致、只报单次点估计不报置信区间、few-shot 泄漏未隔离。原数字只作存档，不再作为选型依据；作废理由与 v2 方案在 <a href="deploy-bench-v2.html">旧榜作废与 v2 修改计划</a>。
     </div>
 
     <div class="table-wrap">
       <table>
-        <thead><tr><th>模型</th><th>架构</th><th class="num">MMLU</th><th class="num">GSM8K</th><th class="num">ARC-C</th><th class="num">平均</th></tr></thead>
+        <thead><tr><th>去处</th><th>内容</th><th>状态</th></tr></thead>
         <tbody>
-          <tr class=top1><td><span class="rank">1</span> <a href="benchmarks.html">Qwen3.5-27B</a></td><td>27B dense</td><td class="num">89.5%</td><td class="num">96.7%</td><td class="num">94.0%</td><td class="score hi">93.4</td></tr>
-          <tr><td><span class="rank">2</span> <a href="benchmarks.html">Qwen3-30B-A3B abliterated</a></td><td>30B MoE / 3B 激活</td><td class="num">82.5%</td><td class="num">91.7%</td><td class="num">89.0%</td><td class="score hi">87.7</td></tr>
-          <tr><td><span class="rank">3</span> <a href="benchmarks.html">Qwen3-8B</a></td><td>8B dense</td><td class="num">83.3%</td><td class="num">90.0%</td><td class="num">89.0%</td><td class="score hi">87.4</td></tr>
-          <tr><td><span class="rank">4</span> <a href="benchmarks.html">Qwen3.5-4B</a></td><td>4B dense</td><td class="num">73.7%</td><td class="num">70.0%</td><td class="num">88.0%</td><td class="score mid">77.2</td></tr>
-          <tr><td><span class="rank">5</span> <a href="benchmarks.html">Gemma 4 26B-A4B heretic</a></td><td>26B MoE / 4B 激活</td><td class="num">61.4%</td><td class="num">61.7%</td><td class="num">50.0%</td><td class="score lo">57.7</td></tr>
+          <tr><td><a href="bench-v1-archive.html#legacy-std">旧标准跑分（存档）</a></td><td>原 5 模型 × 3 基准的数字表、对比表、few-shot 泄漏表</td><td><span class="badge neutral">仅存档</span></td></tr>
+          <tr><td><a href="model-test.html#board">v2 新榜</a></td><td>MMLU-Pro · AIME · BFCL v4 · CRAG · LiveBench 2.0，13 个本地候选模型</td><td><span class="badge warn">待测</span></td></tr>
         </tbody>
       </table>
     </div>
-    <p class="source">分数为<b>生成式评测</b>（生成后解析答案），与 lm-eval 默认的 loglikelihood 口径不同，不能直接对比公开榜单；
-    与 Intel 用 lm-eval 跑的 Qwen3-8B 实测差 10 / 33 个百分点，原因写在 <a href="benchmarks.html#compare">详情页第 04 节</a>。
-    样本量 114 / 60 / 100 题，MMLU 的 95% 置信区间约 ±4.5%。</p>
+    <p class="source">本页不再展示旧分数；要翻旧账请看 <a href="bench-v1-archive.html#legacy-std">存档页</a>，要等新数请看 <a href="model-test.html">模型测试</a>。</p>
   </section>
   <!-- BENCH:END -->
 
