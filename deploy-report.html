@@ -199,6 +199,50 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     每份报告的跑法一致：抄真配置 → 起真宿主 → 给本职最小任务 → 看账不只看字，四步少一步结论就不算数。</p>
   </section>
 
+  <!-- 2026-12-29 增量：最新结论速览与两两对比入口；上方台账与下方原文均未改动 -->
+  <section class="section" id="addon-digest">
+    <div class="section-head">
+      <div><span class="section-num">ADD-ON / Digest</span><h2>最新结论与两两对比</h2></div>
+      <p>从台账最近三条与三份对照报告抽出入口，不改上方登记表的任何一行。</p>
+    </div>
+    <div class="grid grid-3">
+      <div class="card">
+        <div class="card-top"><code>DR-20261226-01</code><span class="badge warn">要修</span></div>
+        <h3><a href="deploy-muse-glimmer.html">Muse Glimmer 1.5 30B · 7.96 GB 最小档实测</a></h3>
+        <p>IQ2_XXS 权重 7.41 GiB 全进 GPU，decode 18.9–21.1 tok/s；9 条中性探针 0 拒答，但 5 条把 512 token 思考预算烧光没出正文。建议换同仓库更高量化档重跑。</p>
+      </div>
+      <div class="card">
+        <div class="card-top"><code>DR-20261216-01</code><span class="badge ok">够换</span></div>
+        <h3><a href="deploy-biblio-config.html">书籍下载 19 号定版 huihui 35B</a></h3>
+        <p>同一份提示词、同一输入：35B 用 36.6 s 出两张表，9B 要 60.5 s（1.65×）。当天以「35B 装不下」把 19 号改成 9B 属误换。</p>
+      </div>
+      <div class="card">
+        <div class="card-top"><code>DR-20261214-03</code><span class="badge ok">已切换</span></div>
+        <h3><a href="deploy-ollama-takeover.html">后端全量切 Ollama，LM Studio 停用</a></h3>
+        <p>Cherry 的 provider 只改端点与显示名，模型 16 → 11 条对齐，7 个活跃助手零改动；清出 119 GiB，Ollama 存储 44 → 127 GB。</p>
+      </div>
+    </div>
+    <h3 class="addon-h3">两两对比入口</h3>
+    <div class="index-list">
+      <a class="entry" href="deploy-dense27b.html">
+        <span class="entry-no">A1</span>
+        <span class="entry-body"><b>27B dense：Vulkan vs ROCm</b><span>prompt_tokens 全等；ROCm 预填充 1.13–1.22×、解码 1.00–1.02×，未过 1.3 判定线。</span></span>
+        <span class="entry-arrow">→</span>
+      </a>
+      <a class="entry" href="deploy-moe-backend.html">
+        <span class="entry-no">A2</span>
+        <span class="entry-body"><b>35B-A3B：LM Studio 双壳对照</b><span>prefill 0.94–1.04×、decode 1.03–1.14×，比值在 1 两侧翻转；两壳轮换一次 6 分 12 秒。</span></span>
+        <span class="entry-arrow">→</span>
+      </a>
+      <a class="entry" href="deploy-mlock-ctx.html">
+        <span class="entry-no">A3</span>
+        <span class="entry-body"><b>mlock 开关与上下文上限</b><span>加载 19.71 GB 权重后只剩 0.2–0.3 GB，三组压测 −1%～−3%，值约等于 0；256k 八档全通。</span></span>
+        <span class="entry-arrow">→</span>
+      </a>
+    </div>
+    <p class="source">以上三份是已存在的实测报告，这里只做聚合入口，不复制或重写结论。</p>
+  </section>
+
   <section class="section" id="tiers">
     <div class="section-head">
       <div><span class="section-num">02 / 判定</span><h2>「结论」列的读法</h2></div>
