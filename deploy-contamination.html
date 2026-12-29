@@ -281,15 +281,15 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 
     <ul class="record-list">
       <li><a href="model-test.html">① GSM8K 答案粘住率</a><span>20 题 × 2 版（原题 / 改数字），本地 10 个模型共 400 次推理。脚本可自动重算 gold，纯本地、不花钱，约半小时。产出「粘住率」与配对检验结果。</span></li>
-      <li><a href="exam-papers.html">② 私有 30 题</a><span>自己出题、永不上网，只公布分数。用来做「干净对照」，看公开题上的分数虚高多少。出题与校准难度是本项的主要成本。</span></li>
-      <li><a href="benchmarks.html">③ 新题重测</a><span>用晚于截止时间的题（LiveBench / MathArena 那类持续更新的题源）重跑头部模型，产出的是一份新榜，不与本榜合并。</span></li>
+      <li><a href="bench-v1-archive.html#legacy-batch2">② 私有 30 题</a><span>自己出题、永不上网，只公布分数。用来做「干净对照」，看公开题上的分数虚高多少。出题与校准难度是本项的主要成本。</span></li>
+      <li><a href="model-test.html">③ 新题重测</a><span>用晚于截止时间的题（LiveBench / MathArena 那类持续更新的题源）重跑头部模型，产出的是一份新榜，不与本榜合并。</span></li>
       <li><a href="ai-notes.html#latest">④ 灰盒似然</a><span>另起 transformers 加载权重，取题面侧逐 token 概率做 Min-K%++。现有 LM Studio 端点不支持，需要单独搭环境。</span></li>
     </ul>
   </section>
 
   <footer>
     背题与数据污染 · DR-20261211-01 · 2026-12-11 03:0x 整理<br>
-    相关：<a href="model-test.html">模型测试</a>（分数与口径） · <a href="exam-papers.html">十二张试卷</a>（六个缺陷） · <a href="deploy-report.html">报告台账</a><br>
+    相关：<a href="model-test.html">模型测试 v2</a>（新榜协议，待测） · <a href="bench-v1-archive.html">v1 归档</a>（旧 240 题榜，已作废） · <a href="deploy-bench-v2.html">DR-20261229-01</a>（作废与修改计划） · <a href="deploy-report.html">报告台账</a><br>
     <a href="index.html">← 回设备总览</a>
   </footer>
 

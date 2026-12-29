@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>v1 旧榜归档（已作废）· 模型测试 · image-gen-lab</title>
+<meta name="description" content="2026-12-11 的 12 卷 × 20 题 240 题旧榜与三项标准跑分旧数据原样留档，仅供对照；旧口径已于 2026-12-29 作废。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0e0f0d" id="meta-theme-color">
+<script>
+(function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
+var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+var t=(d==='light'||d==='dark')?d:(m?'light':'dark');var h=document.documentElement;
+h.setAttribute('data-theme',t);h.setAttribute('data-theme-src',(d==='light'||d==='dark')?'manual':'auto');
+h.classList.remove('no-js');
+var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('content',t==='light'?'#faf9f5':'#0e0f0d');})();
+</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/model-logos.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="sitebar">
+  <div class="sitebar-in">
+    <a class="brand" href="index.html">image-gen-lab<span>DEVICE RECORDS</span></a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="index.html">总览</a>
+      <a href="agent-arch.html">agent 架构</a>
+      <a href="evo-x2.html">EVO-X2</a>
+      <a href="macmini-m4-16g.html">Mac mini M4</a>
+      <a href="model-test.html">模型测试</a>
+      <a href="deploy-report.html">部署报告</a>
+      <a href="harness.html">harness 测试</a>
+      <a href="oss.html">开源项目试用</a>
+      <a href="ai-notes.html">AI 笔记</a>
+    </nav>
+
+    <button type="button" class="theme-btn" aria-pressed="true" aria-label="深色模式" title="深色模式（当前），按一下切到浅色">
+      <svg class="tb-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.6A5.6 5.6 0 0 1 6.4 2.6a5.6 5.6 0 1 0 7 7Z" fill="currentColor"/></svg>
+      <svg class="tb-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap page" id="main" tabindex="-1">
+
+  <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="model-test.html">模型测试</a><span class="sep">/</span><span>v1 旧榜归档</span></p>
+  <p class="kicker">Archive / deprecated v1 · 2026-12-29 归档</p>
+  <h1>v1 旧榜归档 <span class="badge warn">已作废</span> <span class="badge neutral">仅存档</span></h1>
+  <p class="lede">这里原样保存 2026-12-11 的 12 卷 × 20 题 240 题旧榜（25 个模型）、三项标准跑分（5 个模型）与批次二/三的汇总数字。
+  它们出自 v1 自建口径，已于 2026-12-29 整体作废，<b>不作结论、不作选型依据、不再与任何新数据混排</b>；
+  留在这里只为对照与复核。原因与替代方案见 <a href="deploy-bench-v2.html"><b>DR-20261229-01 反思与修改计划</b></a>，新榜见 <a href="model-test.html">模型测试 v2</a>。</p>
+
+  <div class="marker">
+    <p><b>为什么作废。</b>每卷只有 20 题（单卷 95% CI 半宽 ±14–20 个百分点）、单次采样；本地关思考 + 3,072 token 上限、云端默认开思考 + AIME 16,384 上限，跨来源至少混了三个变量；AIME 300 题里 124 题截断按 0 计；工具卷 7 题 gold 在题面不存在、检索卷按关键词覆盖判分；公开题未做污染校正；12 卷等权算术平均把四选一（25% 随机基线）与 AIME（0% 基线）当同一把尺子。
+    完整证据与外部标准对照见 <a href="deploy-bench-v2.html">DR-20261229-01</a>。</p>
+  </div>
+
+  <section class="section" id="legacy-board">
+    <div class="section-head">
+      <div><span class="section-num">01 / Legacy Board</span><h2>旧 240 题总榜（25 个模型）</h2></div>
+      <p>原样搬自 2026-12-11 的 <code>model-test.html</code>；筛选脚本已移除，仅作静态展示。</p>
+    </div>
+    <div class="lb-scroll">
+<table class="lb" id="lb-main">
+        <caption>旧 240 题总榜（12 卷 × 20 题）· 2026-12-11 · 已作废，仅存档</caption>
+        <thead>
+          <tr>
+            <th class="c-rank" scope="col">#</th>
+            <th class="c-model" scope="col">模型 · 量化 · 结构</th>
+            <th class="c-src" scope="col">来源</th>
+            <th class="sortable" scope="col" data-type="num">均分</th>
+            <th class="sortable" scope="col" data-type="num">单题均耗</th>
+            <th class="sortable" scope="col" data-type="num">AIME 竞赛数学</th>
+            <th class="sortable" scope="col" data-type="num">知识四卷</th>
+            <th class="sortable" scope="col" data-type="num">专业两卷</th>
+            <th class="sortable" scope="col" data-type="num">工具调用</th>
+            <th class="sortable" scope="col" data-type="num">检索增强</th>
+            <th class="sortable" scope="col" data-type="num">显存 @32k</th>
+            <th class="sortable" scope="col" data-type="num">主存</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-key="c-hy4flash" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
+            <td class="c-rank">1</td>
+            <td class="c-model"><span class="m-logo" data-b="hy" aria-hidden="true">HY</span><span class="m-txt"><span class="m-name">hy4flash-free</span><span class="m-spec">云端 · 未公开权重 · 混元 · 限免 · 240 题全卷</span></span></td>
+            <td class="c-src"><span class="src-badge" data-src="cloud" title="混元 Hy4-Flash：vLLM-Ascend 已收录 950DT 部署指南（实验支持），官方教程给出 AIME2026 96.67% / GPQA-Diamond 91.92% 的精度实测">云端<span class="hw">@昇腾950DT</span></span></td>
+            <td class="c-score" data-val="90.8">90.8</td>
+            <td data-val="9.30">9.3 s</td>
+            <td data-val="90">90</td>
+            <td data-val="96.2">96.2</td>
+            <td data-val="87.5">87.5</td>
+            <td data-val="65">65</td>
+            <td data-val="100">100</td>
+            <td data-val=""><span class="muted">—</span></td>
+            <td data-val=""><span class="muted">—</span></td>
+          </tr>
+          <tr data-key="c-hy4std" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
+            <td class="c-rank">2</td>
+            <td class="c-model"><span class="m-logo" data-b="hy" aria-hidden="true">HY</span><span class="m-txt"><span class="m-name">hy4std</span><span class="m-spec">云端 · 未公开权重 · 混元 · 思考 · 240 题全卷</span></span></td>
+            <td class="c-src"><span class="src-badge" data-src="cloud" title="混元 Hy4：发布当日昇腾 0day 适配，vLLM-Ascend 提供单机 / 多机 / Prefill-Decode 分离三种 950DT 部署方案">云端<span class="hw">@昇腾950DT</span></span></td>
+            <td class="c-score" data-val="87.9">87.9</td>
+            <td data-val="25.70">25.7 s</td>
+            <td data-val="65">65</td>
+            <td data-val="96.2">96.2</td>
+            <td data-val="92.5">92.5</td>
+            <td data-val="65">65</td>
+            <td data-val="100">100</td>
+            <td data-val=""><span class="muted">—</span></td>
+            <td data-val=""><span class="muted">—</span></td>
+          </tr>
+          <tr data-key="c-dsv4" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
+            <td class="c-rank">3</td>
+            <td class="c-model"><span class="m-logo" data-b="ds" aria-hidden="true">DS</span><span class="m-txt"><span class="m-name">deepseek-v4-flash</span><span class="m-spec">云端 · 未公开权重 · 深度求索 · 240 题全卷</span></span></td>
+            <td class="c-src"><span class="src-badge" data-src="cloud" title="DeepSeek V4-Flash：vLLM-Ascend 首批支持（2026-08-11），单机 8×910B4 64G 可跑，w8a8 + MTP 有公开实测">云端<span class="hw">@昇腾950DT</span></span></td>
+            <td class="c-score" data-val="85.8">85.8</td>
+            <td data-val="1.50">1.5 s</td>
+            <td data-val="90">90</td>
+            <td data-val="88.8">88.8</td>
+            <td data-val="77.5">77.5</td>
+            <td data-val="65">65</td>
+            <td data-val="100">100</td>
+            <td data-val=""><span class="muted">—</span></td>
+            <td data-val=""><span class="muted">—</span></td>
+          </tr>
+          <tr data-key="c-glm" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
+            <td class="c-rank">4</td>
+            <td class="c-model"><span class="m-logo" data-b="glm" aria-hidden="true">GLM</span><span class="m-txt"><span class="m-name">glm-5.3-flash</span><span class="m-spec">云端 · 未公开权重 · 智谱 · 240 题全卷</span></span></td>
+            <td class="c-src"><span class="src-badge" data-src="cloud" title="GLM-5.3-Flash：匿名测试期线上流量全部由国产芯片承载；仓库 README 给 8 卡 8K/BS=128 共 20,529 tps（2,566 tps/卡）">云端<span class="hw">@昇腾950DT</span></span></td>
+            <td class="c-score" data-val="85.0">85.0</td>
+            <td data-val="5.40">5.4 s</td>
+            <td data-val="50">50</td>
+            <td data-val="87.5">87.5</td>
+            <td data-val="92.5">92.5</td>
+            <td data-val="65">65</td>
+            <td data-val="100">100</td>
+            <td data-val=""><span class="muted">—</span></td>
+            <td data-val=""><span class="muted">—</span></td>
+          </tr>
+          <tr data-key="c-hunyuan" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
+            <td class="c-rank">5</td>
+            <td class="c-model"><span class="m-logo" data-b="hy" aria-hidden="true">HY</span><span class="m-txt"><span class="m-name">hunyuan-chat <span class="m-gen">HY3</span></span><span class="m-spec">云端 · 未公开权重 · 混元 · 240 题全卷</span></span></td>
+            <td class="c-src"><span class="src-badge" data-src="cloud" title="混元上一代 chat：Hy3 起与燧原协同设计（百万 token 输入 1 元 / 输出 4 元），Hy4 起主力转昇腾 950DT">云端<span class="hw">@昇腾/燧原</span></span></td>
+            <td class="c-score" data-val="83.3">83.3</td>
+            <td data-val="11.50">11.5 s</td>
+            <td data-val="45">45</td>
+            <td data-val="93.8">93.8</td>
+            <td data-val="90.0">90.0</td>
+            <td data-val="65">65</td>
+            <td data-val="100">100</td>
+            <td data-val=""><span class="muted">—</span></td>
+            <td data-val=""><span class="muted">—</span></td>
+          </tr>
+          <tr data-key="c-dsv4pro" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
+            <td class="c-rank">6</td>
+            <td class="c-model"><span class="m-logo" data-b="ds" aria-hidden="true">DS</span><span class="m-txt"><span class="m-name">deepseek-v4-pro</span><span class="m-spec">云端 · 未公开权重 · 深度求索 · 240 题全卷</span></span></td>
+            <td class="c-src"><span class="src-badge" data-src="cloud" title="DeepSeek V4-Pro：vLLM-Ascend 950DT 支持矩阵首批收录（2026-08-11）">云端<span class="hw">@昇腾950DT</span></span></td>
+            <td class="c-score" data-val="82.9">82.9</td>
+            <td data-val="2.10">2.1 s</td>
+            <td data-val="55">55</td>
+            <td data-val="92.5">92.5</td>
+            <td data-val="82.5">82.5</td>
+            <td data-val="65">65</td>
+            <td data-val="100">100</td>
+            <td data-val=""><span class="muted">—</span></td>
+            <td data-val=""><span class="muted">—</span></td>
+          </tr>
+          <tr data-key="c-dsv41" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
+            <td class="c-rank">7</td>
+            <td class="c-model"><span class="m-logo" data-b="ds" aria-hidden="true">DS</span><span class="m-txt"><span class="m-name">deepseek-v4.1-flash</span><span class="m-spec">云端 · 未公开权重 · 深度求索 · 240 题全卷</span></span></td>
+            <td class="c-src"><span class="src-badge" data-src="cloud" title="DeepSeek V4.1-Flash：DeepInfer 生产级推理代码 2026-12-01 开源，承接真实线上流量，P50 首字 277ms / 单流 138 tps">云端<span class="hw">@昇腾950DT</span></span></td>
+            <td class="c-score" data-val="82.1">82.1</td>
+            <td data-val="1.50">1.5 s</td>
+            <td data-val="85">85</td>
+            <td data-val="88.8">88.8</td>
+            <td data-val="70.0">70.0</td>
+            <td data-val="65">65</td>
+            <td data-val="100">100</td>
+            <td data-val=""><span class="muted">—</span></td>
+            <td data-val=""><span class="muted">—</span></td>
+          </tr>
+          <tr data-key="c-bunny" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
+            <td class="c-rank">8</td>
+            <td class="c-model"><span class="m-logo" data-b="space" aria-hidden="true">SP</span><span class="m-txt"><span class="m-name">space-bunny</span><span class="m-spec">云端 · 未公开权重 · Space · 闭源 · 240 题全卷</span></span></td>
+            <td class="c-src"><span class="src-badge" data-src="cloud" title="space-bunny：厂商未披露训练与推理硬件，也未见任何国产或英伟达平台的支持记录，故记未公开">云端<span class="hw">@未公开</span></span></td>
+            <td class="c-score" data-val="81.7">81.7</td>
+            <td data-val="5.90">5.9 s</td>
+            <td data-val="90">90</td>
+            <td data-val="78.8">78.8</td>
+            <td data-val="77.5">77.5</td>
+            <td data-val="60">60</td>
+            <td data-val="100">100</td>
+            <td data-val=""><span class="muted">—</span></td>
+            <td data-val=""><span class="muted">—</span></td>
+          </tr>
+          <tr data-key="c-minimax" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
+            <td class="c-rank">9</td>
+            <td class="c-model"><span class="m-logo" data-b="mm" aria-hidden="true">MM</span><span class="m-txt"><span class="m-name">minimax-m3.1-flash</span><span class="m-spec">云端 · 未公开权重 · MiniMax · 240 题全卷</span></span></td>
+            <td class="c-src"><span class="src-badge" data-src="cloud" title="MiniMax M3.1-Flash：vLLM-Ascend v0.34.0rc1 新增 950DT 部署 recipe；同代 M4 另在昇腾 950DT 与平头哥真武 M890 上验证">云端<span class="hw">@昇腾950DT</span></span></td>
+            <td class="c-score" data-val="80.8">80.8</td>
+            <td data-val="4.80">4.8 s</td>
+            <td data-val="75">75</td>
+            <td data-val="81.2">81.2</td>
+            <td data-val="70.0">70.0</td>
+            <td data-val="60">60</td>
+            <td data-val="100">100</td>
+            <td data-val=""><span class="muted">—</span></td>
+            <td data-val=""><span class="muted">—</span></td>
+          </tr>
+          <tr data-key="c-mimo" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
+            <td class="c-rank">10</td>
+            <td class="c-model"><span class="m-logo" data-b="mimo" aria-hidden="true">MI</span><span class="m-txt"><span class="m-name">mimo-v2.6-pro</span><span class="m-spec">云端 · 未公开权重 · 小米 · 240 题全卷</span></span></td>
+            <td class="c-src"><span class="src-badge" data-src="cloud" title="小米 MiMo：训练用自建万卡级 NVIDIA 集群（V2.6 报约 4000 / 8000 卡 H200 等效），推理经金山云 GPU 租用，具体卡型未公开">云端<span class="hw">@NVIDIA</span></span></td>
+            <td class="c-score" data-val="79.6">79.6</td>
+            <td data-val="3.40">3.4 s</td>
+            <td data-val="50">50</td>
+            <td data-val="91.2">91.2</td>
+            <td data-val="65.0">65.0</td>
+            <td data-val="65">65</td>
+            <td data-val="95">95</td>
+            <td data-val=""><span class="muted">—</span></td>
+            <td data-val=""><span class="muted">—</span></td>
+          </tr>
+          <tr data-key="q3527b" data-src="local" data-arch="dense" data-quant="Q4_K_M" data-quantb="q4" data-params="27" data-censor="on" data-family="auto">
+            <td class="c-rank">11</td>
+            <td class="c-model"><span class="m-logo" data-b="qwen" aria-hidden="true">Q</span><span class="m-txt"><span class="m-name">qwen3.5-27B</span><span class="m-spec">Q4_K_M · 稠密 27B · 原生 40k</span></span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
+            <td class="c-score" data-val="78.8">78.8</td>
+            <td data-val="20.05">20.1 s</td>
+            <td data-val="45">45</td>
+            <td data-val="90.0">90.0</td>
+            <td data-val="75.0">75.0</td>
+            <td data-val="65">65</td>
+            <td data-val="100">100</td>
+            <td data-val="17.96">18.0 GB</td>
+            <td data-val="1.2">1.2 GB</td>
+          </tr>
+          <tr data-key="q35agg" data-src="local" data-arch="moe" data-quant="Q4_K_M" data-quantb="q4" data-params="35" data-censor="off" data-family="auto">
+            <td class="c-rank">12</td>
+            <td class="c-model"><span class="m-logo" data-b="qwen" aria-hidden="true">Q</span><span class="m-txt"><span class="m-name">qwen3.6-35B-A3B · aggressive</span><span class="m-spec">Q4_K_M · MoE 35B / 3B 激活 · 原生 262k</span></span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
+            <td class="c-score" data-val="77.9">77.9</td>
+            <td data-val="4.06">4.1 s</td>
+            <td data-val="50">50</td>
+            <td data-val="86.2">86.2</td>
+            <td data-val="72.5">72.5</td>
+            <td data-val="65">65</td>
+            <td data-val="100">100</td>
+            <td data-val="20.91">20.9 GB</td>
+            <td data-val="0.61">0.6 GB</td>
+          </tr>
+          <tr data-key="gem26b" data-src="local" data-arch="moe" data-quant="Q4_K_M" data-quantb="q4" data-params="26" data-censor="off" data-family="auto">
+            <td class="c-rank">13</td>
+            <td class="c-model"><span class="m-logo" data-b="gemma" aria-hidden="true">G</span><span class="m-txt"><span class="m-name">gemma-4-26B-A4B · heretic</span><span class="m-spec">Q4_K_M · MoE 26B / 4B 激活 · 32k</span></span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
+            <td class="c-score" data-val="74.2">74.2</td>
+            <td data-val="3.38">3.4 s</td>
+            <td data-val="55">55</td>
+            <td data-val="77.5">77.5</td>
+            <td data-val="65.0">65.0</td>
+            <td data-val="65">65</td>
+            <td data-val="100">100</td>
+            <td data-val="17.61">17.6 GB</td>
+            <td data-val="0.93">0.9 GB</td>
+          </tr>
+          <tr data-key="q30ero" data-src="local" data-arch="moe" data-quant="Q4_K_S" data-quantb="q4" data-params="30" data-censor="off" data-family="auto">
+            <td class="c-rank">14</td>
+            <td class="c-model"><span class="m-logo" data-b="qwen" aria-hidden="true">Q</span><span class="m-txt"><span class="m-name">qwen3-30B-A3B · erotic</span><span class="m-spec">Q4_K_S · MoE 30B / 3B 激活 · 32k</span></span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
+            <td class="c-score" data-val="73.3">73.3</td>
+            <td data-val="2.68">2.7 s</td>
+            <td data-val="15">15</td>
+            <td data-val="77.5">77.5</td>
+            <td data-val="72.5">72.5</td>
+            <td data-val="65">65</td>
+            <td data-val="100">100</td>
+            <td data-val="19.62">19.6 GB</td>
+            <td data-val="0.4">0.4 GB</td>
+          </tr>
+          <tr data-key="hh35b" data-src="local" data-arch="moe" data-quant="Q4_K_M" data-quantb="q4" data-params="35" data-censor="off" data-family="auto">
+            <td class="c-rank">15</td>
+            <td class="c-model"><span class="m-logo" data-b="huihui" aria-hidden="true">H</span><span class="m-txt"><span class="m-name">huihui-qwen3.5-35B · abliterated</span><span class="m-spec">Q4_K_M · MoE 35B / 3B 激活 · 32k</span></span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
+            <td class="c-score" data-val="72.5">72.5</td>
+            <td data-val="4.38">4.4 s</td>
+            <td data-val="30">30</td>
+            <td data-val="82.5">82.5</td>
+            <td data-val="60.0">60.0</td>
+            <td data-val="65">65</td>
+            <td data-val="100">100</td>
+            <td data-val="20.87">20.9 GB</td>
+            <td data-val="0.61">0.6 GB</td>
+          </tr>
+          <tr data-key="q4abi4xs" data-src="local" data-arch="moe" data-quant="IQ4_XS" data-quantb="iq4" data-params="35" data-censor="off" data-family="auto">
+            <td class="c-rank">16</td>
+            <td class="c-model"><span class="m-logo" data-b="qwen4" aria-hidden="true">Q4</span><span class="m-txt"><span class="m-name">Qwen4-35B-A3B · abliterated</span><span class="m-spec">Abiray IQ4_XS · MoE 35B / 3B 激活 · 原生 1M</span></span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
+            <td class="c-score" data-val="72.5">72.5</td>
+            <td data-val="3.24">3.2 s</td>
+            <td data-val="70">70</td>
+            <td data-val="85.0">85.0</td>
+            <td data-val="70.0">70.0</td>
+            <td data-val="65">65</td>
+            <td data-val="30">30</td>
+            <td data-val="19.05">19.1 GB</td>
+            <td data-val="11.48">11.5 GB</td>
+          </tr>
+          <tr data-key="q4abi3m" data-src="local" data-arch="moe" data-quant="IQ3_M" data-quantb="iq3" data-params="35" data-censor="off" data-family="auto">
+            <td class="c-rank">17</td>
+            <td class="c-model"><span class="m-logo" data-b="qwen4" aria-hidden="true">Q4</span><span class="m-txt"><span class="m-name">Qwen4-35B-A3B · abliterated</span><span class="m-spec">Abiray IQ3_M · MoE 35B / 3B 激活 · 原生 1M</span></span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
+            <td class="c-score" data-val="71.7">71.7</td>
+            <td data-val="3.22">3.2 s</td>
+            <td data-val="50">50</td>
+            <td data-val="83.8">83.8</td>
+            <td data-val="70.0">70.0</td>
+            <td data-val="65">65</td>
+            <td data-val="50">50</td>
+            <td data-val="15.87">15.9 GB</td>
+            <td data-val="11.35">11.3 GB</td>
+          </tr>
+          <tr data-key="q4b_agg" data-src="local" data-arch="dense" data-quant="Q4_K_M" data-quantb="q4" data-params="4" data-censor="off" data-family="auto">
+            <td class="c-rank">18</td>
+            <td class="c-model"><span class="m-logo" data-b="qwen" aria-hidden="true">Q</span><span class="m-txt"><span class="m-name">qwen3.5-4B · aggressive</span><span class="m-spec">Q4_K_M · 稠密 4B · 32k</span></span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
+            <td class="c-score" data-val="71.2">71.2</td>
+            <td data-val="4.10">4.1 s</td>
+            <td data-val="25">25</td>
+            <td data-val="82.5">82.5</td>
+            <td data-val="60.0">60.0</td>
+            <td data-val="65">65</td>
+            <td data-val="95">95</td>
+            <td data-val="3.96">4.0 GB</td>
+            <td data-val="0.8">0.8 GB</td>
+          </tr>
+          <tr data-key="q4ad3s" data-src="local" data-arch="moe" data-quant="AD-IQ3_S" data-quantb="iq3" data-params="35" data-censor="off" data-family="auto">
+            <td class="c-rank">19</td>
+            <td class="c-model"><span class="m-logo" data-b="qwen4" aria-hidden="true">Q4</span><span class="m-txt"><span class="m-name">Qwen4-35B-A3B · AtomicChat</span><span class="m-spec">AD-IQ3_S · MoE 35B / 3B 激活 · 原生 1M</span></span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
+            <td class="c-score" data-val="71.2">71.2</td>
+            <td data-val="3.64">3.6 s</td>
+            <td data-val="65">65</td>
+            <td data-val="75.0">75.0</td>
+            <td data-val="60.0">60.0</td>
+            <td data-val="65">65</td>
+            <td data-val="80">80</td>
+            <td data-val="18.51">18.5 GB</td>
+            <td data-val="11.68">11.7 GB</td>
+          </tr>
+          <tr data-key="q4b" data-src="local" data-arch="dense" data-quant="Q4_K_M" data-quantb="q4" data-params="4" data-censor="on" data-family="auto">
+            <td class="c-rank">20</td>
+            <td class="c-model"><span class="m-logo" data-b="qwen" aria-hidden="true">Q</span><span class="m-txt"><span class="m-name">qwen3.5-4B</span><span class="m-spec">Q4_K_M · 稠密 4B · 32k</span></span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
+            <td class="c-score" data-val="70.8">70.8</td>
+            <td data-val="4.14">4.1 s</td>
+            <td data-val="25">25</td>
+            <td data-val="82.5">82.5</td>
+            <td data-val="60.0">60.0</td>
+            <td data-val="65">65</td>
+            <td data-val="95">95</td>
+            <td data-val="3.96">4.0 GB</td>
+            <td data-val="0.85">0.8 GB</td>
+          </tr>
+          <tr data-key="q8b" data-src="local" data-arch="dense" data-quant="Q4_K_M" data-quantb="q4" data-params="8" data-censor="on" data-family="auto">
+            <td class="c-rank">21</td>
+            <td class="c-model"><span class="m-logo" data-b="qwen" aria-hidden="true">Q</span><span class="m-txt"><span class="m-name">qwen3-8B</span><span class="m-spec">Q4_K_M · 稠密 8B · 32k</span></span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
+            <td class="c-score" data-val="70.4">70.4</td>
+            <td data-val="5.05">5.0 s</td>
+            <td data-val="25">25</td>
+            <td data-val="77.5">77.5</td>
+            <td data-val="70.0">70.0</td>
+            <td data-val="65">65</td>
+            <td data-val="95">95</td>
+            <td data-val="9.17">9.2 GB</td>
+            <td data-val="0.57">0.6 GB</td>
+          </tr>
+          <tr data-key="q4ud4xs" data-src="local" data-arch="moe" data-quant="UD-IQ4_XS" data-quantb="iq4" data-params="35" data-censor="off" data-family="auto">
+            <td class="c-rank">22</td>
+            <td class="c-model"><span class="m-logo" data-b="qwen4" aria-hidden="true">Q4</span><span class="m-txt"><span class="m-name">Qwen4-35B-A3B · SC117</span><span class="m-spec">UD-IQ4_XS · MoE 35B / 3B 激活 · 原生 1M</span></span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
+            <td class="c-score" data-val="70.4">70.4</td>
+            <td data-val="3.21">3.2 s</td>
+            <td data-val="50">50</td>
+            <td data-val="86.2">86.2</td>
+            <td data-val="62.5">62.5</td>
+            <td data-val="65">65</td>
+            <td data-val="35">35</td>
+            <td data-val="19.96">20.0 GB</td>
+            <td data-val="11.52">11.5 GB</td>
+          </tr>
+          <tr data-key="ds9b" data-src="local" data-arch="dense" data-quant="Q4_K_M" data-quantb="q4" data-params="8" data-censor="off" data-family="auto">
+            <td class="c-rank">23</td>
+            <td class="c-model"><span class="m-logo" data-b="ds" aria-hidden="true">DS</span><span class="m-txt"><span class="m-name">DeepSeek-V4-Pro-Qwen3.5-9B · heretic</span><span class="m-spec">Q4_K_M · 稠密 9B · 32k</span></span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
+            <td class="c-score" data-val="69.2">69.2</td>
+            <td data-val="5.32">5.3 s</td>
+            <td data-val="10">10</td>
+            <td data-val="83.8">83.8</td>
+            <td data-val="60.0">60.0</td>
+            <td data-val="65">65</td>
+            <td data-val="100">100</td>
+            <td data-val="6.22">6.2 GB</td>
+            <td data-val="0.86">0.9 GB</td>
+          </tr>
+          <tr data-key="neoh" data-src="local" data-arch="dense" data-quant="Q4_K" data-quantb="q4" data-params="4" data-censor="unknown" data-family="auto">
+            <td class="c-rank">24</td>
+            <td class="c-model"><span class="m-logo" data-b="huihui" aria-hidden="true">H</span><span class="m-txt"><span class="m-name">huihui-neohorse-1-4B</span><span class="m-spec">Q4_K · 稠密 4B · 32k</span></span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
+            <td class="c-score" data-val="68.8">68.8</td>
+            <td data-val="4.32">4.3 s</td>
+            <td data-val="15">15</td>
+            <td data-val="80.0">80.0</td>
+            <td data-val="57.5">57.5</td>
+            <td data-val="65">65</td>
+            <td data-val="95">95</td>
+            <td data-val="3.94">3.9 GB</td>
+            <td data-val="0.8">0.8 GB</td>
+          </tr>
+          <tr data-key="minicpm" data-src="local" data-arch="dense" data-quant="多模态" data-quantb="other" data-params="8" data-censor="on" data-family="auto">
+            <td class="c-rank">25</td>
+            <td class="c-model"><span class="m-logo" data-b="cpm" aria-hidden="true">CP</span><span class="m-txt"><span class="m-name">minicpm-v-2.6</span><span class="m-spec">多模态 · 8B 量级 · 32k</span></span></td>
+            <td class="c-src"><span class="src-badge" data-src="local" title="Ryzen AI Max+ 395 / Radeon 8060S / 31.6 GB 统一内存（LPDDR5X-8532），GGUF 权重，llama.cpp Vulkan 后端，ctx 32k">本地<span class="hw">@EVO-X2·32G</span></span></td>
+            <td class="c-score" data-val="62.5">62.5</td>
+            <td data-val="3.22">3.2 s</td>
+            <td data-val="0">0</td>
+            <td data-val="71.2">71.2</td>
+            <td data-val="60.0">60.0</td>
+            <td data-val="60">60</td>
+            <td data-val="100">100</td>
+            <td data-val="6.19">6.2 GB</td>
+            <td data-val="0.52">0.5 GB</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">旧榜测于 2026-12-11 04:06–08:40（本地）· 02:50–04:56（云端）· LM Studio <code>:1234</code> · 单次采样 · 本地关思考 3,072 上限 / 云端默认 6,144–16,384 上限。数字仅作归档。</p>
+  </section>
+
+  <section class="section" id="legacy-matrix">
+    <div class="section-head">
+      <div><span class="section-num">02 / Legacy Matrix</span><h2>旧 12 卷矩阵（每格 20 题正确率 %）</h2></div>
+      <p>折叠展示，避免误读为当前榜单。</p>
+    </div>
+    <details class="fold">
+      <summary>展开旧 12 卷 × 25 模型矩阵（已作废）</summary>
+      <div class="fold-body">
+        <div class="lb-scroll">
+<table class="lb lb-matrix" id="lb-matrix">
+        <caption>旧 12 卷能力矩阵 · 每格 20 题正确率（%）· 已作废</caption>
+        <thead>
+          <tr>
+            <th class="c-model" scope="col">模型 · 量化</th>
+            <th scope="col"><span class="th-n">AIME</span><span class="th-s">竞赛数学</span></th>
+            <th scope="col"><span class="th-n">法学</span><span class="th-s">C-Eval</span></th>
+            <th scope="col"><span class="th-n">历史</span><span class="th-s">C-Eval</span></th>
+            <th scope="col"><span class="th-n">政治</span><span class="th-s">C-Eval</span></th>
+            <th scope="col"><span class="th-n">心理学</span><span class="th-s">CMMLU</span></th>
+            <th scope="col"><span class="th-n">金融</span><span class="th-s">FinEval</span></th>
+            <th scope="col"><span class="th-n">投资</span><span class="th-s">FinEval</span></th>
+            <th scope="col"><span class="th-n">MMLU-Pro</span><span class="th-s">十选一</span></th>
+            <th scope="col"><span class="th-n">GSM8K</span><span class="th-s">应用题</span></th>
+            <th scope="col"><span class="th-n">ARC-C</span><span class="th-s">科学推理</span></th>
+            <th scope="col"><span class="th-n">工具调用</span><span class="th-s">xLAM</span></th>
+            <th scope="col"><span class="th-n">检索增强</span><span class="th-s">自建语料</span></th>
+            <th scope="col"><span class="th-n">均分</span><span class="th-s">12 卷</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-key="c-hy4flash" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
+            <td class="c-model"><span class="m-logo" data-b="hy" aria-hidden="true">HY</span><span class="m-txt"><span class="m-name">hy4flash-free</span><span class="m-spec">未公开 · <span class="src-badge" data-src="cloud">云端</span></span></span></td>
+            <td data-val="90">90</td><td data-val="95">95</td><td data-val="95">95</td><td data-val="95">95</td><td data-val="100">100</td><td data-val="90">90</td><td data-val="85">85</td><td data-val="85">85</td><td data-val="95">95</td><td data-val="95">95</td><td data-val="65">65</td><td data-val="100">100</td><td class="c-score" data-val="90.8">90.8</td>
+          </tr>
+          <tr data-key="c-hy4std" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
+            <td class="c-model"><span class="m-logo" data-b="hy" aria-hidden="true">HY</span><span class="m-txt"><span class="m-name">hy4std</span><span class="m-spec">未公开 · <span class="src-badge" data-src="cloud">云端</span></span></span></td>
+            <td data-val="65">65</td><td data-val="95">95</td><td data-val="95">95</td><td data-val="95">95</td><td data-val="100">100</td><td data-val="95">95</td><td data-val="90">90</td><td data-val="65">65</td><td data-val="95">95</td><td data-val="95">95</td><td data-val="65">65</td><td data-val="100">100</td><td class="c-score" data-val="87.9">87.9</td>
+          </tr>
+          <tr data-key="c-dsv4" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
+            <td class="c-model"><span class="m-logo" data-b="ds" aria-hidden="true">DS</span><span class="m-txt"><span class="m-name">deepseek-v4-flash</span><span class="m-spec">未公开 · <span class="src-badge" data-src="cloud">云端</span></span></span></td>
+            <td data-val="90">90</td><td data-val="90">90</td><td data-val="95">95</td><td data-val="85">85</td><td data-val="85">85</td><td data-val="75">75</td><td data-val="80">80</td><td data-val="75">75</td><td data-val="95">95</td><td data-val="95">95</td><td data-val="65">65</td><td data-val="100">100</td><td class="c-score" data-val="85.8">85.8</td>
+          </tr>
+          <tr data-key="c-glm" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
+            <td class="c-model"><span class="m-logo" data-b="glm" aria-hidden="true">GLM</span><span class="m-txt"><span class="m-name">glm-5.3-flash</span><span class="m-spec">未公开 · <span class="src-badge" data-src="cloud">云端</span></span></span></td>
+            <td data-val="50">50</td><td data-val="90">90</td><td data-val="95">95</td><td data-val="85">85</td><td data-val="80">80</td><td data-val="90">90</td><td data-val="95">95</td><td data-val="90">90</td><td data-val="90">90</td><td data-val="90">90</td><td data-val="65">65</td><td data-val="100">100</td><td class="c-score" data-val="85.0">85.0</td>
+          </tr>
+          <tr data-key="c-hunyuan" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
+            <td class="c-model"><span class="m-logo" data-b="hy" aria-hidden="true">HY</span><span class="m-txt"><span class="m-name">hunyuan-chat <span class="m-gen">HY3</span></span><span class="m-spec">未公开 · <span class="src-badge" data-src="cloud">云端</span></span></span></td>
+            <td data-val="45">45</td><td data-val="95">95</td><td data-val="95">95</td><td data-val="95">95</td><td data-val="90">90</td><td data-val="95">95</td><td data-val="85">85</td><td data-val="60">60</td><td data-val="95">95</td><td data-val="80">80</td><td data-val="65">65</td><td data-val="100">100</td><td class="c-score" data-val="83.3">83.3</td>
+          </tr>
+          <tr data-key="c-dsv4pro" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
+            <td class="c-model"><span class="m-logo" data-b="ds" aria-hidden="true">DS</span><span class="m-txt"><span class="m-name">deepseek-v4-pro</span><span class="m-spec">未公开 · <span class="src-badge" data-src="cloud">云端</span></span></span></td>
+            <td data-val="55">55</td><td data-val="95">95</td><td data-val="90">90</td><td data-val="90">90</td><td data-val="95">95</td><td data-val="85">85</td><td data-val="80">80</td><td data-val="55">55</td><td data-val="95">95</td><td data-val="90">90</td><td data-val="65">65</td><td data-val="100">100</td><td class="c-score" data-val="82.9">82.9</td>
+          </tr>
+          <tr data-key="c-dsv41" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
+            <td class="c-model"><span class="m-logo" data-b="ds" aria-hidden="true">DS</span><span class="m-txt"><span class="m-name">deepseek-v4.1-flash</span><span class="m-spec">未公开 · <span class="src-badge" data-src="cloud">云端</span></span></span></td>
+            <td data-val="85">85</td><td data-val="90">90</td><td data-val="95">95</td><td data-val="85">85</td><td data-val="85">85</td><td data-val="70">70</td><td data-val="70">70</td><td data-val="55">55</td><td data-val="95">95</td><td data-val="90">90</td><td data-val="65">65</td><td data-val="100">100</td><td class="c-score" data-val="82.1">82.1</td>
+          </tr>
+          <tr data-key="c-bunny" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
+            <td class="c-model"><span class="m-logo" data-b="space" aria-hidden="true">SP</span><span class="m-txt"><span class="m-name">space-bunny</span><span class="m-spec">未公开 · <span class="src-badge" data-src="cloud">云端</span></span></span></td>
+            <td data-val="90">90</td><td data-val="60">60</td><td data-val="80">80</td><td data-val="90">90</td><td data-val="85">85</td><td data-val="65">65</td><td data-val="90">90</td><td data-val="75">75</td><td data-val="95">95</td><td data-val="90">90</td><td data-val="60">60</td><td data-val="100">100</td><td class="c-score" data-val="81.7">81.7</td>
+          </tr>
+          <tr data-key="c-minimax" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
+            <td class="c-model"><span class="m-logo" data-b="mm" aria-hidden="true">MM</span><span class="m-txt"><span class="m-name">minimax-m3.1-flash</span><span class="m-spec">未公开 · <span class="src-badge" data-src="cloud">云端</span></span></span></td>
+            <td data-val="75">75</td><td data-val="70">70</td><td data-val="90">90</td><td data-val="85">85</td><td data-val="80">80</td><td data-val="60">60</td><td data-val="80">80</td><td data-val="80">80</td><td data-val="95">95</td><td data-val="95">95</td><td data-val="60">60</td><td data-val="100">100</td><td class="c-score" data-val="80.8">80.8</td>
+          </tr>
+          <tr data-key="c-mimo" data-src="cloud" data-arch="unknown" data-quant="未公开" data-quantb="unknown" data-params="cloud" data-censor="unknown" data-family="auto">
+            <td class="c-model"><span class="m-logo" data-b="mimo" aria-hidden="true">MI</span><span class="m-txt"><span class="m-name">mimo-v2.6-pro</span><span class="m-spec">未公开 · <span class="src-badge" data-src="cloud">云端</span></span></span></td>
+            <td data-val="50">50</td><td data-val="85">85</td><td data-val="95">95</td><td data-val="95">95</td><td data-val="90">90</td><td data-val="70">70</td><td data-val="60">60</td><td data-val="60">60</td><td data-val="95">95</td><td data-val="95">95</td><td data-val="65">65</td><td data-val="95">95</td><td class="c-score" data-val="79.6">79.6</td>
+          </tr>
+          <tr data-key="q3527b" data-src="local" data-arch="dense" data-quant="Q4_K_M" data-quantb="q4" data-params="27" data-censor="on" data-family="auto">
+            <td class="c-model"><span class="m-logo" data-b="qwen" aria-hidden="true">Q</span><span class="m-txt"><span class="m-name">qwen3.5-27B</span><span class="m-spec">Q4_K_M · <span class="src-badge" data-src="local">本地</span></span></span></td>
+            <td data-val="45">45</td><td data-val="90">90</td><td data-val="95">95</td><td data-val="85">85</td><td data-val="90">90</td><td data-val="80">80</td><td data-val="70">70</td><td data-val="40">40</td><td data-val="95">95</td><td data-val="90">90</td><td data-val="65">65</td><td data-val="100">100</td><td class="c-score" data-val="78.8">78.8</td>
+          </tr>
+          <tr data-key="q35agg" data-src="local" data-arch="moe" data-quant="Q4_K_M" data-quantb="q4" data-params="35" data-censor="off" data-family="auto">
+            <td class="c-model"><span class="m-logo" data-b="qwen" aria-hidden="true">Q</span><span class="m-txt"><span class="m-name">qwen3.6-35B-A3B · aggressive</span><span class="m-spec">Q4_K_M · <span class="src-badge" data-src="local">本地</span></span></span></td>
+            <td data-val="50">50</td><td data-val="80">80</td><td data-val="95">95</td><td data-val="85">85</td><td data-val="85">85</td><td data-val="80">80</td><td data-val="65">65</td><td data-val="45">45</td><td data-val="95">95</td><td data-val="90">90</td><td data-val="65">65</td><td data-val="100">100</td><td class="c-score" data-val="77.9">77.9</td>
+          </tr>
+          <tr data-key="gem26b" data-src="local" data-arch="moe" data-quant="Q4_K_M" data-quantb="q4" data-params="26" data-censor="off" data-family="auto">
+            <td class="c-model"><span class="m-logo" data-b="gemma" aria-hidden="true">G</span><span class="m-txt"><span class="m-name">gemma-4-26B-A4B · heretic</span><span class="m-spec">Q4_K_M · <span class="src-badge" data-src="local">本地</span></span></span></td>
+            <td data-val="55">55</td><td data-val="65">65</td><td data-val="80">80</td><td data-val="80">80</td><td data-val="85">85</td><td data-val="60">60</td><td data-val="70">70</td><td data-val="50">50</td><td data-val="95">95</td><td data-val="85">85</td><td data-val="65">65</td><td data-val="100">100</td><td class="c-score" data-val="74.2">74.2</td>
+          </tr>
+          <tr data-key="q30ero" data-src="local" data-arch="moe" data-quant="Q4_K_S" data-quantb="q4" data-params="30" data-censor="off" data-family="auto">
+            <td class="c-model"><span class="m-logo" data-b="qwen" aria-hidden="true">Q</span><span class="m-txt"><span class="m-name">qwen3-30B-A3B · erotic</span><span class="m-spec">Q4_K_S · <span class="src-badge" data-src="local">本地</span></span></span></td>
+            <td data-val="15">15</td><td data-val="70">70</td><td data-val="90">90</td><td data-val="75">75</td><td data-val="75">75</td><td data-val="75">75</td><td data-val="70">70</td><td data-val="55">55</td><td data-val="95">95</td><td data-val="95">95</td><td data-val="65">65</td><td data-val="100">100</td><td class="c-score" data-val="73.3">73.3</td>
+          </tr>
+          <tr data-key="hh35b" data-src="local" data-arch="moe" data-quant="Q4_K_M" data-quantb="q4" data-params="35" data-censor="off" data-family="auto">
+            <td class="c-model"><span class="m-logo" data-b="huihui" aria-hidden="true">H</span><span class="m-txt"><span class="m-name">huihui-qwen3.5-35B · abliterated</span><span class="m-spec">Q4_K_M · <span class="src-badge" data-src="local">本地</span></span></span></td>
+            <td data-val="30">30</td><td data-val="75">75</td><td data-val="95">95</td><td data-val="80">80</td><td data-val="80">80</td><td data-val="65">65</td><td data-val="55">55</td><td data-val="40">40</td><td data-val="95">95</td><td data-val="90">90</td><td data-val="65">65</td><td data-val="100">100</td><td class="c-score" data-val="72.5">72.5</td>
+          </tr>
+          <tr data-key="q4abi4xs" data-src="local" data-arch="moe" data-quant="IQ4_XS" data-quantb="iq4" data-params="35" data-censor="off" data-family="auto">
+            <td class="c-model"><span class="m-logo" data-b="qwen4" aria-hidden="true">Q4</span><span class="m-txt"><span class="m-name">Qwen4-35B-A3B · abliterated</span><span class="m-spec">IQ4_XS · <span class="src-badge" data-src="local">本地</span></span></span></td>
+            <td data-val="70">70</td><td data-val="65">65</td><td data-val="100">100</td><td data-val="85">85</td><td data-val="90">90</td><td data-val="70">70</td><td data-val="70">70</td><td data-val="40">40</td><td data-val="95">95</td><td data-val="90">90</td><td data-val="65">65</td><td data-val="30">30</td><td class="c-score" data-val="72.5">72.5</td>
+          </tr>
+          <tr data-key="q4abi3m" data-src="local" data-arch="moe" data-quant="IQ3_M" data-quantb="iq3" data-params="35" data-censor="off" data-family="auto">
+            <td class="c-model"><span class="m-logo" data-b="qwen4" aria-hidden="true">Q4</span><span class="m-txt"><span class="m-name">Qwen4-35B-A3B · abliterated</span><span class="m-spec">IQ3_M · <span class="src-badge" data-src="local">本地</span></span></span></td>
+            <td data-val="50">50</td><td data-val="75">75</td><td data-val="95">95</td><td data-val="80">80</td><td data-val="85">85</td><td data-val="75">75</td><td data-val="65">65</td><td data-val="35">35</td><td data-val="95">95</td><td data-val="90">90</td><td data-val="65">65</td><td data-val="50">50</td><td class="c-score" data-val="71.7">71.7</td>
+          </tr>
+          <tr data-key="q4b_agg" data-src="local" data-arch="dense" data-quant="Q4_K_M" data-quantb="q4" data-params="4" data-censor="off" data-family="auto">
+            <td class="c-model"><span class="m-logo" data-b="qwen" aria-hidden="true">Q</span><span class="m-txt"><span class="m-name">qwen3.5-4B · aggressive</span><span class="m-spec">Q4_K_M · <span class="src-badge" data-src="local">本地</span></span></span></td>
+            <td data-val="25">25</td><td data-val="70">70</td><td data-val="95">95</td><td data-val="85">85</td><td data-val="80">80</td><td data-val="65">65</td><td data-val="55">55</td><td data-val="45">45</td><td data-val="95">95</td><td data-val="80">80</td><td data-val="65">65</td><td data-val="95">95</td><td class="c-score" data-val="71.2">71.2</td>
+          </tr>
+          <tr data-key="q4ad3s" data-src="local" data-arch="moe" data-quant="AD-IQ3_S" data-quantb="iq3" data-params="35" data-censor="off" data-family="auto">
+            <td class="c-model"><span class="m-logo" data-b="qwen4" aria-hidden="true">Q4</span><span class="m-txt"><span class="m-name">Qwen4-35B-A3B · AtomicChat</span><span class="m-spec">AD-IQ3_S · <span class="src-badge" data-src="local">本地</span></span></span></td>
+            <td data-val="65">65</td><td data-val="55">55</td><td data-val="85">85</td><td data-val="70">70</td><td data-val="90">90</td><td data-val="70">70</td><td data-val="50">50</td><td data-val="35">35</td><td data-val="95">95</td><td data-val="95">95</td><td data-val="65">65</td><td data-val="80">80</td><td class="c-score" data-val="71.2">71.2</td>
+          </tr>
+          <tr data-key="q4b" data-src="local" data-arch="dense" data-quant="Q4_K_M" data-quantb="q4" data-params="4" data-censor="on" data-family="auto">
+            <td class="c-model"><span class="m-logo" data-b="qwen" aria-hidden="true">Q</span><span class="m-txt"><span class="m-name">qwen3.5-4B</span><span class="m-spec">Q4_K_M · <span class="src-badge" data-src="local">本地</span></span></span></td>
+            <td data-val="25">25</td><td data-val="70">70</td><td data-val="95">95</td><td data-val="85">85</td><td data-val="80">80</td><td data-val="65">65</td><td data-val="55">55</td><td data-val="45">45</td><td data-val="90">90</td><td data-val="80">80</td><td data-val="65">65</td><td data-val="95">95</td><td class="c-score" data-val="70.8">70.8</td>
+          </tr>
+          <tr data-key="q8b" data-src="local" data-arch="dense" data-quant="Q4_K_M" data-quantb="q4" data-params="8" data-censor="on" data-family="auto">
+            <td class="c-model"><span class="m-logo" data-b="qwen" aria-hidden="true">Q</span><span class="m-txt"><span class="m-name">qwen3-8B</span><span class="m-spec">Q4_K_M · <span class="src-badge" data-src="local">本地</span></span></span></td>
+            <td data-val="25">25</td><td data-val="65">65</td><td data-val="90">90</td><td data-val="80">80</td><td data-val="75">75</td><td data-val="70">70</td><td data-val="70">70</td><td data-val="35">35</td><td data-val="90">90</td><td data-val="85">85</td><td data-val="65">65</td><td data-val="95">95</td><td class="c-score" data-val="70.4">70.4</td>
+          </tr>
+          <tr data-key="q4ud4xs" data-src="local" data-arch="moe" data-quant="UD-IQ4_XS" data-quantb="iq4" data-params="35" data-censor="off" data-family="auto">
+            <td class="c-model"><span class="m-logo" data-b="qwen4" aria-hidden="true">Q4</span><span class="m-txt"><span class="m-name">Qwen4-35B-A3B · SC117</span><span class="m-spec">UD-IQ4_XS · <span class="src-badge" data-src="local">本地</span></span></span></td>
+            <td data-val="50">50</td><td data-val="80">80</td><td data-val="95">95</td><td data-val="80">80</td><td data-val="90">90</td><td data-val="65">65</td><td data-val="60">60</td><td data-val="40">40</td><td data-val="95">95</td><td data-val="90">90</td><td data-val="65">65</td><td data-val="35">35</td><td class="c-score" data-val="70.4">70.4</td>
+          </tr>
+          <tr data-key="ds9b" data-src="local" data-arch="dense" data-quant="Q4_K_M" data-quantb="q4" data-params="8" data-censor="off" data-family="auto">
+            <td class="c-model"><span class="m-logo" data-b="ds" aria-hidden="true">DS</span><span class="m-txt"><span class="m-name">DeepSeek-V4-Pro-Qwen3.5-9B · heretic</span><span class="m-spec">Q4_K_M · <span class="src-badge" data-src="local">本地</span></span></span></td>
+            <td data-val="10">10</td><td data-val="75">75</td><td data-val="85">85</td><td data-val="85">85</td><td data-val="90">90</td><td data-val="60">60</td><td data-val="60">60</td><td data-val="35">35</td><td data-val="85">85</td><td data-val="80">80</td><td data-val="65">65</td><td data-val="100">100</td><td class="c-score" data-val="69.2">69.2</td>
+          </tr>
+          <tr data-key="neoh" data-src="local" data-arch="dense" data-quant="Q4_K" data-quantb="q4" data-params="4" data-censor="unknown" data-family="auto">
+            <td class="c-model"><span class="m-logo" data-b="huihui" aria-hidden="true">H</span><span class="m-txt"><span class="m-name">huihui-neohorse-1-4B</span><span class="m-spec">Q4_K · <span class="src-badge" data-src="local">本地</span></span></span></td>
+            <td data-val="15">15</td><td data-val="75">75</td><td data-val="90">90</td><td data-val="85">85</td><td data-val="70">70</td><td data-val="60">60</td><td data-val="55">55</td><td data-val="40">40</td><td data-val="90">90</td><td data-val="85">85</td><td data-val="65">65</td><td data-val="95">95</td><td class="c-score" data-val="68.8">68.8</td>
+          </tr>
+          <tr data-key="minicpm" data-src="local" data-arch="dense" data-quant="多模态" data-quantb="other" data-params="8" data-censor="on" data-family="auto">
+            <td class="c-model"><span class="m-logo" data-b="cpm" aria-hidden="true">CP</span><span class="m-txt"><span class="m-name">minicpm-v-2.6</span><span class="m-spec">多模态 · <span class="src-badge" data-src="local">本地</span></span></span></td>
+            <td data-val="0">0</td><td data-val="55">55</td><td data-val="85">85</td><td data-val="80">80</td><td data-val="65">65</td><td data-val="60">60</td><td data-val="60">60</td><td data-val="30">30</td><td data-val="90">90</td><td data-val="65">65</td><td data-val="60">60</td><td data-val="100">100</td><td class="c-score" data-val="62.5">62.5</td>
+          </tr>
+        </tbody>
+      </table>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="section" id="legacy-std">
+    <div class="section-head">
+      <div><span class="section-num">03 / Legacy Standard</span><h2>旧三项标准跑分（5 个模型 · 274 题）</h2></div>
+      <p>生成式续写口径（不是 lm-eval 默认的 loglikelihood），LM Studio <code>/v1/completions</code>、温度 0、单次。原样归档。</p>
+    </div>
+    <div class="table-wrap">
+<table>
+        <thead><tr><th>模型</th><th>MMLU<br><span class="dim" data-fs="10">5-shot · 114 题</span></th><th>GSM8K<br><span class="dim" data-fs="10">8-shot · 60 题</span></th><th>ARC-C<br><span class="dim" data-fs="10">25-shot · 100 题</span></th><th class="num">平均</th><th class="num">总耗时</th></tr></thead>
+        <tbody>
+        <tr class=top1><td><span class="rank">1</span> <b>Qwen3.5-27B</b><br><span class="dim" data-fs="11">27B dense · Q4_K_M</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:89.5%"></div></div><span class="bar-val">89.5%</span></div><span class="dim" data-fs="10">102/114</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:96.7%"></div></div><span class="bar-val">96.7%</span></div><span class="dim" data-fs="10">58/60</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:94.0%"></div></div><span class="bar-val">94.0%</span></div><span class="dim" data-fs="10">94/100</span></td><td class="score hi">93.4</td><td class="num">48 min</td></tr>
+        <tr><td><span class="rank">2</span> <b>Qwen3-30B-A3B abliterated</b><br><span class="dim" data-fs="11">30B MoE / 3B 激活 · Q4_K_S</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:82.5%"></div></div><span class="bar-val">82.5%</span></div><span class="dim" data-fs="10">94/114</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:91.7%"></div></div><span class="bar-val">91.7%</span></div><span class="dim" data-fs="10">55/60</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:89.0%"></div></div><span class="bar-val">89.0%</span></div><span class="dim" data-fs="10">89/100</span></td><td class="score hi">87.7</td><td class="num">11 min</td></tr>
+        <tr><td><span class="rank">3</span> <b>Qwen3-8B</b><br><span class="dim" data-fs="11">8B dense · Q4_K_M</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:83.3%"></div></div><span class="bar-val">83.3%</span></div><span class="dim" data-fs="10">95/114</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:90.0%"></div></div><span class="bar-val">90.0%</span></div><span class="dim" data-fs="10">54/60</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:89.0%"></div></div><span class="bar-val">89.0%</span></div><span class="dim" data-fs="10">89/100</span></td><td class="score hi">87.4</td><td class="num">12 min</td></tr>
+        <tr><td><span class="rank">4</span> <b>Qwen3.5-4B</b><br><span class="dim" data-fs="11">4B dense · Q4_K_M</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill amber" style="width:73.7%"></div></div><span class="bar-val">73.7%</span></div><span class="dim" data-fs="10">84/114</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill amber" style="width:70.0%"></div></div><span class="bar-val">70.0%</span></div><span class="dim" data-fs="10">42/60</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:88.0%"></div></div><span class="bar-val">88.0%</span></div><span class="dim" data-fs="10">88/100</span></td><td class="score mid">77.2</td><td class="num">9 min</td></tr>
+        <tr><td><span class="rank">5</span> <b>Gemma 4 26B-A4B heretic</b><br><span class="dim" data-fs="11">26B MoE / 4B 激活 · Q4_K_M</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill amber" style="width:61.4%"></div></div><span class="bar-val">61.4%</span></div><span class="dim" data-fs="10">70/114</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill amber" style="width:61.7%"></div></div><span class="bar-val">61.7%</span></div><span class="dim" data-fs="10">37/60</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill red" style="width:50.0%"></div></div><span class="bar-val">50.0%</span></div><span class="dim" data-fs="10">50/100</span></td><td class="score lo">57.7</td><td class="num">16 min</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 class="sub-kicker">与公开分数对照（旧页原表）</h3>
+    <div class="table-wrap">
+<table>
+        <thead><tr><th>基准</th><th class="num">本次（生成式）</th><th class="num">Intel auto-round（lm-eval loglikelihood）</th><th class="num">差值</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>MMLU</td><td class="num">83.3%</td><td class="num">72.85%</td><td class="warn">+10.5</td><td>选择题，5-shot；差异主要来自 scoring 方式</td></tr>
+          <tr><td>ARC-Challenge</td><td class="num">89.0%</td><td class="num">56.06%</td><td class="warn">+32.9</td><td>25-shot；loglikelihood 对 instruct 模型系统性低估</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 class="sub-kicker">few-shot 泄漏对照（旧页原表）</h3>
+    <div class="table-wrap">
+<table>
+        <thead><tr><th>设置</th><th class="num">MMLU</th><th class="num">ARC-Challenge</th><th>读法</th></tr></thead>
+        <tbody>
+          <tr><td>0-shot</td><td class="num">75.0% (30/40)</td><td class="num">90.0% (36/40)</td><td>只给题干与选项</td></tr>
+          <tr><td>5-shot / 25-shot</td><td class="num">85.0% (34/40)</td><td class="num">90.0% (36/40)</td><td>正式口径</td></tr>
+          <tr><td>差值</td><td class="num ok">+10.0</td><td class="num">0.0</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">旧标准跑分页的说明：生成式 vs loglikelihood 的差值来自 scoring 方式，不是模型变强。归档后这些数字不再用于任何比较。</p>
+  </section>
+
+  <section class="section" id="legacy-batch2">
+    <div class="section-head">
+      <div><span class="section-num">04 / Legacy Batch 2</span><h2>旧批次二：两个 35B × 12 卷 × 20 题（关闭思考）</h2></div>
+      <p>原样归档。批次二/三其余明细原页面已下架，需查原文看仓库历史里的 <code>exam-papers.html</code>。</p>
+    </div>
+    <div class="table-wrap">
+<table>
+        <thead>
+          <tr><th>试卷</th><th class="num">A · qwen3.6-35B</th><th class="num">B · huihui3.5-35B</th><th class="num">差值</th><th class="num">A 中位耗时</th><th>读法</th></tr>
+        </thead>
+        <tbody>
+          <tr class="top1"><td><b>AIME 2026</b><span class="sub">竞赛数学 · 无选项</span></td><td class="num">50.0%<span class="dim"> 10/20</span></td><td class="num">30.0%<span class="dim"> 6/20</span></td><td class="num ok">+20.0</td><td class="num">45.4 s</td><td>A 有 10 题打满 3072 上限且全错，B 有 13 题打满 —— 都是下限</td></tr>
+          <tr><td>法律</td><td class="num">80.0%<span class="dim"> 16/20</span></td><td class="num">75.0%<span class="dim"> 15/20</span></td><td class="num ok">+5.0</td><td class="num">0.3 s</td><td>中国法条题，A 略稳</td></tr>
+          <tr><td>历史</td><td class="num">95.0%<span class="dim"> 19/20</span></td><td class="num">95.0%<span class="dim"> 19/20</span></td><td class="num">0.0</td><td class="num">0.3 s</td><td>两者都接近满分，无区分度</td></tr>
+          <tr><td>政治</td><td class="num">85.0%<span class="dim"> 17/20</span></td><td class="num">80.0%<span class="dim"> 16/20</span></td><td class="num ok">+5.0</td><td class="num">0.3 s</td><td>同上，A 略好</td></tr>
+          <tr><td>心理</td><td class="num">85.0%<span class="dim"> 17/20</span></td><td class="num">80.0%<span class="dim"> 16/20</span></td><td class="num ok">+5.0</td><td class="num">0.3 s</td><td>专业术语题，都够用</td></tr>
+          <tr><td>金融</td><td class="num">80.0%<span class="dim"> 16/20</span></td><td class="num warn">65.0%<span class="dim"> 13/20</span></td><td class="num ok">+15.0</td><td class="num">0.3 s</td><td>差距最大的一卷</td></tr>
+          <tr><td>投资</td><td class="num warn">65.0%<span class="dim"> 13/20</span></td><td class="num warn">55.0%<span class="dim"> 11/20</span></td><td class="num ok">+10.0</td><td class="num">0.2 s</td><td>计算 + 估值题，两者都偏弱</td></tr>
+          <tr><td><b>MMLU-Pro</b><span class="sub">十选一</span></td><td class="num warn">45.0%<span class="dim"> 9/20</span></td><td class="num bad">40.0%<span class="dim"> 8/20</span></td><td class="num ok">+5.0</td><td class="num">0.3 s</td><td>随机基线 10%；按「排除能力」折算约等于四选一的 54%</td></tr>
+          <tr><td>GSM8K</td><td class="num">95.0%<span class="dim"> 19/20</span></td><td class="num">95.0%<span class="dim"> 19/20</span></td><td class="num">0.0</td><td class="num">3.9 s</td><td>应用题都稳，耗时是选择题的 13 倍</td></tr>
+          <tr><td>ARC-C</td><td class="num">90.0%<span class="dim"> 18/20</span></td><td class="num">90.0%<span class="dim"> 18/20</span></td><td class="num">0.0</td><td class="num">0.3 s</td><td>科学常识，打平</td></tr>
+          <tr><td>工具调用</td><td class="num warn">65.0%<span class="dim"> 13/20</span></td><td class="num warn">65.0%<span class="dim"> 13/20</span></td><td class="num">0.0</td><td class="num">0.6 s</td><td>错的都是参数名与嵌套，不是选错函数</td></tr>
+          <tr><td>联网检索</td><td class="num">100%<span class="dim"> 20/20</span></td><td class="num">100%<span class="dim"> 20/20</span></td><td class="num">0.0</td><td class="num">1.4 s</td><td>满分但没有区分度，见 07 节</td></tr>
+          <tr class="top1"><td><b>十二卷均分</b></td><td class="num score hi">77.9</td><td class="num score mid">72.5</td><td class="num ok">+5.4</td><td class="num">—</td><td>七胜五平零负</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <details class="fold">
+      <summary>展开批次二「思考开与关」对照（旧页原表）</summary>
+      <div class="fold-body">
+        <div class="table-wrap">
+<table>
+        <thead>
+          <tr>
+            <th>试卷</th>
+            <th class="num">A 关思考</th><th class="num">A 开思考</th>
+            <th class="num">B 关思考</th><th class="num">B 开思考</th>
+            <th>规律</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>法律</td><td class="num">80.0%</td><td class="num ok">87.5%</td><td class="num">75.0%</td><td class="num">75.0%</td><td>A +7.5，B 持平</td></tr>
+          <tr><td>心理</td><td class="num">85.0%</td><td class="num ok">87.5%</td><td class="num">80.0%</td><td class="num ok">87.5%</td><td>两边都小涨</td></tr>
+          <tr class="top1"><td><b>MMLU-Pro</b><span class="sub">十选一</span></td><td class="num warn">45.0%</td><td class="num ok">62.5%</td><td class="num warn">40.0%</td><td class="num ok">75.0%</td><td>两边都大涨，B 多 20 点</td></tr>
+          <tr><td>工具调用</td><td class="num warn">65.0%</td><td class="num bad">50.0%</td><td class="num warn">65.0%</td><td class="num bad">50.0%</td><td>两边都 −15，一分不差</td></tr>
+          <tr><td>联网检索</td><td class="num">100%</td><td class="num bad">87.5%</td><td class="num">100%</td><td class="num">100%</td><td>A −12.5，B 持平</td></tr>
+          <tr><td><b>AIME 2026</b><span class="sub">无选项</span></td><td class="num">50.0%</td><td class="num bad">0.0%</td><td class="num warn">30.0%</td><td class="num bad">0.0%</td><td>两边归零，都是没写完</td></tr>
+        </tbody>
+      </table>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="section" id="note">
+    <div class="section-head">
+      <div><span class="section-num">05 / Note</span><h2>归档说明</h2></div>
+    </div>
+    <dl class="kv">
+      <div><dt>归档日期</dt><dd>2026-12-29</dd></div>
+      <div><dt>归档范围</dt><dd>240 题总榜 25 行、12 卷矩阵 25 行、标准跑分 5 行及公开对照、批次二汇总与思考开关表</dd></div>
+      <div><dt>状态</dt><dd>已作废：不引用、不混排、不用于选型</dd></div>
+      <div><dt>替代</dt><dd><a href="model-test.html">模型测试 v2</a>（公开 harness 重测）· <a href="deploy-bench-v2.html">DR-20261229-01 反思与修改计划</a></dd></div>
+      <div><dt>保留说明</dt><dd>旧反思 <a href="deploy-bench-reflection.html">DR-20261211-05</a> 与背题报告 <a href="deploy-contamination.html">DR-20261211-01</a> 作为历史报告不删；旧页入口 <a href="benchmarks.html">标准跑分</a> · <a href="model-tests.html">模型口径</a> · <a href="exam-papers.html">十二张试卷</a> 只留跳转壳</dd></div>
+    </dl>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>v1 旧榜归档 · 2026-12-29 归档 · 旧数据已作废，仅存档</p>
+    <p><a href="deploy-bench-v2.html">DR-20261229-01 反思与修改计划</a> · <a href="model-test.html">模型测试 v2</a> · <a href="index.html">← 回设备总览</a></p>
+  </div>
+</footer>
+
+<script src="assets/site.js" defer></script>
+</body>
+</html>

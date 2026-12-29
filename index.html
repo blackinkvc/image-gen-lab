@@ -51,47 +51,48 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     <p class="doc-meta">最后整理 2026-12-10　·　GitHub Pages 入口　·　事实源 <code>content/_deploy_inbox/</code></p>
   </header>
 
-  <!-- 2026-12-29 增量：统计条 / 口径 / 按任务选档；以下原有目录与记录一字未动 -->
+  <!-- 2026-12-29 增量：统计条 / 口径 / 新榜入口；v1 旧榜数字已随旧榜作废归档 -->
   <section class="section" id="addon-board" style="margin-top:26px">
     <div class="section-head">
       <div><span class="section-num">ADD-ON / 01 · BOARD</span><h2>快速看板</h2></div>
-      <p>统计、口径与按任务选档；参考 Arena 的榜单化入口，原目录与记录保持在下方。</p>
+      <p>统计、口径与新榜入口；v1 旧榜数字已作废归档，原目录与记录保持在下方。</p>
     </div>
     <dl class="stats">
-      <div class="stat"><dt>实测与登记模型</dt><dd>25<small>本地 15 · 云端 10</small></dd></div>
-      <div class="stat"><dt>同题库题量</dt><dd>240<small>12 卷 × 20 题</small></dd></div>
-      <div class="stat"><dt>部署报告台账</dt><dd>19<small>DR-xxx 连续</small></dd></div>
-      <div class="stat"><dt>最近入库</dt><dd>12-26<small>17:06</small></dd></div>
+      <div class="stat"><dt>本地可用模型</dt><dd>24<small>Ollama tags · 新榜候选 13</small></dd></div>
+      <div class="stat"><dt>v2 新榜进度</dt><dd>1<small>65 格已填 1（首批暂定）</small></dd></div>
+      <div class="stat"><dt>部署报告台账</dt><dd>20<small>DR-xxx 连续</small></dd></div>
+      <div class="stat"><dt>最近入库</dt><dd>12-29<small>21:18</small></dd></div>
     </dl>
-    <div class="marker"><b>当前口径</b>　64 GB 统一内存 UMA（OS 可见 31.6 GB，约 32 GB 划给核显；ComfyUI 端 GPU 池约 47 GB）· 后端 Ollama <code>0.40.25 / 127.0.0.1:11434</code>，LM Studio 已停用 · 单次温度 0，分数未做污染校正。旧页中与之冲突的说法见 <a href="board-studio.html">口径更新与更正索引</a>。</div>
+    <div class="marker"><b>当前口径</b>　64 GB 统一内存 UMA（OS 可见 31.6 GB，约 32 GB 划给核显；ComfyUI 端 GPU 池约 47 GB）· 后端 Ollama <code>0.40.25 / 127.0.0.1:11434</code>，LM Studio 已停用 · v1 旧 240 题榜作废归档，v2 改用公开 harness 重测（MMLU-Pro / AIME / BFCL v4 / CRAG / LiveBench 2.0）。旧页中与口径冲突的说法见 <a href="board-studio.html">口径更新与更正索引</a>。</div>
     <nav class="addon-tabs" aria-label="增量视图入口">
-      <a href="#addon-tiers"><b>按任务选档</b><span>选哪个模型</span></a>
-      <a href="benchmarks.html#addon-pareto"><b>帕累托前沿</b><span>分数 vs 耗时</span></a>
+      <a href="deploy-bench-v2.html"><b>旧榜作废与修改计划</b><span>为什么作废 · 怎么改</span></a>
+      <a href="model-test.html"><b>模型测试 v2</b><span>新方案格子 · 已出 1 格（首批暂定）</span></a>
+      <a href="bench-v1-archive.html"><b>v1 旧榜归档</b><span>旧数字原样存档</span></a>
       <a href="comfyui-pipelines.html#addon-purpose"><b>作品与配方</b><span>怎么做出成品</span></a>
-      <a href="board-studio.html"><b>口径更正索引</b><span>最新事实与旧说法</span></a>
     </nav>
     <h3 class="addon-h3" id="addon-tiers">按任务选档位</h3>
+    <p class="addon-lead">v1 旧榜给出的档位建议随旧榜一起作废；新档位等 v2 数据出来后再填，不预判。现在可引用的只有硬件侧测速。</p>
     <div class="grid grid-3">
       <div class="card">
-        <div class="card-top"><b>主力 · 高吞吐</b><span class="badge ok">在用</span></div>
+        <div class="card-top"><b>高吞吐</b><span class="badge ok">实测</span></div>
         <h3>35B-A3B MoE</h3>
         <p>日常问答、长上下文与工具调用。32k KV 只占 640 MiB（只 10 层留 K/V）。</p>
         <div class="addon-kv">decode 52–70 tok/s · 32k 首字 18.3–20.2 s</div>
       </div>
       <div class="card">
-        <div class="card-top"><b>知识 · 稳</b><span class="badge ok">在用</span></div>
+        <div class="card-top"><b>知识稳</b><span class="badge warn">待测</span></div>
         <h3>Qwen3.5-27B dense</h3>
-        <p>需要更稳的书面答案时用；比 8B 高 6.2 个 MMLU 点，代价是时间。</p>
-        <div class="addon-kv">MMLU 89.5% · decode 11.1–12.1 tok/s</div>
+        <p>是否需要它换来的「稳」，等 v2 的 MMLU-Pro / LiveBench 2.0 数据再下结论。</p>
+        <div class="addon-kv">decode 11.1–12.1 tok/s · 质量待 v2</div>
       </div>
       <div class="card">
-        <div class="card-top"><b>轻量 · 常驻</b><span class="badge ok">在用</span></div>
+        <div class="card-top"><b>轻量常驻</b><span class="badge warn">待测</span></div>
         <h3>4B / 8B dense</h3>
-        <p>简单分类、翻译、草稿。4B 会判断不会算，多步算术要看 8B。</p>
-        <div class="addon-kv">标准三项 9–12 min 跑完 · GSM8K 70.0% / 90.0%</div>
+        <p>待 v2 的 MMLU-Pro / AIME 数据确认能力边界。</p>
+        <div class="addon-kv">质量待 v2 · 旧标准三项已归档</div>
       </div>
     </div>
-    <p class="source">口径与数字取自 <a href="deploy-report.html">部署报告台账</a>、<a href="benchmarks.html">标准跑分实测</a>、<a href="deploy-moe-backend.html">DR-20261214-02</a>；本段为新增，未覆盖下方原文。</p>
+    <p class="source">测速取自 <a href="deploy-moe-backend.html">DR-20261214-02</a> 与 <a href="deploy-dense27b.html">DR-20261212-02</a>；旧榜作废与 v2 计划见 <a href="deploy-bench-v2.html">DR-20261229-01</a>，旧数字见 <a href="bench-v1-archive.html">v1 旧榜归档</a>。</p>
   </section>
 
   <section class="section" id="index">
@@ -114,7 +115,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
       </a>
       <a class="entry" href="model-test.html">
         <span class="entry-no">04</span>
-        <span class="entry-body"><b>模型测试</b><span>10 个本地模型同一套 12 卷 96 题 · 可排序总榜 · 能力矩阵 · 显存与速度</span></span>
+        <span class="entry-body"><b>模型测试</b><span>v2 新榜（待测）：MMLU-Pro · AIME · BFCL v4 · CRAG · LiveBench 2.0；v1 旧榜已归档</span></span>
         <span class="entry-arrow">→</span>
       </a>
       <a class="entry" href="deploy-report.html">

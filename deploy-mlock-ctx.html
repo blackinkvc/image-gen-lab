@@ -372,7 +372,7 @@ python _work/run_ctx_ladder.py --ctx 131072,163840,196608 --out _work/ctx-ladder
   <footer>
     报告 01 · 关 mlock 与上下文上限 · 2026-12-12 22:41 – 12-13 15:40 实测 · 12-14 补压力测试 · <b>结论：没有第二份副本（同一批页两次记账，直读证实）；上限 256k；拐点未出现；代价在首字</b><br>
     源稿：<a href="deploy-report.html">报告 01</a> 见 <code>reports/2026-12-13-本地大模型/报告-01-mlock与内存记账.md</code> · 过程 <code>reports/2026-12-12-本地大模型/测试计划-01-关mlock与上下文上限.md</code> · 12-14 补测 <code>_work/mlock_pressure_test.py</code>、<code>_work/mlock-pressure.jsonl</code> · 脚本 <code>_work/ctxbench.py</code> · 起服务 <code>_work/serve_mlock_test.sh</code> · 阶梯 <code>_work/run_ctx_ladder.py</code> · 层数扫描 <code>_work/run_ngl_sweep.py</code> · 直读 <code>_work/direct-read.json</code> · 层数扫描 <code>_work/run_ngl_sweep.py</code> · 记录 <code>_work/ctxbench.csv</code>、<code>_work/ctx-ladder*.jsonl</code> 与 <code>_work/ngl-sweep.jsonl</code><br>
-    相关：<a href="evo-x2.html#hardware">EVO-X2 硬件</a>（显存与内存） · <a href="evo-x2.html#perf">性能实测</a> · <a href="model-test.html#method">模型测试</a>（统一的 32k 口径） · <a href="deploy-report.html">报告台账</a><br>
+    相关：<a href="evo-x2.html#hardware">EVO-X2 硬件</a>（显存与内存） · <a href="evo-x2.html#perf">性能实测</a> · <a href="model-test.html#protocol">模型测试</a>（v2 口径） · <a href="deploy-report.html">报告台账</a><br>
     <a href="index.html">← 回设备总览</a>
   </footer>
 

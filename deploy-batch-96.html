@@ -118,7 +118,7 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
     <ul class="rule-list">
       <li><b>不要把 96 题的分和 240 题的分混在一张榜里。</b> 同一模型差 1–4 分，混排会产生「某模型突然变强/变弱」的假象。</li>
       <li><b>旧页面（12-09 版）上的所有名次都已作废。</b> 那两个 35B 当时显示的是 96 题成绩，8B 与 neohorse 当时排在第 6–7，现在分别是第 8 与第 10。</li>
-      <li><b>本页的 96 题数字只用于「同模型自身对差」。</b> 不用于跨模型比较——那要用 <a href="model-test.html">模型测试</a> 的 240 题总榜。</li>
+      <li><b>本页的 96 题数字只用于「同模型自身对差」。</b> 不用于跨模型比较——那要用 v2 新榜（<a href="model-test.html">模型测试</a>）；v1 的 240 题总榜已于 2026-12-29 整体作废，原样存在 <a href="bench-v1-archive.html#legacy-board">v1 归档页</a>。</li>
       <li><b>Qwen4 四个变体没有 96 题基线。</b> 想给它们补，只能重跑 8 题口径，但那等于再造一套不能与主榜混用的数，没有做。</li>
     </ul>
   </section>
@@ -132,12 +132,12 @@ py -3.11 bench_all.py --models ALIAS --suites all --limit 8  --mode nothink
 
 # 12-11 批：每卷前 20 题，240 题/模型（96 题是它的严格前缀）
 py -3.11 bench_all.py --models ALIAS --suites all --limit 20 --mode nothink</pre>
-    <p class="source">逐题结果分别在 <code>results/ALIAS__卷__nothink.jsonl</code>（96 题批，已归档）与 <code>results2/</code>（240 题批）。归档时按 alias 精确匹配，避免把同名的 aggressive 与原生两档混在一起。题源与判分细则见 <a href="exam-papers.html">十二张试卷</a>。</p>
+    <p class="source">逐题结果分别在 <code>results/ALIAS__卷__nothink.jsonl</code>（96 题批，已归档）与 <code>results2/</code>（240 题批）。归档时按 alias 精确匹配，避免把同名的 aggressive 与原生两档混在一起。题源与判分细则见 <a href="bench-v1-archive.html#legacy-batch2">十二张试卷（已归档）</a>。</p>
   </section>
 
   <footer>
     96 题批次对照 · DR-20261211-04 · 2026-12-11 整理<br>
-    相关：<a href="model-test.html">模型测试</a>（240 题总榜） · <a href="deploy-cloud-20.html">DR-20261211-02</a>（云端对照） · <a href="deploy-contamination.html">DR-20261211-01</a>（背题） · <a href="deploy-report.html">报告台账</a><br>
+    相关：<a href="bench-v1-archive.html">v1 总榜存档</a>（已作废） · <a href="deploy-bench-v2.html">DR-20261229-01</a>（作废与 v2 计划） · <a href="deploy-cloud-20.html">DR-20261211-02</a>（云端对照） · <a href="deploy-contamination.html">DR-20261211-01</a>（背题） · <a href="deploy-report.html">报告台账</a><br>
     <a href="index.html">← 回设备总览</a>
   </footer>
 

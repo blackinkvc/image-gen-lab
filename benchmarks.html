@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>标准跑分实测 · EVO-X2 · image-gen-lab</title>
-<meta name="description" content="用 MMLU / GSM8K / ARC-Challenge 三个标准基准实测 EVO-X2 5 个本地模型，给出分数、口径与公开分数对照。">
+<title>标准跑分 · 旧版已归档（v2 并入模型测试）· image-gen-lab</title>
+<meta name="description" content="原 5 模型 × 274 题标准跑分（MMLU/GSM8K/ARC-C）属 v1 旧口径，已于 2026-12-29 作废归档；v2 跑分见模型测试 v2。">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#0f1115" id="meta-theme-color">
+<meta name="theme-color" content="#0e0f0d" id="meta-theme-color">
 <script>
 (function(){var d=null;try{d=localStorage.getItem('igl.theme')}catch(e){}
 var m=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
@@ -46,203 +46,36 @@ var mc=document.getElementById('meta-theme-color');if(mc)mc.setAttribute('conten
 <main class="wrap page" id="main" tabindex="-1">
 
   <p class="crumb"><a href="index.html">首页</a><span class="sep">/</span><a href="evo-x2.html">EVO-X2</a><span class="sep">/</span><span>标准跑分</span></p>
-  <p class="kicker">Benchmark / local models</p>
-  <h1>标准跑分实测 <span class="badge ok">5 个模型</span></h1>
-  <p class="lede">用业界最常被引用的三个基准 —— MMLU、GSM8K、ARC-Challenge —— 在 EVO-X2 64 GB UMA 上逐题跑，
-  同一批题、同一套 prompt、温度 0。分数是跑出来的，不是抄的。</p>
+  <p class="kicker">Benchmark / v1 已归档 · v2 并入模型测试</p>
+  <h1>标准跑分 <span class="badge warn">旧版已归档</span></h1>
+  <p class="lede">本页原来的 <b>5 个模型 × 274 题标准跑分</b>（MMLU / GSM8K / ARC-C，生成式 5/8/25-shot，温度 0，单次）出自 v1 旧口径，已于 2026-12-29 作废：
+  三项基准在 2026 年已饱和，且生成式提取与 lm-eval 默认的 loglikelihood 不可比，分数只在本页说得通、不能对外比较。
+  原始数字已原样移入 <a href="bench-v1-archive.html"><b>v1 旧榜归档</b></a>，本页不再展示。</p>
 
   <div class="marker">
-    <b>换个切法</b>　这一页按<b>基准</b>组织，看的是题目与口径；想看同一批数据按<b>模型</b>怎么读 —— 每个模型什么规格、单题烧多少时间、该用在哪 ——
-    去 <a href="model-tests.html">本地模型测试 · 模型口径</a>。
+    <b>v2 怎么替代</b>　知识走 lm-eval <code>mmlu_pro</code>（5-shot CoT、官方 filter_list），数学走 lm-eval <code>aime</code>（32k 上限、Avg@k），抗污染走 LiveBench 2.0；新格子与协议在 <a href="model-test.html"><b>模型测试 v2</b></a>，作废依据在 <a href="deploy-bench-v2.html"><b>DR-20261229-01</b></a>。
   </div>
 
-  <section class="section" id="why">
+  <section class="section" id="legacy">
     <div class="section-head">
-      <div><span class="section-num">01 / Why</span><h2>为什么选这三项</h2></div>
-      <p>选基准的标准：有公开分数可对照、题目不依赖外部工具、单机能在几十分钟内跑完。</p>
+      <div><span class="section-num">00 / Where</span><h2>旧数据去哪了</h2></div>
     </div>
-    <dl class="kv">
-      <div><dt>MMLU</dt><dd>57 个学科、14042 道四选一，测通用知识宽度。被引用最多，几乎每个模型卡都会报。</dd></div>
-      <div><dt>GSM8K</dt><dd>1319 道小学数学应用题，测多步算术推理。能测出「会不会一步步算」。</dd></div>
-      <div><dt>ARC-Challenge</dt><dd>1172 道科学推理选择题，选项常含似是而非的干扰项，测常识与科学推理。</dd></div>
-      <div><dt>没选的</dt><dd>HellaSwag / PIQA / Winogrande 需要 loglikelihood 打分，本地端点拿不到完整 logprob；HumanEval 要跑代码执行，另算。</dd></div>
-    </dl>
-  </section>
-
-  <section class="section" id="method">
-    <div class="section-head">
-      <div><span class="section-num">02 / Method</span><h2>测试方法</h2></div>
-      <p>尽量贴 lm-evaluation-harness 的默认配置，只有 scoring 方式因本地端点能力做了让步。</p>
-    </div>
-    <div class="caliber">
-      <div><h4>采样</h4><p>MMLU 每科抽 2 题共 114 题；GSM8K 与 ARC-C 各抽 100/60 题。固定 <code>seed=42</code>，<b>所有模型同一批题</b>，可直接横向比。</p></div>
-      <div><h4>Prompt</h4><p>MMLU 5-shot（dev 集）、GSM8K 8-shot CoT（train 前 8 条）、ARC-C 25-shot（train 前 25 条），模板按 lm-eval 官方 helper。</p></div>
-      <div><h4>推理</h4><p>走 LM Studio 的 <code>/v1/completions</code> 原始续写，不是 chat。温度 0、<code>top_p=1</code>，不做采样。<b>Qwen3.5-27B 单项例外</b>：它会在 <code>&lt;think&gt;</code> 里把 max_tokens 吃光，GSM8K 改用预填 <code>&lt;/think&gt;</code> 跳过思考，其余条件不变。</p></div>
-      <div><h4>评分</h4><p>选择题取续写开头第一个 A–E 字母；GSM8K 抽 <code>####</code> 后的数字做数值比较，不做字符串匹配。</p></div>
-    </div>
-    <div class="pit">
-      <h3>与 lm-eval 默认口径的差异</h3>
-      <p>lm-eval 对选择题是用 <b>loglikelihood</b> 比较候选字母的 logprob，我们改成<b>生成后解析字母</b>。
-      对 instruct 模型，前者的分数会明显偏低 —— 因为模型最可能吐出的 token 未必是 <code>" A"</code> 这种带空格的形式。
-      所以本页分数不能直接和排行榜上的 lm-eval 数字对比，只能<b>在同一口径内横向比</b>。下面的对照表把这个偏差量化了。</p>
-    </div>
-  </section>
-
-  <section class="section" id="result">
-    <div class="section-head">
-      <div><span class="section-num">03 / Result</span><h2>结果</h2></div>
-      <p>按三项平均分排序。条的长度就是百分比，灰色小字是答对题数 / 总题数。</p>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>模型</th><th>MMLU<br><span class="dim" data-fs="10">5-shot · 114 题</span></th><th>GSM8K<br><span class="dim" data-fs="10">8-shot · 60 题</span></th><th>ARC-C<br><span class="dim" data-fs="10">25-shot · 100 题</span></th><th class="num">平均</th><th class="num">总耗时</th></tr></thead>
-        <tbody>
-        <tr class=top1><td><span class="rank">1</span> <b>Qwen3.5-27B</b><br><span class="dim" data-fs="11">27B dense · Q4_K_M</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:89.5%"></div></div><span class="bar-val">89.5%</span></div><span class="dim" data-fs="10">102/114</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:96.7%"></div></div><span class="bar-val">96.7%</span></div><span class="dim" data-fs="10">58/60</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:94.0%"></div></div><span class="bar-val">94.0%</span></div><span class="dim" data-fs="10">94/100</span></td><td class="score hi">93.4</td><td class="num">48 min</td></tr>
-        <tr><td><span class="rank">2</span> <b>Qwen3-30B-A3B abliterated</b><br><span class="dim" data-fs="11">30B MoE / 3B 激活 · Q4_K_S</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:82.5%"></div></div><span class="bar-val">82.5%</span></div><span class="dim" data-fs="10">94/114</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:91.7%"></div></div><span class="bar-val">91.7%</span></div><span class="dim" data-fs="10">55/60</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:89.0%"></div></div><span class="bar-val">89.0%</span></div><span class="dim" data-fs="10">89/100</span></td><td class="score hi">87.7</td><td class="num">11 min</td></tr>
-        <tr><td><span class="rank">3</span> <b>Qwen3-8B</b><br><span class="dim" data-fs="11">8B dense · Q4_K_M</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:83.3%"></div></div><span class="bar-val">83.3%</span></div><span class="dim" data-fs="10">95/114</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:90.0%"></div></div><span class="bar-val">90.0%</span></div><span class="dim" data-fs="10">54/60</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:89.0%"></div></div><span class="bar-val">89.0%</span></div><span class="dim" data-fs="10">89/100</span></td><td class="score hi">87.4</td><td class="num">12 min</td></tr>
-        <tr><td><span class="rank">4</span> <b>Qwen3.5-4B</b><br><span class="dim" data-fs="11">4B dense · Q4_K_M</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill amber" style="width:73.7%"></div></div><span class="bar-val">73.7%</span></div><span class="dim" data-fs="10">84/114</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill amber" style="width:70.0%"></div></div><span class="bar-val">70.0%</span></div><span class="dim" data-fs="10">42/60</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill green" style="width:88.0%"></div></div><span class="bar-val">88.0%</span></div><span class="dim" data-fs="10">88/100</span></td><td class="score mid">77.2</td><td class="num">9 min</td></tr>
-        <tr><td><span class="rank">5</span> <b>Gemma 4 26B-A4B heretic</b><br><span class="dim" data-fs="11">26B MoE / 4B 激活 · Q4_K_M</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill amber" style="width:61.4%"></div></div><span class="bar-val">61.4%</span></div><span class="dim" data-fs="10">70/114</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill amber" style="width:61.7%"></div></div><span class="bar-val">61.7%</span></div><span class="dim" data-fs="10">37/60</span></td><td class="barcell"><div class="bar"><div class="bar-track"><div class="bar-fill red" style="width:50.0%"></div></div><span class="bar-val">50.0%</span></div><span class="dim" data-fs="10">50/100</span></td><td class="score lo">57.7</td><td class="num">16 min</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="legend">
-      <span><i style="background:var(--green)"></i>≥ 80%</span>
-      <span><i style="background:var(--amber)"></i>60–80%</span>
-      <span><i style="background:var(--red)"></i>&lt; 60%</span>
-      <span>总耗时 = 该模型三项全部题目的墙钟时间，含 prompt prefill</span>
-    </div>
-  </section>
-
-  <!-- 2026-12-29 增量：帕累托前沿与置信区间；上方结果表与下方原文均未改动 -->
-  <section class="section" id="addon-pareto">
-    <div class="section-head">
-      <div><span class="section-num">ADD-ON / Pareto</span><h2>帕累托前沿：平均分 vs 总耗时</h2></div>
-      <p>用上方同一批数据换一把尺子；只筛掉「有更快且更高分」的选项，不替你拍板。</p>
-    </div>
-    <p class="addon-lead">横轴是三项全部题目的墙钟总耗时（越左越快），纵轴是三项平均分（越高越好）。左上方向的点更值得考虑。</p>
-    <div class="chart-box">
-      <svg viewBox="0 0 640 250" role="img" aria-label="五个本地模型平均分与总耗时散点图：4B、30B-A3B、27B 位于帕累托前沿，8B 与 Gemma 26B 被支配">
-        <line x1="64" y1="36" x2="64" y2="196" stroke="var(--line)" stroke-width="0.8"/>
-        <line x1="64" y1="196" x2="610" y2="196" stroke="var(--line)" stroke-width="0.8"/>
-        <line x1="64" y1="164" x2="610" y2="164" stroke="var(--line-soft)" stroke-width="0.6"/>
-        <line x1="64" y1="132" x2="610" y2="132" stroke="var(--line-soft)" stroke-width="0.6"/>
-        <line x1="64" y1="100" x2="610" y2="100" stroke="var(--line-soft)" stroke-width="0.6"/>
-        <line x1="64" y1="68" x2="610" y2="68" stroke="var(--line-soft)" stroke-width="0.6"/>
-        <line x1="64" y1="36" x2="610" y2="36" stroke="var(--line-soft)" stroke-width="0.6"/>
-        <text x="56" y="196" text-anchor="end" dominant-baseline="central" font-size="11" fill="var(--dim)">50</text>
-        <text x="56" y="164" text-anchor="end" dominant-baseline="central" font-size="11" fill="var(--dim)">60</text>
-        <text x="56" y="132" text-anchor="end" dominant-baseline="central" font-size="11" fill="var(--dim)">70</text>
-        <text x="56" y="100" text-anchor="end" dominant-baseline="central" font-size="11" fill="var(--dim)">80</text>
-        <text x="56" y="68" text-anchor="end" dominant-baseline="central" font-size="11" fill="var(--dim)">90</text>
-        <text x="56" y="36" text-anchor="end" dominant-baseline="central" font-size="11" fill="var(--dim)">100</text>
-        <text x="64" y="213" text-anchor="middle" font-size="11" fill="var(--dim)">0</text>
-        <text x="173" y="213" text-anchor="middle" font-size="11" fill="var(--dim)">10</text>
-        <text x="282" y="213" text-anchor="middle" font-size="11" fill="var(--dim)">20</text>
-        <text x="392" y="213" text-anchor="middle" font-size="11" fill="var(--dim)">30</text>
-        <text x="501" y="213" text-anchor="middle" font-size="11" fill="var(--dim)">40</text>
-        <text x="610" y="213" text-anchor="middle" font-size="11" fill="var(--dim)">50</text>
-        <text x="64" y="238" font-size="11" fill="var(--dim)">总耗时（分钟）← 越左越好</text>
-        <text x="64" y="20" font-size="11" fill="var(--dim)">平均分 ↑ 越高越好</text>
-        <path d="M162.3 109.0 L184.1 75.4 L588.2 57.1" fill="none" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="5 4"/>
-        <circle cx="162.3" cy="109.0" r="5" fill="var(--accent)"/>
-        <circle cx="184.1" cy="75.4" r="5" fill="var(--accent)"/>
-        <circle cx="588.2" cy="57.1" r="5" fill="var(--accent)"/>
-        <circle cx="195.0" cy="76.3" r="4" fill="var(--dim)"/>
-        <circle cx="238.7" cy="171.4" r="4" fill="var(--dim)"/>
-        <path d="M184.1 75.4 L154 52 M195.0 76.3 L222 96" fill="none" stroke="var(--line)" stroke-width="0.8"/>
-        <text x="151" y="127" text-anchor="middle" font-size="11" fill="var(--text)">4B · 77.2</text>
-        <text x="150" y="48" text-anchor="end" font-size="11" fill="var(--text)">30B-A3B · 87.7</text>
-        <text x="226" y="100" font-size="11" fill="var(--dim)">8B · 87.4</text>
-        <text x="248" y="175" font-size="11" fill="var(--dim)">Gemma 26B · 57.7</text>
-        <text x="584" y="43" text-anchor="end" font-size="11" fill="var(--text)">27B · 93.4</text>
-      </svg>
-      <div class="legend">
-        <span><i style="background:var(--accent)"></i>帕累托前沿：没被全面压过（4B / 30B-A3B / 27B）</span>
-        <span><i style="background:var(--dim)"></i>被支配：有更快且更高分的（8B / Gemma 26B）</span>
-      </div>
-      <div class="marker"><b>置信区间提示</b>　MMLU 114 题约 ±4.5%、GSM8K 60 题约 ±12%（95% 置信区间，见下方「已知局限」）。名次差 3 分内不判强弱；8B 与 30B-A3B 只差 0.3 分，图上不据此说谁更强。</div>
-    </div>
-  </section>
-
-  <section class="section" id="compare">
-    <div class="section-head">
-      <div><span class="section-num">04 / Compare</span><h2>与公开分数对照</h2></div>
-      <p>拿 Qwen3-8B 做锚点，因为它有第三方用 lm-eval 跑过的完整数据。</p>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>基准</th><th class="num">本次（生成式）</th><th class="num">Intel auto-round（lm-eval loglikelihood）</th><th class="num">差值</th><th>说明</th></tr></thead>
-        <tbody>
-          <tr><td>MMLU</td><td class="num">83.3%</td><td class="num">72.85%</td><td class="warn">+10.5</td><td>选择题，5-shot；差异主要来自 scoring 方式</td></tr>
-          <tr><td>ARC-Challenge</td><td class="num">89.0%</td><td class="num">56.06%</td><td class="warn">+32.9</td><td>25-shot；loglikelihood 对 instruct 模型系统性低估</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="source">对照数据：Intel <code>auto-round</code> 仓库 <code>docs/gguf_alg_ext_acc.md</code>，lm-eval 0.4.9.1，Qwen3-8B <b>q4_k_m</b>，
-    MMLU 0.7285、arc_challenge 0.5606。同一份权重、同一批题，差的是 scoring 方式。</p>
-    <div class="panel">
-      <h3>差值的含义</h3>
-      <p>不是 EVO-X2 把模型「跑强了」，而是 <b>loglikelihood 口径低估 instruct 模型</b>：它问的是「<code>A</code> 这个 token 的概率」，
-      而 instruct 模型被训练成先说话再给答案，概率质量分散在自然语言上。生成式评测贴近真实使用，但分数会更乐观。
-      榜单上的数字多是 loglikelihood，所以会看到「本地生成式 &gt; 榜单」这种系统性偏差。</p>
-    </div>
-
-    <h3 class="sub-kicker">04.2　是否为 few-shot 泄漏答案</h3>
-    <p>用同一个模型（Qwen3-8B）把例子数改成 0，其余不动，跑同一批 40 题：</p>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>设置</th><th class="num">MMLU</th><th class="num">ARC-Challenge</th><th>读法</th></tr></thead>
-        <tbody>
-          <tr><td>0-shot</td><td class="num">75.0% (30/40)</td><td class="num">90.0% (36/40)</td><td>只给题干与选项</td></tr>
-          <tr><td>5-shot / 25-shot</td><td class="num">85.0% (34/40)</td><td class="num">90.0% (36/40)</td><td>正式口径</td></tr>
-          <tr><td>差值</td><td class="num ok">+10.0</td><td class="num">0.0</td><td>—</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="source">40 题子集，所以与上面 114 / 100 题的全量数字有出入，属于抽样波动。</p>
-    <div class="panel">
-      <h3>结论：ARC 高分并非来自示例</h3>
-      <p>25-shot 换成 0-shot，ARC-C <b>一分不差</b>（36/40 → 36/40）。如果高分来自「few-shot 里恰好有原题或同类题」，去掉例子必然掉下来；
-      没掉，说明这 90% 是模型自己答出来的。MMLU 则相反：去掉 5-shot 掉了 10 个点，说明<b>few-shot 的价值是教会输出格式</b>，而不是给答案。
-      换句话说，本页分数里 ARC 那一列的可信度最高，MMLU 那一列依赖格式提示。</p>
-    </div>
-  </section>
-
-  <section class="section" id="reading">
-    <div class="section-head">
-      <div><span class="section-num">05 / Reading</span><h2>分数解读</h2></div>
-      <p>四条能站得住的结论，都能在明细里找到对应题号。</p>
-    </div>
-    <div class="grid grid-2">
-      <div class="card"><h3>dense 模型确实领先，但幅度有限</h3><p>27B 的 MMLU 是 89.5%，比 8B 的 83.3% 高 6.2 个点 —— 参数翻三倍换来不到 7 分。EVO-X2 最贵的那张牌，买到的是「稳」而不是「碾压」。</p></div>
-      <div class="card"><h3>GSM8K 是主要分界</h3><p>8B 与 4B 在 ARC-C 上只差 1.0 个点（89.0% vs 88.0%），到 GSM8K 却拉开 20 个点（90.0% vs 70.0%）。多步算术最能照出模型大小，也最依赖把步骤写出来。</p></div>
-      <div class="card"><h3>MoE 以 1/8 激活参数达到 8B 同等水平</h3><p>Qwen3-30B-A3B 只激活 3B 参数，三项平均 87.7 对 8B 的 87.4，几乎持平；单题耗时也接近。想在 EVO-X2 塞更大知识面，MoE 是唯一不慢的走法。</p></div>
-      <div class="card"><h3>heretic / abliterated 的代价不同</h3><p>Qwen3-30B-A3B abliterated 的 ARC-C 与 8B 持平（都是 89.0%），平均仍 87.7；而 Gemma 4 26B-A4B heretic 的 ARC-C 只有 50.0%，只比四选一瞎猜（25%）高一半，平均 57.7。同样是「去审查」，激进度决定了它还能不能当知识模型用。</p></div>
-    </div>
-  </section>
-
-  <section class="section" id="limits">
-    <div class="section-head">
-      <div><span class="section-num">06 / Limits</span><h2>已知局限</h2></div>
-      <p>写清边界，比把数字说满更有用。</p>
-    </div>
-    <dl class="kv">
-      <div><dt>样本量</dt><dd>MMLU 114 题对应约 ±4.5% 的 95% 置信区间；GSM8K 60 题约 ±12%。名次差在 3 分内不该当结论。</dd></div>
-      <div><dt>只测了 5 个</dt><dd>EVO-X2 LM Studio 有 16 个模型，这次挑的是常用的 5 个。llada 是扩散模型、走不了自回归续写，未纳入。</dd></div>
-      <div><dt>单次温度 0</dt><dd>没有跑多次取方差，pass@1 单次结果。真实使用有采样温度，分数会略浮动。</dd></div>
-      <div><dt>不是排行榜</dt><dd>分数只在本页口径内可比。要跟公开分数比，请走第 04 节的换算说明。</dd></div>
-    </dl>
+    <ul class="rule-list">
+      <li><a href="bench-v1-archive.html#legacy-std"><b>v1 旧榜归档 · 标准跑分</b></a>：5 模型 × MMLU / GSM8K / ARC-C 原表、公开分数对照、few-shot 泄漏对照，原样存档</li>
+      <li><a href="deploy-bench-v2.html"><b>DR-20261229-01</b></a>：为什么作废、旧结论逐条处置、v2 修改计划</li>
+      <li><a href="model-test.html"><b>模型测试 v2</b></a>：新方案的 13 行格子与五个基准协议（待测）</li>
+    </ul>
   </section>
 
 </main>
 
 <footer class="foot">
   <div class="wrap">
-    <p>EVO-X2 64 GB UMA · LM Studio <code>/v1/completions</code> · 温度 0 · seed 42</p>
-    <p><a href="evo-x2.html">← 回到 EVO-X2</a></p>
+    <p>标准跑分 · v1 旧数据已归档 · v2 并入模型测试 v2</p>
+    <p><a href="bench-v1-archive.html">v1 旧榜归档</a> · <a href="deploy-bench-v2.html">DR-20261229-01 反思与修改计划</a> · <a href="model-test.html">模型测试 v2</a> · <a href="index.html">← 回设备总览</a></p>
   </div>
 </footer>
 
-  <script src="assets/site.js" defer></script>
+<script src="assets/site.js" defer></script>
 </body>
 </html>

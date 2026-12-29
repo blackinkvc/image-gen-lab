@@ -1,0 +1,79 @@
+{
+  "model": "qwen3.5-4b:latest",
+  "task": "mmlu_pro",
+  "n_docs": 70,
+  "correct": 45.0,
+  "accuracy_pct": 64.29,
+  "ci95_low_pct": 52.59,
+  "ci95_high_pct": 74.5,
+  "invalid": 6,
+  "invalid_pct": 8.57,
+  "empty_responses": 0,
+  "avg_resp_chars": 2381.0,
+  "subjects": {
+    "mmlu_pro_biology": {
+      "acc_pct": 80.0,
+      "n": 5
+    },
+    "mmlu_pro_business": {
+      "acc_pct": 40.0,
+      "n": 5
+    },
+    "mmlu_pro_chemistry": {
+      "acc_pct": 100.0,
+      "n": 5
+    },
+    "mmlu_pro_computer_science": {
+      "acc_pct": 80.0,
+      "n": 5
+    },
+    "mmlu_pro_economics": {
+      "acc_pct": 60.0,
+      "n": 5
+    },
+    "mmlu_pro_engineering": {
+      "acc_pct": 80.0,
+      "n": 5
+    },
+    "mmlu_pro_health": {
+      "acc_pct": 60.0,
+      "n": 5
+    },
+    "mmlu_pro_history": {
+      "acc_pct": 60.0,
+      "n": 5
+    },
+    "mmlu_pro_law": {
+      "acc_pct": 20.0,
+      "n": 5
+    },
+    "mmlu_pro_math": {
+      "acc_pct": 60.0,
+      "n": 5
+    },
+    "mmlu_pro_other": {
+      "acc_pct": 60.0,
+      "n": 5
+    },
+    "mmlu_pro_philosophy": {
+      "acc_pct": 60.0,
+      "n": 5
+    },
+    "mmlu_pro_physics": {
+      "acc_pct": 60.0,
+      "n": 5
+    },
+    "mmlu_pro_psychology": {
+      "acc_pct": 80.0,
+      "n": 5
+    },
+    "mmlu_pro": {
+      "acc_pct": 64.3,
+      "n": 70
+    }
+  },
+  "requests_seen": 70,
+  "mean_req_seconds": 12.6,
+  "max_req_seconds": 42.3,
+  "sum_req_minutes": 14.6
+}
