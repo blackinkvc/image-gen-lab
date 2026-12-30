@@ -1,0 +1,140 @@
+2026-12-30:23:25:39 WARNING  [config.evaluate_config:337] --limit SHOULD ONLY BE USED FOR TESTING. REAL METRICS SHOULD NOT BE COMPUTED USING LIMIT.
+2026-12-30:23:25:39 INFO     [config.evaluate_config:357] Using default fewshot_as_multiturn=True.
+2026-12-30:23:28:33 INFO     [_cli.run:392] Selected Tasks: ['mmlu_pro']
+2026-12-30:23:28:33 INFO     [evaluator:214] Setting random seed to 0 | Setting numpy seed to 1234 | Setting torch manual seed to 1234 | Setting fewshot manual seed to 1234
+2026-12-30:23:28:33 WARNING  [evaluator:226] generation_kwargs: {'max_gen_toks': 2048, 'temperature': 0, 'do_sample': False, 'reasoning_effort': 'none', 'seed': 42} specified through cli, these settings will update set parameters in yaml tasks. Ensure 'do_sample=True' for non-greedy decoding!
+2026-12-30:23:28:33 INFO     [evaluator:239] Initializing local-chat-completions model, with arguments: {'model': 'huihui-qwen3.5-35b-a3b-abliterated:latest', 'base_url': 'http://127.0.0.1:11434/v1/chat/completions', 'tokenizer_backend': None, 'num_concurrent': 1, 'max_retries': 2, 'timeout': 600}
+2026-12-30:23:28:34 INFO     [models.api_models:176] Using max length 2048 - 1
+2026-12-30:23:28:34 INFO     [models.api_models:179] Concurrent requests are disabled. To enable concurrent requests, set `num_concurrent` > 1.
+2026-12-30:23:28:34 INFO     [models.api_models:197] Using tokenizer None
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub
+Found the latest cached dataset configuration 'default' at C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\_work\bench-v2\hf\datasets\TIGER-Lab___mmlu-pro\default\0.0.0\b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 29 20:23:01 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub
+Found the latest cached dataset configuration 'default' at C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\_work\bench-v2\hf\datasets\TIGER-Lab___mmlu-pro\default\0.0.0\b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 29 20:23:01 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub
+Found the latest cached dataset configuration 'default' at C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\_work\bench-v2\hf\datasets\TIGER-Lab___mmlu-pro\default\0.0.0\b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 29 20:23:01 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub
+Found the latest cached dataset configuration 'default' at C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\_work\bench-v2\hf\datasets\TIGER-Lab___mmlu-pro\default\0.0.0\b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 29 20:23:01 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub
+Found the latest cached dataset configuration 'default' at C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\_work\bench-v2\hf\datasets\TIGER-Lab___mmlu-pro\default\0.0.0\b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 29 20:23:01 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub
+Found the latest cached dataset configuration 'default' at C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\_work\bench-v2\hf\datasets\TIGER-Lab___mmlu-pro\default\0.0.0\b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 29 20:23:01 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub
+Found the latest cached dataset configuration 'default' at C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\_work\bench-v2\hf\datasets\TIGER-Lab___mmlu-pro\default\0.0.0\b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 29 20:23:01 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub
+Found the latest cached dataset configuration 'default' at C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\_work\bench-v2\hf\datasets\TIGER-Lab___mmlu-pro\default\0.0.0\b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 29 20:23:01 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub
+Found the latest cached dataset configuration 'default' at C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\_work\bench-v2\hf\datasets\TIGER-Lab___mmlu-pro\default\0.0.0\b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 29 20:23:01 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub
+Found the latest cached dataset configuration 'default' at C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\_work\bench-v2\hf\datasets\TIGER-Lab___mmlu-pro\default\0.0.0\b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 29 20:23:01 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub
+Found the latest cached dataset configuration 'default' at C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\_work\bench-v2\hf\datasets\TIGER-Lab___mmlu-pro\default\0.0.0\b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 29 20:23:01 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub
+Found the latest cached dataset configuration 'default' at C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\_work\bench-v2\hf\datasets\TIGER-Lab___mmlu-pro\default\0.0.0\b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 29 20:23:01 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub
+Found the latest cached dataset configuration 'default' at C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\_work\bench-v2\hf\datasets\TIGER-Lab___mmlu-pro\default\0.0.0\b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 29 20:23:01 2026).
+Using the latest cached version of the dataset since TIGER-Lab/MMLU-Pro couldn't be found on the Hugging Face Hub
+Found the latest cached dataset configuration 'default' at C:\Users\pamphile\WorkBuddy\spaces\2026_12_10_01-07-56\_work\bench-v2\hf\datasets\TIGER-Lab___mmlu-pro\default\0.0.0\b189ec765aa7ed75c8acfea42df31fdae71f97be (last modified on Tue Dec 29 20:23:01 2026).
+2026-12-30:23:35:43 INFO     [evaluator_utils:472] Selected tasks:
+2026-12-30:23:35:43 INFO     [evaluator_utils:488] Group: mmlu_pro
+2026-12-30:23:35:43 INFO     [evaluator_utils:496]   Task: mmlu_pro_biology (mmlu_pro\mmlu_pro_biology.yaml)
+2026-12-30:23:35:43 INFO     [evaluator_utils:496]   Task: mmlu_pro_business (mmlu_pro\mmlu_pro_business.yaml)
+2026-12-30:23:35:43 INFO     [evaluator_utils:496]   Task: mmlu_pro_chemistry (mmlu_pro\mmlu_pro_chemistry.yaml)
+2026-12-30:23:35:43 INFO     [evaluator_utils:496]   Task: mmlu_pro_computer_science (mmlu_pro\mmlu_pro_computer_science.yaml)
+2026-12-30:23:35:43 INFO     [evaluator_utils:496]   Task: mmlu_pro_economics (mmlu_pro\mmlu_pro_economics.yaml)
+2026-12-30:23:35:43 INFO     [evaluator_utils:496]   Task: mmlu_pro_engineering (mmlu_pro\mmlu_pro_engineering.yaml)
+2026-12-30:23:35:43 INFO     [evaluator_utils:496]   Task: mmlu_pro_health (mmlu_pro\mmlu_pro_health.yaml)
+2026-12-30:23:35:43 INFO     [evaluator_utils:496]   Task: mmlu_pro_history (mmlu_pro\mmlu_pro_history.yaml)
+2026-12-30:23:35:43 INFO     [evaluator_utils:496]   Task: mmlu_pro_law (mmlu_pro\mmlu_pro_law.yaml)
+2026-12-30:23:35:43 INFO     [evaluator_utils:496]   Task: mmlu_pro_math (mmlu_pro\mmlu_pro_math.yaml)
+2026-12-30:23:35:43 INFO     [evaluator_utils:496]   Task: mmlu_pro_other (mmlu_pro\mmlu_pro_other.yaml)
+2026-12-30:23:35:43 INFO     [evaluator_utils:496]   Task: mmlu_pro_philosophy (mmlu_pro\mmlu_pro_philosophy.yaml)
+2026-12-30:23:35:43 INFO     [evaluator_utils:496]   Task: mmlu_pro_physics (mmlu_pro\mmlu_pro_physics.yaml)
+2026-12-30:23:35:43 INFO     [evaluator_utils:496]   Task: mmlu_pro_psychology (mmlu_pro\mmlu_pro_psychology.yaml)
+2026-12-30:23:35:43 INFO     [evaluator:314] mmlu_pro_biology: Using gen_kwargs: {'until': ['Question:'], 'max_gen_toks': 2048, 'do_sample': False, 'temperature': 0, 'reasoning_effort': 'none', 'seed': 42}
+2026-12-30:23:35:43 WARNING  [evaluator:335] Overwriting default num_fewshot of mmlu_pro_biology from 5 to 5
+2026-12-30:23:35:43 INFO     [evaluator:314] mmlu_pro_business: Using gen_kwargs: {'until': ['Question:'], 'max_gen_toks': 2048, 'do_sample': False, 'temperature': 0, 'reasoning_effort': 'none', 'seed': 42}
+2026-12-30:23:35:43 WARNING  [evaluator:335] Overwriting default num_fewshot of mmlu_pro_business from 5 to 5
+2026-12-30:23:35:43 INFO     [evaluator:314] mmlu_pro_chemistry: Using gen_kwargs: {'until': ['Question:'], 'max_gen_toks': 2048, 'do_sample': False, 'temperature': 0, 'reasoning_effort': 'none', 'seed': 42}
+2026-12-30:23:35:43 WARNING  [evaluator:335] Overwriting default num_fewshot of mmlu_pro_chemistry from 5 to 5
+2026-12-30:23:35:43 INFO     [evaluator:314] mmlu_pro_computer_science: Using gen_kwargs: {'until': ['Question:'], 'max_gen_toks': 2048, 'do_sample': False, 'temperature': 0, 'reasoning_effort': 'none', 'seed': 42}
+2026-12-30:23:35:43 WARNING  [evaluator:335] Overwriting default num_fewshot of mmlu_pro_computer_science from 5 to 5
+2026-12-30:23:35:43 INFO     [evaluator:314] mmlu_pro_economics: Using gen_kwargs: {'until': ['Question:'], 'max_gen_toks': 2048, 'do_sample': False, 'temperature': 0, 'reasoning_effort': 'none', 'seed': 42}
+2026-12-30:23:35:43 WARNING  [evaluator:335] Overwriting default num_fewshot of mmlu_pro_economics from 5 to 5
+2026-12-30:23:35:43 INFO     [evaluator:314] mmlu_pro_engineering: Using gen_kwargs: {'until': ['Question:'], 'max_gen_toks': 2048, 'do_sample': False, 'temperature': 0, 'reasoning_effort': 'none', 'seed': 42}
+2026-12-30:23:35:43 WARNING  [evaluator:335] Overwriting default num_fewshot of mmlu_pro_engineering from 5 to 5
+2026-12-30:23:35:43 INFO     [evaluator:314] mmlu_pro_health: Using gen_kwargs: {'until': ['Question:'], 'max_gen_toks': 2048, 'do_sample': False, 'temperature': 0, 'reasoning_effort': 'none', 'seed': 42}
+2026-12-30:23:35:43 WARNING  [evaluator:335] Overwriting default num_fewshot of mmlu_pro_health from 5 to 5
+2026-12-30:23:35:43 INFO     [evaluator:314] mmlu_pro_history: Using gen_kwargs: {'until': ['Question:'], 'max_gen_toks': 2048, 'do_sample': False, 'temperature': 0, 'reasoning_effort': 'none', 'seed': 42}
+2026-12-30:23:35:43 WARNING  [evaluator:335] Overwriting default num_fewshot of mmlu_pro_history from 5 to 5
+2026-12-30:23:35:43 INFO     [evaluator:314] mmlu_pro_law: Using gen_kwargs: {'until': ['Question:'], 'max_gen_toks': 2048, 'do_sample': False, 'temperature': 0, 'reasoning_effort': 'none', 'seed': 42}
+2026-12-30:23:35:43 WARNING  [evaluator:335] Overwriting default num_fewshot of mmlu_pro_law from 5 to 5
+2026-12-30:23:35:43 INFO     [evaluator:314] mmlu_pro_math: Using gen_kwargs: {'until': ['Question:'], 'max_gen_toks': 2048, 'do_sample': False, 'temperature': 0, 'reasoning_effort': 'none', 'seed': 42}
+2026-12-30:23:35:43 WARNING  [evaluator:335] Overwriting default num_fewshot of mmlu_pro_math from 5 to 5
+2026-12-30:23:35:43 INFO     [evaluator:314] mmlu_pro_other: Using gen_kwargs: {'until': ['Question:'], 'max_gen_toks': 2048, 'do_sample': False, 'temperature': 0, 'reasoning_effort': 'none', 'seed': 42}
+2026-12-30:23:35:43 WARNING  [evaluator:335] Overwriting default num_fewshot of mmlu_pro_other from 5 to 5
+2026-12-30:23:35:43 INFO     [evaluator:314] mmlu_pro_philosophy: Using gen_kwargs: {'until': ['Question:'], 'max_gen_toks': 2048, 'do_sample': False, 'temperature': 0, 'reasoning_effort': 'none', 'seed': 42}
+2026-12-30:23:35:43 WARNING  [evaluator:335] Overwriting default num_fewshot of mmlu_pro_philosophy from 5 to 5
+2026-12-30:23:35:43 INFO     [evaluator:314] mmlu_pro_physics: Using gen_kwargs: {'until': ['Question:'], 'max_gen_toks': 2048, 'do_sample': False, 'temperature': 0, 'reasoning_effort': 'none', 'seed': 42}
+2026-12-30:23:35:43 WARNING  [evaluator:335] Overwriting default num_fewshot of mmlu_pro_physics from 5 to 5
+2026-12-30:23:35:43 INFO     [evaluator:314] mmlu_pro_psychology: Using gen_kwargs: {'until': ['Question:'], 'max_gen_toks': 2048, 'do_sample': False, 'temperature': 0, 'reasoning_effort': 'none', 'seed': 42}
+2026-12-30:23:35:43 WARNING  [evaluator:335] Overwriting default num_fewshot of mmlu_pro_psychology from 5 to 5
+2026-12-30:23:35:43 INFO     [api.task:312] Building contexts for mmlu_pro_biology on rank 0...
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 1869.62it/s]
+2026-12-30:23:35:43 INFO     [api.task:312] Building contexts for mmlu_pro_business on rank 0...
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 4970.73it/s]
+2026-12-30:23:35:43 INFO     [api.task:312] Building contexts for mmlu_pro_chemistry on rank 0...
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 9906.24it/s]
+2026-12-30:23:35:43 INFO     [api.task:312] Building contexts for mmlu_pro_computer_science on rank 0...
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 4999.17it/s]
+2026-12-30:23:35:43 INFO     [api.task:312] Building contexts for mmlu_pro_economics on rank 0...
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 3324.59it/s]
+2026-12-30:23:35:43 INFO     [api.task:312] Building contexts for mmlu_pro_engineering on rank 0...
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 4995.60it/s]
+2026-12-30:23:35:43 INFO     [api.task:312] Building contexts for mmlu_pro_health on rank 0...
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 4969.55it/s]
+2026-12-30:23:35:43 INFO     [api.task:312] Building contexts for mmlu_pro_history on rank 0...
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 5001.55it/s]
+2026-12-30:23:35:43 INFO     [api.task:312] Building contexts for mmlu_pro_law on rank 0...
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 5002.75it/s]
+2026-12-30:23:35:43 INFO     [api.task:312] Building contexts for mmlu_pro_math on rank 0...
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<?, ?it/s]
+2026-12-30:23:35:43 INFO     [api.task:312] Building contexts for mmlu_pro_other on rank 0...
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 5003.94it/s]
+2026-12-30:23:35:43 INFO     [api.task:312] Building contexts for mmlu_pro_philosophy on rank 0...
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 5000.36it/s]
+2026-12-30:23:35:43 INFO     [api.task:312] Building contexts for mmlu_pro_physics on rank 0...
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 4999.17it/s]
+2026-12-30:23:35:43 INFO     [api.task:312] Building contexts for mmlu_pro_psychology on rank 0...
+  0%|          | 0/5 [00:00<?, ?it/s]100%|██████████| 5/5 [00:00<00:00, 3320.91it/s]
+2026-12-30:23:35:43 INFO     [evaluator:589] Running generate_until requests
+2026-12-30:23:35:43 INFO     [models.api_models:752] Tokenized requests are disabled. Context + generation length is not checked.
+Requesting API:   0%|          | 0/70 [00:00<?, ?it/s]2026-12-30:23:35:43 WARNING  [models.api_models:375] Cannot determine EOS string to pass to stop sequence. Manually set by passing `eos_string` to model_args.
+Requesting API:   1%|▏         | 1/70 [00:24<27:46, 24.15s/it]Requesting API:   3%|▎         | 2/70 [00:30<15:19, 13.52s/it]Requesting API:   4%|▍         | 3/70 [00:39<12:58, 11.62s/it]Requesting API:   6%|▌         | 4/70 [00:49<11:55, 10.84s/it]Requesting API:   7%|▋         | 5/70 [00:58<10:59, 10.14s/it]Requesting API:   9%|▊         | 6/70 [01:27<17:53, 16.77s/it]Requesting API:  10%|█         | 7/70 [01:32<13:38, 12.99s/it]Requesting API:  11%|█▏        | 8/70 [02:02<18:50, 18.23s/it]Requesting API:  13%|█▎        | 9/70 [02:07<14:21, 14.12s/it]Requesting API:  14%|█▍        | 10/70 [02:16<12:32, 12.55s/it]Requesting API:  16%|█▌        | 11/70 [02:26<11:28, 11.66s/it]Requesting API:  17%|█▋        | 12/70 [02:34<10:08, 10.50s/it]Requesting API:  19%|█▊        | 13/70 [02:40<08:54,  9.38s/it]Requesting API:  20%|██        | 14/70 [02:48<08:16,  8.86s/it]Requesting API:  21%|██▏       | 15/70 [03:02<09:27, 10.33s/it]Requesting API:  23%|██▎       | 16/70 [03:06<07:38,  8.48s/it]Requesting API:  24%|██▍       | 17/70 [03:12<06:43,  7.62s/it]Requesting API:  26%|██▌       | 18/70 [03:18<06:11,  7.14s/it]Requesting API:  27%|██▋       | 19/70 [03:25<06:04,  7.15s/it]Requesting API:  29%|██▊       | 20/70 [03:34<06:35,  7.92s/it]Requesting API:  30%|███       | 21/70 [03:45<07:12,  8.83s/it]Requesting API:  31%|███▏      | 22/70 [03:53<06:46,  8.48s/it]Requesting API:  33%|███▎      | 23/70 [04:03<06:55,  8.84s/it]Requesting API:  34%|███▍      | 24/70 [04:11<06:41,  8.74s/it]Requesting API:  36%|███▌      | 25/70 [04:17<05:57,  7.95s/it]Requesting API:  37%|███▋      | 26/70 [04:24<05:26,  7.42s/it]Requesting API:  39%|███▊      | 27/70 [04:27<04:30,  6.30s/it]Requesting API:  40%|████      | 28/70 [04:30<03:43,  5.32s/it]Requesting API:  41%|████▏     | 29/70 [04:33<03:08,  4.59s/it]Requesting API:  43%|████▎     | 30/70 [04:42<03:52,  5.80s/it]Requesting API:  44%|████▍     | 31/70 [04:48<03:55,  6.04s/it]Requesting API:  46%|████▌     | 32/70 [04:51<03:12,  5.06s/it]Requesting API:  47%|████▋     | 33/70 [04:57<03:16,  5.32s/it]Requesting API:  49%|████▊     | 34/70 [05:04<03:27,  5.77s/it]Requesting API:  50%|█████     | 35/70 [05:11<03:34,  6.14s/it]Requesting API:  51%|█████▏    | 36/70 [05:19<03:47,  6.68s/it]Requesting API:  53%|█████▎    | 37/70 [05:26<03:44,  6.79s/it]Requesting API:  54%|█████▍    | 38/70 [05:33<03:44,  7.02s/it]Requesting API:  56%|█████▌    | 39/70 [05:40<03:37,  7.03s/it]Requesting API:  57%|█████▋    | 40/70 [05:45<03:07,  6.24s/it]Requesting API:  59%|█████▊    | 41/70 [05:55<03:34,  7.40s/it]Requesting API:  60%|██████    | 42/70 [06:03<03:32,  7.58s/it]Requesting API:  61%|██████▏   | 43/70 [06:12<03:34,  7.94s/it]Requesting API:  63%|██████▎   | 44/70 [06:22<03:45,  8.67s/it]Requesting API:  64%|██████▍   | 45/70 [06:36<04:11, 10.08s/it]Requesting API:  66%|██████▌   | 46/70 [06:46<04:01, 10.05s/it]Requesting API:  67%|██████▋   | 47/70 [07:07<05:12, 13.57s/it]Requesting API:  69%|██████▊   | 48/70 [07:16<04:28, 12.19s/it]Requesting API:  70%|███████   | 49/70 [07:21<03:27,  9.87s/it]Requesting API:  71%|███████▏  | 50/70 [07:32<03:25, 10.30s/it]Requesting API:  73%|███████▎  | 51/70 [07:35<02:33,  8.08s/it]Requesting API:  74%|███████▍  | 52/70 [07:40<02:10,  7.27s/it]Requesting API:  76%|███████▌  | 53/70 [07:46<01:55,  6.82s/it]Requesting API:  77%|███████▋  | 54/70 [07:52<01:42,  6.42s/it]Requesting API:  79%|███████▊  | 55/70 [07:57<01:29,  5.99s/it]Requesting API:  80%|████████  | 56/70 [08:02<01:21,  5.80s/it]Requesting API:  81%|████████▏ | 57/70 [08:31<02:45, 12.72s/it]Requesting API:  83%|████████▎ | 58/70 [08:47<02:45, 13.79s/it]Requesting API:  84%|████████▍ | 59/70 [08:51<02:00, 10.99s/it]Requesting API:  86%|████████▌ | 60/70 [08:56<01:31,  9.14s/it]Requesting API:  87%|████████▋ | 61/70 [09:03<01:15,  8.43s/it]Requesting API:  89%|████████▊ | 62/70 [09:10<01:04,  8.02s/it]Requesting API:  90%|█████████ | 63/70 [09:13<00:45,  6.48s/it]Requesting API:  91%|█████████▏| 64/70 [09:18<00:35,  5.93s/it]Requesting API:  93%|█████████▎| 65/70 [09:21<00:25,  5.06s/it]Requesting API:  94%|█████████▍| 66/70 [09:32<00:27,  6.84s/it]Requesting API:  96%|█████████▌| 67/70 [09:38<00:19,  6.62s/it]Requesting API:  97%|█████████▋| 68/70 [09:47<00:15,  7.51s/it]Requesting API:  99%|█████████▊| 69/70 [09:52<00:06,  6.54s/it]Requesting API: 100%|██████████| 70/70 [09:58<00:00,  6.57s/it]Requesting API: 100%|██████████| 70/70 [09:58<00:00,  8.56s/it]
+fatal: not a git repository (or any of the parent directories): .git
+2026-12-30:23:45:44 INFO     [loggers.evaluation_tracker:247] Saving results aggregated
+2026-12-30:23:45:44 INFO     [loggers.evaluation_tracker:119] Saving per-task samples to out/*.jsonl
+local-chat-completions ({'model': 'huihui-qwen3.5-35b-a3b-abliterated:latest', 'base_url': 'http://127.0.0.1:11434/v1/chat/completions', 'tokenizer_backend': None, 'num_concurrent': 1, 'max_retries': 2, 'timeout': 600}), gen_kwargs: ({'max_gen_toks': 2048, 'temperature': 0, 'do_sample': False, 'reasoning_effort': 'none', 'seed': 42}), limit: 5.0, num_fewshot: 5, batch_size: 1
+|       Tasks       |Version|    Filter    |n-shot|  Metric   |   |Value |   |Stderr|
+|-------------------|------:|--------------|-----:|-----------|---|-----:|---|-----:|
+|mmlu_pro           |    2.0|custom-extract|     5|exact_match|↑  |0.6857|±  |0.0525|
+| - biology         |    3.1|custom-extract|     5|exact_match|↑  |0.8000|±  |0.2000|
+| - business        |    3.1|custom-extract|     5|exact_match|↑  |0.0000|±  |0.0000|
+| - chemistry       |    3.1|custom-extract|     5|exact_match|↑  |1.0000|±  |0.0000|
+| - computer_science|    3.1|custom-extract|     5|exact_match|↑  |0.8000|±  |0.2000|
+| - economics       |    3.1|custom-extract|     5|exact_match|↑  |0.8000|±  |0.2000|
+| - engineering     |    3.1|custom-extract|     5|exact_match|↑  |1.0000|±  |0.0000|
+| - health          |    3.1|custom-extract|     5|exact_match|↑  |0.8000|±  |0.2000|
+| - history         |    3.1|custom-extract|     5|exact_match|↑  |0.6000|±  |0.2449|
+| - law             |    3.1|custom-extract|     5|exact_match|↑  |0.4000|±  |0.2449|
+| - math            |    3.1|custom-extract|     5|exact_match|↑  |0.6000|±  |0.2449|
+| - other           |    3.1|custom-extract|     5|exact_match|↑  |0.8000|±  |0.2000|
+| - philosophy      |    3.1|custom-extract|     5|exact_match|↑  |0.6000|±  |0.2449|
+| - physics         |    3.1|custom-extract|     5|exact_match|↑  |0.8000|±  |0.2000|
+| - psychology      |    3.1|custom-extract|     5|exact_match|↑  |0.6000|±  |0.2449|
+
+| Groups |Version|    Filter    |n-shot|  Metric   |   |Value |   |Stderr|
+|--------|------:|--------------|-----:|-----------|---|-----:|---|-----:|
+|mmlu_pro|      2|custom-extract|     5|exact_match|↑  |0.6857|±  |0.0525|
+
+EXIT=0

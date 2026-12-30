@@ -117,7 +117,7 @@ def main():
     dur = []
     if a.log and os.path.exists(a.log):
         txt = open(a.log, encoding='utf-8', errors='replace').read()
-        ts = re.findall(r'2026-12-29:(\d\d:\d\d:\d\d)', txt)
+        ts = re.findall(r'\d{4}-\d\d-\d\d:(\d\d:\d\d:\d\d)', txt)
         if ts:
             dur = parse_server_durations(a.server_log, ts[0], ts[-1])
 
